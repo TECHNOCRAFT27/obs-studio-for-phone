@@ -1,0 +1,48 @@
+# Build output
+build/
+out/
+install/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+
+# Android
+.gradle/
+.gradle-cache/
+local.properties
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# iOS / Xcode
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+*.ipa
+
+# Generated golden frames and captures
+tests/golden/out/
+*.ppm
+*.png
+*.mp4
+*.mkv
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
