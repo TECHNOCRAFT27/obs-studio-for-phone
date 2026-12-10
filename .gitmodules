@@ -1,0 +1,10 @@
+[submodule "third_party/obs-studio"]
+	path = third_party/obs-studio
+	url = https://github.com/obsproject/obs-studio.git
+	branch = 33.0.3
+	shallow = true
+[submodule "third_party/simde"]
+	path = third_party/simde
+	url = https://github.com/simd-everywhere/simde.git
+	branch = v0.8.2
+	shallow = true

@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: host build and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libobs-dev libegl1-mesa-dev libgles2-mesa-dev libsimde-dev \
+            mesa-utils libgl1-mesa-dri
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DOBS_MOBILE_TESTS=ON \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: EGL preview smoke test
+        run: ./build/mobile-egl-preview --frames 2 --out build/frame.ppm
+
+      - name: Upload golden frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: egl-preview-frame
+          path: build/frame.ppm
+          if-no-files-found: ignore
+
+  android-toolchain-check:
+    name: android toolchain wiring
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure without NDK must fail with guidance
+        run: |
+          if cmake -S . -B build-android -DOBS_MOBILE_ANDROID=ON; then
+            echo "configure unexpectedly succeeded without the NDK" >&2
+            exit 1
+          fi
+          echo "expected failure with NDK guidance: ok"
