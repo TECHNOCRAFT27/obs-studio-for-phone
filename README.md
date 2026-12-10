@@ -36,6 +36,8 @@ Read the full study and plan:
 | [`docs/phone-plan.md`](docs/phone-plan.md) | v1 scope, ADRs, target architecture, repo layout, build system, phases, work breakdown, risks, store compliance. |
 | [`docs/mobile-api-mapping.md`](docs/mobile-api-mapping.md) | Concrete C API and code sketches: camera/screen/audio sources, MediaCodec/VideoToolbox encoders, output wiring, GLES and effect porting. |
 | [`docs/phase-0.md`](docs/phase-0.md) | What Phase 0 builds, how to run it, and the exit gate. |
+| [`docs/rea-setup.md`](docs/rea-setup.md) | Ghidra 12.2 + JDK 25 setup and REA decompilation commands. |
+| [`docs/rea-findings.md`](docs/rea-findings.md) | Decompiled libobs encoder/output/display/module paths and the EGL/GLSL split. |
 | [`PROCESS.md`](PROCESS.md) | Branch, phase and release process (every phase ends in a GitHub release). |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release history. |
 

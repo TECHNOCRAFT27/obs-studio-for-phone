@@ -10,6 +10,20 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 1 work in progress: Android GLES backend, Camera2/AAudio sources, Compose shell.
 
+## [0.2.1] — REA / Ghidra deep analysis
+
+### Added
+
+- `docs/rea-setup.md`: Ghidra 12.2 + JDK 25 installation and REA wiring.
+- `docs/rea-findings.md`: decompiled libobs/libobs-opengl paths for video/audio output,
+  encoder/output startup, displays, transitions, module loading, and the EGL/GLSL split.
+- Rendered Phase 0 frame in `docs/images/phase-0-frame.png` and in `docs/phase-0.md`.
+
+### Changed
+
+- `docs/obs-internals.md` §9 now records verified addresses and corrects the encoder API
+  note: `obs_encoder_initialize` / `obs_encoder_start` are not exported in 33.0.3.
+
 ## [0.2.0] — Phase 0 scaffold
 
 ### Added

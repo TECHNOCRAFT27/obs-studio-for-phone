@@ -41,6 +41,11 @@ tests/golden/out/
 *.mp4
 *.mkv
 
+# Documentation images are checked in
+!docs/images/*.png
+!docs/images/*.jpg
+!docs/images/*.svg
+
 # Editors / OS
 .DS_Store
 .idea/

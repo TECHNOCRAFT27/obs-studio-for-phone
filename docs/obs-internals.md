@@ -275,21 +275,32 @@ Installed modules (`/usr/lib/obs-modules/core/`):
 - Most mobile-specific code sits behind the existing `obs_source_info`, `obs_encoder_info`,
   and `obs_output_info` contracts; that is the main reason this plan is tractable.
 
-## 9. REA follow-ups (when Ghidra 12.x is configured)
+## 9. REA follow-ups (decompiled)
 
-Highest-value decompilation targets:
+Ghidra 12.2 + REA 6.10.1 were configured on the development host; the results are in
+[`rea-findings.md`](rea-findings.md). Setup and reproduction steps are in
+[`rea-setup.md`](rea-setup.md).
 
-- `obs_source_output_video2` / `obs_source_output_audio` — frame lifetime and timestamp rules.
-- `obs_encoder_initialize` / `obs_encoder_start` — timebase, `frame_rate_divisor`, packet path.
-- `obs_output_begin_data_capture` / `obs_output_end_data_capture` — encoder/output startup order.
-- `obs_transition_start` — transition source activation.
-- `obs_display_create` / `obs_display_resize` — native window and swap-chain assumptions.
-- `obs_gl_*` effect compiler in `libobs-opengl` — where GLSL is emitted, to add a GLES target.
-- `rtmp_output` in `obs-outputs` — reconnect/backoff and TLS behavior on mobile networks.
-- `obs_module_load` paths — module discovery, to replace with a static registry.
+Decompiled and verified against `libobs.so.30` / `libobs-opengl.so.30`:
 
-Set `GHIDRA_INSTALL_DIR` to an extracted Ghidra >= 12.2 before starting REA, or set
-`REA_PWNTOOLS_PYTHON` for the layout inspector.
+- `obs_source_output_video2` (0x7ee50) / `obs_source_output_audio` (0x7f690) — format
+  guard, stack copy, resampler creation, `os_gettime_ns()` timestamps.
+- `obs_output_initialize_encoders` (0x5a310) / `obs_output_begin_data_capture`
+  (0x57ee0) / `obs_output_end_data_capture` (0x59de0) — startup order and teardown.
+  **`obs_encoder_initialize` / `obs_encoder_start` are not exported in 33.0.3**; use the
+  output entry points instead.
+- `obs_display_create` (0x34450) / `obs_display_resize` (0x31b80) — `gs_swapchain_create`
+  from `gs_init_data`; resize only records the size.
+- `obs_transition_start` (0x72d90) — active-child activation.
+- `obs_init_module` (0x4c5d0) / `obs_open_module` (0x4d610) — `os_dlopen`/`os_dlsym`
+  discovery, already replaced by the static registry.
+- `device_create` / `device_swapchain_create` in `libobs-opengl` — the module already
+  contains an EGL/Wayland path (`eglGetPlatformDisplay`, `eglCreateWindowSurface`), but
+  effects are compiled as desktop GLSL **`#version 330`** with no `300 es` branch.
+
+Still open: `rtmp_output` reconnect/backoff in `obs-outputs`, and the GLSL parser itself
+(the `device_*shader_create` path funnels into one internal compile function).
+
 
 ## 10. Bottom line
 

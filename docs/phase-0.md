@@ -32,6 +32,8 @@ ctest --test-dir build --output-on-failure
 surfaceless EGL when Mesa supports it and falls back to a pbuffer; with no EGL display at
 all it exits `77`, which CTest reports as skipped.
 
+![Rendered NV12 test pattern: eight bars with a black marching box](images/phase-0-frame.png)
+
 ## What Phase 0 deliberately does **not** do
 
 - It does **not** implement `libobs-gles` (the `graphics_t` vtable). The preview is a
