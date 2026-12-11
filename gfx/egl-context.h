@@ -63,6 +63,13 @@ const char *mobile_egl_version(const mobile_egl_t *egl);
 uint32_t mobile_egl_width(const mobile_egl_t *egl);
 uint32_t mobile_egl_height(const mobile_egl_t *egl);
 
+/*
+ * Why the last create/recreate/resize failed, as a short human string
+ * ("eglCreateWindowSurface failed (0x3003)"). Empty if nothing failed. Used by
+ * the Android status line so a blank screen reports its cause on the device.
+ */
+const char *mobile_egl_last_error(void);
+
 #ifdef __cplusplus
 }
 #endif

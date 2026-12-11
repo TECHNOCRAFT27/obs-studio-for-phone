@@ -1,10 +1,11 @@
 #include <jni.h>
 
+#include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
 
-#include <cstdlib>
 #include <cstdio>
+#include <cstdlib>
 #include <mutex>
 
 #ifndef OBS_MOBILE_WITH_LIBOBS
@@ -15,6 +16,7 @@
 #define OBS_PHONE_VERSION "0.3.0"
 #endif
 
+#include "egl-context.h"
 #include "mobile-display.h"
 #include "test-pattern.h"
 
@@ -49,11 +51,24 @@ mobile_display_t *g_display = nullptr;
 ANativeWindow *g_window = nullptr;
 uint32_t g_width = 0;
 uint32_t g_height = 0;
+/* Why the last attach failed, shown verbatim in the app's status line. */
+char g_last_error[256];
 
 #if OBS_MOBILE_WITH_LIBOBS
 mobile_ctx_t *g_ctx = nullptr;
 obs_source_t *g_camera_source = nullptr;
 #endif
+
+void set_error(const char *msg)
+{
+	snprintf(g_last_error, sizeof(g_last_error), "%s", msg);
+	__android_log_print(ANDROID_LOG_ERROR, "obsphone", "%s", msg);
+}
+
+void clear_error()
+{
+	g_last_error[0] = '\0';
+}
 
 void release_window_locked()
 {
@@ -63,23 +78,31 @@ void release_window_locked()
 	}
 }
 
-bool attach_locked(JNIEnv *env, jobject surface, uint32_t width,
-		   uint32_t height)
+/*
+ * Takes ownership of the size question: SurfaceView can report 0x0 at
+ * surfaceCreated on some devices, and a zero-size request failed permanently
+ * before this. Ask the window itself, and only fail when it is really 0.
+ */
+bool attach_window_locked(ANativeWindow *window, uint32_t width,
+			  uint32_t height)
 {
-	ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
-
-	if (!window)
+	if (width == 0 || height == 0) {
+		width = (uint32_t)ANativeWindow_getWidth(window);
+		height = (uint32_t)ANativeWindow_getHeight(window);
+	}
+	if (width == 0 || height == 0) {
+		set_error("surface has no size yet");
 		return false;
+	}
 
 	if (g_display) {
-		bool ok = mobile_display_recreate_surface(g_display, window,
-							  width, height);
-		if (!ok) {
-			ANativeWindow_release(window);
+		if (!mobile_display_recreate_surface(g_display, window, width,
+						    height)) {
+			const char *why = mobile_egl_last_error();
+
+			set_error(why[0] ? why : "surface re-attach failed");
 			return false;
 		}
-		release_window_locked();
-		g_window = window;
 	} else {
 		struct mobile_display_desc desc = {};
 
@@ -90,17 +113,38 @@ bool attach_locked(JNIEnv *env, jobject surface, uint32_t width,
 		desc.quiet = false;
 		desc.color_space = MOBILE_CS_709_LIMITED;
 
-		int rc = mobile_display_create(&desc, &g_display);
-		if (rc != MOBILE_EGL_OK) {
-			ANativeWindow_release(window);
+		if (mobile_display_create(&desc, &g_display) != MOBILE_EGL_OK) {
+			const char *why = mobile_egl_last_error();
+
+			set_error(why[0] ? why : "display create failed");
 			g_display = nullptr;
 			return false;
 		}
-		g_window = window;
 	}
 
 	g_width = width;
 	g_height = height;
+	return true;
+}
+
+bool attach_locked(JNIEnv *env, jobject surface, uint32_t width,
+		   uint32_t height)
+{
+	ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
+
+	if (!window) {
+		set_error("ANativeWindow_fromSurface returned null");
+		return false;
+	}
+
+	if (!attach_window_locked(window, width, height)) {
+		ANativeWindow_release(window);
+		return false;
+	}
+
+	release_window_locked();
+	g_window = window;
+	clear_error();
 	return true;
 }
 
@@ -146,7 +190,11 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
 	char buf[256];
 
 	if (!g_display) {
-		snprintf(buf, sizeof(buf), "no display attached");
+		const char *why = g_last_error[0] ? g_last_error
+						  : mobile_egl_last_error();
+
+		snprintf(buf, sizeof(buf), "%s",
+			 why[0] ? why : "no display attached");
 		return env->NewStringUTF(buf);
 	}
 
@@ -249,10 +297,24 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 {
 	std::lock_guard<std::mutex> lock(g_lock);
 
-	if (!g_display || width <= 0 || height <= 0)
+	if (width <= 0 || height <= 0)
 		return JNI_FALSE;
+
 	g_width = (uint32_t)width;
 	g_height = (uint32_t)height;
+
+	/* A failed attach used to be permanent: surfaceChanged only resized a
+	 * display that did not exist. Retry the attach instead. */
+	if (!g_display) {
+		if (!g_window) {
+			set_error("no window to attach");
+			return JNI_FALSE;
+		}
+		return attach_window_locked(g_window, g_width, g_height)
+			       ? JNI_TRUE
+			       : JNI_FALSE;
+	}
+
 	return mobile_display_resize(g_display, g_width, g_height) ? JNI_TRUE
 								   : JNI_FALSE;
 }

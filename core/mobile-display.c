@@ -18,7 +18,9 @@ int mobile_display_create(const struct mobile_display_desc *desc,
 	mobile_display_t *display;
 	int rc;
 
-	if (!desc || !out || desc->width == 0 || desc->height == 0)
+	/* Width/height are validated by the EGL layer, which also records why it
+	 * refused; a duplicate check here would hide that reason. */
+	if (!desc || !out)
 		return MOBILE_EGL_ERROR;
 
 	display = calloc(1, sizeof(*display));

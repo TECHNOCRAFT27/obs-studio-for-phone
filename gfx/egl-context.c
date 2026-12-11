@@ -6,6 +6,7 @@
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +35,27 @@ struct mobile_egl {
 	char version[64];
 };
 
+/*
+ * The last failure, readable from the Android status line. One display exists at
+ * a time in this app, so a file-scope buffer is enough and survives the instance
+ * being freed after a failed create.
+ */
+static char g_last_error[192];
+
+static void clear_error(void)
+{
+	g_last_error[0] = '\0';
+}
+
+static void set_error(const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	vsnprintf(g_last_error, sizeof(g_last_error), fmt, ap);
+	va_end(ap);
+}
+
 static void egl_log(const mobile_egl_t *egl, const char *msg, EGLint error)
 {
 	if (egl && egl->quiet)
@@ -41,26 +63,47 @@ static void egl_log(const mobile_egl_t *egl, const char *msg, EGLint error)
 	fprintf(stderr, "egl: %s (0x%x)\n", msg, (unsigned)error);
 }
 
-static bool choose_config(mobile_egl_t *egl, EGLint surface_type)
+/*
+ * Mobile drivers are fussy about the requested config. Some reject an alpha
+ * channel for a window surface, some only advertise ES3 through the KHR bit
+ * (same value), so try the strict request first and relax alpha after.
+ */
+static bool try_config(mobile_egl_t *egl, EGLint surface_type, EGLint alpha,
+		       EGLint renderable)
 {
 	EGLint attribs[] = {
 		EGL_SURFACE_TYPE, surface_type,
-		EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+		EGL_RENDERABLE_TYPE, renderable,
 		EGL_RED_SIZE, 8,
 		EGL_GREEN_SIZE, 8,
 		EGL_BLUE_SIZE, 8,
-		EGL_ALPHA_SIZE, 8,
+		EGL_ALPHA_SIZE, alpha,
 		EGL_NONE,
 	};
 	EGLint num_configs = 0;
 
-	if (!eglChooseConfig(egl->display, attribs, &egl->config, 1,
-			     &num_configs) ||
-	    num_configs < 1) {
-		egl_log(egl, "no ES3 config", eglGetError());
-		return false;
-	}
-	return true;
+	if (eglChooseConfig(egl->display, attribs, &egl->config, 1,
+			    &num_configs) &&
+	    num_configs >= 1)
+		return true;
+
+	return false;
+}
+
+static bool choose_config(mobile_egl_t *egl, EGLint surface_type)
+{
+	/* 8-bit alpha is what the desktop/tablet drivers give us; DONT_CARE is
+	 * accepted where 8 is not. */
+	if (try_config(egl, surface_type, 8, EGL_OPENGL_ES3_BIT))
+		return true;
+	if (try_config(egl, surface_type, EGL_DONT_CARE, EGL_OPENGL_ES3_BIT))
+		return true;
+
+	egl_log(egl, "no ES3 config", eglGetError());
+	set_error("no EGL ES3 config for %s (0x%x)",
+		  surface_type == EGL_WINDOW_BIT ? "a window surface" : "a pbuffer",
+		  (unsigned)eglGetError());
+	return false;
 }
 
 static bool create_context(mobile_egl_t *egl)
@@ -70,7 +113,10 @@ static bool create_context(mobile_egl_t *egl)
 	egl->context = eglCreateContext(egl->display, egl->config,
 					EGL_NO_CONTEXT, ctx_attribs);
 	if (egl->context == EGL_NO_CONTEXT) {
-		egl_log(egl, "eglCreateContext failed", eglGetError());
+		EGLint err = eglGetError();
+
+		egl_log(egl, "eglCreateContext failed", err);
+		set_error("eglCreateContext failed (0x%x)", (unsigned)err);
 		return false;
 	}
 	return true;
@@ -79,11 +125,17 @@ static bool create_context(mobile_egl_t *egl)
 static bool bind_api(mobile_egl_t *egl, EGLint *major, EGLint *minor)
 {
 	if (!eglInitialize(egl->display, major, minor)) {
-		egl_log(egl, "eglInitialize failed", eglGetError());
+		EGLint err = eglGetError();
+
+		egl_log(egl, "eglInitialize failed", err);
+		set_error("eglInitialize failed (0x%x)", (unsigned)err);
 		return false;
 	}
 	if (!eglBindAPI(EGL_OPENGL_ES_API)) {
-		egl_log(egl, "eglBindAPI(ES) failed", eglGetError());
+		EGLint err = eglGetError();
+
+		egl_log(egl, "eglBindAPI(ES) failed", err);
+		set_error("eglBindAPI(ES) failed (0x%x)", (unsigned)err);
 		return false;
 	}
 	return true;
@@ -100,7 +152,10 @@ static bool create_pbuffer(mobile_egl_t *egl)
 	egl->surface = eglCreatePbufferSurface(egl->display, egl->config,
 					       attribs);
 	if (egl->surface == EGL_NO_SURFACE) {
-		egl_log(egl, "eglCreatePbufferSurface failed", eglGetError());
+		EGLint err = eglGetError();
+
+		egl_log(egl, "eglCreatePbufferSurface failed", err);
+		set_error("eglCreatePbufferSurface failed (0x%x)", (unsigned)err);
 		return false;
 	}
 	return true;
@@ -110,6 +165,7 @@ static bool create_window_surface(mobile_egl_t *egl, void *native_window)
 {
 	if (!native_window) {
 		egl_log(egl, "window surface without a native window", 0);
+		set_error("no native window");
 		return false;
 	}
 
@@ -117,7 +173,13 @@ static bool create_window_surface(mobile_egl_t *egl, void *native_window)
 					      (EGLNativeWindowType)native_window,
 					      NULL);
 	if (egl->surface == EGL_NO_SURFACE) {
-		egl_log(egl, "eglCreateWindowSurface failed", eglGetError());
+		EGLint err = eglGetError();
+
+		/* 0x3003 EGL_BAD_ALLOC, 0x300B EGL_BAD_NATIVE_WINDOW: usually a
+		 * surface that is being destroyed or not yet ready. Retrying on
+		 * the next surfaceChanged fixes it. */
+		egl_log(egl, "eglCreateWindowSurface failed", err);
+		set_error("eglCreateWindowSurface failed (0x%x)", (unsigned)err);
 		return false;
 	}
 	return true;
@@ -236,8 +298,13 @@ int mobile_egl_create(const struct mobile_egl_desc *desc, mobile_egl_t **out)
 	mobile_egl_t *egl;
 	int rc;
 
-	if (!desc || !out || desc->width == 0 || desc->height == 0)
+	clear_error();
+
+	if (!desc || !out || desc->width == 0 || desc->height == 0) {
+		set_error("zero-size surface (%ux%u)",
+			  desc ? desc->width : 0u, desc ? desc->height : 0u);
 		return MOBILE_EGL_ERROR;
+	}
 
 	egl = calloc(1, sizeof(*egl));
 	if (!egl)
@@ -328,6 +395,8 @@ bool mobile_egl_recreate_surface(mobile_egl_t *egl, void *native_window,
 	    height == 0)
 		return false;
 
+	clear_error();
+
 	eglMakeCurrent(egl->display, EGL_NO_SURFACE, EGL_NO_SURFACE,
 		       EGL_NO_CONTEXT);
 	if (egl->surface != EGL_NO_SURFACE) {
@@ -383,4 +452,9 @@ uint32_t mobile_egl_width(const mobile_egl_t *egl)
 uint32_t mobile_egl_height(const mobile_egl_t *egl)
 {
 	return egl ? egl->height : 0;
+}
+
+const char *mobile_egl_last_error(void)
+{
+	return g_last_error;
 }

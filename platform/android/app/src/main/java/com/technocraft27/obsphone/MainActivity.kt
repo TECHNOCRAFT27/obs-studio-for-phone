@@ -73,14 +73,18 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         },
-                        onChanged = { width, height ->
+                        onChanged = { surface, width, height ->
                             engine.post {
-                                if (EngineBridge.nativeResizeSurface(width, height)) {
+                                val ok = EngineBridge.nativeResizeSurface(width, height) ||
+                                    EngineBridge.nativeAttachSurface(surface, width, height)
+                                if (ok) {
                                     // The surface comes back empty after a rotation,
                                     // so draw a frame immediately instead of waiting
                                     // for the next tap.
                                     EngineBridge.nativeRenderTestPattern(frame++)
                                 }
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread { status = line }
                             }
                         },
                         onDestroyed = {
@@ -106,6 +110,8 @@ class MainActivity : ComponentActivity() {
                         Button(onClick = {
                             engine.post {
                                 EngineBridge.nativeRenderTestPattern(frame++)
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread { status = line }
                             }
                         }) {
                             Text("Test pattern")
@@ -128,7 +134,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun PreviewSurface(
     onCreated: (android.view.Surface, Int, Int) -> Unit,
-    onChanged: (Int, Int) -> Unit,
+    onChanged: (android.view.Surface, Int, Int) -> Unit,
     onDestroyed: () -> Unit,
 ) {
     AndroidView(
@@ -147,7 +153,7 @@ private fun PreviewSurface(
                         width: Int,
                         height: Int,
                     ) {
-                        onChanged(width, height)
+                        onChanged(holder.surface, width, height)
                     }
 
                     override fun surfaceDestroyed(holder: SurfaceHolder) = onDestroyed()

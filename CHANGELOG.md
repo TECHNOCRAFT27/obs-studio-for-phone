@@ -10,6 +10,42 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
 
+## [0.3.3] — fix: surface attach failed on device
+
+The second device report was a failure: the status line said `surface attach failed`
+and tapping **Test pattern** did nothing. Two bugs, both fixed here.
+
+### Fixed
+
+- **A failed attach was permanent.** `surfaceChanged` only called
+  `nativeResizeSurface()`, which needs a display that was never created. A device that
+  reported its surface before layout therefore never recovered, and the button stayed
+  dead for the life of the activity. `surfaceChanged` now retries the full attach when
+  no display exists.
+- **`0×0` surface size failed immediately.** `SurfaceView.surfaceFrame` can be empty at
+  `surfaceCreated`; the size was passed straight into `mobile_display_create()` and
+  rejected. The bridge now asks the `ANativeWindow` for its size when the caller's is
+  zero, and only fails when the window really has no size.
+- The zero-size guard moved out of `mobile_display_create()` into the EGL layer, so the
+  reason is recorded instead of being swallowed by a duplicate check.
+
+### Added
+
+- `mobile_egl_last_error()`: short, human-readable cause of the last EGL failure
+  (`eglCreateWindowSurface failed (0x3003)`, `no EGL ES3 config …`). The app's status
+  line shows it when there is no display, and it is mirrored to logcat under the
+  `obsphone` tag.
+- Config negotiation retries without an alpha channel, because some mobile drivers
+  refuse an 8-bit alpha window config.
+- `display_pipeline` now asserts that a zero-size surface is rejected *and* leaves a
+  reason behind.
+
+### Verified
+
+- Host `ctest` 7/7 green, build warning-free.
+- `libobsphone.so` rebuilds for `arm64-v8a` with the same 10 JNI exports; APK is signed
+  and reports `versionName=0.3.3`.
+
 ## [0.3.2] — Phase 1 device gate passed
 
 The preview APK was installed and run on real hardware: the renderer path works on a

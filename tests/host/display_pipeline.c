@@ -33,6 +33,25 @@ int main(void)
 	desc.quiet = true;
 	desc.color_space = MOBILE_CS_709_LIMITED;
 
+	/*
+	 * A zero-size surface is what a SurfaceView reports before layout. It must
+	 * fail cleanly and leave a reason behind, instead of crashing or failing
+	 * silently forever.
+	 */
+	{
+		struct mobile_display_desc bad;
+		struct mobile_display *none = NULL;
+
+		memset(&bad, 0, sizeof(bad));
+		bad.offscreen = true;
+		bad.quiet = true;
+		CHECK(mobile_display_create(&bad, &none) == MOBILE_EGL_ERROR,
+		      "zero-size display rejected");
+		CHECK(none == NULL, "zero-size display leaves no handle");
+		CHECK(mobile_egl_last_error()[0] != '\0',
+		      "zero-size display explains itself");
+	}
+
 	rc = mobile_display_create(&desc, &display);
 	if (rc == MOBILE_EGL_UNAVAILABLE) {
 		fprintf(stderr, "skip: no EGL display\n");

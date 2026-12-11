@@ -3,6 +3,40 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
+## Report 2 — phone, build 0.3.2: surface attach failed
+
+| Field | Value |
+|---|---|
+| Reported | 2026-12-11 |
+| Build | `0.3.2` |
+| Device | a phone (model not captured — please add it) |
+| Symptom | status line said `surface attach failed` (or `no display attached`) and tapping **Test pattern** had no effect |
+| Result | **fail** — fixed in 0.3.3 |
+
+### Cause
+
+Two defects in the JNI bridge, neither of them in the renderer:
+
+1. `surfaceCreated` can hand over a surface whose size is still `0×0`. That size went
+   straight into `mobile_display_create()`, which rejected it, so no display was ever
+   created.
+2. After a failed attach, `surfaceChanged` only called `nativeResizeSurface()`. That
+   function needs an existing display, so it kept failing — the app could never recover,
+   which is why the button looked dead.
+
+The tablet run in Report 1 took the other path: it happened to report a laid-out surface,
+so it worked.
+
+### Fix (0.3.3)
+
+- The bridge falls back to `ANativeWindow_getWidth/Height` when the reported size is 0.
+- `surfaceChanged` retries a full attach when no display exists.
+- The EGL layer records the failing call (`mobile_egl_last_error()`), and the status line
+  and logcat (`obsphone`) show it, so the next failure names the exact EGL error.
+- Config negotiation retries without an alpha channel for drivers that refuse it.
+
+Report 2 is closed when a phone shows the bars on build 0.3.3.
+
 ## Report 1 — Redmi Pad SE, build 0.3.1
 
 | Field | Value |
