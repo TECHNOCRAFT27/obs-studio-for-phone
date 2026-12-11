@@ -9,24 +9,24 @@ recording. **Android first**, iOS later.
 [![Engine: libobs 33.0.3](https://img.shields.io/badge/engine-libobs%2033.0.3-green.svg)](docs/obs-internals.md)
 
 > **Status:** Phase 1 Android core. The renderer library, shader translation, NV12
-> conversion and display pipeline are built and host-tested; the Android layer now
-> compiles with the NDK and a **preview APK** is attached to the
-> [v0.3.1 release](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.3.1).
-> It draws the test pattern on a real phone; camera, mic and the engine are Phase 2.
-> No store-ready app yet.
+> conversion and display pipeline are built and host-tested; the Android layer compiles
+> with the NDK, and the **preview APK was run on a Redmi Pad SE** — the test pattern
+> renders on real hardware ([report](docs/device-test-report.md)). Camera, mic and the
+> engine are Phase 2. No store-ready app yet.
 
 ## Try it on a phone
 
-1. Open the [v0.3.1 release](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.3.1)
-   on the phone and download `obs-phone-0.3.1.apk`.
+1. Open the [latest release](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest)
+   on the phone and download the newest `obs-phone-*.apk`.
 2. Tap the file and allow installs from that app when Android asks.
 3. Open **OBS Phone** and tap **Test pattern**.
 
-Expected: eight colour bars (white, yellow, cyan, green, magenta, red, blue, black) and a
-black box that moves on each tap, plus a status line with your GPU name. Requires Android
-10+ on `arm64-v8a`. A photo of the screen is the most useful feedback — see
+Expected: eight colour bars (white, yellow, cyan, green, magenta, red, blue, black), a
+black box that moves on each tap, and a status line with your GPU name. Requires Android
+10+ on `arm64-v8a`. A screenshot is the most useful feedback — see
 [`docs/obs-for-phone-explained.pdf`](docs/obs-for-phone-explained.pdf) for the one-page
-version of this.
+version of this, and [`docs/device-test-report.md`](docs/device-test-report.md) for what
+has been confirmed on hardware so far.
 
 ## Why this exists
 

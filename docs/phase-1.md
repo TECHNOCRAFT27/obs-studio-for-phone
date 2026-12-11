@@ -125,6 +125,7 @@ Development host (x86-64, AMD Radeon Vega 8, Mesa 26.3.1):
 | Shader compile/link | real ES 3.0 shaders compiled and linked in `gles_shader` |
 | Android sources | compile for `arm64-v8a` with NDK 27.2.12479018 / API 29, warning-free (`libobsphone.so`, 10 JNI exports) |
 | Preview APK | `gradle :app:assembleDebug` → 22 MB debug-signed APK, `compileSdk 35`, `minSdk 29` |
+| Device run | **Redmi Pad SE, build 0.3.1: test pattern renders** — see [`device-test-report.md`](device-test-report.md) |
 
 Device numbers (720p30 capture→preview latency, RSS, thermal, camera→packet)
 are still owed; they are the first task of the device bring-up.
@@ -135,7 +136,8 @@ are still owed; they are the first task of the device bring-up.
 - MediaCodec H.264 / HEVC encode, MP4 muxing, RTMP: Phase 2.
 - Sensor-orientation rotation, torch, zoom, focus UI: Phase 2.
 - iOS/Metal: Phase 3.
-- The APK has not been **run** on a phone; the device run is the Phase 1 gate.
+- The preview APK has only been **seen** rendering, not measured: colour accuracy,
+  frame-to-frame motion, rotation and latency on the device are still to be captured.
 
 ## Exit gate → Phase 2
 
@@ -145,7 +147,10 @@ are still owed; they are the first task of the device bring-up.
 3. `gles_shader` compiles and links on a real GLES driver (host Mesa here,
    device driver on first device build).
 4. Android debug APK builds with the NDK and shows the test pattern on screen.
+   **Passed** on a Redmi Pad SE with build 0.3.1 (`docs/device-test-report.md`).
 5. Camera2 and AAudio sources register and deliver frames/audio on a device.
 6. `docs/phase-1.md`, `README.md`, `CHANGELOG.md` and the release notes agree.
 
-Items 4–5 are the device gate; they cannot be claimed from this machine.
+Item 4 passed on real hardware on 2026-12-11. Item 5 moved to Phase 2 with the rest of
+the engine work, because Camera2 and AAudio are compiled out until libobs for Android
+exists.

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(obs-studio-for-phone
-    VERSION 0.3.1
+    VERSION 0.3.2
     DESCRIPTION "Native mobile streaming studio built on libobs"
     LANGUAGES C CXX)
 

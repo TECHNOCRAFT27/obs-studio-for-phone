@@ -10,6 +10,31 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
 
+## [0.3.2] — Phase 1 device gate passed
+
+The preview APK was installed and run on real hardware: the renderer path works on a
+phone GPU, not only on the development host.
+
+### Verified on a device
+
+- **Redmi Pad SE, build 0.3.1: the test pattern renders.** Surface attach, EGL window
+  surface, GLSL ES 3.0 shaders, NV12 upload and `eglSwapBuffers` all ran on the device
+  driver. Recorded in [`docs/device-test-report.md`](docs/device-test-report.md).
+- That closes exit-gate item 4 of `docs/phase-1.md`. Item 5 (Camera2/AAudio on device)
+  moves to Phase 2, because those sources are compiled out until libobs runs on Android.
+
+### Added
+
+- `docs/device-test-report.md`: what was run, on what, what it proves, and what it does
+  not. Colour accuracy, box motion, rotation and latency are still uncaptured and are
+  listed there as open questions.
+
+### Changed
+
+- `README.md` and `docs/phase-1.md` no longer say the Android layer is unrun; they say
+  where the evidence lives and what remains unmeasured.
+- Version `0.3.2`.
+
 ## [0.3.1] — Phase 1 preview on a real phone
 
 The Android layer is now built, not just read through a compiler check: this release
