@@ -7,13 +7,14 @@ plugins {
 android {
     namespace = "com.technocraft27.obsphone"
     compileSdk = 35
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.technocraft27.obsphone"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.3.0"
+        versionCode = 2
+        versionName = "0.3.1"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -34,7 +35,7 @@ android {
         cmake {
             // platform/android/app -> platform/android -> platform -> repo root
             path = file("../../../CMakeLists.txt")
-            version = "3.25.1"
+            version = "3.31.6"
         }
     }
 

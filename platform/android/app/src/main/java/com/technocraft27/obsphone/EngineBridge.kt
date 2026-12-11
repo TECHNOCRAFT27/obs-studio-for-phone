@@ -17,6 +17,12 @@ object EngineBridge {
 
     external fun nativeVersion(): String
 
+    /** True for the preview-only build: renders the test pattern, no camera. */
+    external fun nativeIsPreview(): Boolean
+
+    /** GL ES version and GPU renderer, e.g. for the on-device status line. */
+    external fun nativeGlInfo(): String
+
     external fun nativeStart(
         configPath: String,
         dataPath: String,

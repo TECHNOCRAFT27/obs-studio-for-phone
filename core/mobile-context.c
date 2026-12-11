@@ -6,7 +6,7 @@
 #include <obs-module.h>
 #include <util/platform.h>
 
-#define MOBILE_VERSION "0.3.0"
+#define MOBILE_VERSION "0.3.1"
 
 struct mobile_ctx {
 	char *graphics_module;

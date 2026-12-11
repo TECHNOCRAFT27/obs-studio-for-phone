@@ -18,28 +18,41 @@ directory when `OBS_MOBILE_ANDROID=ON`.
 | `app/` | Kotlin + Jetpack Compose UI, foreground service | 1–2 |
 
 `capture-camera.c`, `audio-mic.c`, `jni-bridge.cpp` and `app/` are the Phase 1
-`v0.3.0` scaffold. They have not been compiled yet: the development host has no
-Android SDK/NDK. Building them is the Phase 1 device gate.
+`v0.3.0` scaffold. The native library now compiles for `arm64-v8a` with NDK r27c and the
+APP is built as a preview APK (`v0.3.1`); running it on a phone is the Phase 1 device
+gate.
 
 ## Build
 
 The JNI code is packaged as `libobsphone.so`, which Kotlin loads with
-`System.loadLibrary("obsphone")`. libobs for `arm64-v8a` must be discoverable
-first; see `docs/obs-internals.md` for building it.
+`System.loadLibrary("obsphone")`.
+
+There are two native configurations:
+
+| Configuration | Link libobs? | What works |
+|---|---|---|
+| preview (default when libobs is missing) | no | EGL/GLES3 surface + NV12 test pattern |
+| full engine | yes | Camera2, AAudio, `core/obs-mobile` (needs libobs for the NDK ABI, Phase 2) |
 
 ```sh
-# Pure CMake cross-build (no Gradle):
+# Pure CMake cross-build of the native library (no Gradle, no libobs needed):
 cmake -S . -B build-android \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/android.toolchain.cmake \
-  -DOBS_MOBILE_ANDROID=ON \
-  -DANDROID_NDK=$ANDROID_NDK_HOME
+  -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
+  -DOBS_MOBILE_ANDROID=ON -DOBS_MOBILE_HOST=OFF -DOBS_MOBILE_TESTS=OFF
+cmake --build build-android
 
-# App (Android Studio, or a local Gradle 8.11+):
+# App (Android Studio, or a local Gradle 8.11+ with JDK 17+):
 cd platform/android
 gradle :app:assembleDebug
+# -> app/build/outputs/apk/debug/app-debug.apk
 ```
 
-There is no Gradle wrapper checked in yet; Android Studio generates one when the
+The app is built against `compileSdk 35`, NDK `27.2.12479018`, CMake `3.31.6` and the
+Android Gradle Plugin `8.9.0`. The JNI library for the full engine build needs libobs for
+`arm64-v8a` first; see `docs/obs-internals.md` for building it.
+
+There is still no Gradle wrapper checked in; Android Studio generates one when the
 project is opened, or run `gradle wrapper` once with a local Gradle install.
 
 Requirements: NDK r27+, `minSdk 29`, `arm64-v8a` only for v1.

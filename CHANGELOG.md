@@ -10,6 +10,48 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
 
+## [0.3.1] — Phase 1 preview on a real phone
+
+The Android layer is now built, not just read through a compiler check: this release
+ships an installable preview APK and the build fixes that made it possible.
+
+### Added
+
+- `dist`-style preview APK (`obs-phone-0.3.1.apk`, debug-signed, `arm64-v8a`,
+  `minSdk 29`) attached to the GitHub release for on-device testing.
+- `EngineBridge.nativeIsPreview()`: the app can tell it is a preview build and no longer
+  asks for camera/microphone permission it cannot use.
+- `EngineBridge.nativeGlInfo()` and a status line in the app showing the GL ES version
+  and GPU renderer — or `no display attached` / `surface attach failed` — so a blank
+  screen is diagnosable from the phone instead of invisible.
+- `docs/obs-for-phone-explained.pptx` / `.pdf`: a plain-language, visual explanation of
+  what works, what needs the phone, and how to test it.
+
+### Changed
+
+- Android CMake no longer requires pkg-config or host libobs: with `OBS_MOBILE_ANDROID=ON`
+  and no libobs for the NDK ABI the build produces a preview-only `libobsphone.so`
+  instead of failing. `jni-bridge.cpp` compiles in both modes behind
+  `OBS_MOBILE_WITH_LIBOBS`.
+- `libandroid`/`liblog` are linked unconditionally (surface attach needs them even in the
+  preview build).
+- Rotating the device redraws a frame, because the fresh surface comes back empty.
+- `.gitignore` covers `build-*/`.
+
+### Verified
+
+- `libobsphone.so` builds for `arm64-v8a` with NDK 27.2.12479018, API 29, warning-free;
+  `readelf` shows `AArch64`, 10 exported JNI entry points, and only expected
+  `NEEDED` libraries (`libandroid`, `liblog`, `libEGL`, `libGLESv3`, `libm`, `libdl`,
+  `libc`).
+- `gradle :app:assembleDebug` produces a signed 22 MB debug APK.
+
+### Known limitations
+
+- The APK has **not been run on a phone yet**; that is the Phase 1 device gate.
+- It draws the deterministic test pattern only. Camera2, AAudio and the OBS engine need
+  `libobs-gles` and an Android libobs build (Phase 2).
+
 ## [0.3.0] — Phase 1: Android core
 
 ### Added

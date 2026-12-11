@@ -1,16 +1,17 @@
 # Phase 1 — Android core (renderer library + capture scaffold)
 
-**Release:** `v0.3.0`
+**Release:** `v0.3.0`, preview APK in `v0.3.1`
 **Goal:** turn the Phase 0 proof into the reusable renderer and capture layer the
 Android app boots on: an EGL/GLES3 renderer library, a desktop→GLSL ES shader
 translator, a display pipeline that owns the native window, and the Camera2 /
 AAudio sources behind the `obs_source_info` contract.
 
 > **Build status:** the host half is built and tested in CI (`gfx/`, `core/`,
-> `platform/common/`). The Android half (`platform/android/`) is complete source
-> but **has not been compiled here** — this machine has no Android SDK/NDK. It is
-> gated behind `OBS_MOBILE_ANDROID` and is the first thing to verify on a device
-> build.
+> `platform/common/`). The Android half now **compiles with NDK r27c for
+> `arm64-v8a`** and a debug-signed preview APK is attached to `v0.3.1`; what is
+> still missing is the **device run** (Phase 1 gate). Without libobs for the NDK
+> ABI the build produces a preview-only `libobsphone.so`; Camera2, AAudio and
+> `core/obs-mobile` need libobs and are Phase 2.
 
 ## What shipped
 
@@ -122,7 +123,8 @@ Development host (x86-64, AMD Radeon Vega 8, Mesa 26.3.1):
 | Renderer assertions | bar colors ±tolerance, BT.601/full-range change, frame-to-frame motion |
 | EGL | 1.5, surfaceless, OpenGL ES 3.2 |
 | Shader compile/link | real ES 3.0 shaders compiled and linked in `gles_shader` |
-| Android sources | parse clean (`gcc/g++ -fsyntax-only`) against libobs 33.0.3 headers with NDK/JNI stub headers; not a substitute for an NDK build |
+| Android sources | compile for `arm64-v8a` with NDK 27.2.12479018 / API 29, warning-free (`libobsphone.so`, 10 JNI exports) |
+| Preview APK | `gradle :app:assembleDebug` → 22 MB debug-signed APK, `compileSdk 35`, `minSdk 29` |
 
 Device numbers (720p30 capture→preview latency, RSS, thermal, camera→packet)
 are still owed; they are the first task of the device bring-up.
@@ -133,8 +135,7 @@ are still owed; they are the first task of the device bring-up.
 - MediaCodec H.264 / HEVC encode, MP4 muxing, RTMP: Phase 2.
 - Sensor-orientation rotation, torch, zoom, focus UI: Phase 2.
 - iOS/Metal: Phase 3.
-- The Android sources are unverified by a compiler until an NDK build runs;
-  this is called out in the release notes rather than hidden.
+- The APK has not been **run** on a phone; the device run is the Phase 1 gate.
 
 ## Exit gate → Phase 2
 

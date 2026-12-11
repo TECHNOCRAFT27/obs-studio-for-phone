@@ -1,5 +1,6 @@
 # Build output
 build/
+build-*/
 out/
 install/
 *.o
@@ -21,7 +22,9 @@ compile_commands.json
 # Android
 .gradle/
 .gradle-cache/
+.cxx/
 local.properties
+dist/
 *.apk
 *.aab
 *.keystore

@@ -20,10 +20,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 
@@ -31,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private val engineThread = HandlerThread("obs-engine").apply { start() }
     private val engine = Handler(engineThread.looper)
     private var frame = 0
+    private var status by mutableStateOf("starting…")
 
     private val permissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -38,7 +43,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) !=
+        if (!EngineBridge.nativeIsPreview() &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             permissions.launch(
@@ -56,12 +62,26 @@ class MainActivity : ComponentActivity() {
                     PreviewSurface(
                         onCreated = { surface, width, height ->
                             engine.post {
-                                EngineBridge.nativeAttachSurface(surface, width, height)
-                                EngineBridge.nativeRenderTestPattern(frame++)
+                                val attached =
+                                    EngineBridge.nativeAttachSurface(surface, width, height)
+                                if (attached) {
+                                    EngineBridge.nativeRenderTestPattern(frame++)
+                                }
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    status = if (attached) line else "surface attach failed"
+                                }
                             }
                         },
                         onChanged = { width, height ->
-                            engine.post { EngineBridge.nativeResizeSurface(width, height) }
+                            engine.post {
+                                if (EngineBridge.nativeResizeSurface(width, height)) {
+                                    // The surface comes back empty after a rotation,
+                                    // so draw a frame immediately instead of waiting
+                                    // for the next tap.
+                                    EngineBridge.nativeRenderTestPattern(frame++)
+                                }
+                            }
                         },
                         onDestroyed = {
                             engine.post { EngineBridge.nativeDetachSurface() }
@@ -78,8 +98,15 @@ class MainActivity : ComponentActivity() {
                             "obs-studio-for-phone ${EngineBridge.nativeVersion()}",
                             color = Color.White,
                         )
+                        Text(
+                            status,
+                            color = Color.LightGray,
+                            fontSize = 11.sp,
+                        )
                         Button(onClick = {
-                            engine.post { EngineBridge.nativeRenderTestPattern(frame++) }
+                            engine.post {
+                                EngineBridge.nativeRenderTestPattern(frame++)
+                            }
                         }) {
                             Text("Test pattern")
                         }

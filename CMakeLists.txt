@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(obs-studio-for-phone
-    VERSION 0.3.0
+    VERSION 0.3.1
     DESCRIPTION "Native mobile streaming studio built on libobs"
     LANGUAGES C CXX)
 
@@ -19,11 +19,16 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
 endif()
 
-find_package(PkgConfig REQUIRED)
+# The NDK has no pkg-config: EGL/GLES and every other dependency come from the
+# toolchain sysroot, and libobs for Android is a Phase 2 input. Everything that
+# pkg-config finds is therefore host-only.
+if(NOT ANDROID)
+    find_package(PkgConfig REQUIRED)
 
-if((OBS_MOBILE_HOST OR OBS_MOBILE_TESTS) AND NOT ANDROID)
-    pkg_check_modules(EGL REQUIRED IMPORTED_TARGET egl)
-    pkg_check_modules(GLESv2 REQUIRED IMPORTED_TARGET glesv2)
+    if(OBS_MOBILE_HOST OR OBS_MOBILE_TESTS)
+        pkg_check_modules(EGL REQUIRED IMPORTED_TARGET egl)
+        pkg_check_modules(GLESv2 REQUIRED IMPORTED_TARGET glesv2)
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------
@@ -76,7 +81,9 @@ endif()
 # ---------------------------------------------------------------------------
 # libobs-backed targets (host build uses the system libobs 33.x)
 # ---------------------------------------------------------------------------
-pkg_check_modules(LIBOBS libobs)
+if(NOT ANDROID)
+    pkg_check_modules(LIBOBS libobs)
+endif()
 
 if(LIBOBS_FOUND)
     # Arch ships the headers in /usr/include/obs but its libobs.pc advertises
@@ -122,9 +129,13 @@ if(LIBOBS_FOUND)
     add_library(mobile INTERFACE)
     target_link_libraries(mobile INTERFACE mobile_core mobile_sources)
 else()
-    message(WARNING
-        "libobs was not found via pkg-config. Building only the EGL preview and "
-        "pattern tests. Install libobs-dev / obs-studio to build the mobile core.")
+    # Expected on Android: libobs for the NDK ABI is a Phase 2 input, so the
+    # warning would only be noise there.
+    if(NOT ANDROID)
+        message(WARNING
+            "libobs was not found via pkg-config. Building only the EGL preview and "
+            "pattern tests. Install libobs-dev / obs-studio to build the mobile core.")
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------
@@ -189,15 +200,7 @@ endif()
 if(OBS_MOBILE_ANDROID)
     message(STATUS "Android build: NDK ${ANDROID_NDK}, ABI ${ANDROID_ABI}, "
                    "API ${ANDROID_PLATFORM}")
-    if(TARGET mobile_core)
-        add_subdirectory(platform/android)
-    else()
-        message(WARNING
-            "libobs was not found for the NDK toolchain, so the Android "
-            "capture/JNI targets are skipped. Build libobs from "
-            "third_party/obs-studio for arm64-v8a and make it discoverable "
-            "via PKG_CONFIG_PATH or CMAKE_PREFIX_PATH, then re-run CMake.")
-    endif()
+    add_subdirectory(platform/android)
 endif()
 
 if(OBS_MOBILE_IOS)

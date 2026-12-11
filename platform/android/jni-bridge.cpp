@@ -4,12 +4,24 @@
 #include <android/native_window_jni.h>
 
 #include <cstdlib>
+#include <cstdio>
 #include <mutex>
 
-#include "android-camera.h"
+#ifndef OBS_MOBILE_WITH_LIBOBS
+#define OBS_MOBILE_WITH_LIBOBS 1
+#endif
+
+#ifndef OBS_PHONE_VERSION
+#define OBS_PHONE_VERSION "0.3.0"
+#endif
+
 #include "mobile-display.h"
-#include "obs-mobile.h"
 #include "test-pattern.h"
+
+#if OBS_MOBILE_WITH_LIBOBS
+#include "android-camera.h"
+#include "obs-mobile.h"
+#endif
 
 /*
  * JNI bridge: com.technocraft27.obsphone.EngineBridge
@@ -21,17 +33,27 @@
  * The JNI layer is deliberately thin: it translates handles and paths and
  * forwards to core/obs-mobile and gfx/mobile-display. No libobs logic lives
  * here.
+ *
+ * Two build modes:
+ *   OBS_MOBILE_WITH_LIBOBS=1  full engine (needs libobs for the NDK ABI);
+ *   OBS_MOBILE_WITH_LIBOBS=0  preview-only: attach a surface and render the
+ *                             NV12 test pattern through EGL/GLES, so the
+ *                             renderer can be checked on a phone before the
+ *                             libobs-for-Android build exists.
  */
 
 namespace {
 
 std::mutex g_lock;
-mobile_ctx_t *g_ctx = nullptr;
 mobile_display_t *g_display = nullptr;
-obs_source_t *g_camera_source = nullptr;
 ANativeWindow *g_window = nullptr;
 uint32_t g_width = 0;
 uint32_t g_height = 0;
+
+#if OBS_MOBILE_WITH_LIBOBS
+mobile_ctx_t *g_ctx = nullptr;
+obs_source_t *g_camera_source = nullptr;
+#endif
 
 void release_window_locked()
 {
@@ -90,7 +112,47 @@ JNIEXPORT jstring JNICALL
 Java_com_technocraft27_obsphone_EngineBridge_nativeVersion(JNIEnv *env,
 							   jobject)
 {
+#if OBS_MOBILE_WITH_LIBOBS
 	return env->NewStringUTF(mobile_version());
+#else
+	return env->NewStringUTF(OBS_PHONE_VERSION " (preview)");
+#endif
+}
+
+/*
+ * True when this build has no libobs: the app can draw the test pattern but
+ * cannot open a camera, so it must not ask for camera/mic permission.
+ */
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeIsPreview(JNIEnv *, jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	return JNI_FALSE;
+#else
+	return JNI_TRUE;
+#endif
+}
+
+/*
+ * One-line GPU report for the on-device status text: which GL ES driver and
+ * version the preview actually got, or why there is no display yet. A black
+ * screen with a readable line here is a much better bug report than a black
+ * screen alone.
+ */
+JNIEXPORT jstring JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
+{
+	std::lock_guard<std::mutex> lock(g_lock);
+	char buf[256];
+
+	if (!g_display) {
+		snprintf(buf, sizeof(buf), "no display attached");
+		return env->NewStringUTF(buf);
+	}
+
+	snprintf(buf, sizeof(buf), "%s | %s", mobile_display_egl_version(g_display),
+		 mobile_display_egl_renderer(g_display));
+	return env->NewStringUTF(buf);
 }
 
 JNIEXPORT jboolean JNICALL
@@ -98,6 +160,7 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStart(
 	JNIEnv *env, jobject, jstring config_path, jstring data_path, jint width,
 	jint height, jint fps)
 {
+#if OBS_MOBILE_WITH_LIBOBS
 	std::lock_guard<std::mutex> lock(g_lock);
 	struct mobile_config config = {};
 	const char *config_utf = env->GetStringUTFChars(config_path, nullptr);
@@ -130,6 +193,16 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStart(
 	env->ReleaseStringUTFChars(config_path, config_utf);
 	env->ReleaseStringUTFChars(data_path, data_utf);
 	return ok ? JNI_TRUE : JNI_FALSE;
+#else
+	(void)env;
+	(void)config_path;
+	(void)data_path;
+	(void)width;
+	(void)height;
+	(void)fps;
+	/* Preview build: libobs for Android is Phase 2 (libobs-gles). */
+	return JNI_FALSE;
+#endif
 }
 
 JNIEXPORT void JNICALL
@@ -142,6 +215,8 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStop(JNIEnv *, jobject)
 		g_display = nullptr;
 	}
 	release_window_locked();
+
+#if OBS_MOBILE_WITH_LIBOBS
 	if (g_camera_source) {
 		obs_source_release(g_camera_source);
 		g_camera_source = nullptr;
@@ -150,6 +225,7 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStop(JNIEnv *, jobject)
 		mobile_shutdown(g_ctx);
 		g_ctx = nullptr;
 	}
+#endif
 }
 
 JNIEXPORT jboolean JNICALL
@@ -183,7 +259,7 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 
 JNIEXPORT void JNICALL
 Java_com_technocraft27_obsphone_EngineBridge_nativeDetachSurface(JNIEnv *,
-								jobject)
+								 jobject)
 {
 	std::lock_guard<std::mutex> lock(g_lock);
 
@@ -197,6 +273,7 @@ JNIEXPORT jobject JNICALL
 Java_com_technocraft27_obsphone_EngineBridge_nativeCameraSurface(JNIEnv *env,
 								 jobject)
 {
+#if OBS_MOBILE_WITH_LIBOBS
 	std::lock_guard<std::mutex> lock(g_lock);
 	ANativeWindow *window;
 
@@ -214,6 +291,10 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeCameraSurface(JNIEnv *env,
 	if (!window)
 		return nullptr;
 	return ANativeWindow_toSurface(env, window);
+#else
+	(void)env;
+	return nullptr;
+#endif
 }
 
 /*
