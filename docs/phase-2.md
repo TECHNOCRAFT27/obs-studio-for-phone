@@ -39,7 +39,10 @@ library that only includes libobs headers, exactly like `libobs-opengl` on deskt
 | 7 | Record and stream | the phone records a file and pushes RTMP | |
 
 Each milestone is device-verifiable. Phase 2 ends when milestone 7 works on the Redmi Pad
-SE and the Samsung J7 Prime.
+SE. The Samsung J7 Prime is **deferred** (see
+[`device-test-report.md`](device-test-report.md)); it stays in the support matrix as the
+32-bit low-end reference but does not gate the phase, so an untested phone cannot hold the
+release hostage.
 
 ## Milestone 1: what is verified
 

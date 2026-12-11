@@ -37,6 +37,9 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 ### Changed
 
 - Device reports must name the phone model; the report trail is now the phase gate.
+- The Samsung Galaxy J7 Prime is deferred as the 32-bit low-end reference: it remains in
+  the support matrix with its specification recorded, but does not gate Phase 2 until a
+  run is reported. See [`docs/device-test-report.md`](docs/device-test-report.md).
 
 ## [0.3.5] — renderer verified on device; rotation redraw fixed
 

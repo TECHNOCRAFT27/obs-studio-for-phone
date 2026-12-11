@@ -74,10 +74,26 @@ recover a replaced window.
 
 Rotation on 0.3.5 is **confirmed fixed on the device** — see Report 5.
 
-### Samsung Galaxy J7 Prime
+### Samsung Galaxy J7 Prime — deferred
 
-Status on 0.3.4 is **not recorded**. The install fix (`minSdk 23`, `armeabi-v7a`) was
-built for it, but no run has been reported either way.
+**Deferred by decision on 2026-12-11.** The install fix (`minSdk 23`, `armeabi-v7a`) was
+built for this phone, but no run has been reported on 0.3.4 or 0.3.5, and it is not a
+Phase 2 blocker. It stays in the support matrix as the low-end / 32-bit reference device;
+record a report here before claiming support for it.
+
+| Field | Value |
+|---|---|
+| Model | Samsung Galaxy J7 Prime (2016, `SM-G610F/DS` class) |
+| SoC | Exynos 7870 Octa, 64-bit CPU |
+| Userspace | **32-bit** — installs the `armeabi-v7a` slice |
+| GPU | Mali-T830 MP1; expected to expose GLES 3.x (to be confirmed on device) |
+| OS | shipped Android 6.0.1, upgradable to 8.1 Oreo |
+| Why it matters | the cheapest/oldest target: Android 8, 32-bit, small RAM |
+| APK gate | `minSdk 23`, `armeabi-v7a` present, `glEsVersion 0x00030000` required |
+
+What must be captured when it is tested: exact Android version, GPU string from the app,
+whether the APK installs, and whether the test pattern renders. Until then this phone is
+**unverified**, not supported.
 
 ## Report 3 — install failures and an EGL init failure (build 0.3.3)
 
