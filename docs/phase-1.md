@@ -45,15 +45,24 @@ GL backend for scene composition; this layer owns the preview surface and the
 capture → texture path. Phase 2 replaces it with `libobs-gles` behind the same
 `mobile_display_*` calls, so the JNI bridge and Kotlin code do not change.
 
-## Golden frame is preserved
+## Frame hash is a host measurement, not a portable assertion
 
-Phase 0 fixed `0x53314465` for the 640×360 BT.709 limited frame. That number is
-still the assertion in `renderer_golden` and `egl_preview`:
+Phase 0 fixed `0x53314465` for the 640×360 BT.709 limited frame on the development
+host (AMD radeonsi). The renderer still produces that number there, and still uses
+Phase 0's UV orientation for offscreen readback, so the refactor did not change the
+bytes:
 
-- the offscreen FBO keeps Phase 0's UV orientation (`v=0` at the bottom), so the
-  readback bytes and hash are unchanged;
-- window presentation flips V in the shader (`u_uv_scale.y = -1`), because a
-  decoded frame is top-down while GL's framebuffer origin is bottom-left.
+- the offscreen FBO keeps Phase 0's UV orientation (`v=0` at the bottom);
+- window presentation flips V in the shader (`u_uv_scale.y = -1`), because a decoded
+  frame is top-down while GL's framebuffer origin is bottom-left.
+
+The hash is **not** asserted, because the last stage is a GPU YUV→RGB conversion plus
+8-bit quantization: llvmpipe in CI produces `0x84450325` for the same frame. Instead
+`renderer_golden` checks what every conformant GLES implementation must reproduce —
+the eight bar colors within tolerance (which also pins U/V order and limited-range
+expansion), BT.601/full-range changing the image, and consecutive frames differing as
+the box marches. That is a stronger correctness test than one driver's bytes, and it
+still prints the hash so drift on a given machine is visible.
 
 This is why the renderer has two present entry points:
 `mobile_renderer_present_offscreen()` and `mobile_renderer_present_surface()`.
@@ -109,7 +118,8 @@ Development host (x86-64, AMD Radeon Vega 8, Mesa 26.3.1):
 |---|---|
 | `ctest` | 7/7 passed (`pattern_golden`, `yuv_convert`, `gles_shader`, `renderer_golden`, `display_pipeline`, `egl_preview`, `source_registration`) |
 | 640×360, 60 frames end to end | 0.629 s ≈ **10.5 ms/frame** |
-| Frame 0 readback hash | `0x53314465` (unchanged since Phase 0) |
+| Frame 0 readback hash (radeonsi) | `0x53314465` (host measurement; llvmpipe/CI gives `0x84450325`) |
+| Renderer assertions | bar colors ±tolerance, BT.601/full-range change, frame-to-frame motion |
 | EGL | 1.5, surfaceless, OpenGL ES 3.2 |
 | Shader compile/link | real ES 3.0 shaders compiled and linked in `gles_shader` |
 | Android sources | parse clean (`gcc/g++ -fsyntax-only`) against libobs 33.0.3 headers with NDK/JNI stub headers; not a substitute for an NDK build |
@@ -129,7 +139,8 @@ are still owed; they are the first task of the device bring-up.
 ## Exit gate → Phase 2
 
 1. Host `ctest` green on the tagged commit.
-2. `renderer_golden` still matches `0x53314465`.
+2. `renderer_golden` passes its bar-colour, colour-space and motion assertions on
+   both the dev GPU and CI's llvmpipe.
 3. `gles_shader` compiles and links on a real GLES driver (host Mesa here,
    device driver on first device build).
 4. Android debug APK builds with the NDK and shows the test pattern on screen.
