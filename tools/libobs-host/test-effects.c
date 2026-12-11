@@ -23,6 +23,9 @@ static const char *EFFECTS[] = {
 	"area.effect",
 	"bicubic_scale.effect",
 	"bilinear_lowres_scale.effect",
+	/* Milestone 3: the largest shipped effect (22 techniques, includes
+	 * color.effect, every YUV/HDR format OBS can decode). */
+	"format_conversion.effect",
 };
 
 int main(int argc, char **argv)

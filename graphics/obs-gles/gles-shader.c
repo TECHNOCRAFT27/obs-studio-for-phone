@@ -237,6 +237,26 @@ static bool gl_shader_init(struct gs_shader *shader, struct gles_shader_parser *
 			free(infoLog);
 		}
 
+		{
+			/* The driver reports line numbers, so log the exact
+			 * source that was compiled when it rejects one. */
+			const char *p = glsp->gl_string.array;
+			unsigned line_no = 1;
+
+			blog(LOG_DEBUG, "GLSL ES source that failed to compile:");
+			while (p && *p) {
+				const char *nl = strchr(p, '\n');
+				size_t len = nl ? (size_t)(nl - p) : strlen(p);
+
+				blog(LOG_DEBUG, "%4u: %.*s", line_no,
+				     (int)len, p);
+				if (!nl)
+					break;
+				p = nl + 1;
+				line_no++;
+			}
+		}
+
 		success = false;
 	}
 

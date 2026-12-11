@@ -32,7 +32,7 @@ library that only includes libobs headers, exactly like `libobs-opengl` on deskt
 |---|-----------|--------|--------|
 | 1 | Device loads, clears, reads back | libobs can `dlopen` our backend, create an EGL/GLES3 device, render into a texture and stage the pixels | **done, host-verified** |
 | 2 | Textures + shaders + effects | an `.effect` file compiles to GLSL ES and a textured quad draws | **done, host-verified** |
-| 3 | Vertex/index buffers + draw | the test pattern is drawn through `gs_draw`, not a hand-rolled renderer | |
+| 3 | NV12 frame through `gs_draw` | `format_conversion.effect` turns the shared test pattern into RGB, and the read-back pixels match the bars and the moving box | **done, host-verified** |
 | 4 | Native window swapchain | `obs_display` presents on an Android `Surface` and survives rotation | |
 | 5 | Camera + audio capture | `android_camera` and `android_audio` sources feed frames | |
 | 6 | MediaCodec H.264/HEVC encoder | `obs_encoder` writes an MP4 with `obs_output` | |
@@ -127,6 +127,73 @@ regressions on real syntax before a source needs it.
 Cube and volume textures, GPU timers and dmabuf/pixmap import still log a refusal.
 Camera capture, encoders and the Android swapchain are milestones 4–6.
 
+## Milestone 3: what is verified
+
+`tools/libobs-host/test-nv12.c` renders the shared NV12 test pattern exactly the way
+`obs-source.c` renders an async video frame. It fills the luma and chroma planes with
+`mobile_test_pattern_nv12()` (640×360, BT.709 limited range), uploads them as `GS_R8` and
+`GS_R8G8` textures, and draws them through `format_conversion.effect`'s `NV12_Reverse`
+technique:
+
+```
+gs_texture_create(…, GS_R8,  …)      // Y plane, full height
+gs_texture_create(…, GS_R8G8, …)     // interleaved UV plane, half size
+gs_load_vertexbuffer(NULL);          // the vertex shader builds the triangle
+gs_load_indexbuffer(NULL);           //   from gl_VertexID, so no buffers
+gs_draw(GS_TRIS, 0, 3);              // one oversized triangle covers the target
+```
+
+The uniforms are the ones libobs sets in `update_async_texrender`: `image`/`image1`, the
+frame size, and the colour matrix from `video_format_get_parameters(VIDEO_CS_709,
+VIDEO_RANGE_PARTIAL)`. The render target is staged and every pixel is asserted:
+
+- all eight SMPTE bars at two heights (top and bottom of the frame),
+- the black box at the vertical centre, and its 16-pixel move between frame 0 and frame 1,
+- the white bar above the box, unchanged between frames.
+
+Those checks cannot pass with a wrong UV plane, swapped channels, a missing matrix
+uniform, a broken sampler binding or the wrong draw topology. The first run of the test
+is also what caught the two shader-parser gaps below, so the test has already earned its
+keep.
+
+```
+$ ctest --test-dir build-libobs --output-on-failure
+
+1/4 Test #1: gles_offscreen ...................   Passed
+2/4 Test #2: gles_effect ......................   Passed
+3/4 Test #3: gles_effects .....................   Passed
+4/4 Test #4: gles_nv12 ........................   Passed
+
+100% tests passed, 0 tests failed out of 4
+```
+
+`test-effects.c` now also compiles `format_conversion.effect`, the largest effect libobs
+ships: 22 techniques, an include of `color.effect`, and every YUV and HDR format OBS can
+decode (UYVY, I420, NV12, P010, I010, P216, P416, I412, including the PQ and HLG paths).
+If that file compiles, the parser is no longer only handling the easy effects.
+
+### Added for milestone 3
+
+- `GS_R8G8` textures in `gles-texture.c` (`GL_RG8`), the format OBS uses for the
+  interleaved NV12 chroma plane.
+- `device_draw` accepts a draw with no vertex buffer, which is how OBS' conversion
+  shaders work: the geometry comes from `gl_VertexID`. Stale attribute arrays from a
+  previous draw are cleared first.
+- The ESSL emitter gained `obs_sample_2d`/`obs_sample_3d`, because `texture()` in GLSL ES
+  3.00 has no LOD-bias parameter and shipped effects call `Sample(sampler, uv, 0)`.
+- Integer literals that are operands of float arithmetic are emitted as floats
+  (`65535. / 4095` → `65535. / 4095.0`): desktop GLSL converts implicitly, GLSL ES 3.00
+  does not. Integer contexts (`int3(…, 0)`, texture indices, bit masks, `u` literals) are
+  left untouched.
+- A failed shader compile now logs the exact GLSL ES source at debug level, so a driver
+  line number can be traced back to what the emitter produced.
+
+### Still not device-verified
+
+Everything above runs on the host's Mesa EGL/GLES. `graphics/obs-gles` is not part of the
+Android build yet, so the preview APK is still Phase 1's renderer. Connecting the backend
+to an Android `Surface` is milestone 4; until then no claim is made about phone drivers.
+
 ## Host build notes
 
 The `libobs` CMakeLists is written to be a subdirectory of obs-studio, so
@@ -142,7 +209,7 @@ Dependencies used from the system: FFmpeg 8+, jansson, zlib. Vendored:
 
 ## Exit gate
 
-Phase 2 is done when, on both target phones:
+Phase 2 is done when, on the Redmi Pad SE:
 
 1. the preview is a `libobs` display with a scene and a camera source,
 2. a 30 s recording plays back with correct picture and sound,

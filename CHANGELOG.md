@@ -8,6 +8,18 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
+- **Phase 2, milestone 3: the OBS conversion effect renders an NV12 frame.** The shared
+  test pattern is uploaded as `GS_R8` (luma) and `GS_R8G8` (chroma) textures and drawn
+  through `format_conversion.effect`'s `NV12_Reverse` technique — the path
+  `obs-source.c` uses for async video — with `gs_draw(GS_TRIS, 0, 3)` and no vertex
+  buffer. The new `gles_nv12` host test stages the result and asserts all eight colour
+  bars plus the moving black box on two consecutive frames. `format_conversion.effect`
+  (22 techniques, every YUV/HDR format OBS decodes) now also compiles in `gles_effects`.
+  See [`docs/phase-2.md`](docs/phase-2.md).
+- `GS_R8G8` textures (`GL_RG8`) in the GLES backend, and `device_draw` now accepts
+  `gl_VertexID`-generated geometry with no vertex buffer.
+- The ESSL emitter gained bias-free `Sample` overloads and promotes integer literals in
+  float arithmetic to floats, because GLSL ES 3.00 has no implicit int→float conversion.
 - **Phase 2, milestone 2: OBS effects compile to GLSL ES and draw.** The GLES backend now
   ports OBS' shader parser and program management to ESSL 3.00, and `device_draw()` is
   real. A self-contained `.effect` (the same `uniform texture2d` / `image.Sample` /

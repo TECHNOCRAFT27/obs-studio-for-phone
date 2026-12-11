@@ -604,6 +604,15 @@ static bool gles_vb_attrib_layout(const struct gles_vertbuffer *vb,
 	return true;
 }
 
+static void gles_clear_vertex_attribs(struct gles_device *dev)
+{
+	/* The previous draw may have left attribute arrays enabled; GLES
+	 * tracks their state globally (there is no core-profile VAO
+	 * requirement), so clear them before setting up this draw. */
+	for (GLint i = 0; i < dev->max_attribs; i++)
+		glDisableVertexAttribArray((GLuint)i);
+}
+
 static bool gles_bind_vertex_attribs(struct gles_program *program,
 				     struct gles_vertbuffer *vb)
 {
@@ -612,11 +621,7 @@ static bool gles_bind_vertex_attribs(struct gles_program *program,
 
 	glBindBuffer(GL_ARRAY_BUFFER, vb->buffer);
 
-	/* The previous draw may have left other attribute arrays enabled;
-	 * GLES tracks their state globally (there is no core-profile VAO
-	 * requirement), so clear them before setting up this draw. */
-	for (GLint i = 0; i < program->device->max_attribs; i++)
-		glDisableVertexAttribArray((GLuint)i);
+	gles_clear_vertex_attribs(program->device);
 
 	for (size_t i = 0; i < shader->attribs.num; i++) {
 		struct gles_shader_attrib *attrib = shader->attribs.array + i;
@@ -699,8 +704,8 @@ void device_draw(gs_device_t *device, enum gs_draw_mode draw_mode,
 			       "shader");
 		return;
 	}
-	if (!vb && (num_verts == 0 || !ib)) {
-		blog(LOG_ERROR, "libobs-gles: draw without a vertex buffer");
+	if (!vb && !ib && num_verts == 0) {
+		blog(LOG_ERROR, "libobs-gles: draw without geometry");
 		return;
 	}
 	if (num_verts == 0) {
@@ -727,9 +732,16 @@ void device_draw(gs_device_t *device, enum gs_draw_mode draw_mode,
 	gles_update_viewproj(dev);
 	program_update_params(program);
 
-	if (vb && !gles_bind_vertex_attribs(program, vb)) {
-		gles_log_gl("glVertexAttribPointer");
-		return;
+	if (vb) {
+		if (!gles_bind_vertex_attribs(program, vb)) {
+			gles_log_gl("glVertexAttribPointer");
+			return;
+		}
+	} else {
+		/* OBS's conversion shaders build the fullscreen triangle from
+		 * gl_VertexID, so a draw can legitimately have no vertex
+		 * buffer. Leave no stale arrays enabled for it. */
+		gles_clear_vertex_attribs(dev);
 	}
 
 	if (ib) {

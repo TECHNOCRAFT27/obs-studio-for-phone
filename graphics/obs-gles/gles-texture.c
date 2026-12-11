@@ -26,9 +26,10 @@ GLenum gles_convert_format(enum gs_color_format format)
 	switch (format) {
 	case GS_A8:
 	case GS_R8:
-		return GL_RED;
 	case GS_R16:
 		return GL_RED;
+	case GS_R8G8:
+		return GL_RG;
 	case GS_RGBA:
 	case GS_BGRX:
 	case GS_BGRA:
@@ -52,6 +53,8 @@ GLenum gles_convert_internal_format(enum gs_color_format format)
 		return GL_R8;
 	case GS_R16:
 		return GL_R16;
+	case GS_R8G8:
+		return GL_RG8;
 	case GS_RGBA:
 	case GS_BGRX:
 	case GS_BGRA:
@@ -90,6 +93,7 @@ uint32_t gles_format_bpp(enum gs_color_format format)
 	case GS_R8:
 		return 1;
 	case GS_R16:
+	case GS_R8G8:
 		return 2;
 	case GS_RGBA:
 	case GS_BGRX:
@@ -111,6 +115,7 @@ static bool format_is_supported(enum gs_color_format format)
 	switch (format) {
 	case GS_A8:
 	case GS_R8:
+	case GS_R8G8:
 	case GS_RGBA:
 	case GS_RGBA16F:
 	case GS_RGBA32F:

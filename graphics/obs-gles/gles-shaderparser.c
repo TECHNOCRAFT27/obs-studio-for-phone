@@ -417,10 +417,13 @@ static bool gl_write_texture_code(struct gles_shader_parser *glsp, struct cf_tok
 
 	const char *function_end = ")";
 
-	if (cf_token_is(cfp, "Sample")) {
-		written = gl_write_texture_call(glsp, var, "texture", true);
-	} else if (cf_token_is(cfp, "SampleBias")) {
-		written = gl_write_texture_call(glsp, var, "texture", true);
+	if (cf_token_is(cfp, "Sample") || cf_token_is(cfp, "SampleBias")) {
+		/* ESSL 3.00's texture() has no bias parameter, so both map to
+		 * a helper that discards it. */
+		const char *const func = (strcmp(var->type, "texture3d") == 0)
+					 ? "obs_sample_3d"
+					 : "obs_sample_2d";
+		written = gl_write_texture_call(glsp, var, func, true);
 	} else if (cf_token_is(cfp, "SampleGrad")) {
 		written = gl_write_texture_call(glsp, var, "textureGrad", true);
 	} else if (cf_token_is(cfp, "SampleLevel")) {
@@ -484,6 +487,98 @@ static bool gl_write_intrinsic(struct gles_shader_parser *glsp, struct cf_token 
 	return written;
 }
 
+/*
+ * OBS effect shaders are written for desktop GLSL, where an integer literal
+ * converts implicitly to float inside float arithmetic (`65535. / 4095`).
+ * GLSL ES 3.00 has no implicit conversions, so a bare integer literal that
+ * sits next to a float literal on the other side of an arithmetic operator is
+ * emitted as a float. Integer contexts (indices, int3(), bit masks, unsigned
+ * literals) keep their integer spelling.
+ */
+static bool gl_token_is_float_num(const struct cf_token *t)
+{
+	if (!t || t->type != CFTOKEN_NUM || !t->str.len)
+		return false;
+
+	/* "6.10352e" is the front half of a split exponent literal, not a
+	 * complete float: 6.10352e - 5. */
+	if (t->str.array[t->str.len - 1] == 'e' || t->str.array[t->str.len - 1] == 'E')
+		return false;
+
+	for (size_t i = 0; i < t->str.len; i++) {
+		char c = t->str.array[i];
+
+		if (c == '.' || c == 'e' || c == 'E')
+			return true;
+		if (c == 'x' || c == 'X')
+			return false;
+	}
+	return false;
+}
+
+static bool gl_token_is_int_num(const struct cf_token *t)
+{
+	if (!t || t->type != CFTOKEN_NUM || !t->str.len)
+		return false;
+
+	for (size_t i = 0; i < t->str.len; i++) {
+		if (t->str.array[i] < '0' || t->str.array[i] > '9')
+			return false;
+	}
+	return true;
+}
+
+static bool gl_token_is_arith_op(const struct cf_token *t)
+{
+	if (!t || t->type != CFTOKEN_OTHER || !t->str.len)
+		return false;
+
+	return (t->str.len == 1 && strchr("+-*/", t->str.array[0])) ||
+	       (t->str.len == 2 && t->str.array[1] == '=' && strchr("+-*/", t->str.array[0]));
+}
+
+static const struct cf_token *gl_prev_num_token(struct gles_shader_parser *glsp, const struct cf_token *tok)
+{
+	struct cf_token *base = glsp->parser.cfp.pp.tokens.array;
+	const struct cf_token *cur = tok;
+
+	while (cur > base) {
+		cur--;
+		if (cur->type != CFTOKEN_SPACETAB && cur->type != CFTOKEN_NEWLINE)
+			return cur;
+	}
+	return NULL;
+}
+
+static const struct cf_token *gl_next_num_token(const struct cf_token *tok)
+{
+	const struct cf_token *cur = tok;
+
+	while ((++cur)->type != CFTOKEN_NONE) {
+		if (cur->type != CFTOKEN_SPACETAB && cur->type != CFTOKEN_NEWLINE)
+			return cur;
+	}
+	return NULL;
+}
+
+static bool gl_needs_float_suffix(struct gles_shader_parser *glsp, const struct cf_token *tok)
+{
+	const struct cf_token *neighbour;
+
+	if (!gl_token_is_int_num(tok))
+		return false;
+
+	neighbour = gl_prev_num_token(glsp, tok);
+	if (gl_token_is_arith_op(neighbour) && gl_token_is_float_num(gl_prev_num_token(glsp, neighbour)))
+		return true;
+
+	neighbour = gl_next_num_token(tok);
+	if (gl_token_is_arith_op(neighbour) && gl_token_is_float_num(gl_next_num_token(neighbour)))
+		return true;
+
+	return false;
+}
+
 static void gl_write_function_contents(struct gles_shader_parser *glsp, struct cf_token **p_token, const char *end)
 {
 	struct cf_token *token = *p_token;
@@ -508,6 +603,10 @@ static void gl_write_function_contents(struct gles_shader_parser *glsp, struct c
 				gl_write_function_contents(glsp, &token, ")");
 
 			dstr_cat_strref(&glsp->gl_string, &token->str);
+
+		} else if (gl_needs_float_suffix(glsp, token)) {
+			dstr_cat_strref(&glsp->gl_string, &token->str);
+			dstr_cat(&glsp->gl_string, ".0");
 
 		} else {
 			dstr_cat_strref(&glsp->gl_string, &token->str);
@@ -746,6 +845,21 @@ static bool gl_shader_buildstring(struct gles_shader_parser *glsp)
 	dstr_cat(&glsp->gl_string, "\tvec4 color = textureLod(s, p, float(lod));\n");
 	dstr_cat(&glsp->gl_string, "\treturn color;\n");
 	dstr_cat(&glsp->gl_string, "}\n\n");
+	/* ESSL 3.00's texture() has no bias argument (the desktop backend's
+	 * third argument). Shipped effects call Sample(s, uv, 0) in places, so
+	 * these overloads keep the call shape and discard the bias. */
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_2d(sampler2D s, vec2 p)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n");
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_2d(sampler2D s, vec2 p, float bias)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n");
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_2d(sampler2D s, vec2 p, int bias)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n");
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_3d(sampler3D s, vec3 p)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n");
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_3d(sampler3D s, vec3 p, float bias)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n");
+	dstr_cat(&glsp->gl_string, "vec4 obs_sample_3d(sampler3D s, vec3 p, int bias)\n");
+	dstr_cat(&glsp->gl_string, "{\n\treturn texture(s, p);\n}\n\n");
 	gl_write_params(glsp);
 	gl_write_inputs(glsp, main_func);
 	gl_write_outputs(glsp, main_func);

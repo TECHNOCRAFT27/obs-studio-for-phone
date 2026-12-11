@@ -3,6 +3,15 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
+## Engine milestones are host-only so far
+
+Phase 2 milestones 1–3 (`libobs` loads `libobs-gles`, effects compile to GLSL ES, an NV12
+frame is drawn through `format_conversion.effect`) are verified on the development host's
+Mesa EGL/GLES only. `graphics/obs-gles` is not linked into the Android app yet, so none of
+that code runs on a phone, and the preview APK is still Phase 1's renderer. The first
+device claim about the engine will come from milestone 4 (`obs_display` on an Android
+`Surface`), and it will be recorded here as its own report.
+
 ## Report 5 — Redmi Pad SE, build 0.3.5: rotation black screen fixed
 
 | Field | Value |

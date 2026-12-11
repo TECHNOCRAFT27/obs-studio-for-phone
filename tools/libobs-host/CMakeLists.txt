@@ -116,3 +116,17 @@ add_dependencies(test-effects obs-gles)
 add_test(NAME gles_effects
   COMMAND test-effects $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
 set_tests_properties(gles_effects PROPERTIES SKIP_RETURN_CODE 77)
+
+# Milestone 3: the OBS conversion effect renders the shared NV12 test pattern.
+# Luma goes through GS_R8, chroma through GS_R8G8, and format_conversion.effect's
+# NV12_Reverse technique (the one obs-source.c uses for async NV12 frames) draws
+# it with gs_draw(GS_TRIS, 0, 3) and no vertex buffer.
+add_executable(test-nv12 test-nv12.c
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common/test-pattern.c")
+target_link_libraries(test-nv12 PRIVATE libobs)
+target_include_directories(test-nv12 PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common")
+add_dependencies(test-nv12 obs-gles)
+add_test(NAME gles_nv12
+  COMMAND test-nv12 $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
+set_tests_properties(gles_nv12 PROPERTIES SKIP_RETURN_CODE 77)
