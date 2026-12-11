@@ -17,6 +17,9 @@ add_library(obs-gles SHARED
   gles-device.c
   gles-device.h
   gles-texture.c
+  gles-shader.c
+  gles-shaderparser.c
+  gles-shaderparser.h
   gles-unsupported.c)
 
 target_include_directories(obs-gles PRIVATE "${OBS_SOURCE_DIR}/libobs")

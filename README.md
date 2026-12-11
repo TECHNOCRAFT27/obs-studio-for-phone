@@ -12,9 +12,9 @@ recording. **Android first**, iOS later.
 > renderer, shader translation, NV12 conversion and display pipeline are host-tested, and
 > the **preview APK renders correctly on a Redmi Pad SE** — colour bars, moving box, live
 > GPU line ([report](docs/device-test-report.md)). Phase 2 has started: libobs 33.0.3 now
-> loads our `libobs-gles` backend and renders offscreen on the development host
-> ([phase notes](docs/phase-2.md)); camera, mic and encoding are next. No store-ready app
-> yet.
+> loads our `libobs-gles` backend, renders offscreen, and compiles OBS effects to GLSL ES
+> to draw textured geometry on the development host ([phase notes](docs/phase-2.md));
+> camera, mic and encoding are next. No store-ready app yet.
 
 ## Try it on a phone
 

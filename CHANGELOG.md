@@ -8,6 +8,19 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
+- **Phase 2, milestone 2: OBS effects compile to GLSL ES and draw.** The GLES backend now
+  ports OBS' shader parser and program management to ESSL 3.00, and `device_draw()` is
+  real. A self-contained `.effect` (the same `uniform texture2d` / `image.Sample` /
+  `technique` syntax shipped effects use) compiles, links, samples a 2×2 texture and
+  draws a full-target quad; the new `gles_effect` host test asserts all four corner
+  colours after staging the render target. See [`docs/phase-2.md`](docs/phase-2.md).
+- `graphics/obs-gles/gles-shaderparser.{h,c}` and `gles-shader.c`: shader parsing to
+  `#version 300 es`, compile/link, parameter and attribute discovery, sampler binding,
+  linked-program cache, uniform upload.
+- `tools/libobs-host/test-effect.c`: milestone-2 test, registered as ctest `gles_effect`.
+- `tools/libobs-host/test-effects.c`: compiles the shipped libobs effects on GLES
+  (includes, `ddx`/`ddy`, `texture_rect`, multiple techniques), registered as ctest
+  `gles_effects`.
 - **Phase 2, milestone 1: libobs runs with our graphics backend.** libobs 33.0.3 now
   builds on the development host, loads `libobs-gles` through `os_dlopen()`, creates an
   EGL/GLES 3 device, renders into a texture and stages the pixels back. The host test
@@ -16,8 +29,8 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
   [`docs/phase-2.md`](docs/phase-2.md).
 - `graphics/obs-gles/`: the GLES backend itself — EGL device, draw state, RGBA/RGBA16F
   textures and render targets, stage surfaces, samplers, z-stencils, vertex/index buffers.
-  Shaders, effects and cube/volume textures are refused with a clear log message until
-  their milestone.
+  Cube/volume textures, GPU timers and dmabuf/pixmap import are refused with a clear log
+  message until their milestone.
 - `tools/libobs-host/`: a minimal CMake wrapper that builds libobs without the OBS app,
   plus the XCB/X11_XCB find modules a distro host needs.
 
@@ -50,7 +63,8 @@ tapped, and that is fixed here.
 - Redmi Pad SE, build 0.3.4: bars render in the right order, the box moves on every tap,
   the GPU line is populated. Recorded in
   [`docs/device-test-report.md`](docs/device-test-report.md), Report 4.
-- Rotation on 0.3.5 is not yet confirmed; it is the next device test.
+- Rotation on 0.3.5 is confirmed fixed on the Redmi Pad SE; the picture returns without a
+  tap. Recorded in [`docs/device-test-report.md`](docs/device-test-report.md), Report 5.
 
 ### Changed
 

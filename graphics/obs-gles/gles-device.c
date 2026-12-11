@@ -289,6 +289,7 @@ int device_create(gs_device_t **out, uint32_t adapter)
 	glDisable(GL_CULL_FACE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &dev->max_attribs);
 
 	g_device = dev;
 	*out = (gs_device_t *)dev;
@@ -522,23 +523,233 @@ void device_clear(gs_device_t *device, uint32_t clear_flags,
 	gles_log_gl("glClear");
 }
 
+static GLenum gles_draw_topology(enum gs_draw_mode mode)
+{
+	switch (mode) {
+	case GS_POINTS:
+		return GL_POINTS;
+	case GS_LINES:
+		return GL_LINES;
+	case GS_LINESTRIP:
+		return GL_LINE_STRIP;
+	case GS_TRISTRIP:
+		return GL_TRIANGLE_STRIP;
+	case GS_TRIS:
+	default:
+		return GL_TRIANGLES;
+	}
+}
+
+/*
+ * Finds one attribute inside the interleaved vertex buffer. gles-texture.c
+ * packs vertices in a fixed order (position, normal, tangent, colour, then
+ * each texcoord set), so the offset follows from which arrays exist.
+ */
+static bool gles_vb_attrib_layout(const struct gles_vertbuffer *vb,
+				  const struct gles_shader_attrib *attrib,
+				  GLint *width, GLenum *type, size_t *offset)
+{
+	const struct gs_vb_data *data = vb->data;
+	size_t pos;
+
+	if (!data || !data->num)
+		return false;
+
+	pos = 0;
+	if (attrib->type != GLES_ATTRIB_POSITION) {
+		pos += sizeof(struct vec3);
+		if (data->normals) {
+			if (attrib->type == GLES_ATTRIB_NORMAL) {
+				*width = 3;
+				*type = GL_FLOAT;
+				*offset = pos;
+				return true;
+			}
+			pos += sizeof(struct vec3);
+		}
+		if (data->tangents) {
+			if (attrib->type == GLES_ATTRIB_TANGENT) {
+				*width = 3;
+				*type = GL_FLOAT;
+				*offset = pos;
+				return true;
+			}
+			pos += sizeof(struct vec3);
+		}
+		if (data->colors) {
+			if (attrib->type == GLES_ATTRIB_COLOR) {
+				*width = 4;
+				*type = GL_UNSIGNED_BYTE;
+				*offset = pos;
+				return true;
+			}
+			pos += sizeof(uint32_t);
+		}
+		for (size_t i = 0; i < data->num_tex; i++) {
+			if (attrib->type == GLES_ATTRIB_TEXCOORD &&
+			    attrib->index == i) {
+				*width = (GLint)data->tvarray[i].width;
+				*type = GL_FLOAT;
+				*offset = pos;
+				return true;
+			}
+			pos += sizeof(float) * data->tvarray[i].width;
+		}
+		return false;
+	}
+
+	*width = 3;
+	*type = GL_FLOAT;
+	*offset = 0;
+	return true;
+}
+
+static bool gles_bind_vertex_attribs(struct gles_program *program,
+				     struct gles_vertbuffer *vb)
+{
+	struct gs_shader *shader = program->vertex_shader;
+	size_t stride = vb->data->num ? vb->size / vb->data->num : 0;
+
+	glBindBuffer(GL_ARRAY_BUFFER, vb->buffer);
+
+	/* The previous draw may have left other attribute arrays enabled;
+	 * GLES tracks their state globally (there is no core-profile VAO
+	 * requirement), so clear them before setting up this draw. */
+	for (GLint i = 0; i < program->device->max_attribs; i++)
+		glDisableVertexAttribArray((GLuint)i);
+
+	for (size_t i = 0; i < shader->attribs.num; i++) {
+		struct gles_shader_attrib *attrib = shader->attribs.array + i;
+		GLint width;
+		GLenum type;
+		size_t offset;
+
+		if (!gles_vb_attrib_layout(vb, attrib, &width, &type, &offset)) {
+			blog(LOG_ERROR,
+			     "libobs-gles: vertex buffer is missing attribute "
+			     "type %d index %u",
+			     (int)attrib->type, (unsigned)attrib->index);
+			return false;
+		}
+
+		glVertexAttribPointer(program->attribs.array[i], width, type,
+				      GL_TRUE, (GLsizei)stride,
+				      (const void *)offset);
+		glEnableVertexAttribArray(program->attribs.array[i]);
+	}
+
+	return true;
+}
+
+static void gles_update_viewproj(struct gles_device *dev)
+{
+	struct gs_shader *vs =
+		(struct gs_shader *)dev->cur_vertex_shader;
+	struct matrix4 cur_proj;
+
+	if (!vs)
+		return;
+
+	gs_matrix_get(&dev->cur_view);
+	matrix4_copy(&cur_proj, &dev->proj);
+
+	if (dev->cur_render_target) {
+		cur_proj.x.y = -cur_proj.x.y;
+		cur_proj.y.y = -cur_proj.y.y;
+		cur_proj.z.y = -cur_proj.z.y;
+		cur_proj.t.y = -cur_proj.t.y;
+		glFrontFace(GL_CW);
+	} else {
+		glFrontFace(GL_CCW);
+	}
+
+	matrix4_mul(&dev->cur_viewproj, &dev->cur_view, &cur_proj);
+	matrix4_transpose(&dev->cur_viewproj, &dev->cur_viewproj);
+
+	if (vs->viewproj)
+		gs_shader_set_matrix4(vs->viewproj, &dev->cur_viewproj);
+}
+
+static struct gles_program *gles_find_program(struct gles_device *dev)
+{
+	struct gles_program *program = dev->first_program;
+
+	while (program) {
+		if (program->vertex_shader ==
+			    (struct gs_shader *)dev->cur_vertex_shader &&
+		    program->pixel_shader ==
+			    (struct gs_shader *)dev->cur_pixel_shader)
+			return program;
+		program = program->next;
+	}
+	return NULL;
+}
+
 void device_draw(gs_device_t *device, enum gs_draw_mode draw_mode,
 		 uint32_t start_vert, uint32_t num_verts)
 {
 	struct gles_device *dev = gles_device_from(device);
+	struct gles_vertbuffer *vb = (struct gles_vertbuffer *)dev->cur_vertbuffer;
+	struct gles_indexbuffer *ib =
+		(struct gles_indexbuffer *)dev->cur_indexbuffer;
+	struct gles_program *program;
 
-	UNUSED_PARAMETER(draw_mode);
-	UNUSED_PARAMETER(start_vert);
-	UNUSED_PARAMETER(num_verts);
+	if (!dev->cur_vertex_shader || !dev->cur_pixel_shader) {
+		blog(LOG_ERROR, "libobs-gles: draw without a vertex and pixel "
+			       "shader");
+		return;
+	}
+	if (!vb && (num_verts == 0 || !ib)) {
+		blog(LOG_ERROR, "libobs-gles: draw without a vertex buffer");
+		return;
+	}
+	if (num_verts == 0) {
+		num_verts = ib ? (uint32_t)ib->num
+			       : (uint32_t)(vb ? vb->data->num : 0);
+	}
 
-	/* Shaders and effects are the next slice of Phase 2. Refuse loudly
-	 * rather than drawing nothing while reporting success. */
-	if (!dev->draw_warned) {
-		blog(LOG_ERROR, "libobs-gles: draw requested before shaders exist "
-			       "(device can clear and stage, not render effects)");
-		dev->draw_warned = true;
+	program = gles_find_program(dev);
+	if (!program)
+		program = gs_program_create(dev);
+	if (!program)
+		return;
+
+	if (program != dev->cur_program) {
+		if (dev->cur_program) {
+			glUseProgram(0);
+			gles_log_gl("glUseProgram(0)");
+		}
+		dev->cur_program = program;
+		glUseProgram(program->obj);
+		gles_log_gl("glUseProgram");
+	}
+
+	gles_update_viewproj(dev);
+	program_update_params(program);
+
+	if (vb && !gles_bind_vertex_attribs(program, vb)) {
+		gles_log_gl("glVertexAttribPointer");
+		return;
+	}
+
+	if (ib) {
+		GLenum index_type = ib->type == GS_UNSIGNED_SHORT
+					    ? GL_UNSIGNED_SHORT
+					    : GL_UNSIGNED_INT;
+		size_t index_size = ib->type == GS_UNSIGNED_SHORT ? 2 : 4;
+
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ib->buffer);
+		glDrawElements(gles_draw_topology(draw_mode), (GLsizei)num_verts,
+			       index_type,
+			       (const void *)(start_vert * index_size));
+		gles_log_gl("glDrawElements");
+	} else {
+		glDrawArrays(gles_draw_topology(draw_mode), (GLint)start_vert,
+			     (GLsizei)num_verts);
+		gles_log_gl("glDrawArrays");
 	}
 }
+
 
 void device_set_cull_mode(gs_device_t *device, enum gs_cull_mode mode)
 {
@@ -878,22 +1089,22 @@ void device_load_default_samplerstate(gs_device_t *device, bool b_3d, int unit)
 
 void device_load_vertexshader(gs_device_t *device, gs_shader_t *vertshader)
 {
-	gles_device_from(device)->cur_vertshader = vertshader;
+	gles_device_from(device)->cur_vertex_shader = vertshader;
 }
 
 void device_load_pixelshader(gs_device_t *device, gs_shader_t *pixelshader)
 {
-	gles_device_from(device)->cur_pixelshader = pixelshader;
+	gles_device_from(device)->cur_pixel_shader = pixelshader;
 }
 
 gs_shader_t *device_get_vertex_shader(const gs_device_t *device)
 {
-	return ((const struct gles_device *)device)->cur_vertshader;
+	return ((const struct gles_device *)device)->cur_vertex_shader;
 }
 
 gs_shader_t *device_get_pixel_shader(const gs_device_t *device)
 {
-	return ((const struct gles_device *)device)->cur_pixelshader;
+	return ((const struct gles_device *)device)->cur_pixel_shader;
 }
 
 gs_texture_t *device_get_render_target(const gs_device_t *device)

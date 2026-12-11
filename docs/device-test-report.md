@@ -3,6 +3,30 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
+## Report 5 — Redmi Pad SE, build 0.3.5: rotation black screen fixed
+
+| Field | Value |
+|---|---|
+| Reported | 2026-12-11 |
+| Build | `0.3.5` (`obs-phone-0.3.5.apk`, debug-signed) |
+| Device | Xiaomi Redmi Pad SE (tablet, `arm64-v8a`) |
+| Action | install 0.3.5 over 0.3.4 → open **OBS Phone** → tap **Test pattern** → rotate the tablet |
+| Result | **pass** — the picture returns after rotation, without tapping the button |
+
+### What this settles
+
+- The two rotation defects described in Report 4 are fixed on the device that reported
+  the black screen: the delayed redraw lands on a surface the window has accepted, and a
+  stale `surfaceDestroyed` no longer detaches the live window.
+- This closes the last Phase 1 device issue. Phase 2 may now assume a stable preview
+  surface through rotation.
+
+### What it does not prove yet
+
+- No screenshot or GPU string was attached, so the colour/motion checks still rest on the
+  earlier human report, not a pixel comparison.
+- Backgrounding/returning and repeated rapid rotations were not exercised in this run.
+
 ## Report 4 — Redmi Pad SE, build 0.3.4: renderer works, rotation needed a tap
 
 | Field | Value |
@@ -48,7 +72,7 @@ The resize/attach decision also became explicit: the same `Surface` means resize
 a different one means attach. Previously every change preferred resize, which cannot
 recover a replaced window.
 
-Rotation on 0.3.5 is **not yet confirmed on the device** — it is the next test.
+Rotation on 0.3.5 is **confirmed fixed on the device** — see Report 5.
 
 ### Samsung Galaxy J7 Prime
 

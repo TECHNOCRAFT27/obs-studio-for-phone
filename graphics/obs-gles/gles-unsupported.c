@@ -8,8 +8,9 @@
  * the caller (effect parser, timer, capture path) gets a normal failure path
  * instead of a missing symbol at load time.
  *
- * Not implemented yet: cube and volume textures, shaders and effects, GPU
- * timers, dmabuf/DRM import, sync objects and X11 pixmaps.
+ * Not implemented yet: cube and volume textures, GPU timers, dmabuf/DRM
+ * import, sync objects and X11 pixmaps. Shaders and effects live in
+ * gles-shader.c.
  */
 
 #include <string.h>
@@ -98,154 +99,6 @@ enum gs_color_format gs_voltexture_get_color_format(const gs_texture_t *voltex)
 {
 	UNUSED_PARAMETER(voltex);
 	return GS_UNKNOWN;
-}
-
-/* ------------------------------------------------------------------------- */
-/* Shaders and effects                                                       */
-
-static gs_shader_t *gles_shader_not_implemented(const char *file, char **error_string)
-{
-	if (error_string) {
-		struct dstr str = {0};
-
-		dstr_cat(&str, "libobs-gles: shaders are not implemented yet");
-		if (file)
-			dstr_catf(&str, " (file '%s')", file);
-		*error_string = str.array;
-	}
-	return NULL;
-}
-
-gs_shader_t *device_vertexshader_create(gs_device_t *device, const char *shader,
-					const char *file, char **error_string)
-{
-	UNUSED_PARAMETER(device);
-	UNUSED_PARAMETER(shader);
-	return gles_shader_not_implemented(file, error_string);
-}
-
-gs_shader_t *device_pixelshader_create(gs_device_t *device, const char *shader,
-				       const char *file, char **error_string)
-{
-	UNUSED_PARAMETER(device);
-	UNUSED_PARAMETER(shader);
-	return gles_shader_not_implemented(file, error_string);
-}
-
-void gs_shader_destroy(gs_shader_t *shader)
-{
-	UNUSED_PARAMETER(shader);
-}
-
-int gs_shader_get_num_params(const gs_shader_t *shader)
-{
-	UNUSED_PARAMETER(shader);
-	return 0;
-}
-
-gs_sparam_t *gs_shader_get_param_by_idx(gs_shader_t *shader, uint32_t param)
-{
-	UNUSED_PARAMETER(shader);
-	UNUSED_PARAMETER(param);
-	return NULL;
-}
-
-gs_sparam_t *gs_shader_get_param_by_name(gs_shader_t *shader, const char *name)
-{
-	UNUSED_PARAMETER(shader);
-	UNUSED_PARAMETER(name);
-	return NULL;
-}
-
-gs_sparam_t *gs_shader_get_viewproj_matrix(const gs_shader_t *shader)
-{
-	UNUSED_PARAMETER(shader);
-	return NULL;
-}
-
-gs_sparam_t *gs_shader_get_world_matrix(const gs_shader_t *shader)
-{
-	UNUSED_PARAMETER(shader);
-	return NULL;
-}
-
-void gs_shader_get_param_info(const gs_sparam_t *param, struct gs_shader_param_info *info)
-{
-	UNUSED_PARAMETER(param);
-	if (info)
-		memset(info, 0, sizeof(*info));
-}
-
-void gs_shader_set_bool(gs_sparam_t *param, bool val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_float(gs_sparam_t *param, float val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_int(gs_sparam_t *param, int val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_matrix3(gs_sparam_t *param, const struct matrix3 *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_matrix4(gs_sparam_t *param, const struct matrix4 *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_vec2(gs_sparam_t *param, const struct vec2 *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_vec3(gs_sparam_t *param, const struct vec3 *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_vec4(gs_sparam_t *param, const struct vec4 *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_texture(gs_sparam_t *param, gs_texture_t *val)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-}
-
-void gs_shader_set_val(gs_sparam_t *param, const void *val, size_t size)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(val);
-	UNUSED_PARAMETER(size);
-}
-
-void gs_shader_set_default(gs_sparam_t *param)
-{
-	UNUSED_PARAMETER(param);
-}
-
-void gs_shader_set_next_sampler(gs_sparam_t *param, gs_samplerstate_t *sampler)
-{
-	UNUSED_PARAMETER(param);
-	UNUSED_PARAMETER(sampler);
 }
 
 /* ------------------------------------------------------------------------- */

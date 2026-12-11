@@ -98,3 +98,21 @@ target_link_libraries(test-gles PRIVATE libobs)
 add_dependencies(test-gles obs-gles)
 add_test(NAME gles_offscreen COMMAND test-gles $<TARGET_FILE:obs-gles>)
 set_tests_properties(gles_offscreen PROPERTIES SKIP_RETURN_CODE 77)
+
+# Milestone 2: an OBS effect compiles to GLSL ES and a textured quad draws.
+add_executable(test-effect test-effect.c)
+target_link_libraries(test-effect PRIVATE libobs)
+add_dependencies(test-effect obs-gles)
+add_test(NAME gles_effect COMMAND test-effect $<TARGET_FILE:obs-gles>)
+set_tests_properties(gles_effect PROPERTIES SKIP_RETURN_CODE 77)
+
+# The effects that ship with libobs (includes, helper functions, sampler states,
+# ddx/ddy, texture_rect, several techniques per file) compile on GLES too. The
+# obs-studio checkout is already required for the host build, so its data dir is
+# a stable input.
+add_executable(test-effects test-effects.c)
+target_link_libraries(test-effects PRIVATE libobs)
+add_dependencies(test-effects obs-gles)
+add_test(NAME gles_effects
+  COMMAND test-effects $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
+set_tests_properties(gles_effects PROPERTIES SKIP_RETURN_CODE 77)

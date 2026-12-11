@@ -31,7 +31,7 @@ library that only includes libobs headers, exactly like `libobs-opengl` on deskt
 | # | Milestone | Proves | Status |
 |---|-----------|--------|--------|
 | 1 | Device loads, clears, reads back | libobs can `dlopen` our backend, create an EGL/GLES3 device, render into a texture and stage the pixels | **done, host-verified** |
-| 2 | Textures + shaders + effects | an `.effect` file compiles to GLSL ES and a textured quad draws | |
+| 2 | Textures + shaders + effects | an `.effect` file compiles to GLSL ES and a textured quad draws | **done, host-verified** |
 | 3 | Vertex/index buffers + draw | the test pattern is drawn through `gs_draw`, not a hand-rolled renderer | |
 | 4 | Native window swapchain | `obs_display` presents on an Android `Surface` and survives rotation | |
 | 5 | Camera + audio capture | `android_camera` and `android_audio` sources feed frames | |
@@ -73,13 +73,56 @@ the NDK on Android, pbuffer when the display offers one and FBO-only when it doe
 - 2D textures: RGBA8, R8/A8, RGBA16F/32F render targets, map/unmap, FBO render targets.
 - Stage surfaces: PBO readback, the path a screenshot or a recorder uses.
 - Samplers, z-stencils, vertex/index buffers (interleaved, flush, direct flush).
-- Honest refusals: BGRA/BGRX upload, cube/volume textures, shaders, GPU timers and
+- Honest refusals: BGRA/BGRX upload, cube/volume textures, GPU timers and
   dmabuf/pixmap import log what is missing instead of silently returning garbage.
+
+## Milestone 2: what is verified
+
+`tools/libobs-host/test-effect.c` builds a self-contained OBS effect (the same
+`uniform texture2d` / `image.Sample` / `technique Draw` syntax shipped effects use),
+uploads a 2×2 texture with four distinct corners, draws a full-target quad and stages the
+result. `test-effects.c` then compiles the effects that actually ship inside libobs
+(`default.effect`, `default_rect.effect`, `area.effect`, `bicubic_scale.effect`,
+`bilinear_lowres_scale.effect`), which exercises includes, helper functions, sampler
+states, `ddx`/`ddy`, `texture_rect` and multiple techniques per file:
+
+```
+$ cmake --build build-libobs --target test-effect test-effects
+$ ctest --test-dir build-libobs --output-on-failure
+
+1/3 Test #1: gles_offscreen ...................   Passed
+2/3 Test #2: gles_effect ......................   Passed
+3/3 Test #3: gles_effects .....................   Passed
+
+$ ./build-libobs/test-effect ./build-libobs/obs-gles/libobs-gles.so
+libobs-gles: effect compile + textured quad OK
+$ ./build-libobs/test-effects ./build-libobs/obs-gles/libobs-gles.so \
+    third_party/obs-studio/libobs/data
+libobs-gles: shipped effects compile OK
+```
+
+The four corner checks are the point of the draw test: they fail if the parser drops an
+attribute, the program fails to link, the uniform is not uploaded, the texture is not
+bound, or the draw topology/order is wrong. The shipped-effects test catches parser
+regressions on real syntax before a source needs it.
+
+### Implemented in `graphics/obs-gles/`
+
+- `gles-shaderparser.{h,c}`: port of `libobs-opengl/gl-shaderparser` emitting ESSL 3.00
+  (`#version 300 es`, precision qualifiers, no `gl_PerVertex` block,
+  `sampler2DRect` → `sampler2D`).
+- `gles-shader.c`: shader compile/link, parameter and attribute discovery, sampler
+  binding, a linked-program cache keyed by the current vertex/pixel shader pair, and
+  uniform upload (including textures through `device_load_texture`).
+- `device_draw` in `gles-device.c`: view-projection from the matrix stack and the
+  projection stack, program lookup/create, interleaved-VBO attribute pointers with
+  offsets derived from the buffer layout, topology mapping, `glDrawArrays` /
+  `glDrawElements`.
 
 ### Deliberately not implemented yet
 
-Shaders and effects (milestone 2) are the next slice; `gs_draw` logs that it needs them
-rather than drawing nothing quietly. Encoder and camera work come after that.
+Cube and volume textures, GPU timers and dmabuf/pixmap import still log a refusal.
+Camera capture, encoders and the Android swapchain are milestones 4–6.
 
 ## Host build notes
 
