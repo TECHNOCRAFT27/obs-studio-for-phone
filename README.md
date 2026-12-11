@@ -5,12 +5,13 @@ transitions, with camera / screen / mic capture, hardware encoding, RTMP and loc
 recording. **Android first**, iOS later.
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-[![Status: Phase 0](https://img.shields.io/badge/status-Phase%200%20scaffold-orange.svg)](docs/phase-0.md)
+[![Status: Phase 1](https://img.shields.io/badge/status-Phase%201%20Android%20core-orange.svg)](docs/phase-1.md)
 [![Engine: libobs 33.0.3](https://img.shields.io/badge/engine-libobs%2033.0.3-green.svg)](docs/obs-internals.md)
 
-> **Status:** Phase 0 scaffold. No store-ready app yet. The host EGL preview and the
-> fake-camera source build and run today; Android/iOS packaging is wired but needs an
-> SDK/NDK on the build machine.
+> **Status:** Phase 1 Android core. The renderer library, shader translation, NV12
+> conversion and display pipeline are built and host-tested; Camera2, AAudio, the JNI
+> bridge and the Compose shell exist but still need an NDK build and a device run.
+> No store-ready app yet.
 
 ## Why this exists
 
@@ -36,6 +37,7 @@ Read the full study and plan:
 | [`docs/phone-plan.md`](docs/phone-plan.md) | v1 scope, ADRs, target architecture, repo layout, build system, phases, work breakdown, risks, store compliance. |
 | [`docs/mobile-api-mapping.md`](docs/mobile-api-mapping.md) | Concrete C API and code sketches: camera/screen/audio sources, MediaCodec/VideoToolbox encoders, output wiring, GLES and effect porting. |
 | [`docs/phase-0.md`](docs/phase-0.md) | What Phase 0 builds, how to run it, and the exit gate. |
+| [`docs/phase-1.md`](docs/phase-1.md) | Android core: renderer library, shader translation, capture scaffold, measurements, device gate. |
 | [`docs/rea-setup.md`](docs/rea-setup.md) | Ghidra 12.2 + JDK 25 setup and REA decompilation commands. |
 | [`docs/rea-findings.md`](docs/rea-findings.md) | Decompiled libobs encoder/output/display/module paths and the EGL/GLSL split. |
 | [`PROCESS.md`](PROCESS.md) | Branch, phase and release process (every phase ends in a GitHub release). |
@@ -48,9 +50,9 @@ Each phase ends with a tagged GitHub release. See [`PROCESS.md`](PROCESS.md).
 | Phase | Deliverable | Release |
 |---|---|---|
 | Planning | Architecture study and code plan | `v0.1.0` |
-| **0** | **Host EGL preview + fake camera source + mobile CMake options** | **`v0.2.0`** |
-| 1 | Android core: GLES backend, Camera2, AAudio, Compose shell, MP4 recording | `v0.3.0` |
-| 2 | RTMP streaming, screen capture, internal audio, scene editor, filters | `v0.4.0` |
+| 0 | Host EGL preview + fake camera source + mobile CMake options | `v0.2.0` |
+| **1** | **EGL/GLES3 renderer library, GLSL ES translation, Camera2 + AAudio sources, JNI + Compose shell** | **`v0.3.0`** |
+| 2 | `libobs-gles` backend, MediaCodec MP4 recording, RTMP streaming, screen capture, scene editor | `v0.4.0` |
 | 3 | iOS v1: Metal/GLES, AVFoundation, VideoToolbox, SwiftUI | `v0.5.0` |
 | 4 | Hardening, accessibility, store readiness | `v0.6.0` |
 | 5 | v1.1: SRT, WHIP, HEVC/AV1, replay buffer, remote control | `v0.7.0` |
@@ -87,11 +89,11 @@ golden render test in CI.
 ## Repository layout
 
 ```
-core/                  Qt-free mobile orchestration API (C)
-graphics/obs-gles/     EGL/GLES3 renderer (Phase 1)
-platform/common/       Shared test-pattern generator (NV12)
+core/                  Qt-free mobile orchestration API + preview display pipeline (C)
+gfx/                   EGL context, GLES3 NV12 renderer, GLSL ES translator (C)
+platform/common/       Shared test-pattern and YUV420_888→NV12 conversion
 platform/host/         Host fake camera source (obs_source_info)
-platform/android/      Camera2, MediaProjection, AAudio, MediaCodec (Phase 1-2)
+platform/android/      Camera2, AAudio, JNI bridge, Compose app (OBS_MOBILE_ANDROID)
 platform/ios/          AVFoundation, ReplayKit, VideoToolbox (Phase 3)
 tools/egl-preview/     Offscreen EGL/GLES3 preview harness
 tests/                 Host unit tests and golden frames

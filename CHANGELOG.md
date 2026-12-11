@@ -8,7 +8,37 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
-- Phase 1 work in progress: Android GLES backend, Camera2/AAudio sources, Compose shell.
+- Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
+
+## [0.3.0] — Phase 1: Android core
+
+### Added
+
+- `mobile_gfx`: reusable EGL context (`gfx/egl-context`) and GLES3 NV12 renderer
+  (`gfx/gles-renderer`) with padded-stride upload, BT.709/BT.601 conversion in limited and
+  full range, FBO readback, FNV-1a hashing, resize and surface re-attach.
+- `gfx/gles-shader`: desktop GLSL → `#version 300 es` translator and compile/link helpers.
+- `core/mobile-display`: one object owning the EGL context, renderer and present path for a
+  native window or an offscreen surface; used by the preview tool and the JNI bridge.
+- `platform/common/yuv`: Camera2 `YUV_420_888` → NV12 conversion for planar and
+  semi-planar layouts, driven by real row and pixel strides.
+- Android sources gated behind `OBS_MOBILE_ANDROID`: Camera2 `AImageReader` source, AAudio
+  mic source, JNI bridge (lifecycle, surface attach/resize/detach, camera surface,
+  pattern smoke test) and a minimal Compose Gradle app.
+- Host tests `gles_shader`, `renderer_golden`, `display_pipeline`, `yuv_convert` (7/7 green).
+- `docs/phase-1.md` with architecture, measurements and the device gate.
+
+### Changed
+
+- `mobile-egl-preview` now runs on the shared `mobile_gfx` library instead of its own EGL
+  and shader code; the CLI, PPM output and frame-0 hash `0x53314465` are unchanged.
+- Version bumped to `0.3.0`.
+
+### Known limitations
+
+- Android sources are not compiled in CI: no Android SDK/NDK on the build host. The
+  device build and on-device capture are the Phase 1 device gate.
+- The shader translator handles hand-written GLSL only, not OBS `.effect` files.
 
 ## [0.2.1] — REA / Ghidra deep analysis
 

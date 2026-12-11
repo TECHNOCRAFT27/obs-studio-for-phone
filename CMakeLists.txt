@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(obs-studio-for-phone
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "Native mobile streaming studio built on libobs"
     LANGUAGES C CXX)
 
@@ -21,7 +21,7 @@ endif()
 
 find_package(PkgConfig REQUIRED)
 
-if(OBS_MOBILE_HOST OR OBS_MOBILE_TESTS)
+if((OBS_MOBILE_HOST OR OBS_MOBILE_TESTS) AND NOT ANDROID)
     pkg_check_modules(EGL REQUIRED IMPORTED_TARGET egl)
     pkg_check_modules(GLESv2 REQUIRED IMPORTED_TARGET glesv2)
 endif()
@@ -34,12 +34,42 @@ target_include_directories(mobile_pattern PUBLIC platform/common)
 target_compile_options(mobile_pattern PRIVATE -Wall -Wextra)
 
 # ---------------------------------------------------------------------------
+# YUV format conversion (Camera2 YUV_420_888 -> NV12). Pure C, host-tested;
+# the Android capture source is the only caller on device.
+# ---------------------------------------------------------------------------
+add_library(mobile_media STATIC platform/common/yuv.c)
+target_include_directories(mobile_media PUBLIC platform/common)
+target_compile_options(mobile_media PRIVATE -Wall -Wextra)
+
+# ---------------------------------------------------------------------------
+# gfx: EGL context + GLES3 NV12 renderer + GLSL ES translation.
+# iOS uses Metal, so this target is not built there (Phase 3).
+# ---------------------------------------------------------------------------
+if(NOT OBS_MOBILE_IOS)
+    add_library(mobile_gfx STATIC
+        gfx/egl-context.c
+        gfx/gles-renderer.c
+        gfx/gles-shader.c
+        core/mobile-display.c)
+    target_include_directories(mobile_gfx PUBLIC gfx core)
+    target_compile_options(mobile_gfx PRIVATE -Wall -Wextra)
+
+    if(ANDROID)
+        # The NDK ships EGL and GLES3; no pkg-config on device builds.
+        target_link_libraries(mobile_gfx PUBLIC EGL GLESv3)
+    else()
+        target_link_libraries(mobile_gfx PUBLIC
+            PkgConfig::EGL PkgConfig::GLESv2 m)
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
 # Offscreen EGL/GLES3 preview harness
 # ---------------------------------------------------------------------------
 if(OBS_MOBILE_HOST AND NOT OBS_MOBILE_ANDROID AND NOT OBS_MOBILE_IOS)
     add_executable(mobile-egl-preview tools/egl-preview/main.c)
     target_link_libraries(mobile-egl-preview PRIVATE
-        mobile_pattern PkgConfig::EGL PkgConfig::GLESv2 m)
+        mobile_gfx mobile_pattern)
     target_compile_options(mobile-egl-preview PRIVATE -Wall -Wextra)
 endif()
 
@@ -108,6 +138,34 @@ if(OBS_MOBILE_TESTS)
     target_compile_options(mobile-pattern-test PRIVATE -Wall -Wextra)
     add_test(NAME pattern_golden COMMAND mobile-pattern-test)
 
+    add_executable(mobile-yuv-test tests/host/yuv.c)
+    target_link_libraries(mobile-yuv-test PRIVATE mobile_media)
+    target_compile_options(mobile-yuv-test PRIVATE -Wall -Wextra)
+    add_test(NAME yuv_convert COMMAND mobile-yuv-test)
+
+    if(TARGET mobile_gfx)
+        add_executable(mobile-gles-shader-test tests/host/gles_shader.c)
+        target_link_libraries(mobile-gles-shader-test PRIVATE mobile_gfx)
+        target_compile_options(mobile-gles-shader-test PRIVATE -Wall -Wextra)
+        add_test(NAME gles_shader COMMAND mobile-gles-shader-test)
+        set_tests_properties(gles_shader PROPERTIES SKIP_RETURN_CODE 77)
+
+        add_executable(mobile-renderer-test tests/host/renderer_golden.c)
+        target_link_libraries(mobile-renderer-test PRIVATE
+            mobile_gfx mobile_pattern)
+        target_compile_options(mobile-renderer-test PRIVATE -Wall -Wextra)
+        add_test(NAME renderer_golden COMMAND mobile-renderer-test)
+        set_tests_properties(renderer_golden PROPERTIES SKIP_RETURN_CODE 77)
+
+        add_executable(mobile-display-test tests/host/display_pipeline.c)
+        target_link_libraries(mobile-display-test PRIVATE
+            mobile_gfx mobile_pattern)
+        target_compile_options(mobile-display-test PRIVATE -Wall -Wextra)
+        add_test(NAME display_pipeline COMMAND mobile-display-test)
+        set_tests_properties(display_pipeline PROPERTIES
+            SKIP_RETURN_CODE 77)
+    endif()
+
     if(TARGET mobile-egl-preview)
         add_test(NAME egl_preview COMMAND mobile-egl-preview --frames 2 --quiet)
         set_tests_properties(egl_preview PROPERTIES SKIP_RETURN_CODE 77)
@@ -131,7 +189,15 @@ endif()
 if(OBS_MOBILE_ANDROID)
     message(STATUS "Android build: NDK ${ANDROID_NDK}, ABI ${ANDROID_ABI}, "
                    "API ${ANDROID_PLATFORM}")
-    # Phase 1 adds the JNI bridge and Gradle project here.
+    if(TARGET mobile_core)
+        add_subdirectory(platform/android)
+    else()
+        message(WARNING
+            "libobs was not found for the NDK toolchain, so the Android "
+            "capture/JNI targets are skipped. Build libobs from "
+            "third_party/obs-studio for arm64-v8a and make it discoverable "
+            "via PKG_CONFIG_PATH or CMAKE_PREFIX_PATH, then re-run CMake.")
+    endif()
 endif()
 
 if(OBS_MOBILE_IOS)

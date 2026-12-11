@@ -1,0 +1,34 @@
+#pragma once
+
+/*
+ * Android capture backend entry points.
+ *
+ * Kotlin owns Camera2 session management (lens choice, torch, exposure); the
+ * native side owns the AImageReader the session renders into and converts
+ * YUV_420_888 -> NV12 for libobs.
+ *
+ * v1 supports one camera source at a time; JNI uses the singleton accessors
+ * below instead of poking into libobs source internals.
+ */
+
+#include <stdbool.h>
+
+#include <android/native_window.h>
+
+#include <obs.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Creates the AImageReader on first use and returns its ANativeWindow. Null on
+ * failure. The caller (Kotlin) wraps it in a Surface and adds it to the
+ * Camera2 capture session. */
+ANativeWindow *mobile_android_camera_window(void);
+
+/* Callback drain used by the obs source's video_tick; safe to call often. */
+void mobile_android_camera_drain(void);
+
+#ifdef __cplusplus
+}
+#endif

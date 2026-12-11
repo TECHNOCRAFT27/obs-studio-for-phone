@@ -1,0 +1,41 @@
+package com.technocraft27.obsphone
+
+import android.view.Surface
+
+/**
+ * The only Kotlin entry point into the native engine.
+ *
+ * Every function except [nativeVersion] must run on the engine thread; the
+ * activity owns it (a HandlerThread) and marshals calls there. The native side
+ * keeps one engine and one preview display, matching the Phase 1 single-scene
+ * model.
+ */
+object EngineBridge {
+    init {
+        System.loadLibrary("obsphone")
+    }
+
+    external fun nativeVersion(): String
+
+    external fun nativeStart(
+        configPath: String,
+        dataPath: String,
+        width: Int,
+        height: Int,
+        fps: Int,
+    ): Boolean
+
+    external fun nativeStop()
+
+    external fun nativeAttachSurface(surface: Surface, width: Int, height: Int): Boolean
+
+    external fun nativeResizeSurface(width: Int, height: Int): Boolean
+
+    external fun nativeDetachSurface()
+
+    /** Surface for the Camera2 capture session; null until the camera source exists. */
+    external fun nativeCameraSurface(): Surface?
+
+    /** Renders the deterministic NV12 pattern into the attached surface. */
+    external fun nativeRenderTestPattern(frame: Int): Boolean
+}
