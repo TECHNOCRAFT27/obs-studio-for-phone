@@ -124,7 +124,7 @@ Development host (x86-64, AMD Radeon Vega 8, Mesa 26.3.1):
 | EGL | 1.5, surfaceless, OpenGL ES 3.2 |
 | Shader compile/link | real ES 3.0 shaders compiled and linked in `gles_shader` |
 | Android sources | compile for `arm64-v8a` with NDK 27.2.12479018 / API 29, warning-free (`libobsphone.so`, 10 JNI exports) |
-| Preview APK | `gradle :app:assembleDebug` → 22 MB debug-signed APK, `compileSdk 35`, `minSdk 29` |
+| Preview APK | `gradle :app:assembleDebug` → 9.6 MB debug-signed APK, `compileSdk 35`, `minSdk 23`, `arm64-v8a` + `armeabi-v7a` |
 | Device run | **Redmi Pad SE, build 0.3.1: test pattern renders** — see [`device-test-report.md`](device-test-report.md) |
 
 Device numbers (720p30 capture→preview latency, RSS, thermal, camera→packet)

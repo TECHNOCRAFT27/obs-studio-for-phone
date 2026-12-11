@@ -11,13 +11,18 @@ android {
 
     defaultConfig {
         applicationId = "com.technocraft27.obsphone"
-        minSdk = 29
+        // 23 = Android 6.0. The preview path only needs EGL + GLES3, so older
+        // test devices can install it; the Phase 2 engine build will raise this
+        // to 26 for AAudio once libobs is in.
+        minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.3"
+        versionCode = 5
+        versionName = "0.3.4"
 
         ndk {
-            abiFilters += "arm64-v8a"
+            // Some 2016-2018 devices — including the Samsung J7 Prime — run a
+            // 32-bit userspace on a 64-bit chip, so ship both.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
 
         externalNativeBuild {

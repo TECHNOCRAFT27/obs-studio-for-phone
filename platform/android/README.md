@@ -55,7 +55,9 @@ Android Gradle Plugin `8.9.0`. The JNI library for the full engine build needs l
 There is still no Gradle wrapper checked in; Android Studio generates one when the
 project is opened, or run `gradle wrapper` once with a local Gradle install.
 
-Requirements: NDK r27+, `minSdk 29`, `arm64-v8a` only for v1.
+Requirements: NDK r27+, `minSdk 23` (Android 6.0), `arm64-v8a` + `armeabi-v7a`. The
+preview path only needs EGL and GLES3; the Phase 2 engine build will need Android 8.0
+(API 26) for AAudio and will raise the minimum then.
 
 ## Rules
 

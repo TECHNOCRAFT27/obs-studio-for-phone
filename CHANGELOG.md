@@ -10,6 +10,35 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
 
+## [0.3.4] — install on older/32-bit phones, survive an EGL init failure
+
+Two device reports, two unrelated causes.
+
+### Fixed
+
+- **`eglInitialize failed (0x3008)` on a device that rendered before.** `0x3008` is
+  `EGL_NOT_INITIALIZED`: `eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR, …)` returned
+  a handle that EGL refused. The fallback to `eglGetDisplay(EGL_DEFAULT_DISPLAY)` only ran
+  when the handle was `EGL_NO_DISPLAY`, so a non-null-but-broken handle skipped it. Display
+  setup now tries the platform display and, on failure, the default display; the bridge
+  retries the whole creation once because the failure is often transient after a resume.
+  The error string now names the path that failed.
+
+### Changed
+
+- `minSdk` 29 → **23** (Android 6.0). The preview path only needs EGL + GLES3, so older
+  test devices can install it. The Phase 2 engine build will require 26 (AAudio).
+- The APK ships **`armeabi-v7a` as well as `arm64-v8a`**, because 2016-2018 devices such
+  as the Galaxy J7 Prime run a 32-bit userspace on a 64-bit chip. A `minSdk 29` +
+  `arm64`-only APK fails to install there with "problem parsing the package".
+- Version `0.3.4`.
+
+### Verified
+
+- Both ABIs build: `libobsphone.so` is 463 KB (arm64) / 279 KB (v7a), 10 JNI exports each.
+- APK reports `minSdkVersion 23`, `native-code: arm64-v8a armeabi-v7a`, `versionName 0.3.4`.
+- Host `ctest` 7/7 green.
+
 ## [0.3.3] — fix: surface attach failed on device
 
 The second device report was a failure: the status line said `surface attach failed`

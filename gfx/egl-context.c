@@ -257,22 +257,63 @@ static int init_offscreen(mobile_egl_t *egl, const struct mobile_egl_desc *desc)
 	return MOBILE_EGL_OK;
 }
 
+/*
+ * Initialises one display handle and records why it failed. Android loaders can
+ * expose the EXT entry point yet still refuse to initialise the platform display
+ * (0x3008 EGL_NOT_INITIALIZED); the caller falls back to the default display.
+ */
+static bool initialize_display(mobile_egl_t *egl, EGLDisplay display,
+			       const char *source, EGLint *major, EGLint *minor)
+{
+	EGLint err;
+
+	if (display == EGL_NO_DISPLAY)
+		return false;
+
+	egl->display = display;
+	if (eglInitialize(egl->display, major, minor)) {
+		clear_error();
+		return true;
+	}
+
+	err = eglGetError();
+	egl_log(egl, source, err);
+	set_error("eglInitialize failed (0x%x) via %s", (unsigned)err, source);
+	egl->display = EGL_NO_DISPLAY;
+	return false;
+}
+
 static int init_window(mobile_egl_t *egl, const struct mobile_egl_desc *desc)
 {
 	PFNEGLGETPLATFORMDISPLAYEXTPROC get_platform_display =
 		(PFNEGLGETPLATFORMDISPLAYEXTPROC)eglGetProcAddress(
 			"eglGetPlatformDisplayEXT");
 	EGLint major = 0, minor = 0;
+	bool ready = false;
 
 	/* Android 10+ always has eglGetPlatformDisplay; the EXT path keeps the
 	 * code portable to older loaders and to the host. */
-	if (get_platform_display)
-		egl->display = get_platform_display(
-			EGL_PLATFORM_ANDROID_KHR, EGL_DEFAULT_DISPLAY, NULL);
-	if (egl->display == EGL_NO_DISPLAY)
-		egl->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-	if (egl->display == EGL_NO_DISPLAY) {
+	if (get_platform_display) {
+		ready = initialize_display(
+			egl,
+			get_platform_display(EGL_PLATFORM_ANDROID_KHR,
+					     EGL_DEFAULT_DISPLAY, NULL),
+			"eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR)",
+			&major, &minor);
+	}
+
+	if (!ready) {
+		/* Same display on Android, different way in. Some drivers only
+		 * initialise through this path. */
+		ready = initialize_display(
+			egl, eglGetDisplay(EGL_DEFAULT_DISPLAY),
+			"eglGetDisplay(EGL_DEFAULT_DISPLAY)", &major, &minor);
+	}
+
+	if (!ready) {
 		egl_log(egl, "no EGL display", 0);
+		if (!g_last_error[0])
+			set_error("no EGL display");
 		return MOBILE_EGL_UNAVAILABLE;
 	}
 

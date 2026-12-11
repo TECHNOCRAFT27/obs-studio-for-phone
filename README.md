@@ -22,11 +22,12 @@ recording. **Android first**, iOS later.
 3. Open **OBS Phone** and tap **Test pattern**.
 
 Expected: eight colour bars (white, yellow, cyan, green, magenta, red, blue, black), a
-black box that moves on each tap, and a status line with your GPU name. Requires Android
-10+ on `arm64-v8a`. A screenshot is the most useful feedback — see
-[`docs/obs-for-phone-explained.pdf`](docs/obs-for-phone-explained.pdf) for the one-page
-version of this, and [`docs/device-test-report.md`](docs/device-test-report.md) for what
-has been confirmed on hardware so far.
+black box that moves on each tap, and a status line with your GPU name. Runs on Android
+6.0+ (`minSdk 23`), on 64-bit and 32-bit ARM phones. A screenshot is the most useful
+feedback — see [`docs/obs-for-phone-explained.pdf`](docs/obs-for-phone-explained.pdf) for
+the one-page version of this, and
+[`docs/device-test-report.md`](docs/device-test-report.md) for what has been confirmed on
+hardware so far.
 
 ## Why this exists
 

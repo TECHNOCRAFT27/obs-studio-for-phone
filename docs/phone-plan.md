@@ -356,9 +356,13 @@ OBS_MOBILE_TESTS=ON|OFF
 
 ### Android
 
-- Gradle + `externalNativeBuild` CMake; NDK r27+; `minSdk 29`, `targetSdk` = the current
-  Google Play requirement (API 35/36 at the time of writing; verify at release).
-- ABI: `arm64-v8a` only for v1; add `armeabi-v7a` only if analytics justify it.
+- Gradle + `externalNativeBuild` CMake; NDK r27+; `targetSdk` = the current Google Play
+  requirement (API 35/36 at the time of writing; verify at release).
+- `minSdk`: the plan said 29, but the preview path only needs EGL + GLES3, and real test
+  devices (Galaxy J7 Prime, Android 8.1, 32-bit userspace) could not install it. The
+  preview APK therefore ships `minSdk 23` and both `arm64-v8a` and `armeabi-v7a`. The
+  Phase 2 engine build raises the floor to 26 for AAudio; Play releases can raise it again
+  once test hardware is no longer a constraint.
 - Package native libs in `jniLibs`; do not use `System.loadLibrary` for plugins — call a
   single `obs_mobile_register_modules()` from `JNI_OnLoad`.
 - Foreground service with `camera|microphone|mediaProjection` types; notification actions

@@ -3,6 +3,48 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
+## Report 3 — install failures and an EGL init failure (build 0.3.3)
+
+Two devices, two unrelated causes, both addressed in 0.3.4.
+
+### Samsung Galaxy J7 Prime — "problem while parsing the package"
+
+The APK never installed, so nothing in it ran. Causes:
+
+- build 0.3.3 required `minSdk 29` (Android 10); the J7 Prime tops out at Android 8.x,
+  so the package manager refuses it;
+- build 0.3.3 shipped `arm64-v8a` only. The J7 Prime is a 2016 device that runs a
+  **32-bit** userspace on a 64-bit chip, so there was no matching ABI either.
+
+Fix in 0.3.4: `minSdk 23` (Android 6.0) and both `arm64-v8a` and `armeabi-v7a` in the
+APK. The preview path only needs EGL + GLES3, so it runs on that hardware; the Phase 2
+engine will raise the minimum to 26 for AAudio.
+
+### Redmi Pad SE — `eglInitialize failed (0x3008)`
+
+`0x3008` is `EGL_NOT_INITIALIZED`: `eglInitialize()` refused the display handle that
+`eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR, ...)` returned. The same device
+rendered on 0.3.1, so this is a bad display handle, not a broken GPU.
+
+The old code only fell back to `eglGetDisplay(EGL_DEFAULT_DISPLAY)` when the handle was
+`EGL_NO_DISPLAY`; a handle that is non-null but fails to initialise skipped the fallback
+entirely.
+
+Fix in 0.3.4:
+
+- initialise the platform display, and **on failure** retry through
+  `eglGetDisplay(EGL_DEFAULT_DISPLAY)` — same display, different entry point;
+- one retry of the whole display creation in the bridge, because `EGL_NOT_INITIALIZED`
+  is often transient just after a resume;
+- the status line now names the path and the code, e.g.
+  `eglInitialize failed (0x3008) via eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR)`,
+  so the next report says which door failed.
+
+Open question: 0.3.1 rendered on this tablet, so if 0.3.4 still fails at
+`eglInitialize`, capture `adb logcat -s obsphone` — that distinguishes "the loader is
+refusing both entry points" from "the app is holding a dead display from a previous
+instance".
+
 ## Report 2 — phone, build 0.3.2: surface attach failed
 
 | Field | Value |

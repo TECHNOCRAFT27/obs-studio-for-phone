@@ -114,11 +114,16 @@ bool attach_window_locked(ANativeWindow *window, uint32_t width,
 		desc.color_space = MOBILE_CS_709_LIMITED;
 
 		if (mobile_display_create(&desc, &g_display) != MOBILE_EGL_OK) {
-			const char *why = mobile_egl_last_error();
+			/* EGL_NOT_INITIALIZED is often transient straight after a
+			 * resume or a display hand-off; one retry clears it. */
+			if (mobile_display_create(&desc, &g_display) !=
+			    MOBILE_EGL_OK) {
+				const char *why = mobile_egl_last_error();
 
-			set_error(why[0] ? why : "display create failed");
-			g_display = nullptr;
-			return false;
+				set_error(why[0] ? why : "display create failed");
+				g_display = nullptr;
+				return false;
+			}
 		}
 	}
 
