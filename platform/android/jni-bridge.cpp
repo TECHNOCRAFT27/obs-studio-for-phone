@@ -324,11 +324,32 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 								   : JNI_FALSE;
 }
 
+/*
+ * Detaching is surface-aware on purpose: Android can deliver
+ * surfaceDestroyed(old) *after* surfaceCreated(new) during a rotation, and the
+ * old callback used to tear down the display that the new surface had just
+ * attached — leaving a black screen with a live GPU. Only detach the window we
+ * are actually drawing into; ignore stale ones.
+ */
 JNIEXPORT void JNICALL
-Java_com_technocraft27_obsphone_EngineBridge_nativeDetachSurface(JNIEnv *,
-								 jobject)
+Java_com_technocraft27_obsphone_EngineBridge_nativeDetachSurface(JNIEnv *env,
+								 jobject,
+								 jobject surface)
 {
 	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (surface) {
+		ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
+
+		if (window != g_window) {
+			if (window)
+				ANativeWindow_release(window);
+			return;
+		}
+		/* g_window holds its own reference; this one was only for the
+		 * comparison. */
+		ANativeWindow_release(window);
+	}
 
 	/* Keep the GL objects; only the platform window goes away. */
 	if (g_display)

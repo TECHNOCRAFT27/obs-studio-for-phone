@@ -125,7 +125,7 @@ Development host (x86-64, AMD Radeon Vega 8, Mesa 26.3.1):
 | Shader compile/link | real ES 3.0 shaders compiled and linked in `gles_shader` |
 | Android sources | compile for `arm64-v8a` with NDK 27.2.12479018 / API 29, warning-free (`libobsphone.so`, 10 JNI exports) |
 | Preview APK | `gradle :app:assembleDebug` → 9.6 MB debug-signed APK, `compileSdk 35`, `minSdk 23`, `arm64-v8a` + `armeabi-v7a` |
-| Device run | **Redmi Pad SE, build 0.3.1: test pattern renders** — see [`device-test-report.md`](device-test-report.md) |
+| Device run | **Redmi Pad SE, build 0.3.4: bars, moving box and GPU line correct** — see [`device-test-report.md`](device-test-report.md) |
 
 Device numbers (720p30 capture→preview latency, RSS, thermal, camera→packet)
 are still owed; they are the first task of the device bring-up.
@@ -136,8 +136,10 @@ are still owed; they are the first task of the device bring-up.
 - MediaCodec H.264 / HEVC encode, MP4 muxing, RTMP: Phase 2.
 - Sensor-orientation rotation, torch, zoom, focus UI: Phase 2.
 - iOS/Metal: Phase 3.
-- The preview APK has only been **seen** rendering, not measured: colour accuracy,
-  frame-to-frame motion, rotation and latency on the device are still to be captured.
+- The preview APK is **seen** rendering the right picture (bars, motion, GPU line) on a
+  Redmi Pad SE, not measured: colour accuracy is an eye check, not a pixel comparison
+  against the reference frame; frame timing, memory and thermal behaviour are uncaptured.
+  Rotation broke the picture until 0.3.5 and that fix is not yet device-confirmed.
 
 ## Exit gate → Phase 2
 

@@ -10,6 +10,37 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
 
+## [0.3.5] — renderer verified on device; rotation redraw fixed
+
+The Redmi Pad SE now draws the correct test pattern on build 0.3.4: colour bars, a moving
+black box, and a live GPU status line. Rotating left a black screen until the button was
+tapped, and that is fixed here.
+
+### Fixed
+
+- **Black screen after rotation until a tap.** One frame was drawn in `surfaceChanged`
+  while the window was still committing its new buffers, so the compositor discarded it,
+  and a still preview never drew again. A surface change now draws at 0 ms, 120 ms and
+  400 ms, so a dropped frame is followed by one the window accepted.
+- **A stale `surfaceDestroyed` could tear down a live surface.** Rotation can deliver the
+  old surface's destroy callback *after* the new surface's create callback; detaching
+  unconditionally killed the display that had just been attached. `nativeDetachSurface`
+  now takes the `Surface` and ignores a window that is not the one being drawn into.
+- **Resize vs. attach is explicit.** The same `Surface` means resize; a different
+  `Surface` (rotation can recreate it) means attach. Previously every change preferred
+  resize, which cannot recover a replaced window.
+
+### Verified on a device
+
+- Redmi Pad SE, build 0.3.4: bars render in the right order, the box moves on every tap,
+  the GPU line is populated. Recorded in
+  [`docs/device-test-report.md`](docs/device-test-report.md), Report 4.
+- Rotation on 0.3.5 is not yet confirmed; it is the next device test.
+
+### Changed
+
+- Version `0.3.5`.
+
 ## [0.3.4] — install on older/32-bit phones, survive an EGL init failure
 
 Two device reports, two unrelated causes.

@@ -10,9 +10,9 @@ recording. **Android first**, iOS later.
 
 > **Status:** Phase 1 Android core. The renderer library, shader translation, NV12
 > conversion and display pipeline are built and host-tested; the Android layer compiles
-> with the NDK, and the **preview APK was run on a Redmi Pad SE** — the test pattern
-> renders on real hardware ([report](docs/device-test-report.md)). Camera, mic and the
-> engine are Phase 2. No store-ready app yet.
+> with the NDK, and the **preview APK renders correctly on a Redmi Pad SE** — colour
+> bars, moving box, live GPU line ([report](docs/device-test-report.md)). Camera, mic and
+> the engine are Phase 2. No store-ready app yet.
 
 ## Try it on a phone
 

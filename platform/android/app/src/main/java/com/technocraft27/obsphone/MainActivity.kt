@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.ComponentActivity
@@ -35,7 +36,42 @@ class MainActivity : ComponentActivity() {
     private val engineThread = HandlerThread("obs-engine").apply { start() }
     private val engine = Handler(engineThread.looper)
     private var frame = 0
+    private var attachedSurface: Surface? = null
     private var status by mutableStateOf("starting…")
+
+    /**
+     * One path for every surface event. A resize keeps the existing EGL surface;
+     * a different Surface needs a fresh attach, and a failed attach is retried
+     * here instead of staying dead for the life of the activity.
+     */
+    private fun pushSurface(surface: Surface, width: Int, height: Int) {
+        engine.post {
+            val sameWindow = surface === attachedSurface
+            attachedSurface = surface
+
+            val ready = (sameWindow &&
+                EngineBridge.nativeResizeSurface(width, height)) ||
+                EngineBridge.nativeAttachSurface(surface, width, height)
+
+            if (ready)
+                scheduleDraws()
+
+            val line = EngineBridge.nativeGlInfo()
+            runOnUiThread { status = line }
+        }
+    }
+
+    /**
+     * A frame drawn straight after a rotation is dropped, because the window has
+     * not committed its new buffers yet. Repeat it a few times so the preview
+     * settles by itself instead of staying black until the button is tapped.
+     */
+    private fun scheduleDraws() {
+        for (delay in longArrayOf(0L, 120L, 400L)) {
+            engine.postDelayed({ EngineBridge.nativeRenderTestPattern(frame++) },
+                delay)
+        }
+    }
 
     private val permissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -61,34 +97,20 @@ class MainActivity : ComponentActivity() {
                 ) {
                     PreviewSurface(
                         onCreated = { surface, width, height ->
-                            engine.post {
-                                val attached =
-                                    EngineBridge.nativeAttachSurface(surface, width, height)
-                                if (attached) {
-                                    EngineBridge.nativeRenderTestPattern(frame++)
-                                }
-                                val line = EngineBridge.nativeGlInfo()
-                                runOnUiThread {
-                                    status = if (attached) line else "surface attach failed"
-                                }
-                            }
+                            pushSurface(surface, width, height)
                         },
                         onChanged = { surface, width, height ->
-                            engine.post {
-                                val ok = EngineBridge.nativeResizeSurface(width, height) ||
-                                    EngineBridge.nativeAttachSurface(surface, width, height)
-                                if (ok) {
-                                    // The surface comes back empty after a rotation,
-                                    // so draw a frame immediately instead of waiting
-                                    // for the next tap.
-                                    EngineBridge.nativeRenderTestPattern(frame++)
-                                }
-                                val line = EngineBridge.nativeGlInfo()
-                                runOnUiThread { status = line }
-                            }
+                            pushSurface(surface, width, height)
                         },
-                        onDestroyed = {
-                            engine.post { EngineBridge.nativeDetachSurface() }
+                        onDestroyed = { surface ->
+                            engine.post {
+                                EngineBridge.nativeDetachSurface(surface)
+                                // Only forget the surface that was actually
+                                // detached; a stale destroy belongs to the old
+                                // window and must not detach the new one.
+                                if (surface === attachedSurface)
+                                    attachedSurface = null
+                            }
                         },
                     )
 
@@ -133,9 +155,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun PreviewSurface(
-    onCreated: (android.view.Surface, Int, Int) -> Unit,
-    onChanged: (android.view.Surface, Int, Int) -> Unit,
-    onDestroyed: () -> Unit,
+    onCreated: (Surface, Int, Int) -> Unit,
+    onChanged: (Surface, Int, Int) -> Unit,
+    onDestroyed: (Surface) -> Unit,
 ) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
@@ -156,7 +178,8 @@ private fun PreviewSurface(
                         onChanged(holder.surface, width, height)
                     }
 
-                    override fun surfaceDestroyed(holder: SurfaceHolder) = onDestroyed()
+                    override fun surfaceDestroyed(holder: SurfaceHolder) =
+                        onDestroyed(holder.surface)
                 })
             }
         },

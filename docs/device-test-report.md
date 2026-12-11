@@ -3,6 +3,58 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
+## Report 4 — Redmi Pad SE, build 0.3.4: renderer works, rotation needed a tap
+
+| Field | Value |
+|---|---|
+| Reported | 2026-12-11 |
+| Build | `0.3.4` (`obs-phone-0.3.4.apk`, debug-signed) |
+| Device | Xiaomi Redmi Pad SE (tablet, `arm64-v8a`) |
+| Action | install over the old build → open **OBS Phone** → tap **Test pattern** |
+| Result | **pass** — colour bars render, the black box moves on every tap, the GPU status line is visible |
+| GPU line | a GPU name is shown (exact string not captured) |
+| Rotation | **fail** — the screen goes black after rotating; tapping **Test pattern** brings the picture back |
+
+### What this settles
+
+- Report 3's Redmi failure is closed: the EGL display-handle fix in 0.3.4 works on the
+  device that reported `0x3008`. This is the first time the app has drawn the *correct*
+  picture on this hardware, not just something.
+- Colour order is right to the eye (white, yellow, cyan, green, magenta, red, blue, black),
+  and the box moves between frames, so NV12 upload, the BT.709 matrix and the per-frame
+  offset are all behaving. This is a human check, not a pixel comparison against the
+  reference; the host `renderer_golden` test is still the only numeric check.
+- `nativeGlInfo()` returns real driver strings on this device, so the status line is live.
+
+### What the rotation bug was (fixed in 0.3.5)
+
+Android reports the new surface size while the window is still committing its new
+buffers. The app drew exactly one frame at that moment, the compositor discarded it, and
+because the preview is a still image nothing drew again — so the screen stayed black
+until a tap produced a later frame.
+
+Two defects, one visible symptom:
+
+1. **One-shot redraw.** `surfaceChanged` drew once. It now draws at 0 ms, 120 ms and
+   400 ms after a surface change, so a dropped frame is followed by one the window has
+   accepted. No tap, no timer loop, no battery cost.
+2. **Stale destroy could kill a live surface.** Rotation can deliver
+   `surfaceDestroyed(old)` *after* `surfaceCreated(new)`. The old code detached
+   unconditionally, so a late callback could tear down the display the new surface had
+   just attached. `nativeDetachSurface(surface)` now compares the window and ignores
+   stale surfaces.
+
+The resize/attach decision also became explicit: the same `Surface` means resize,
+a different one means attach. Previously every change preferred resize, which cannot
+recover a replaced window.
+
+Rotation on 0.3.5 is **not yet confirmed on the device** — it is the next test.
+
+### Samsung Galaxy J7 Prime
+
+Status on 0.3.4 is **not recorded**. The install fix (`minSdk 23`, `armeabi-v7a`) was
+built for it, but no run has been reported either way.
+
 ## Report 3 — install failures and an EGL init failure (build 0.3.3)
 
 Two devices, two unrelated causes, both addressed in 0.3.4.
@@ -17,10 +69,14 @@ The APK never installed, so nothing in it ran. Causes:
   **32-bit** userspace on a 64-bit chip, so there was no matching ABI either.
 
 Fix in 0.3.4: `minSdk 23` (Android 6.0) and both `arm64-v8a` and `armeabi-v7a` in the
-APK. The preview path only needs EGL + GLES3, so it runs on that hardware; the Phase 2
-engine will raise the minimum to 26 for AAudio.
+APK, so the package manager accepts it. Whether it then renders depends on that device's
+GLES 3.0 driver; the APK declares `glEsVersion 0x00030000` as a required feature, so an
+unsupported device is rejected up front rather than drawing garbage. Install and render
+on the J7 Prime are **still unreported**.
 
 ### Redmi Pad SE — `eglInitialize failed (0x3008)`
+
+**Closed in 0.3.4** — see Report 4: the tablet renders the test pattern on that build.
 
 `0x3008` is `EGL_NOT_INITIALIZED`: `eglInitialize()` refused the display handle that
 `eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR, ...)` returned. The same device
@@ -40,10 +96,9 @@ Fix in 0.3.4:
   `eglInitialize failed (0x3008) via eglGetPlatformDisplayEXT(EGL_PLATFORM_ANDROID_KHR)`,
   so the next report says which door failed.
 
-Open question: 0.3.1 rendered on this tablet, so if 0.3.4 still fails at
-`eglInitialize`, capture `adb logcat -s obsphone` — that distinguishes "the loader is
-refusing both entry points" from "the app is holding a dead display from a previous
-instance".
+Result: `0x3008` came from a non-null display handle that EGL refused to initialise, and
+the old fallback only ran for `EGL_NO_DISPLAY`. 0.3.4 retries the default display instead;
+the tablet then rendered (Report 4), which confirms the diagnosis.
 
 ## Report 2 — phone, build 0.3.2: surface attach failed
 

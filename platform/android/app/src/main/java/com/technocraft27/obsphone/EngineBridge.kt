@@ -37,7 +37,12 @@ object EngineBridge {
 
     external fun nativeResizeSurface(width: Int, height: Int): Boolean
 
-    external fun nativeDetachSurface()
+    /**
+     * Releases the preview surface. Pass the Surface that is going away: a stale
+     * destroy callback (rotation can deliver it after the new surface is up)
+     * must not tear down the window currently being drawn into.
+     */
+    external fun nativeDetachSurface(surface: Surface?)
 
     /** Surface for the Camera2 capture session; null until the camera source exists. */
     external fun nativeCameraSurface(): Surface?
