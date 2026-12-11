@@ -1,0 +1,100 @@
+# Host build of libobs on its own, for developing and testing graphics backends.
+#
+# libobs/CMakeLists.txt assumes its parent (obs-studio/CMakeLists.txt) has
+# already included the platform helpers and set the version/destination
+# variables, so it cannot be configured directly. This wrapper supplies exactly
+# that context: no UI, no plugins, no Qt, no ECM.
+#
+# Used by the libobs-gles host test on the development host. The Android build uses
+# platform/android and does not go through this file.
+#
+#   git submodule update --init --depth 1 \
+#     third_party/obs-studio third_party/simde third_party/uthash
+#   cmake -S tools/libobs-host -B build-libobs \
+#     -DSIMDe_INCLUDE_DIR=$PWD/third_party/simde \
+#     -DUthash_INCLUDE_DIR=$PWD/third_party/uthash/src
+#   cmake --build build-libobs --target test-gles
+#   ctest --test-dir build-libobs --output-on-failure
+
+cmake_minimum_required(VERSION 3.28...3.30)
+
+set(OBS_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio"
+    CACHE PATH "obs-studio checkout to build libobs from")
+get_filename_component(OBS_SOURCE_DIR "${OBS_SOURCE_DIR}" ABSOLUTE)
+
+if(NOT EXISTS "${OBS_SOURCE_DIR}/libobs/CMakeLists.txt")
+  message(FATAL_ERROR
+    "OBS_SOURCE_DIR does not look like an obs-studio checkout: ${OBS_SOURCE_DIR}\n"
+    "Run: git submodule update --init --depth 1 third_party/obs-studio")
+endif()
+
+project(libobs-host LANGUAGES C CXX)
+
+list(APPEND CMAKE_MODULE_PATH
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake"
+  "${OBS_SOURCE_DIR}/cmake/common"
+  "${OBS_SOURCE_DIR}/cmake/linux"
+  "${OBS_SOURCE_DIR}/cmake/finders")
+
+# Version metadata libobs embeds in obsversion.c. The checkout is pinned to
+# 33.0.3 by .gitmodules; keep these in sync when the pin moves.
+set(OBS_VERSION "33.0.3")
+set(OBS_VERSION_CANONICAL "33.0.3")
+set(OBS_VERSION_MAJOR 33)
+set(OBS_VERSION_MINOR 0)
+set(OBS_VERSION_PATCH 3)
+set(OBS_BUILD_NUMBER 0)
+
+# Destinations the Linux helper functions expect the parent to have set. They
+# only matter for install() and the post-build copy, which the host tests skip.
+set(OBS_OUTPUT_DIR "${CMAKE_BINARY_DIR}")
+set(OBS_LIBRARY_DESTINATION lib)
+set(OBS_PLUGIN_DESTINATION lib/obs-plugins)
+set(OBS_EXECUTABLE_DESTINATION bin)
+set(OBS_DATA_DESTINATION share/obs)
+set(OBS_INCLUDE_DESTINATION include)
+set(OBS_SCRIPT_PLUGIN_DESTINATION lib/obs-scripting)
+set(OBS_SOVERSION "${OBS_VERSION_MAJOR}")
+set(OBS_EXECUTABLE_RPATH "")
+set(OBS_LIBRARY_RPATH "")
+set(OBS_MODULE_RPATH "")
+
+include(helpers)
+
+# libobs selects its platform sources from these flags. Without them it builds
+# with no posix platform layer at all, which links but leaves os_event_* and
+# friends undefined.
+set(OS_LINUX TRUE)
+
+# The Linux platform defaults normally turn these into compile definitions.
+# They are baked into libobs as install-relative paths; the host test loads no
+# modules, so plausible values are enough.
+add_compile_definitions(
+  OBS_INSTALL_PREFIX=""
+  OBS_DATA_PATH="share/obs"
+  OBS_PLUGIN_PATH="lib/obs-plugins"
+  OBS_SCRIPT_PLUGIN_PATH="lib/obs-scripting")
+
+# libobs adds deps/libcaption itself, relative to CMAKE_SOURCE_DIR, which is
+# this wrapper. Provide the target up front so libobs reuses it.
+if(NOT TARGET OBS::caption)
+  add_subdirectory("${OBS_SOURCE_DIR}/deps/libcaption" "${CMAKE_BINARY_DIR}/deps/libcaption")
+endif()
+
+add_subdirectory("${OBS_SOURCE_DIR}/libobs" libobs)
+
+# libobs expects the parent to list its core modules; the host build has none.
+set(OBS_MODULES_ENABLED "")
+set_obs_core_modules()
+
+# The GLES backend, built next to libobs so the host test can dlopen it.
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../graphics/obs-gles" obs-gles)
+
+# Milestone 1 of Phase 2: libobs loads libobs-gles, renders offscreen and reads
+# the colour back. Skipped (77) when the backend is not built.
+enable_testing()
+add_executable(test-gles test-gles.c)
+target_link_libraries(test-gles PRIVATE libobs)
+add_dependencies(test-gles obs-gles)
+add_test(NAME gles_offscreen COMMAND test-gles $<TARGET_FILE:obs-gles>)
+set_tests_properties(gles_offscreen PROPERTIES SKIP_RETURN_CODE 77)

@@ -8,3 +8,8 @@
 	url = https://github.com/simd-everywhere/simde.git
 	branch = v0.8.2
 	shallow = true
+[submodule "third_party/uthash"]
+	path = third_party/uthash
+	url = https://github.com/troydhanson/uthash.git
+	branch = v2.3.0
+	shallow = true

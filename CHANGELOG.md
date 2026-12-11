@@ -8,7 +8,22 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
-- Phase 2 work in progress: `libobs-gles` graphics backend, MediaCodec encode, stream output.
+- **Phase 2, milestone 1: libobs runs with our graphics backend.** libobs 33.0.3 now
+  builds on the development host, loads `libobs-gles` through `os_dlopen()`, creates an
+  EGL/GLES 3 device, renders into a texture and stages the pixels back. The host test
+  clears a 64×64 render target twice and asserts the read-back colour, so the backend is
+  exercised the way a source or recorder will drive it. See
+  [`docs/phase-2.md`](docs/phase-2.md).
+- `graphics/obs-gles/`: the GLES backend itself — EGL device, draw state, RGBA/RGBA16F
+  textures and render targets, stage surfaces, samplers, z-stencils, vertex/index buffers.
+  Shaders, effects and cube/volume textures are refused with a clear log message until
+  their milestone.
+- `tools/libobs-host/`: a minimal CMake wrapper that builds libobs without the OBS app,
+  plus the XCB/X11_XCB find modules a distro host needs.
+
+### Changed
+
+- Device reports must name the phone model; the report trail is now the phase gate.
 
 ## [0.3.5] — renderer verified on device; rotation redraw fixed
 

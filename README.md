@@ -5,14 +5,16 @@ transitions, with camera / screen / mic capture, hardware encoding, RTMP and loc
 recording. **Android first**, iOS later.
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-[![Status: Phase 1](https://img.shields.io/badge/status-Phase%201%20Android%20core-orange.svg)](docs/phase-1.md)
+[![Status: Phase 2](https://img.shields.io/badge/status-Phase%202%20engine%20bring--up-orange.svg)](docs/phase-2.md)
 [![Engine: libobs 33.0.3](https://img.shields.io/badge/engine-libobs%2033.0.3-green.svg)](docs/obs-internals.md)
 
-> **Status:** Phase 1 Android core. The renderer library, shader translation, NV12
-> conversion and display pipeline are built and host-tested; the Android layer compiles
-> with the NDK, and the **preview APK renders correctly on a Redmi Pad SE** — colour
-> bars, moving box, live GPU line ([report](docs/device-test-report.md)). Camera, mic and
-> the engine are Phase 2. No store-ready app yet.
+> **Status:** Phase 2 engine bring-up. Phase 1 shipped a working Android preview: the
+> renderer, shader translation, NV12 conversion and display pipeline are host-tested, and
+> the **preview APK renders correctly on a Redmi Pad SE** — colour bars, moving box, live
+> GPU line ([report](docs/device-test-report.md)). Phase 2 has started: libobs 33.0.3 now
+> loads our `libobs-gles` backend and renders offscreen on the development host
+> ([phase notes](docs/phase-2.md)); camera, mic and encoding are next. No store-ready app
+> yet.
 
 ## Try it on a phone
 
@@ -54,6 +56,7 @@ Read the full study and plan:
 | [`docs/mobile-api-mapping.md`](docs/mobile-api-mapping.md) | Concrete C API and code sketches: camera/screen/audio sources, MediaCodec/VideoToolbox encoders, output wiring, GLES and effect porting. |
 | [`docs/phase-0.md`](docs/phase-0.md) | What Phase 0 builds, how to run it, and the exit gate. |
 | [`docs/phase-1.md`](docs/phase-1.md) | Android core: renderer library, shader translation, capture scaffold, measurements, device gate. |
+| [`docs/phase-2.md`](docs/phase-2.md) | Engine bring-up: libobs on the host and on Android, `libobs-gles`, milestone order and exit gate. |
 | [`docs/rea-setup.md`](docs/rea-setup.md) | Ghidra 12.2 + JDK 25 setup and REA decompilation commands. |
 | [`docs/rea-findings.md`](docs/rea-findings.md) | Decompiled libobs encoder/output/display/module paths and the EGL/GLSL split. |
 | [`PROCESS.md`](PROCESS.md) | Branch, phase and release process (every phase ends in a GitHub release). |
