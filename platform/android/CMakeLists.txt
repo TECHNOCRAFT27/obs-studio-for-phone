@@ -108,11 +108,9 @@ if(TARGET mobile_core)
     # RTMP/FLV HEVC carriage in obs-outputs (rtmp-hevc.c is compiled above).
     target_compile_definitions(obsphone PRIVATE ENABLE_HEVC=1)
     message(STATUS "Android: full engine build (libobs found)")
-
-    if(LIBOBS_LIBRARY_DIRS)
-        set_target_properties(obsphone PROPERTIES
-            BUILD_RPATH "${LIBOBS_LIBRARY_DIRS}")
-    endif()
+    # No BUILD_RPATH: libobs carries SONAME "libobs.so" (see
+    # tools/libobs-android), so DT_NEEDED resolves in the APK's lib dir.
+    # An rpath here would only bake build-machine paths into the ELF.
 else()
     # Preview-only: no obs headers or symbols anywhere in this binary.
     target_compile_definitions(obsphone PRIVATE OBS_MOBILE_WITH_LIBOBS=0)

@@ -144,14 +144,18 @@ target_link_libraries(libobs PRIVATE
   m)
 
 # Android ships libraries as plain lib<name>.so inside the APK. A SOVERSION
-# would produce libobs.so.33, which the package step does not accept, and the
-# DT_SONAME would not match the packaged file.
+# would produce libobs.so.33, which the package step does not accept — but
+# the SONAME must still be exactly "libobs.so". With NO_SONAME the linker
+# records the *path* it was handed in dependents' DT_NEEDED (an absolute
+# build-machine path), and the on-device loader then looks for the library
+# at that path instead of in the APK. That was the v0.4.0-rc.1 startup crash.
 set_target_properties(libobs PROPERTIES
   OUTPUT_NAME obs
   VERSION ""
   SOVERSION ""
-  NO_SONAME TRUE)
+  SONAME "libobs.so")
 
 # libobs-gles is dlopen()ed by libobs; build it next to it for the APK.
+# Same SONAME rule: it must match the packaged file name exactly.
 add_subdirectory("${CMAKE_SOURCE_DIR}/graphics/obs-gles" obs-gles)
-set_target_properties(obs-gles PROPERTIES NO_SONAME TRUE)
+set_target_properties(obs-gles PROPERTIES SONAME "libobs-gles.so")
