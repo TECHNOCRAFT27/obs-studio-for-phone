@@ -216,9 +216,17 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
 
 #if OBS_MOBILE_WITH_LIBOBS
 	if (g_ctx) {
-		snprintf(buf, sizeof(buf), "%s | %s",
-			 mobile_engine_gpu_info(g_ctx),
-			 mobile_engine_source_label(g_ctx));
+		const char *stats = mobile_engine_stats_label(g_ctx);
+
+		if (stats[0]) {
+			snprintf(buf, sizeof(buf), "%s | %s | %s",
+				 mobile_engine_gpu_info(g_ctx),
+				 mobile_engine_source_label(g_ctx), stats);
+		} else {
+			snprintf(buf, sizeof(buf), "%s | %s",
+				 mobile_engine_gpu_info(g_ctx),
+				 mobile_engine_source_label(g_ctx));
+		}
 		return env->NewStringUTF(buf);
 	}
 #endif
@@ -485,6 +493,43 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopCapture(JNIEnv *,
 #endif
 }
 
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeSetVideoCodec(
+	JNIEnv *env, jobject, jstring codec)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	const char *utf = env->GetStringUTFChars(codec, nullptr);
+
+	if (g_ctx && utf)
+		mobile_engine_set_video_codec(g_ctx, utf);
+	if (utf)
+		env->ReleaseStringUTFChars(codec, utf);
+#else
+	(void)env;
+	(void)codec;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeSetBitrates(JNIEnv *,
+							       jobject,
+							       jint video_bps,
+							       jint audio_bps)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_set_bitrates(
+			g_ctx, video_bps > 0 ? (uint32_t)video_bps : 0,
+			audio_bps > 0 ? (uint32_t)audio_bps : 0);
+#else
+	(void)video_bps;
+	(void)audio_bps;
+#endif
+}
+
 JNIEXPORT jboolean JNICALL
 Java_com_technocraft27_obsphone_EngineBridge_nativeStartRecording(
 	JNIEnv *env, jobject, jstring path)
@@ -614,6 +659,65 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeCameraSurface(JNIEnv *env,
 #else
 	(void)env;
 	return nullptr;
+#endif
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartScreen(JNIEnv *,
+							       jobject,
+							       jint width,
+							       jint height,
+							       jint fps)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (!g_ctx || width <= 0 || height <= 0)
+		return JNI_FALSE;
+	if (!mobile_engine_start_screen(g_ctx, (uint32_t)width,
+					(uint32_t)height,
+					(uint32_t)(fps > 0 ? fps : 30))) {
+		set_error("screen source create failed");
+		return JNI_FALSE;
+	}
+	return JNI_TRUE;
+#else
+	(void)width;
+	(void)height;
+	(void)fps;
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT jobject JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeScreenSurface(JNIEnv *env,
+								 jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	ANativeWindow *window;
+
+	if (!g_ctx)
+		return nullptr;
+	window = (ANativeWindow *)mobile_engine_screen_window(g_ctx);
+	if (!window)
+		return nullptr;
+	return ANativeWindow_toSurface(env, window);
+#else
+	(void)env;
+	return nullptr;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopScreen(JNIEnv *,
+							      jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_screen(g_ctx);
 #endif
 }
 

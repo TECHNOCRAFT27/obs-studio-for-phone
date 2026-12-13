@@ -111,6 +111,12 @@ int main(int argc, char **argv)
 			  "reattach after detach");
 	os_sleep_ms(150);
 
+	/* No android_screen source on the host: must fail cleanly. */
+	failures += check(!mobile_engine_start_screen(ctx, 720, 1280, 30),
+			  "host screen share reports unavailable");
+	failures += check(!mobile_engine_screen_active(ctx),
+			  "screen not active after failure");
+
 	/* No MediaCodec encoders on the host: record/stream must fail
 	 * cleanly instead of crashing or half-starting an output. */
 	failures += check(!mobile_engine_start_recording(ctx, "/nonexistent/test.mp4"),

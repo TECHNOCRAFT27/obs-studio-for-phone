@@ -55,10 +55,9 @@ struct mediacodec_video {
 	bool warned_small_buffer;
 };
 
-static const char *mc_video_name(void *unused)
+static const char *mc_video_name(void *type_data)
 {
-	(void)unused;
-	return "MediaCodec H.264";
+	return type_data ? (const char *)type_data : "MediaCodec H.264";
 }
 
 static void mc_video_defaults(obs_data_t *settings)
@@ -80,7 +79,10 @@ static void *mc_video_create(obs_data_t *settings, obs_encoder_t *encoder)
 		return NULL;
 
 	mc->encoder = encoder;
-	mc->mime = "video/avc";
+	/* Codec comes from core settings ("h264" default, or "hevc"). */
+	mc->mime = strcmp(obs_data_get_string(settings, "codec"), "hevc") == 0
+			   ? "video/hevc"
+			   : "video/avc";
 	mc->width = (uint32_t)obs_encoder_get_width(encoder);
 	mc->height = (uint32_t)obs_encoder_get_height(encoder);
 	if (mc->width < 16)
@@ -407,6 +409,24 @@ struct obs_encoder_info mediacodec_h264_info = {
 	.update = mc_video_update,
 	.get_extra_data = mc_video_get_extra_data,
 	.get_video_info = mc_video_get_info,
+	.type_data = "MediaCodec H.264",
+};
+
+/* Same implementation, HEVC mime via the "codec" setting the core passes. */
+struct obs_encoder_info mediacodec_hevc_info = {
+	.id = "mobile_mediacodec_hevc",
+	.type = OBS_ENCODER_VIDEO,
+	.codec = "hevc",
+	.get_name = mc_video_name,
+	.create = mc_video_create,
+	.destroy = mc_video_destroy,
+	.encode = mc_video_encode,
+	.get_defaults = mc_video_defaults,
+	.get_properties = mc_video_properties,
+	.update = mc_video_update,
+	.get_extra_data = mc_video_get_extra_data,
+	.get_video_info = mc_video_get_info,
+	.type_data = "MediaCodec HEVC",
 };
 
 /* ----------------------------------------------------------------- audio */

@@ -62,8 +62,22 @@ object EngineBridge {
     /** Surface for the Camera2 capture session; null until the camera source exists. */
     external fun nativeCameraSurface(): Surface?
 
+    /** Starts the MediaProjection screen source at the given capture size. */
+    external fun nativeStartScreen(width: Int, height: Int, fps: Int): Boolean
+
+    /** Surface for the VirtualDisplay; null until the screen source exists. */
+    external fun nativeScreenSurface(): Surface?
+
+    external fun nativeStopScreen()
+
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()
+
+    /** Preferred codec for the next encoder creation: "h264" or "hevc". */
+    external fun nativeSetVideoCodec(codec: String)
+
+    /** Video/audio bitrates in bps (0 leaves that side unchanged). */
+    external fun nativeSetBitrates(videoBps: Int, audioBps: Int)
 
     /** Starts MP4 recording to [path] (app-writable file path). */
     external fun nativeStartRecording(path: String): Boolean

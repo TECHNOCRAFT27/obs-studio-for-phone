@@ -44,6 +44,7 @@ if(TARGET mobile_core)
 
     target_sources(obsphone PRIVATE
         capture-camera.c
+        capture-screen.c
         audio-mic.c
         encoder-mediacodec.c
         rtmp-service.c
@@ -104,6 +105,8 @@ if(TARGET mobile_core)
     target_compile_definitions(obsphone PRIVATE OBS_MOBILE_WITH_LIBOBS=1)
     # Vendored librtmp without TLS: plain RTMP only, no mbedTLS dependency.
     target_compile_definitions(obsphone PRIVATE NO_CRYPTO=1)
+    # RTMP/FLV HEVC carriage in obs-outputs (rtmp-hevc.c is compiled above).
+    target_compile_definitions(obsphone PRIVATE ENABLE_HEVC=1)
     message(STATUS "Android: full engine build (libobs found)")
 
     if(LIBOBS_LIBRARY_DIRS)

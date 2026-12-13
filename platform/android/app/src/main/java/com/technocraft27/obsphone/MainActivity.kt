@@ -1,7 +1,9 @@
 package com.technocraft27.obsphone
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
@@ -25,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -48,6 +51,8 @@ class MainActivity : ComponentActivity() {
     private var attachedSurface: Surface? = null
     private var engineStarted = false
     private var cameraController: CameraController? = null
+    private var screenController: ScreenShareController? = null
+    private var sharingScreen by mutableStateOf(false)
     private var lastSurface: Surface? = null
     private var lastWidth = 0
     private var lastHeight = 0
@@ -55,9 +60,14 @@ class MainActivity : ComponentActivity() {
     private var recording by mutableStateOf(false)
     private var streaming by mutableStateOf(false)
     // Stream key is held in memory only for this activity's lifetime; the
-    // app never persists it.
+    // app never persists it. Server URL, bitrate and codec are preferences
+    // and do persist.
     private var serverUrl by mutableStateOf("rtmp://192.168.1.10/live")
     private var streamKey by mutableStateOf("")
+    private var videoBitrate by mutableStateOf(2_500_000)
+    private var useHevc by mutableStateOf(false)
+
+    private fun prefs() = getSharedPreferences("obsphone", MODE_PRIVATE)
 
     private fun newRecordingFile(): File {
         val base = getExternalFilesDir(Environment.DIRECTORY_MOVIES) ?: filesDir
@@ -106,6 +116,7 @@ class MainActivity : ComponentActivity() {
                 } else if (controller != null) {
                     denied = true
                 }
+                screenController?.updateSizeForDisplay()
             }
 
             val line = EngineBridge.nativeGlInfo()
@@ -138,6 +149,11 @@ class MainActivity : ComponentActivity() {
             height,
             fps,
         )
+
+        if (engineStarted) {
+            EngineBridge.nativeSetBitrates(videoBitrate, 128_000)
+            EngineBridge.nativeSetVideoCodec(if (useHevc) "hevc" else "h264")
+        }
 
         if (!engineStarted) {
             runOnUiThread { status = "engine start failed (see logcat)" }
@@ -202,10 +218,37 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    private val screenConsent =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val data = result.data
+            if (result.resultCode == RESULT_OK && data != null) {
+                // Android 14+ requires the mediaProjection foreground
+                // service to be running before the token is used.
+                startForegroundService(Intent(this, ScreenShareService::class.java))
+                engine.post {
+                    screenController?.start(result.resultCode, data)
+                    val line = EngineBridge.nativeGlInfo()
+                    runOnUiThread {
+                        sharingScreen = true
+                        status = line
+                    }
+                }
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        prefs().let { saved ->
+            serverUrl = saved.getString("server_url", serverUrl) ?: serverUrl
+            videoBitrate = saved.getInt("video_bitrate", videoBitrate)
+            useHevc = saved.getString("codec", "h264") == "hevc"
+        }
+
         cameraController = CameraController(this, engine) { line ->
+            runOnUiThread { status = line }
+        }
+        screenController = ScreenShareController(this, engine) { line ->
             runOnUiThread { status = line }
         }
 
@@ -216,6 +259,18 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            // While recording/streaming, refresh the status line (elapsed,
+            // bytes, dropped frames) once a second from the engine thread.
+            LaunchedEffect(recording, streaming) {
+                while (recording || streaming) {
+                    kotlinx.coroutines.delay(1000)
+                    engine.post {
+                        val line = EngineBridge.nativeGlInfo()
+                        runOnUiThread { status = line }
+                    }
+                }
+            }
+
             MaterialTheme {
                 Box(
                     modifier = Modifier
@@ -277,6 +332,31 @@ class MainActivity : ComponentActivity() {
                         // The engine (full build) starts on the first surface
                         // and renders through obs_display by itself.
                         if (!EngineBridge.nativeIsPreview()) {
+                            Button(onClick = {
+                                if (sharingScreen) {
+                                    engine.post {
+                                        screenController?.stop()
+                                        val line = EngineBridge.nativeGlInfo()
+                                        runOnUiThread {
+                                            sharingScreen = false
+                                            status = line
+                                        }
+                                    }
+                                } else {
+                                    val manager = getSystemService(
+                                        MediaProjectionManager::class.java,
+                                    )
+                                    val consentIntent =
+                                        manager?.createScreenCaptureIntent()
+                                    if (consentIntent != null) {
+                                        screenConsent.launch(consentIntent)
+                                    }
+                                }
+                            }) {
+                                Text(if (sharingScreen) "Stop share" else "Share screen")
+                            }
+                        }
+                        if (!EngineBridge.nativeIsPreview()) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = {
                                     engine.post {
@@ -320,7 +400,10 @@ class MainActivity : ComponentActivity() {
                             }
                             OutlinedTextField(
                                 value = serverUrl,
-                                onValueChange = { serverUrl = it },
+                                onValueChange = {
+                                    serverUrl = it
+                                    prefs().edit().putString("server_url", it).apply()
+                                },
                                 label = { Text("RTMP server URL") },
                                 singleLine = true,
                                 modifier = Modifier.width(320.dp),
@@ -332,6 +415,49 @@ class MainActivity : ComponentActivity() {
                                 singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
                                 modifier = Modifier.width(320.dp),
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
+                                    Button(onClick = {
+                                        videoBitrate = preset
+                                        prefs().edit()
+                                            .putInt("video_bitrate", preset).apply()
+                                        engine.post {
+                                            EngineBridge.nativeSetBitrates(
+                                                preset,
+                                                128_000,
+                                            )
+                                        }
+                                    }) {
+                                        Text(
+                                            if (videoBitrate == preset) {
+                                                "● ${preset / 1_000_000}M"
+                                            } else {
+                                                "${preset / 1_000_000}M"
+                                            },
+                                        )
+                                    }
+                                }
+                                Button(onClick = {
+                                    useHevc = !useHevc
+                                    prefs().edit()
+                                        .putString(
+                                            "codec",
+                                            if (useHevc) "hevc" else "h264",
+                                        ).apply()
+                                    engine.post {
+                                        EngineBridge.nativeSetVideoCodec(
+                                            if (useHevc) "hevc" else "h264",
+                                        )
+                                    }
+                                }) {
+                                    Text(if (useHevc) "HEVC" else "H.264")
+                                }
+                            }
+                            Text(
+                                "Bitrate applies live; codec on next recording",
+                                color = Color.Gray,
+                                fontSize = 10.sp,
                             )
                         }
                     }
@@ -347,6 +473,7 @@ class MainActivity : ComponentActivity() {
         // cleanly (MP4 is finalised on stop); returning re-pushes the
         // surface, which restarts capture.
         engine.post {
+            screenController?.stop()
             cameraController?.stop()
             EngineBridge.nativeStopCapture()
             EngineBridge.nativeStopRecording()
@@ -354,6 +481,7 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 recording = false
                 streaming = false
+                sharingScreen = false
             }
         }
     }

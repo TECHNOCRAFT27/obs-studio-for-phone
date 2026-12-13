@@ -43,6 +43,8 @@ struct mobile_config {
 	/* Encoder bitrates in bits/sec; 0 selects the encoder defaults. */
 	uint32_t video_bitrate;
 	uint32_t audio_bitrate;
+	/* Preferred video codec: "h264" (default) or "hevc". */
+	const char *video_codec;
 };
 
 /* Lifecycle — engine thread only. */
@@ -108,6 +110,13 @@ void mobile_engine_set_camera_rotation(mobile_ctx_t *ctx,
 /* Releases camera and mic; the display falls back to the test pattern. */
 void mobile_engine_stop_capture(mobile_ctx_t *ctx);
 bool mobile_engine_camera_active(const mobile_ctx_t *ctx);
+/* Screen share (MediaProjection) swaps onto the display above the camera. */
+bool mobile_engine_start_screen(mobile_ctx_t *ctx, uint32_t width,
+				uint32_t height, uint32_t fps);
+void mobile_engine_stop_screen(mobile_ctx_t *ctx);
+bool mobile_engine_screen_active(const mobile_ctx_t *ctx);
+/* ANativeWindow* of the screen reader on Android, NULL elsewhere. */
+void *mobile_engine_screen_window(mobile_ctx_t *ctx);
 /* ANativeWindow* of the camera reader on Android, NULL elsewhere or when no
  * camera is running. The Kotlin side wraps it in a Surface for Camera2. */
 void *mobile_engine_camera_window(mobile_ctx_t *ctx);
@@ -132,6 +141,13 @@ bool mobile_engine_start_streaming(mobile_ctx_t *ctx, const char *server_url,
 				   const char *stream_key);
 void mobile_engine_stop_streaming(mobile_ctx_t *ctx);
 bool mobile_engine_is_streaming(const mobile_ctx_t *ctx);
+/* Codec/bitrate changes for the next encoder creation (video bitrate also
+ * applies live to a running encoder where supported). Codec: "h264"/"hevc". */
+void mobile_engine_set_video_codec(mobile_ctx_t *ctx, const char *codec);
+void mobile_engine_set_bitrates(mobile_ctx_t *ctx, uint32_t video_bps,
+				uint32_t audio_bps);
+/* "" when idle, else e.g. "rec 12:03 45.2MB · live 03:12 drop 3". */
+const char *mobile_engine_stats_label(mobile_ctx_t *ctx);
 
 #ifdef __cplusplus
 }
