@@ -15,8 +15,10 @@ recording. **Android first**, iOS later.
 > loads our `libobs-gles` backend, compiles OBS effects to GLSL ES, converts a real NV12
 > frame with `format_conversion.effect`, and renders it through `obs_display` in a full
 > engine run on the development host ([phase notes](docs/phase-2.md)); that engine is in
-> the Android build and is **waiting for its first phone report**. Camera, mic and encoding
-> are next. No store-ready app yet.
+> the Android build and is **waiting for its first phone report**. Milestones 5–7 are
+> code-complete: camera/mic capture with upright rotation, MediaCodec H.264/AAC
+> recording to MP4, and RTMP streaming — host-tested and APK-building, device report
+> pending. No store-ready app yet.
 
 ## Try it on a phone
 

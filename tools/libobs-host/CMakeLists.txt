@@ -146,3 +146,22 @@ add_dependencies(test-engine obs-gles)
 add_test(NAME gles_engine
   COMMAND test-engine $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
 set_tests_properties(gles_engine PROPERTIES SKIP_RETURN_CODE 77)
+
+# Milestone 5: capture lifecycle through the mobile core API. The host has no
+# Camera2/AAudio, so the core swaps in the fake pattern source as the camera;
+# what is verified is start/rotate/stop against a live display.
+add_executable(test-capture test-capture.c
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../core/mobile-context.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../core/module-registry.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/host/fake-camera.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common/test-pattern.c")
+target_link_libraries(test-capture PRIVATE libobs)
+target_include_directories(test-capture PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../core"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/host")
+target_compile_definitions(test-capture PRIVATE OBS_MOBILE_FAKE_SOURCES=1)
+add_dependencies(test-capture obs-gles)
+add_test(NAME gles_capture
+  COMMAND test-capture $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
+set_tests_properties(gles_capture PROPERTIES SKIP_RETURN_CODE 77)

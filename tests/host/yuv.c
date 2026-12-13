@@ -154,10 +154,102 @@ out:
 	free(dst);
 }
 
+/* NV12 rotation: luma values encode (y, x) so a wrong mapping shows up as a
+ * wrong byte; UV pairs encode their chroma coordinates the same way. */
+static void check_rotate(uint32_t angle)
+{
+	uint32_t w = 4, h = 6;
+
+	angle %= 360;
+	uint32_t out_w = (angle == 90 || angle == 270) ? h : w;
+	uint32_t out_h = (angle == 90 || angle == 270) ? w : h;
+	uint8_t src[64 * 2], dst[64 * 2];
+	uint32_t x, y;
+
+	memset(src, 0, sizeof(src));
+	memset(dst, 0xAA, sizeof(dst));
+
+	for (y = 0; y < h; y++)
+		for (x = 0; x < w; x++)
+			src[y * w + x] = (uint8_t)(y * 16 + x);
+	for (y = 0; y < h / 2; y++)
+		for (x = 0; x < w / 2; x++) {
+			src[(h + y) * w + x * 2] = (uint8_t)(100 + y * 16 + x);
+			src[(h + y) * w + x * 2 + 1] =
+				(uint8_t)(200 + y * 16 + x);
+		}
+
+	mobile_nv12_rotate(dst, out_w, src, w, w, h, angle);
+
+	for (y = 0; y < h; y++) {
+		for (x = 0; x < w; x++) {
+			uint32_t dx, dy;
+			uint8_t want = (uint8_t)(y * 16 + x);
+
+			switch (angle) {
+			case 90:
+				dx = h - 1 - y;
+				dy = x;
+				break;
+			case 180:
+				dx = w - 1 - x;
+				dy = h - 1 - y;
+				break;
+			case 270:
+				dx = y;
+				dy = w - 1 - x;
+				break;
+			default:
+				dx = x;
+				dy = y;
+				break;
+			}
+			CHECK(dst[dy * out_w + dx] == want, "rotate luma");
+		}
+	}
+
+	for (y = 0; y < h / 2; y++) {
+		for (x = 0; x < w / 2; x++) {
+			uint32_t cw = w / 2, ch = h / 2;
+			uint32_t dx, dy;
+			uint8_t *pair;
+
+			switch (angle) {
+			case 90:
+				dx = ch - 1 - y;
+				dy = x;
+				break;
+			case 180:
+				dx = cw - 1 - x;
+				dy = ch - 1 - y;
+				break;
+			case 270:
+				dx = y;
+				dy = cw - 1 - x;
+				break;
+			default:
+				dx = x;
+				dy = y;
+				break;
+			}
+			pair = dst + (out_h + dy) * out_w + dx * 2;
+			CHECK(pair[0] == (uint8_t)(100 + y * 16 + x),
+			      "rotate U");
+			CHECK(pair[1] == (uint8_t)(200 + y * 16 + x),
+			      "rotate V");
+		}
+	}
+}
+
 int main(void)
 {
 	test_interleaved();
 	test_planar();
+	check_rotate(0);
+	check_rotate(90);
+	check_rotate(180);
+	check_rotate(270);
+	check_rotate(450); /* wraps to 90 */
 
 	/* Defensive: no NULL dereference. */
 	mobile_yuv420_to_nv12(NULL, 0, NULL, 0, 0, NULL, 0, 0, NULL, 0, 0, 0,

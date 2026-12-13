@@ -39,6 +39,10 @@ struct mobile_config {
 
 	uint32_t audio_sample_rate;
 	enum speaker_layout audio_speakers;
+
+	/* Encoder bitrates in bits/sec; 0 selects the encoder defaults. */
+	uint32_t video_bitrate;
+	uint32_t audio_bitrate;
 };
 
 /* Lifecycle — engine thread only. */
@@ -79,6 +83,55 @@ bool mobile_engine_has_display(const mobile_ctx_t *ctx);
 
 /* GPU renderer/EGL report, for the on-device status line. */
 const char *mobile_engine_gpu_info(mobile_ctx_t *ctx);
+
+/*
+ * Capture sources (Phase 2 milestone 5).
+ *
+ * The display shows the deterministic test pattern until a camera starts;
+ * starting the camera swaps it in without touching the display, and stopping
+ * capture falls back to the pattern. On Android these create the real
+ * `android_camera` / `android_mic` sources; on the host there is no camera,
+ * so start_camera creates the fake pattern source instead and start_mic
+ * reports failure. Rotation is the clockwise turn (0/90/180/270) that makes
+ * sensor frames upright for the current display orientation.
+ *
+ * Engine thread only, after mobile_startup().
+ */
+bool mobile_engine_start_camera(mobile_ctx_t *ctx, uint32_t width,
+				uint32_t height, uint32_t fps,
+				uint32_t rotation_cw);
+bool mobile_engine_start_mic(mobile_ctx_t *ctx, uint32_t sample_rate,
+			     uint32_t channels);
+/* Re-aims a running camera at a new display orientation (device rotation). */
+void mobile_engine_set_camera_rotation(mobile_ctx_t *ctx,
+				       uint32_t rotation_cw);
+/* Releases camera and mic; the display falls back to the test pattern. */
+void mobile_engine_stop_capture(mobile_ctx_t *ctx);
+bool mobile_engine_camera_active(const mobile_ctx_t *ctx);
+/* ANativeWindow* of the camera reader on Android, NULL elsewhere or when no
+ * camera is running. The Kotlin side wraps it in a Surface for Camera2. */
+void *mobile_engine_camera_window(mobile_ctx_t *ctx);
+/* One-line "what is on screen" report, e.g. "camera 720x1280@30 + mic". */
+const char *mobile_engine_source_label(mobile_ctx_t *ctx);
+
+/*
+ * Recording and streaming (Phase 2 milestones 6-7).
+ *
+ * The current display source (camera, or the test pattern before it starts)
+ * is placed in a scene on the main canvas, so outputs encode the same
+ * picture the user sees. Encoders are the platform MediaCodec pair on
+ * Android; where they are unavailable these calls simply fail. Recording
+ * and streaming may run at the same time off the same encoders.
+ *
+ * Engine thread only.
+ */
+bool mobile_engine_start_recording(mobile_ctx_t *ctx, const char *path);
+void mobile_engine_stop_recording(mobile_ctx_t *ctx);
+bool mobile_engine_is_recording(const mobile_ctx_t *ctx);
+bool mobile_engine_start_streaming(mobile_ctx_t *ctx, const char *server_url,
+				   const char *stream_key);
+void mobile_engine_stop_streaming(mobile_ctx_t *ctx);
+bool mobile_engine_is_streaming(const mobile_ctx_t *ctx);
 
 #ifdef __cplusplus
 }

@@ -8,6 +8,10 @@
 #include <util/dstr.h>
 #include <util/platform.h>
 
+#if defined(__ANDROID__)
+#include "android-camera.h"
+#endif
+
 #define MOBILE_VERSION "0.3.6"
 
 struct mobile_ctx {
@@ -18,8 +22,35 @@ struct mobile_ctx {
 	uint32_t fps_num;
 	uint32_t fps_den;
 	obs_display_t *display;
+	/* The source the display draw callback renders right now. Points at
+	 * fake_source (test pattern) or camera_source while capture runs. */
 	obs_source_t *display_source;
+	obs_source_t *fake_source;
+	obs_source_t *camera_source;
+	obs_source_t *mic_source;
+	/* Main-canvas scene holding display_source, so recording/streaming
+	 * encode the picture the preview shows. */
+	obs_scene_t *scene;
+	obs_sceneitem_t *scene_item;
+	obs_encoder_t *video_encoder;
+	obs_encoder_t *audio_encoder;
+	obs_output_t *recording_output;
+	obs_output_t *streaming_output;
+	obs_service_t *stream_service;
+	uint32_t output_width;
+	uint32_t output_height;
+	uint32_t audio_sample_rate;
+	uint32_t video_bitrate;
+	uint32_t audio_bitrate;
+	uint32_t cam_width;
+	uint32_t cam_height;
+	uint32_t cam_fps;
+	uint32_t cam_rotation;
+	uint32_t fake_width;
+	uint32_t fake_height;
+	bool mic_active;
 	char gpu_info[256];
+	char source_label[128];
 };
 
 const char *mobile_version(void)
@@ -52,7 +83,10 @@ static bool configure_video(mobile_ctx_t *ctx, uint32_t base_width,
 	ovi.range = VIDEO_RANGE_PARTIAL;
 	ovi.scale_type = OBS_SCALE_BICUBIC;
 
-	if (!obs_reset_video(&ovi))
+	/* obs_reset_video() returns OBS_VIDEO_SUCCESS (0), not a bool: testing
+	 * it as `!result` treats success as failure and startup always bails
+	 * after a good video reset. */
+	if (obs_reset_video(&ovi) != OBS_VIDEO_SUCCESS)
 		return false;
 
 	ctx->video_configured = true;
@@ -111,6 +145,11 @@ bool mobile_startup(const struct mobile_config *config, mobile_ctx_t **out)
 		ctx->data_path = strdup(config->data_path);
 	ctx->fps_num = config->fps_num;
 	ctx->fps_den = config->fps_den;
+	ctx->output_width = config->output_width;
+	ctx->output_height = config->output_height;
+	ctx->audio_sample_rate = config->audio_sample_rate;
+	ctx->video_bitrate = config->video_bitrate;
+	ctx->audio_bitrate = config->audio_bitrate;
 
 	if (!ctx->graphics_module) {
 		free(ctx);
@@ -175,9 +214,115 @@ bool mobile_startup(const struct mobile_config *config, mobile_ctx_t **out)
 	return true;
 }
 
+static void update_source_label(mobile_ctx_t *ctx)
+{
+	const char *what = "test pattern";
+	uint32_t w = ctx->fake_width, h = ctx->fake_height;
+	uint32_t fps = ctx->fps_den ? ctx->fps_num / ctx->fps_den : 30;
+
+	if (ctx->camera_source) {
+		what = "camera";
+		w = ctx->cam_width;
+		h = ctx->cam_height;
+		fps = ctx->cam_fps;
+		if (ctx->cam_rotation == 90 || ctx->cam_rotation == 270) {
+			uint32_t tmp = w;
+
+			w = h;
+			h = tmp;
+		}
+	}
+
+	snprintf(ctx->source_label, sizeof(ctx->source_label),
+		 "%s %ux%u@%u%s", what, w, h, fps,
+		 ctx->mic_active ? " + mic" : "");
+}
+
+static uint32_t normalize_cw(uint32_t degrees)
+{
+	uint32_t angle = degrees % 360;
+
+	return angle - angle % 90;
+}
+
+static obs_source_t *create_fake_source(mobile_ctx_t *ctx, uint32_t width,
+					uint32_t height)
+{
+	obs_data_t *settings;
+	obs_source_t *source;
+
+	if (ctx->fake_source)
+		return ctx->fake_source;
+
+	settings = obs_data_create();
+	obs_data_set_int(settings, "width", width);
+	obs_data_set_int(settings, "height", height);
+	obs_data_set_int(settings, "fps",
+			 ctx->fps_den ? (int)(ctx->fps_num / ctx->fps_den)
+				      : 30);
+
+	source = obs_source_create("mobile_fake_camera", "engine-test-pattern",
+				   settings, NULL);
+	obs_data_release(settings);
+	if (!source)
+		return NULL;
+
+	ctx->fake_source = source;
+	ctx->fake_width = width;
+	ctx->fake_height = height;
+	return source;
+}
+
+/*
+ * Puts display_source into the main-canvas scene (stretching it to the
+ * canvas size, like the preview) so encoders see the same picture. Called
+ * every time display_source changes; a no-op until the first source exists.
+ */
+static void sync_scene_to_display(mobile_ctx_t *ctx)
+{
+	if (!ctx->display_source)
+		return;
+
+	if (!ctx->scene) {
+		obs_canvas_t *canvas;
+
+		ctx->scene = obs_scene_create("main");
+		if (!ctx->scene)
+			return;
+		canvas = obs_get_main_canvas();
+		if (canvas) {
+			obs_canvas_set_channel(
+				canvas, 0, obs_scene_get_source(ctx->scene));
+			obs_canvas_release(canvas);
+		}
+	}
+
+	if (ctx->scene_item) {
+		obs_sceneitem_remove(ctx->scene_item);
+		ctx->scene_item = NULL;
+	}
+
+	ctx->scene_item = obs_scene_add(ctx->scene, ctx->display_source);
+	if (ctx->scene_item && ctx->output_width && ctx->output_height) {
+		uint32_t sw = obs_source_get_width(ctx->display_source);
+		uint32_t sh = obs_source_get_height(ctx->display_source);
+
+		if (sw && sh) {
+			struct vec2 scale;
+
+			scale.x = (float)ctx->output_width / (float)sw;
+			scale.y = (float)ctx->output_height / (float)sh;
+			obs_sceneitem_set_scale(ctx->scene_item, &scale);
+		}
+	}
+}
+
 static void render_engine_display(void *param, uint32_t cx, uint32_t cy)
 {
-	obs_source_t *source = param;
+	/* The callback parameter is the context, so starting/stopping the
+	 * camera swaps what is drawn without touching the display. */
+	mobile_ctx_t *ctx = param;
+	obs_source_t *source = ctx ? ctx->display_source : NULL;
 	uint32_t sw = 0;
 	uint32_t sh = 0;
 
@@ -206,7 +351,6 @@ bool mobile_engine_attach_display(mobile_ctx_t *ctx, void *native_window,
 				  uint32_t width, uint32_t height)
 {
 	struct gs_init_data info;
-	obs_data_t *settings;
 
 	if (!ctx || !native_window || width == 0 || height == 0)
 		return false;
@@ -214,21 +358,16 @@ bool mobile_engine_attach_display(mobile_ctx_t *ctx, void *native_window,
 	if (ctx->display)
 		mobile_engine_detach_display(ctx);
 
-	settings = obs_data_create();
-	obs_data_set_int(settings, "width", width);
-	obs_data_set_int(settings, "height", height);
-	obs_data_set_int(settings, "fps",
-			 ctx->fps_den ? (int)(ctx->fps_num / ctx->fps_den)
-				      : 30);
-
-	ctx->display_source = obs_source_create("mobile_fake_camera",
-						"engine-test-pattern",
-						settings, NULL);
-	obs_data_release(settings);
-	if (!ctx->display_source) {
+	if (!create_fake_source(ctx, width, height)) {
 		blog(LOG_ERROR, "mobile: failed to create the display source");
 		return false;
 	}
+
+	/* A camera started before the surface existed wins over the pattern. */
+	ctx->display_source =
+		ctx->camera_source ? ctx->camera_source : ctx->fake_source;
+	update_source_label(ctx);
+	sync_scene_to_display(ctx);
 
 	memset(&info, 0, sizeof(info));
 #if defined(__ANDROID__)
@@ -251,13 +390,12 @@ bool mobile_engine_attach_display(mobile_ctx_t *ctx, void *native_window,
 
 	ctx->display = obs_display_create(&info, 0xFF000000);
 	if (!ctx->display) {
-		obs_source_release(ctx->display_source);
+		/* Sources are owned by their ctx fields, not the display. */
 		ctx->display_source = NULL;
 		return false;
 	}
 
-	obs_display_add_draw_callback(ctx->display, render_engine_display,
-				      ctx->display_source);
+	obs_display_add_draw_callback(ctx->display, render_engine_display, ctx);
 	return true;
 }
 
@@ -281,16 +419,15 @@ void mobile_engine_detach_display(mobile_ctx_t *ctx)
 
 	if (ctx->display) {
 		obs_display_remove_draw_callback(ctx->display,
-						 render_engine_display,
-						 ctx->display_source);
+						 render_engine_display, ctx);
 		obs_display_destroy(ctx->display);
 		ctx->display = NULL;
 	}
 
-	if (ctx->display_source) {
-		obs_source_release(ctx->display_source);
-		ctx->display_source = NULL;
-	}
+	/* Sources stay alive across detach (rotation, backgrounding): the
+	 * next attach reuses them instead of recreating GPU objects. They are
+	 * released in mobile_shutdown(). */
+	ctx->display_source = NULL;
 }
 
 bool mobile_engine_has_display(const mobile_ctx_t *ctx)
@@ -303,12 +440,474 @@ const char *mobile_engine_gpu_info(mobile_ctx_t *ctx)
 	return ctx && ctx->gpu_info[0] ? ctx->gpu_info : "unknown";
 }
 
+#if defined(__ANDROID__)
+#define MOBILE_CAMERA_SOURCE_ID "android_camera"
+#else
+/* No camera on the host: the fake pattern source stands in so the host
+ * engine test can exercise the same start/swap/stop path. */
+#define MOBILE_CAMERA_SOURCE_ID "mobile_fake_camera"
+#endif
+
+bool mobile_engine_start_camera(mobile_ctx_t *ctx, uint32_t width,
+				uint32_t height, uint32_t fps,
+				uint32_t rotation_cw)
+{
+	obs_data_t *settings;
+	obs_source_t *source;
+
+	if (!ctx || width < 16 || height < 16)
+		return false;
+	if (fps < 1)
+		fps = 30;
+	rotation_cw = normalize_cw(rotation_cw);
+	width &= ~1u;
+	height &= ~1u;
+
+	if (ctx->camera_source && ctx->cam_width == width &&
+	    ctx->cam_height == height && ctx->cam_fps == fps &&
+	    ctx->cam_rotation == rotation_cw) {
+		if (ctx->display)
+			ctx->display_source = ctx->camera_source;
+		update_source_label(ctx);
+		sync_scene_to_display(ctx);
+		return true;
+	}
+
+	/* Replacing a running camera: drop back to the pattern first so the
+	 * display callback never renders a released source. */
+	if (ctx->camera_source) {
+		if (ctx->display_source == ctx->camera_source)
+			ctx->display_source = ctx->fake_source;
+		obs_source_release(ctx->camera_source);
+		ctx->camera_source = NULL;
+	}
+
+	settings = obs_data_create();
+	obs_data_set_int(settings, "width", width);
+	obs_data_set_int(settings, "height", height);
+	obs_data_set_int(settings, "fps", fps);
+	obs_data_set_int(settings, "rotation", rotation_cw);
+
+	source = obs_source_create(MOBILE_CAMERA_SOURCE_ID, "camera", settings,
+				   NULL);
+	obs_data_release(settings);
+	if (!source) {
+		blog(LOG_ERROR, "mobile: failed to create camera source %s",
+		     MOBILE_CAMERA_SOURCE_ID);
+		update_source_label(ctx);
+		return false;
+	}
+
+	ctx->camera_source = source;
+	ctx->cam_width = width;
+	ctx->cam_height = height;
+	ctx->cam_fps = fps;
+	ctx->cam_rotation = rotation_cw;
+	if (ctx->display)
+		ctx->display_source = source;
+	update_source_label(ctx);
+	sync_scene_to_display(ctx);
+	return true;
+}
+
+bool mobile_engine_start_mic(mobile_ctx_t *ctx, uint32_t sample_rate,
+			     uint32_t channels)
+{
+#if defined(__ANDROID__)
+	obs_data_t *settings;
+	obs_source_t *source;
+
+	if (!ctx)
+		return false;
+	if (ctx->mic_source) {
+		ctx->mic_active = true;
+		update_source_label(ctx);
+		return true;
+	}
+	if (sample_rate < 8000)
+		sample_rate = 48000;
+	if (channels < 1)
+		channels = 1;
+	if (channels > 2)
+		channels = 2;
+
+	settings = obs_data_create();
+	obs_data_set_int(settings, "sample_rate", sample_rate);
+	obs_data_set_int(settings, "channels", channels);
+
+	source = obs_source_create("android_mic", "microphone", settings, NULL);
+	obs_data_release(settings);
+	if (!source) {
+		blog(LOG_ERROR, "mobile: failed to create mic source");
+		return false;
+	}
+
+	ctx->mic_source = source;
+	ctx->mic_active = true;
+	update_source_label(ctx);
+	return true;
+#else
+	(void)ctx;
+	(void)sample_rate;
+	(void)channels;
+	/* No microphone on the host build. */
+	return false;
+#endif
+}
+
+void mobile_engine_set_camera_rotation(mobile_ctx_t *ctx,
+				       uint32_t rotation_cw)
+{
+	obs_data_t *settings;
+
+	if (!ctx || !ctx->camera_source)
+		return;
+
+	rotation_cw = normalize_cw(rotation_cw);
+	if (rotation_cw == ctx->cam_rotation)
+		return;
+	ctx->cam_rotation = rotation_cw;
+
+	settings = obs_data_create();
+	obs_data_set_int(settings, "width", ctx->cam_width);
+	obs_data_set_int(settings, "height", ctx->cam_height);
+	obs_data_set_int(settings, "fps", ctx->cam_fps);
+	obs_data_set_int(settings, "rotation", rotation_cw);
+	obs_source_update(ctx->camera_source, settings);
+	obs_data_release(settings);
+
+	update_source_label(ctx);
+}
+
+void mobile_engine_stop_capture(mobile_ctx_t *ctx)
+{
+	if (!ctx)
+		return;
+
+	if (ctx->mic_source) {
+		obs_source_release(ctx->mic_source);
+		ctx->mic_source = NULL;
+	}
+	ctx->mic_active = false;
+
+	if (ctx->camera_source) {
+		obs_source_t *camera = ctx->camera_source;
+
+		ctx->camera_source = NULL;
+		if (ctx->display_source == camera) {
+			/* Fall back to the pattern so the display is never
+			 * left rendering a released source. */
+			ctx->display_source =
+				create_fake_source(ctx, ctx->fake_width ? ctx->fake_width
+									 : 640,
+						   ctx->fake_height
+							   ? ctx->fake_height
+							   : 360);
+			sync_scene_to_display(ctx);
+		}
+		obs_source_release(camera);
+	}
+
+	update_source_label(ctx);
+}
+
+bool mobile_engine_camera_active(const mobile_ctx_t *ctx)
+{
+	return ctx && ctx->camera_source;
+}
+
+void *mobile_engine_camera_window(mobile_ctx_t *ctx)
+{
+#if defined(__ANDROID__)
+	if (!ctx || !ctx->camera_source)
+		return NULL;
+	return mobile_android_camera_window();
+#else
+	(void)ctx;
+	return NULL;
+#endif
+}
+
+const char *mobile_engine_source_label(mobile_ctx_t *ctx)
+{
+	return ctx && ctx->source_label[0] ? ctx->source_label
+					   : "test pattern";
+}
+
+/* ------------------------------------------------------------------ */
+/* Recording / streaming                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * obs_*_create() with an unregistered ID does not reliably return NULL in
+ * this libobs version — it can hand back a half-initialized object that
+ * crashes later. Check the type registry before creating anything.
+ */
+static bool type_id_registered(const char *id,
+			       bool (*enumerate)(size_t, const char **))
+{
+	const char *current;
+	size_t i;
+
+	for (i = 0; enumerate(i, &current); i++) {
+		if (current && strcmp(current, id) == 0)
+			return true;
+	}
+	return false;
+}
+
+static bool ensure_encoders(mobile_ctx_t *ctx)
+{
+	obs_data_t *settings;
+
+	if (ctx->video_encoder && ctx->audio_encoder)
+		return true;
+
+	if (!type_id_registered("mobile_mediacodec_h264",
+				obs_enum_encoder_types) ||
+	    !type_id_registered("mobile_mediacodec_aac",
+				obs_enum_encoder_types)) {
+		blog(LOG_ERROR, "mobile: MediaCodec encoders not registered");
+		return false;
+	}
+
+	if (!ctx->video_encoder) {
+		settings = obs_data_create();
+		if (ctx->video_bitrate)
+			obs_data_set_int(settings, "bitrate",
+					 ctx->video_bitrate);
+		ctx->video_encoder = obs_video_encoder_create(
+			"mobile_mediacodec_h264", "camera-video", settings, NULL);
+		obs_data_release(settings);
+		if (!ctx->video_encoder) {
+			blog(LOG_ERROR,
+			     "mobile: MediaCodec video encoder unavailable");
+			return false;
+		}
+	}
+
+	if (!ctx->audio_encoder) {
+		settings = obs_data_create();
+		obs_data_set_int(settings, "sample_rate",
+				 ctx->audio_sample_rate ? ctx->audio_sample_rate
+							: 48000);
+		obs_data_set_int(settings, "channels", 2);
+		if (ctx->audio_bitrate)
+			obs_data_set_int(settings, "bitrate", ctx->audio_bitrate);
+		ctx->audio_encoder = obs_audio_encoder_create(
+			"mobile_mediacodec_aac", "camera-audio", settings, 0,
+			NULL);
+		obs_data_release(settings);
+		if (!ctx->audio_encoder) {
+			blog(LOG_ERROR,
+			     "mobile: MediaCodec audio encoder unavailable");
+			return false;
+		}
+	}
+
+	return true;
+}
+
+static void release_encoders_if_idle(mobile_ctx_t *ctx)
+{
+	if (ctx->recording_output || ctx->streaming_output)
+		return;
+	if (ctx->video_encoder) {
+		obs_encoder_release(ctx->video_encoder);
+		ctx->video_encoder = NULL;
+	}
+	if (ctx->audio_encoder) {
+		obs_encoder_release(ctx->audio_encoder);
+		ctx->audio_encoder = NULL;
+	}
+}
+
+static bool ensure_scene_source(mobile_ctx_t *ctx)
+{
+	if (!ctx->display_source)
+		ctx->display_source = ctx->camera_source
+						      ? ctx->camera_source
+						      : create_fake_source(
+						      ctx,
+						      ctx->fake_width
+							      ? ctx->fake_width
+							      : 640,
+						      ctx->fake_height
+							      ? ctx->fake_height
+							      : 360);
+	if (!ctx->display_source)
+		return false;
+	sync_scene_to_display(ctx);
+	return ctx->scene != NULL;
+}
+
+bool mobile_engine_start_recording(mobile_ctx_t *ctx, const char *path)
+{
+	obs_data_t *settings;
+	obs_output_t *output;
+
+	if (!ctx || !path || !path[0])
+		return false;
+	if (ctx->recording_output)
+		return true;
+	if (!ensure_encoders(ctx) || !ensure_scene_source(ctx))
+		return false;
+	if (!type_id_registered("mp4_output", obs_enum_output_types)) {
+		blog(LOG_ERROR, "mobile: mp4_output not registered");
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	settings = obs_data_create();
+	obs_data_set_string(settings, "path", path);
+
+	output = obs_output_create("mp4_output", "recording", settings, NULL);
+	obs_data_release(settings);
+	if (!output) {
+		blog(LOG_ERROR, "mobile: mp4_output unavailable");
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	obs_output_set_video_encoder(output, ctx->video_encoder);
+	obs_output_set_audio_encoder(output, ctx->audio_encoder, 0);
+
+	if (!obs_output_start(output)) {
+		blog(LOG_ERROR, "mobile: recording start failed");
+		obs_output_release(output);
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	ctx->recording_output = output;
+	return true;
+}
+
+void mobile_engine_stop_recording(mobile_ctx_t *ctx)
+{
+	if (!ctx || !ctx->recording_output)
+		return;
+	obs_output_stop(ctx->recording_output);
+	obs_output_release(ctx->recording_output);
+	ctx->recording_output = NULL;
+	release_encoders_if_idle(ctx);
+}
+
+bool mobile_engine_is_recording(const mobile_ctx_t *ctx)
+{
+	return ctx && ctx->recording_output;
+}
+
+bool mobile_engine_start_streaming(mobile_ctx_t *ctx, const char *server_url,
+				   const char *stream_key)
+{
+	obs_data_t *settings;
+	obs_output_t *output;
+	obs_service_t *service;
+
+	if (!ctx || !server_url || !server_url[0] || !stream_key ||
+	    !stream_key[0])
+		return false;
+	if (ctx->streaming_output)
+		return true;
+	if (!ensure_encoders(ctx) || !ensure_scene_source(ctx))
+		return false;
+	if (!type_id_registered("rtmp_output", obs_enum_output_types) ||
+	    !type_id_registered("mobile_rtmp_custom", obs_enum_service_types)) {
+		blog(LOG_ERROR, "mobile: RTMP output/service not registered");
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	settings = obs_data_create();
+	obs_data_set_string(settings, "server", server_url);
+	obs_data_set_string(settings, "key", stream_key);
+	service = obs_service_create("mobile_rtmp_custom", "stream-service",
+				     settings, NULL);
+	obs_data_release(settings);
+	if (!service) {
+		blog(LOG_ERROR, "mobile: RTMP service unavailable");
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	output = obs_output_create("rtmp_output", "streaming", NULL, NULL);
+	if (!output) {
+		blog(LOG_ERROR, "mobile: rtmp_output unavailable");
+		obs_service_release(service);
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	obs_output_set_service(output, service);
+	obs_output_set_video_encoder(output, ctx->video_encoder);
+	obs_output_set_audio_encoder(output, ctx->audio_encoder, 0);
+
+	if (!obs_output_start(output)) {
+		blog(LOG_ERROR, "mobile: streaming start failed");
+		obs_output_release(output);
+		obs_service_release(service);
+		release_encoders_if_idle(ctx);
+		return false;
+	}
+
+	ctx->stream_service = service;
+	ctx->streaming_output = output;
+	return true;
+}
+
+void mobile_engine_stop_streaming(mobile_ctx_t *ctx)
+{
+	if (!ctx || !ctx->streaming_output)
+		return;
+	obs_output_stop(ctx->streaming_output);
+	obs_output_release(ctx->streaming_output);
+	ctx->streaming_output = NULL;
+	if (ctx->stream_service) {
+		obs_service_release(ctx->stream_service);
+		ctx->stream_service = NULL;
+	}
+	release_encoders_if_idle(ctx);
+}
+
+bool mobile_engine_is_streaming(const mobile_ctx_t *ctx)
+{
+	return ctx && ctx->streaming_output;
+}
+
 void mobile_shutdown(mobile_ctx_t *ctx)
 {
 	if (!ctx)
 		return;
 
+	mobile_engine_stop_recording(ctx);
+	mobile_engine_stop_streaming(ctx);
 	mobile_engine_detach_display(ctx);
+	mobile_engine_stop_capture(ctx);
+
+	if (ctx->scene) {
+		/* Drop the canvas channel's reference and the item first,
+		 * so no source is freed while the scene still references
+		 * it (scene destroys run on libobs' deferred thread). */
+		obs_canvas_t *canvas = obs_get_main_canvas();
+
+		if (canvas) {
+			obs_canvas_set_channel(canvas, 0, NULL);
+			obs_canvas_release(canvas);
+		}
+		if (ctx->scene_item) {
+			obs_sceneitem_remove(ctx->scene_item);
+			ctx->scene_item = NULL;
+		}
+		obs_scene_release(ctx->scene);
+		ctx->scene = NULL;
+	}
+
+	if (ctx->fake_source) {
+		obs_source_release(ctx->fake_source);
+		ctx->fake_source = NULL;
+	}
+
 	obs_shutdown();
 	free(ctx->graphics_module);
 	free(ctx->data_path);

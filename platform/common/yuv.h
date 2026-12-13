@@ -28,6 +28,22 @@ void mobile_yuv420_to_nv12(uint8_t *dst, size_t dst_stride, const uint8_t *y,
 			   size_t v_stride, size_t v_pixel_stride,
 			   uint32_t width, uint32_t height);
 
+/*
+ * Rotates a tight NV12 frame clockwise by `degrees_cw` (any multiple of 90;
+ * other values are rounded down to one). Camera2 delivers frames in sensor
+ * orientation, so a portrait phone needs a 90-degree turn before libobs sees
+ * an upright picture.
+ *
+ * `src` is `height` luma rows of `src_stride` bytes (stride >= width)
+ * followed by the interleaved chroma plane. `dst` must have room for the
+ * rotated frame at `dst_stride` bytes per row: for 90/270 the output is
+ * `height` pixels wide and `width` tall, otherwise it stays `width`x`height`.
+ * Chroma samples (UV pairs) rotate together; even dimensions are required.
+ */
+void mobile_nv12_rotate(uint8_t *dst, size_t dst_stride, const uint8_t *src,
+			size_t src_stride, uint32_t width, uint32_t height,
+			uint32_t degrees_cw);
+
 #ifdef __cplusplus
 }
 #endif

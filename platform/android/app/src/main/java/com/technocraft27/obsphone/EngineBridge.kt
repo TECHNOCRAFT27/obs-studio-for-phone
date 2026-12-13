@@ -44,8 +44,40 @@ object EngineBridge {
      */
     external fun nativeDetachSurface(surface: Surface?)
 
+    /**
+     * Starts the camera + mic sources. [rotationCw] is the clockwise turn
+     * that makes sensor frames upright (sensor orientation minus display
+     * rotation). Call before [nativeCameraSurface].
+     */
+    external fun nativeStartCapture(
+        width: Int,
+        height: Int,
+        fps: Int,
+        rotationCw: Int,
+    ): Boolean
+
+    /** Device rotated: re-aim the running camera without reopening it. */
+    external fun nativeSetCameraRotation(rotationCw: Int)
+
     /** Surface for the Camera2 capture session; null until the camera source exists. */
     external fun nativeCameraSurface(): Surface?
+
+    /** Releases camera + mic (activity backgrounded). */
+    external fun nativeStopCapture()
+
+    /** Starts MP4 recording to [path] (app-writable file path). */
+    external fun nativeStartRecording(path: String): Boolean
+
+    external fun nativeStopRecording()
+
+    external fun nativeIsRecording(): Boolean
+
+    /** Starts RTMP streaming to [serverUrl] with [streamKey]. */
+    external fun nativeStartStreaming(serverUrl: String, streamKey: String): Boolean
+
+    external fun nativeStopStreaming()
+
+    external fun nativeIsStreaming(): Boolean
 
     /** Renders the deterministic NV12 pattern into the attached surface. */
     external fun nativeRenderTestPattern(frame: Int): Boolean

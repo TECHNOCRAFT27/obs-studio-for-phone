@@ -21,7 +21,6 @@
 #include "test-pattern.h"
 
 #if OBS_MOBILE_WITH_LIBOBS
-#include "android-camera.h"
 #include "obs-mobile.h"
 #endif
 
@@ -56,7 +55,9 @@ char g_last_error[256];
 
 #if OBS_MOBILE_WITH_LIBOBS
 mobile_ctx_t *g_ctx = nullptr;
-obs_source_t *g_camera_source = nullptr;
+/* Camera and mic sources are owned by the core context (it swaps them onto
+ * the display); this layer only forwards sizes and hands Kotlin the camera
+ * surface. */
 #endif
 
 void set_error(const char *msg)
@@ -215,7 +216,9 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
 
 #if OBS_MOBILE_WITH_LIBOBS
 	if (g_ctx) {
-		snprintf(buf, sizeof(buf), "%s", mobile_engine_gpu_info(g_ctx));
+		snprintf(buf, sizeof(buf), "%s | %s",
+			 mobile_engine_gpu_info(g_ctx),
+			 mobile_engine_source_label(g_ctx));
 		return env->NewStringUTF(buf);
 	}
 #endif
@@ -266,6 +269,8 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStart(
 	config.fps_den = 1;
 	config.audio_sample_rate = 48000;
 	config.audio_speakers = SPEAKERS_STEREO;
+	config.video_bitrate = 2500000;
+	config.audio_bitrate = 128000;
 
 	ok = g_ctx ? true : mobile_startup(&config, &g_ctx);
 
@@ -312,11 +317,8 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStop(JNIEnv *, jobject)
 	release_window_locked();
 
 #if OBS_MOBILE_WITH_LIBOBS
-	if (g_camera_source) {
-		obs_source_release(g_camera_source);
-		g_camera_source = nullptr;
-	}
 	if (g_ctx) {
+		/* Releases capture sources before obs_shutdown(). */
 		mobile_shutdown(g_ctx);
 		g_ctx = nullptr;
 	}
@@ -417,6 +419,183 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeDetachSurface(JNIEnv *env,
 	release_window_locked();
 }
 
+/*
+ * Starts the real capture sources: the `android_camera` source (which swaps
+ * onto the preview display) and the `android_mic` source. The size and
+ * rotation come from Camera2 (chosen capture size, sensor-minus-display
+ * orientation), so this must run before nativeCameraSurface.
+ */
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartCapture(
+	JNIEnv *, jobject, jint width, jint height, jint fps, jint rotation_cw)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (!g_ctx || width <= 0 || height <= 0)
+		return JNI_FALSE;
+
+	if (!mobile_engine_start_camera(g_ctx, (uint32_t)width,
+					(uint32_t)height,
+					(uint32_t)(fps > 0 ? fps : 30),
+					(uint32_t)rotation_cw)) {
+		set_error("camera source create failed");
+		return JNI_FALSE;
+	}
+
+	/* A denied/absent mic must not take the camera down with it. */
+	mobile_engine_start_mic(g_ctx, 48000, 1);
+	return JNI_TRUE;
+#else
+	(void)width;
+	(void)height;
+	(void)fps;
+	(void)rotation_cw;
+	return JNI_FALSE;
+#endif
+}
+
+/* Device rotated: re-aim the running camera without reopening it. */
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeSetCameraRotation(
+	JNIEnv *, jobject, jint rotation_cw)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_set_camera_rotation(g_ctx,
+						  (uint32_t)rotation_cw);
+#else
+	(void)rotation_cw;
+#endif
+}
+
+/* Releases camera + mic (activity backgrounded). The preview keeps showing
+ * the test pattern; the camera restarts with the next surface push. */
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopCapture(JNIEnv *,
+							       jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_capture(g_ctx);
+#endif
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartRecording(
+	JNIEnv *env, jobject, jstring path)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	const char *path_utf = env->GetStringUTFChars(path, nullptr);
+	bool ok;
+
+	if (!g_ctx || !path_utf) {
+		if (path_utf)
+			env->ReleaseStringUTFChars(path, path_utf);
+		return JNI_FALSE;
+	}
+
+	ok = mobile_engine_start_recording(g_ctx, path_utf);
+	env->ReleaseStringUTFChars(path, path_utf);
+	if (!ok)
+		set_error("recording start failed");
+	return ok ? JNI_TRUE : JNI_FALSE;
+#else
+	(void)env;
+	(void)path;
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopRecording(JNIEnv *,
+								 jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_recording(g_ctx);
+#endif
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeIsRecording(JNIEnv *,
+							       jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	return g_ctx && mobile_engine_is_recording(g_ctx) ? JNI_TRUE
+							   : JNI_FALSE;
+#else
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartStreaming(
+	JNIEnv *env, jobject, jstring server_url, jstring stream_key)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	const char *url_utf = env->GetStringUTFChars(server_url, nullptr);
+	const char *key_utf = env->GetStringUTFChars(stream_key, nullptr);
+	bool ok;
+
+	if (!g_ctx || !url_utf || !key_utf) {
+		if (url_utf)
+			env->ReleaseStringUTFChars(server_url, url_utf);
+		if (key_utf)
+			env->ReleaseStringUTFChars(stream_key, key_utf);
+		return JNI_FALSE;
+	}
+
+	ok = mobile_engine_start_streaming(g_ctx, url_utf, key_utf);
+	env->ReleaseStringUTFChars(server_url, url_utf);
+	env->ReleaseStringUTFChars(stream_key, key_utf);
+	if (!ok)
+		set_error("streaming start failed");
+	return ok ? JNI_TRUE : JNI_FALSE;
+#else
+	(void)env;
+	(void)server_url;
+	(void)stream_key;
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopStreaming(JNIEnv *,
+								 jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_streaming(g_ctx);
+#endif
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeIsStreaming(JNIEnv *,
+							       jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	return g_ctx && mobile_engine_is_streaming(g_ctx) ? JNI_TRUE
+							   : JNI_FALSE;
+#else
+	return JNI_FALSE;
+#endif
+}
+
 JNIEXPORT jobject JNICALL
 Java_com_technocraft27_obsphone_EngineBridge_nativeCameraSurface(JNIEnv *env,
 								 jobject)
@@ -428,14 +607,7 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeCameraSurface(JNIEnv *env,
 	if (!g_ctx)
 		return nullptr;
 
-	if (!g_camera_source) {
-		g_camera_source = obs_source_create("android_camera", "camera",
-						    nullptr, nullptr);
-		if (!g_camera_source)
-			return nullptr;
-	}
-
-	window = mobile_android_camera_window();
+	window = (ANativeWindow *)mobile_engine_camera_window(g_ctx);
 	if (!window)
 		return nullptr;
 	return ANativeWindow_toSurface(env, window);

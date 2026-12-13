@@ -35,17 +35,75 @@ target_compile_definitions(obsphone PRIVATE
 target_compile_options(obsphone PRIVATE -Wall -Wextra)
 
 if(TARGET mobile_core)
+    # OBS's obs-outputs plugin sources from the pinned checkout: standalone
+    # MP4/FLV muxers plus the RTMP output on vendored librtmp (plain RTMP
+    # only; no CRYPTO define, so no mbedTLS dependency). Registered by
+    # core/module-registry.c instead of obs_module_load.
+    set(OBS_OUTPUTS_DIR
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/plugins/obs-outputs")
+
     target_sources(obsphone PRIVATE
         capture-camera.c
-        audio-mic.c)
+        audio-mic.c
+        encoder-mediacodec.c
+        rtmp-service.c
+        module-text.c
+        # Packet parsers the muxers use; libobs-android doesn't build these.
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/libobs/obs-hevc.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/libobs/obs-av1.c"
+        "${OBS_OUTPUTS_DIR}/mp4-output.c"
+        "${OBS_OUTPUTS_DIR}/mp4-mux.c"
+        "${OBS_OUTPUTS_DIR}/flv-output.c"
+        "${OBS_OUTPUTS_DIR}/flv-mux.c"
+        "${OBS_OUTPUTS_DIR}/rtmp-stream.c"
+        "${OBS_OUTPUTS_DIR}/rtmp-av1.c"
+        "${OBS_OUTPUTS_DIR}/rtmp-hevc.c"
+        "${OBS_OUTPUTS_DIR}/null-output.c"
+        "${OBS_OUTPUTS_DIR}/net-if.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/rtmp.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/amf.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/hashswf.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/log.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/md5.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/parseurl.c"
+        "${OBS_OUTPUTS_DIR}/librtmp/cencode.c"
+        # Shared helpers mp4-output.c pulls in (chapter markers / path opts).
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/bpm/bpm.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/opts-parser/opts-parser.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/happy-eyeballs/happy-eyeballs.c"
+        # libcaption, needed by bpm's MPEG parsing.
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/caption.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/cea708.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/eia608.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/eia608_charmap.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/eia608_from_utf8.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/mpeg.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/scc.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/srt.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/utf8.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/xds.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/src/vtt.c")
+
+    target_include_directories(obsphone PRIVATE
+        "${OBS_OUTPUTS_DIR}"
+        "${OBS_OUTPUTS_DIR}/librtmp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/bpm"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/opts-parser"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/shared/happy-eyeballs"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/deps/libcaption/caption"
+        "${OBS_ANDROID_DEPS_DIR}/include")
 
     target_link_libraries(obsphone PRIVATE
         mobile_core
         mobile_sources
         mediandk
-        aaudio)
+        aaudio
+        "${OBS_ANDROID_DEPS_DIR}/lib/libjansson.a")
 
     target_compile_definitions(obsphone PRIVATE OBS_MOBILE_WITH_LIBOBS=1)
+    # Vendored librtmp without TLS: plain RTMP only, no mbedTLS dependency.
+    target_compile_definitions(obsphone PRIVATE NO_CRYPTO=1)
     message(STATUS "Android: full engine build (libobs found)")
 
     if(LIBOBS_LIBRARY_DIRS)

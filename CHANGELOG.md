@@ -8,6 +8,14 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
+- **Phase 2, milestones 5–7: camera/mic capture, MediaCodec recording, RTMP streaming.**
+  The preview now swaps from the test pattern to the real Camera2 + AAudio capture
+  (`android_camera` / `android_mic`) with CPU NV12 rotation so portrait frames are
+  upright; a new `mobile_mediacodec_h264` / `mobile_mediacodec_aac` encoder pair feeds
+  OBS's own MP4/FLV/RTMP outputs (built from the pinned checkout with vendored librtmp).
+  Recording writes timestamped MP4s, streaming pushes RTMP to a user server/key (held in
+  memory only). The `gles_capture` host test covers the capture swap lifecycle; all host
+  suites pass (13/13) and the APK builds, with the device report still pending.
 - **Phase 2, milestone 4: libobs draws the preview on Android.** The app now starts the
   real engine: `obs_display` owns the `ANativeWindow` swapchain, libobs' video thread
   renders the async test source, and `libobs-gles` presents with `eglSwapBuffers`. The

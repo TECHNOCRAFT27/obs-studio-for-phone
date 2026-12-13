@@ -7,6 +7,13 @@ project(obs-studio-for-phone
 
 include(cmake/options.cmake)
 
+# module-registry.c tests this as a preprocessor macro; without the
+# definition the fake camera silently never registers (milestone 4's Android
+# attach would have failed on device for exactly that reason).
+if(OBS_MOBILE_FAKE_SOURCES)
+    add_compile_definitions(OBS_MOBILE_FAKE_SOURCES=1)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
@@ -223,6 +230,8 @@ if(OBS_MOBILE_ANDROID)
             core/mobile-context.c
             core/module-registry.c)
         target_include_directories(mobile_core PUBLIC core)
+        # mobile-context.c asks the Android camera source for its window.
+        target_include_directories(mobile_core PRIVATE platform/android)
         target_link_libraries(mobile_core PUBLIC libobs)
         target_compile_options(mobile_core PRIVATE -Wall -Wextra)
 

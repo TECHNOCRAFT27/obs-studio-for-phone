@@ -34,9 +34,9 @@ library that only includes libobs headers, exactly like `libobs-opengl` on deskt
 | 2 | Textures + shaders + effects | an `.effect` file compiles to GLSL ES and a textured quad draws | **done, host-verified** |
 | 3 | NV12 frame through `gs_draw` | `format_conversion.effect` turns the shared test pattern into RGB, and the read-back pixels match the bars and the moving box | **done, host-verified** |
 | 4 | Native window swapchain | `obs_display` presents on an Android `Surface` and survives rotation | **done, host-verified; device report pending** |
-| 5 | Camera + audio capture | `android_camera` and `android_audio` sources feed frames | |
-| 6 | MediaCodec H.264/HEVC encoder | `obs_encoder` writes an MP4 with `obs_output` | |
-| 7 | Record and stream | the phone records a file and pushes RTMP | |
+| 5 | Camera + audio capture | `android_camera` and `android_mic` sources feed frames, upright after rotation | **done, host-verified; device report pending** |
+| 6 | MediaCodec H.264 encoder + MP4 recording | `obs_encoder` writes an MP4 with `obs_output` | **done, build-verified; device report pending** |
+| 7 | Record and stream | the phone records a file and pushes RTMP | **done, build-verified; device report pending** |
 
 Each milestone is device-verifiable. Phase 2 ends when milestone 7 works on the Redmi Pad
 SE. The Samsung J7 Prime is **deferred** (see
@@ -274,11 +274,95 @@ The first run failed, and the failures were real backend gaps rather than test n
   claims the engine starts on hardware. `adb` was empty; the APK is waiting for a report.
 - The preview stretches the 640×360 test frame to the display size instead of preserving
   aspect ratio.
-- No camera, microphone, encoding or streaming. The source is the deterministic NV12 test
-  pattern; milestone 5 adds capture.
+- No camera, microphone, encoding or streaming yet (milestones 5–7 below add them).
+  The source is the deterministic NV12 test pattern.
 - The display uses the same single-source draw callback; there is no scene collection or
   scene editor yet.
 - Cube/volume textures, GPU timers and dmabuf import are still refused.
+
+## Milestone 5: camera and microphone feed the engine
+
+The Phase 1 capture sources (`android_camera` via Camera2 + AImageReader,
+`android_mic` via AAudio) are now owned by the core context and swapped onto
+the preview display in place of the test pattern:
+
+```
+MainActivity ──permission granted──▶ ensureEngine + attach display
+             └─ CameraController.start() (engine thread)
+                  ├─ nativeStartCapture(w, h, 30, rotation)
+                  │    └─ mobile_engine_start_camera / start_mic
+                  ├─ nativeCameraSurface() ─▶ AImageReader Surface
+                  └─ Camera2 session ─▶ frames ─▶ video_tick drain ─▶ display
+```
+
+- `CameraController.kt` picks the back camera, chooses the closest size to
+  1280×720 (even dimensions, ≤1920 wide), and computes the clockwise turn
+  that makes sensor frames upright (sensor orientation − display rotation).
+- `mobile_nv12_rotate()` (host-tested in `tests/host/yuv.c`) turns NV12 by
+  0/90/180/270 on the CPU; the camera source applies it per frame and
+  reports the rotated dimensions, so rotation costs a settings update, not
+  a session restart.
+- `mobile_engine_start_camera/stop_capture` swap the display source live;
+  stopping (including backgrounding via `onPause`) falls back to the test
+  pattern. The status line always names what is on screen.
+
+Two latent bugs fixed on the way, both of which would have broken milestone
+4 on a real device: `OBS_MOBILE_FAKE_SOURCES` was never turned into a
+compile definition (the fake camera never registered), and
+`obs_reset_video()`'s success code `0` was treated as failure in
+`configure_video()`, so engine startup always bailed after a good reset.
+
+The `gles_capture` host test drives the same core API (fake source stands
+in for the camera): attach → start camera → rotate → stop → fallback →
+reattach rotation → clean shutdown, plus record/stream reporting
+unavailable without MediaCodec encoders present.
+
+## Milestone 6: MediaCodec encoders and MP4 recording
+
+`platform/android/encoder-mediacodec.c` provides two `obs_encoder_info`s:
+
+- `mobile_mediacodec_h264`: AMediaCodec `video/avc`, CBR, NV12 input copied
+  row-wise honouring the codec's stride/slice-height (semi-planar, with a
+  planar de-interleave fallback). SPS/PPS config output is kept as extra
+  data in Annex-B form — the shape x264 returns and the muxers parse.
+- `mobile_mediacodec_aac`: AMediaCodec `audio/mp4a-latm`, PCM16 input,
+  ADTS headers stripped (muxers expect raw AAC), AudioSpecificConfig as
+  extra data. 1024-sample frames.
+
+Recording uses OBS's own outputs built from the pinned checkout
+(`mp4-output`, `flv-output`, `rtmp-stream`, `null-output`, plus librtmp and
+the shared bpm/opts-parser/happy-eyeballs/libcaption helpers they pull in),
+registered statically from `core/module-registry.c`. The Android FFmpeg
+deps are demux-only (no muxers/protocols), which is why the standalone
+muxers are the right path. librtmp is built with `NO_CRYPTO`: plain RTMP
+only, no mbedTLS dependency.
+
+The current display source also goes into a one-item scene on the main
+canvas (`obs_canvas_set_channel`), so encoders receive the same picture the
+preview shows. `mobile_engine_start_recording(path)` wires
+encoders → `mp4_output`; recording and streaming can run together off the
+same encoder pair.
+
+## Milestone 7: RTMP streaming
+
+`mobile_rtmp_custom` is a minimal `obs_service_info` (server URL + stream
+key, held in memory only) driving `rtmp_output`. The UI exposes server and
+key fields (key masked, never persisted), a Record toggle writing
+timestamped MP4s to `Movies/recordings/`, and a Go live toggle. Backgrounding
+stops capture, recording and streaming cleanly (the MP4 is finalised on
+stop) because Android blocks background camera access; a foreground service
+for background streaming is Phase 4 work.
+
+### Limitations of milestones 5–7
+
+- **Still no device report.** Host tests (13/13) and the Android APK build
+  pass; camera framing, MediaCodec behaviour per-SoC, RTMP against a real
+  server and the 5-minute no-drop gate all await the Redmi Pad SE run.
+- Front-camera mirroring is not applied.
+- Encoder input is a CPU copy of NV12 frames; zero-copy Surface input into
+  MediaCodec is a later optimization.
+- `rtmps://` is unsupported (no TLS in librtmp build, by design for now).
+- Recording/streaming are foreground-only.
 
 ## Host build notes
 
