@@ -17,8 +17,8 @@ android {
         // device, so the engine build's floor follows libobs.
         minSdk = 29
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.4.0-rc.1"
+        versionCode = 9
+        versionName = "0.4.0-rc.2"
 
         ndk {
             // Some 2016-2018 devices — including the Samsung J7 Prime — run a

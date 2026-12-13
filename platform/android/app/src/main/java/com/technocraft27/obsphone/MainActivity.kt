@@ -8,24 +8,38 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,9 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import java.io.File
@@ -66,6 +81,13 @@ class MainActivity : ComponentActivity() {
     private var streamKey by mutableStateOf("")
     private var videoBitrate by mutableStateOf(2_500_000)
     private var useHevc by mutableStateOf(false)
+    // Capture-state indicators for the UI deck.
+    private var cameraActive by mutableStateOf(false)
+    private var cameraStatusLine by mutableStateOf("")
+    private var screenStatusLine by mutableStateOf("")
+    private var recStartedAt by mutableStateOf(0L)
+    private var streamStartedAt by mutableStateOf(0L)
+    private var nowTick by mutableStateOf(0L)
 
     private fun prefs() = getSharedPreferences("obsphone", MODE_PRIVATE)
 
@@ -113,8 +135,13 @@ class MainActivity : ComponentActivity() {
                 if (controller != null && hasCapturePermissions()) {
                     controller.start()
                     controller.refreshRotation()
+                    runOnUiThread { cameraActive = true }
                 } else if (controller != null) {
                     denied = true
+                    runOnUiThread {
+                        cameraActive = false
+                        cameraStatusLine = "permission denied"
+                    }
                 }
                 screenController?.updateSizeForDisplay()
             }
@@ -246,10 +273,17 @@ class MainActivity : ComponentActivity() {
         }
 
         cameraController = CameraController(this, engine) { line ->
-            runOnUiThread { status = line }
+            runOnUiThread {
+                cameraStatusLine = line
+                if (line.contains("error") || line.contains("failed") ||
+                    line.contains("denied") || line.contains("unavailable")
+                ) {
+                    cameraActive = false
+                }
+            }
         }
         screenController = ScreenShareController(this, engine) { line ->
-            runOnUiThread { status = line }
+            runOnUiThread { screenStatusLine = line }
         }
 
         if (!EngineBridge.nativeIsPreview() && !hasCapturePermissions()) {
@@ -259,10 +293,11 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            // While recording/streaming, refresh the status line (elapsed,
-            // bytes, dropped frames) once a second from the engine thread.
+            // While recording/streaming, refresh timers and the status line
+            // (bytes, dropped frames) once a second from the engine thread.
             LaunchedEffect(recording, streaming) {
                 while (recording || streaming) {
+                    nowTick = SystemClock.elapsedRealtime()
                     kotlinx.coroutines.delay(1000)
                     engine.post {
                         val line = EngineBridge.nativeGlInfo()
@@ -271,7 +306,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF9AA0A6),
+                    background = Color.Black,
+                    surface = Color(0xFF1A1A1C),
+                    onSurface = Color.White,
+                ),
+            ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -296,169 +338,278 @@ class MainActivity : ComponentActivity() {
                         },
                     )
 
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            "obs-studio-for-phone ${EngineBridge.nativeVersion()}",
-                            color = Color.White,
-                        )
-                        Text(
-                            status,
-                            color = Color.LightGray,
-                            fontSize = 11.sp,
-                        )
-                        Button(onClick = {
-                            engine.post {
-                                if (EngineBridge.nativeIsPreview()) {
-                                    EngineBridge.nativeRenderTestPattern(frame++)
-                                } else {
-                                    // Retry capture (e.g. after a camera
-                                    // error) and refresh the status line.
-                                    cameraController?.start(force = true)
-                                }
-                                val line = EngineBridge.nativeGlInfo()
-                                runOnUiThread { status = line }
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        // Top bar: title, engine status, live REC/LIVE badges.
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0x99000000))
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "OBS Phone ${EngineBridge.nativeVersion()}",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    status,
+                                    color = Color(0xFFBDBDC4),
+                                    fontSize = 11.sp,
+                                    maxLines = 2,
+                                )
                             }
-                        }) {
-                            Text(
-                                if (EngineBridge.nativeIsPreview()) "Test pattern"
-                                else "Restart camera",
-                            )
-                        }
-                        // The engine (full build) starts on the first surface
-                        // and renders through obs_display by itself.
-                        if (!EngineBridge.nativeIsPreview()) {
-                            Button(onClick = {
-                                if (sharingScreen) {
-                                    engine.post {
-                                        screenController?.stop()
-                                        val line = EngineBridge.nativeGlInfo()
-                                        runOnUiThread {
-                                            sharingScreen = false
-                                            status = line
-                                        }
-                                    }
-                                } else {
-                                    val manager = getSystemService(
-                                        MediaProjectionManager::class.java,
-                                    )
-                                    val consentIntent =
-                                        manager?.createScreenCaptureIntent()
-                                    if (consentIntent != null) {
-                                        screenConsent.launch(consentIntent)
-                                    }
-                                }
-                            }) {
-                                Text(if (sharingScreen) "Stop share" else "Share screen")
+                            if (recording) {
+                                LiveBadge("REC", recStartedAt, nowTick)
+                            }
+                            if (streaming) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                LiveBadge("LIVE", streamStartedAt, nowTick)
                             }
                         }
-                        if (!EngineBridge.nativeIsPreview()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = {
+
+                        Spacer(modifier = Modifier.weight(1f))
+
+                        // Bottom control deck (OBS-style dark panel).
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xF21A1A1C))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            // What is capturing right now: green = live.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                SourceChip(
+                                    "Camera",
+                                    cameraActive,
+                                    cameraStatusLine,
+                                    Modifier.weight(1f),
+                                )
+                                SourceChip(
+                                    "Screen",
+                                    sharingScreen,
+                                    screenStatusLine,
+                                    Modifier.weight(1f),
+                                )
+                                SourceChip(
+                                    "Pattern",
+                                    !cameraActive && !sharingScreen,
+                                    if (EngineBridge.nativeIsPreview()) {
+                                        "preview build"
+                                    } else {
+                                        "fallback"
+                                    },
+                                    Modifier.weight(1f),
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ObsButton(
+                                    text = if (EngineBridge.nativeIsPreview()) {
+                                        "Test pattern"
+                                    } else {
+                                        "Restart camera"
+                                    },
+                                    container = ObsBtnIdle,
+                                    modifier = Modifier.weight(1f),
+                                ) {
                                     engine.post {
-                                        val nowRecording = if (recording) {
-                                            EngineBridge.nativeStopRecording()
-                                            false
+                                        if (EngineBridge.nativeIsPreview()) {
+                                            EngineBridge.nativeRenderTestPattern(frame++)
                                         } else {
-                                            EngineBridge.nativeStartRecording(
-                                                newRecordingFile().absolutePath,
-                                            )
+                                            cameraController?.start(force = true)
+                                            runOnUiThread { cameraActive = true }
                                         }
                                         val line = EngineBridge.nativeGlInfo()
-                                        runOnUiThread {
-                                            recording = nowRecording
-                                            status = line
-                                        }
+                                        runOnUiThread { status = line }
                                     }
-                                }) {
-                                    Text(if (recording) "Stop recording" else "Record")
                                 }
-                                Button(onClick = {
-                                    engine.post {
-                                        val nowStreaming = if (streaming) {
-                                            EngineBridge.nativeStopStreaming()
-                                            false
+                                if (!EngineBridge.nativeIsPreview()) {
+                                    ObsButton(
+                                        text = if (sharingScreen) "Stop share" else "Share screen",
+                                        container = if (sharingScreen) {
+                                            ObsGreenDark
                                         } else {
-                                            EngineBridge.nativeStartStreaming(
-                                                serverUrl,
-                                                streamKey,
+                                            ObsBtnIdle
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        if (sharingScreen) {
+                                            engine.post {
+                                                screenController?.stop()
+                                                val line = EngineBridge.nativeGlInfo()
+                                                runOnUiThread {
+                                                    sharingScreen = false
+                                                    status = line
+                                                }
+                                            }
+                                        } else {
+                                            val manager = getSystemService(
+                                                MediaProjectionManager::class.java,
                                             )
-                                        }
-                                        val line = EngineBridge.nativeGlInfo()
-                                        runOnUiThread {
-                                            streaming = nowStreaming
-                                            status = line
+                                            val consentIntent =
+                                                manager?.createScreenCaptureIntent()
+                                            if (consentIntent != null) {
+                                                screenConsent.launch(consentIntent)
+                                            }
                                         }
                                     }
-                                }) {
-                                    Text(if (streaming) "Stop stream" else "Go live")
                                 }
                             }
-                            OutlinedTextField(
-                                value = serverUrl,
-                                onValueChange = {
-                                    serverUrl = it
-                                    prefs().edit().putString("server_url", it).apply()
-                                },
-                                label = { Text("RTMP server URL") },
-                                singleLine = true,
-                                modifier = Modifier.width(320.dp),
-                            )
-                            OutlinedTextField(
-                                value = streamKey,
-                                onValueChange = { streamKey = it },
-                                label = { Text("Stream key") },
-                                singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier.width(320.dp),
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
-                                    Button(onClick = {
-                                        videoBitrate = preset
-                                        prefs().edit()
-                                            .putInt("video_bitrate", preset).apply()
+
+                            if (!EngineBridge.nativeIsPreview()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    ObsButton(
+                                        text = if (recording) {
+                                            "■ Stop ${fmtElapsed(recStartedAt, nowTick)}"
+                                        } else {
+                                            "● Record"
+                                        },
+                                        container = if (recording) ObsRed else ObsBtnIdle,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
                                         engine.post {
-                                            EngineBridge.nativeSetBitrates(
-                                                preset,
-                                                128_000,
-                                            )
+                                            val nowRecording = if (recording) {
+                                                EngineBridge.nativeStopRecording()
+                                                false
+                                            } else {
+                                                EngineBridge.nativeStartRecording(
+                                                    newRecordingFile().absolutePath,
+                                                )
+                                            }
+                                            val line = EngineBridge.nativeGlInfo()
+                                            runOnUiThread {
+                                                recording = nowRecording
+                                                recStartedAt = if (nowRecording) {
+                                                    SystemClock.elapsedRealtime()
+                                                } else {
+                                                    0L
+                                                }
+                                                nowTick = recStartedAt
+                                                status = line
+                                            }
                                         }
-                                    }) {
-                                        Text(
-                                            if (videoBitrate == preset) {
+                                    }
+                                    ObsButton(
+                                        text = if (streaming) {
+                                            "■ Stop ${fmtElapsed(streamStartedAt, nowTick)}"
+                                        } else {
+                                            "Go live"
+                                        },
+                                        container = if (streaming) ObsRed else ObsBtnIdle,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        engine.post {
+                                            val nowStreaming = if (streaming) {
+                                                EngineBridge.nativeStopStreaming()
+                                                false
+                                            } else {
+                                                EngineBridge.nativeStartStreaming(
+                                                    serverUrl,
+                                                    streamKey,
+                                                )
+                                            }
+                                            val line = EngineBridge.nativeGlInfo()
+                                            runOnUiThread {
+                                                streaming = nowStreaming
+                                                streamStartedAt = if (nowStreaming) {
+                                                    SystemClock.elapsedRealtime()
+                                                } else {
+                                                    0L
+                                                }
+                                                nowTick = streamStartedAt
+                                                status = line
+                                            }
+                                        }
+                                    }
+                                }
+
+                                OutlinedTextField(
+                                    value = serverUrl,
+                                    onValueChange = {
+                                        serverUrl = it
+                                        prefs().edit().putString("server_url", it).apply()
+                                    },
+                                    label = { Text("RTMP server URL") },
+                                    singleLine = true,
+                                    colors = obsFieldColors(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                OutlinedTextField(
+                                    value = streamKey,
+                                    onValueChange = { streamKey = it },
+                                    label = { Text("Stream key") },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    colors = obsFieldColors(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
+                                        ObsButton(
+                                            text = if (videoBitrate == preset) {
                                                 "● ${preset / 1_000_000}M"
                                             } else {
                                                 "${preset / 1_000_000}M"
                                             },
-                                        )
+                                            container = if (videoBitrate == preset) {
+                                                ObsAccent
+                                            } else {
+                                                ObsBtnIdle
+                                            },
+                                        ) {
+                                            videoBitrate = preset
+                                            prefs().edit()
+                                                .putInt("video_bitrate", preset).apply()
+                                            engine.post {
+                                                EngineBridge.nativeSetBitrates(
+                                                    preset,
+                                                    128_000,
+                                                )
+                                            }
+                                        }
                                     }
-                                }
-                                Button(onClick = {
-                                    useHevc = !useHevc
-                                    prefs().edit()
-                                        .putString(
-                                            "codec",
-                                            if (useHevc) "hevc" else "h264",
-                                        ).apply()
-                                    engine.post {
-                                        EngineBridge.nativeSetVideoCodec(
-                                            if (useHevc) "hevc" else "h264",
-                                        )
+                                    ObsButton(
+                                        text = if (useHevc) "HEVC" else "H.264",
+                                        container = if (useHevc) ObsAccent else ObsBtnIdle,
+                                    ) {
+                                        useHevc = !useHevc
+                                        prefs().edit()
+                                            .putString(
+                                                "codec",
+                                                if (useHevc) "hevc" else "h264",
+                                            ).apply()
+                                        engine.post {
+                                            EngineBridge.nativeSetVideoCodec(
+                                                if (useHevc) "hevc" else "h264",
+                                            )
+                                        }
                                     }
-                                }) {
-                                    Text(if (useHevc) "HEVC" else "H.264")
+                                    Text(
+                                        "bitrate live · codec next recording",
+                                        color = Color(0xFF8E8E96),
+                                        fontSize = 10.sp,
+                                        modifier = Modifier.weight(1f),
+                                    )
                                 }
                             }
-                            Text(
-                                "Bitrate applies live; codec on next recording",
-                                color = Color.Gray,
-                                fontSize = 10.sp,
-                            )
                         }
                     }
                 }
@@ -482,6 +633,10 @@ class MainActivity : ComponentActivity() {
                 recording = false
                 streaming = false
                 sharingScreen = false
+                cameraActive = false
+                cameraStatusLine = "stopped (background)"
+                recStartedAt = 0L
+                streamStartedAt = 0L
             }
         }
     }
@@ -493,6 +648,137 @@ class MainActivity : ComponentActivity() {
         engine.post { EngineBridge.nativeStop() }
         engineThread.quitSafely()
         super.onDestroy()
+    }
+}
+
+/* ------------------------------------------------------------------ UI bits */
+
+private val ObsRed = Color(0xFFE81123)
+private val ObsGreen = Color(0xFF2FA84F)
+private val ObsGreenDark = Color(0xFF1F5C33)
+private val ObsBtnIdle = Color(0xFF2E2E33)
+private val ObsAccent = Color(0xFF3D5A80)
+
+@Composable
+private fun obsFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor = Color(0xFF6B7280),
+    unfocusedBorderColor = Color(0xFF3A3A40),
+    focusedTextColor = Color.White,
+    unfocusedTextColor = Color.White,
+    focusedLabelColor = Color(0xFFBDBDC4),
+    unfocusedLabelColor = Color(0xFF8E8E96),
+    cursorColor = Color.White,
+    focusedContainerColor = Color(0xFF232327),
+    unfocusedContainerColor = Color(0xFF232327),
+)
+
+@Composable
+private fun ObsButton(
+    text: String,
+    container: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = Color.White,
+        ),
+        shape = RoundedCornerShape(10.dp),
+    ) {
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SourceChip(
+    label: String,
+    active: Boolean,
+    detail: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .background(
+                if (active) Color(0xFF1C3325) else Color(0xFF26262A),
+                RoundedCornerShape(8.dp),
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .background(
+                        if (active) ObsGreen else Color(0xFF6E6E76),
+                        CircleShape,
+                    ),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                label,
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+            )
+        }
+        if (detail.isNotBlank()) {
+            Text(
+                detail,
+                color = Color(0xFF9A9AA3),
+                fontSize = 10.sp,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LiveBadge(kind: String, startedAt: Long, now: Long) {
+    val transition = rememberInfiniteTransition(label = "live-dot")
+    val alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "live-dot-alpha",
+    )
+
+    Row(
+        modifier = Modifier
+            .background(Color(0xCC000000), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .background(ObsRed.copy(alpha = alpha), CircleShape),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            "$kind ${fmtElapsed(startedAt, now)}",
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+private fun fmtElapsed(startedAt: Long, now: Long): String {
+    if (startedAt <= 0L) return "00:00"
+    val totalSeconds = (now - startedAt) / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%02d:%02d".format(minutes, seconds)
     }
 }
 

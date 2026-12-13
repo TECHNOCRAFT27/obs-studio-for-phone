@@ -6,6 +6,26 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ## [Unreleased]
 
+## [0.4.0-rc.2] — OBS-style UI, capture indicators (pre-release)
+
+### Added
+
+- **Redesigned UI modelled on desktop OBS:** fullscreen preview, dark bottom
+  control deck, neutral dark colour scheme (no default purple), red Record /
+  Go-live buttons.
+- **Capture indicators:** Camera / Screen / Pattern chips with live dots and
+  per-source status lines (size, errors, permission state), so it is always
+  visible what is capturing and what is not.
+- **On-screen timers:** pulsing REC and LIVE badges with elapsed time in the
+  top bar; Record/Go-live buttons show elapsed time while active.
+- **SONAME startup fix** (from rc.1): `libobs.so`/`libobs-gles.so` now carry
+  SONAMEs matching their packaged names — rc.1 crashed on load with an
+  absolute build path baked into `DT_NEEDED`.
+
+### Changed
+
+- Version `0.4.0-rc.2` (pre-release; Phase 2 device gate still pending).
+
 ## [0.4.0-rc.1] — Phase 2 capture, recording and streaming (pre-release)
 
 Pre-release: Phase 2 is code-complete and host-tested, but the device gate
