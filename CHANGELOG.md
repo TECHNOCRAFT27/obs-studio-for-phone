@@ -6,6 +6,12 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ## [Unreleased]
 
+## [0.4.0-rc.1] — Phase 2 capture, recording and streaming (pre-release)
+
+Pre-release: Phase 2 is code-complete and host-tested, but the device gate
+(Redmi Pad SE report for milestones 4–7) is still pending, so this is an
+`-rc` per PROCESS.md rather than the v0.4.0 phase-gate tag.
+
 ### Added
 
 - **Screen share (Phase 2 exit item):** MediaProjection capture via a new
@@ -96,6 +102,10 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 - `device_leave_context()` releases the EGL context against the device display instead of
   `EGL_NO_DISPLAY`. Mesa rejects the latter with `EGL_BAD_DISPLAY` and leaves the context
   current on the main thread, which made the video thread fail with `EGL_BAD_ACCESS`.
+
+### Changed
+
+- Version `0.4.0-rc.1` (pre-release; Phase 2 device gate still pending).
 
 ## [0.3.5] — renderer verified on device; rotation redraw fixed
 

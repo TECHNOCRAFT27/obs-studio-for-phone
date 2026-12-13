@@ -12,7 +12,7 @@
 #include "android-camera.h"
 #endif
 
-#define MOBILE_VERSION "0.3.6"
+#define MOBILE_VERSION "0.4.0-rc.1"
 
 struct mobile_ctx {
 	char *graphics_module;

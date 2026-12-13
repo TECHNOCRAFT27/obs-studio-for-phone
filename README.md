@@ -5,32 +5,35 @@ transitions, with camera / screen / mic capture, hardware encoding, RTMP and loc
 recording. **Android first**, iOS later.
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-[![Status: Phase 2](https://img.shields.io/badge/status-Phase%202%20engine%20bring--up-orange.svg)](docs/phase-2.md)
+[![Status: Phase 2](https://img.shields.io/badge/status-Phase%202%20code--complete%20%C2%B7%20device%20pending-orange.svg)](docs/phase-2.md)
 [![Engine: libobs 33.0.3](https://img.shields.io/badge/engine-libobs%2033.0.3-green.svg)](docs/obs-internals.md)
 
-> **Status:** Phase 2 engine bring-up. Phase 1 shipped a working Android preview: the
-> renderer, shader translation, NV12 conversion and display pipeline are host-tested, and
-> the **preview APK renders correctly on a Redmi Pad SE** — colour bars, moving box, live
-> GPU line ([report](docs/device-test-report.md)). Phase 2 has started: libobs 33.0.3 now
-> loads our `libobs-gles` backend, compiles OBS effects to GLSL ES, converts a real NV12
-> frame with `format_conversion.effect`, and renders it through `obs_display` in a full
-> engine run on the development host ([phase notes](docs/phase-2.md)); that engine is in
-> the Android build and is **waiting for its first phone report**. Milestones 5–7 are
-> code-complete: camera/mic capture with upright rotation, MediaCodec H.264/AAC
-> recording to MP4, and RTMP streaming — host-tested and APK-building, device report
-> pending. No store-ready app yet.
+> **Status:** Phase 2 code-complete, awaiting its device report (`v0.4.0-rc.1`).
+> Phase 1 shipped a working Android preview that **renders correctly on a Redmi Pad
+> SE** — colour bars, moving box, live GPU line ([report](docs/device-test-report.md)).
+> Phase 2 now runs the real libobs 33.0.3 engine through our `libobs-gles` backend:
+> `obs_display` preview with a scene, Camera2 + microphone capture (upright after
+> rotation), MediaProjection screen share, MediaCodec H.264/HEVC + AAC encoding,
+> MP4 recording and RTMP streaming ([phase notes](docs/phase-2.md)). All host tests
+> pass (13/13) and the APK builds; the milestones 4–7 device gate on the Redmi Pad
+> SE is still pending, hence the `-rc` tag. Phase 3 iOS sources exist but are not
+> yet built on Apple tooling ([notes](docs/phase-3.md)). No store-ready app yet.
 
 ## Try it on a phone
 
 1. Open the [latest release](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest)
    on the phone and download the newest `obs-phone-*.apk`.
 2. Tap the file and allow installs from that app when Android asks.
-3. Open **OBS Phone** and tap **Test pattern**.
+3. Open **OBS Phone**. Grant camera/microphone permission and the preview swaps
+   from the test pattern to your camera; deny it and you see the pattern.
 
-Expected: eight colour bars (white, yellow, cyan, green, magenta, red, blue, black), a
-black box that moves on each tap, and a status line with your GPU name. The released
-preview runs on Android 6.0+ (`minSdk 23`), on 64-bit and 32-bit ARM phones; engine builds
-in progress require Android 10+ (`minSdk 29`). A screenshot is the most useful
+Current (`v0.4.0-rc.1`, engine build, Android 10+, `minSdk 29`): the status line
+names the live source (camera/screen/test pattern + GPU). **Restart camera**
+retries capture, **Share screen** starts MediaProjection, **Record** writes an
+MP4 to `Movies/recordings/`, and **Go live** streams RTMP to the server URL/key
+entered on screen (key is never saved). Older preview builds (v0.3.x) show eight
+colour bars and a moving box on **Test pattern** instead, and run on Android 6.0+
+(`minSdk 23`). A screenshot is the most useful
 feedback — see [`docs/obs-for-phone-explained.pdf`](docs/obs-for-phone-explained.pdf) for
 the one-page version of this, and
 [`docs/device-test-report.md`](docs/device-test-report.md) for what has been confirmed on
@@ -62,6 +65,9 @@ Read the full study and plan:
 | [`docs/phase-0.md`](docs/phase-0.md) | What Phase 0 builds, how to run it, and the exit gate. |
 | [`docs/phase-1.md`](docs/phase-1.md) | Android core: renderer library, shader translation, capture scaffold, measurements, device gate. |
 | [`docs/phase-2.md`](docs/phase-2.md) | Engine bring-up: libobs on the host and on Android, `libobs-gles`, milestone order and exit gate. |
+| [`docs/phase-3.md`](docs/phase-3.md) | iOS v1 sources (AVFoundation/VideoToolbox), what is built vs blocked on macOS tooling. |
+| [`docs/phase-4.md`](docs/phase-4.md) | Hardening/store readiness: done items and what still needs hardware/release time. |
+| [`docs/phase-5.md`](docs/phase-5.md) | v1.1 items: HEVC done; SRT/WHIP/replay/remote status and blockers. |
 | [`docs/rea-setup.md`](docs/rea-setup.md) | Ghidra 12.2 + JDK 25 setup and REA decompilation commands. |
 | [`docs/rea-findings.md`](docs/rea-findings.md) | Decompiled libobs encoder/output/display/module paths and the EGL/GLSL split. |
 | [`PROCESS.md`](PROCESS.md) | Branch, phase and release process (every phase ends in a GitHub release). |
