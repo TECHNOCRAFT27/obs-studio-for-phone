@@ -259,5 +259,12 @@ endif()
 if(OBS_MOBILE_IOS)
     message(STATUS "iOS build: sysroot ${CMAKE_OSX_SYSROOT}, "
                    "arch ${CMAKE_OSX_ARCHITECTURES}")
-    # Phase 3 adds the ObjC++ bridge and SwiftUI project here.
+    # Phase 3: capture/encoder/bridge sources exist; the libobs iOS build
+    # and the graphics backend decision are documented in docs/phase-3.md.
+    if(TARGET mobile_core)
+        add_subdirectory(platform/ios)
+    else()
+        message(STATUS "iOS: libobs target not yet available; "
+                       "platform/ios sources are staged but not built")
+    endif()
 endif()

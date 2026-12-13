@@ -8,6 +8,17 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
+- **Screen share (Phase 2 exit item):** MediaProjection capture via a new
+  `android_screen` source, consent flow + mediaProjection foreground service,
+  rotation-aware VirtualDisplay. Swaps above the camera in the preview/scene.
+- **HEVC (Phase 5):** `mobile_mediacodec_hevc` encoder with H.264 fallback,
+  HEVC carriage in MP4/FLV/RTMP outputs, UI codec toggle (persisted).
+- **Phase 4 hardening:** CI Android APK job, live recording/streaming stats
+  (elapsed, bytes, dropped frames), persisted server/bitrate/codec
+  preferences (stream key never persisted), live bitrate changes.
+- **Phase 3 (iOS) sources:** AVFoundation camera/mic, VideoToolbox/AudioToolbox
+  encoders, ObjC++ bridge and SwiftUI shell — written but not yet compiled on
+  Apple tooling; libobs-iOS build and graphics backend spike remain (docs/phase-3.md).
 - **Phase 2, milestones 5–7: camera/mic capture, MediaCodec recording, RTMP streaming.**
   The preview now swaps from the test pattern to the real Camera2 + AAudio capture
   (`android_camera` / `android_mic`) with CPU NV12 rotation so portrait frames are
