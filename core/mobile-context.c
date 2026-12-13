@@ -299,17 +299,24 @@ static void sync_scene_to_display(mobile_ctx_t *ctx)
 		return;
 
 	if (!ctx->scene) {
-		obs_canvas_t *canvas;
-
 		ctx->scene = obs_scene_create("main");
 		if (!ctx->scene)
 			return;
-		canvas = obs_get_main_canvas();
-		if (canvas) {
-			obs_canvas_set_channel(
-				canvas, 0, obs_scene_get_source(ctx->scene));
-			obs_canvas_release(canvas);
+#if LIBOBS_API_MAJOR_VER >= 32
+		{
+			obs_canvas_t *canvas = obs_get_main_canvas();
+
+			if (canvas) {
+				obs_canvas_set_channel(
+					canvas, 0,
+					obs_scene_get_source(ctx->scene));
+				obs_canvas_release(canvas);
+			}
 		}
+#endif
+		/* libobs < 32 (CI's system package) has no canvas API: the
+		 * scene still exists, it just cannot be put on the main
+		 * canvas, so recording/streaming stay unavailable there. */
 	}
 
 	if (ctx->scene_item) {
@@ -1087,12 +1094,16 @@ void mobile_shutdown(mobile_ctx_t *ctx)
 		/* Drop the canvas channel's reference and the item first,
 		 * so no source is freed while the scene still references
 		 * it (scene destroys run on libobs' deferred thread). */
-		obs_canvas_t *canvas = obs_get_main_canvas();
+#if LIBOBS_API_MAJOR_VER >= 32
+		{
+			obs_canvas_t *canvas = obs_get_main_canvas();
 
-		if (canvas) {
-			obs_canvas_set_channel(canvas, 0, NULL);
-			obs_canvas_release(canvas);
+			if (canvas) {
+				obs_canvas_set_channel(canvas, 0, NULL);
+				obs_canvas_release(canvas);
+			}
 		}
+#endif
 		if (ctx->scene_item) {
 			obs_sceneitem_remove(ctx->scene_item);
 			ctx->scene_item = NULL;
