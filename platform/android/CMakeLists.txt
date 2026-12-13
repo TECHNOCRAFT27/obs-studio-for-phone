@@ -41,6 +41,7 @@ if(TARGET mobile_core)
 
     target_link_libraries(obsphone PRIVATE
         mobile_core
+        mobile_sources
         mediandk
         aaudio)
 

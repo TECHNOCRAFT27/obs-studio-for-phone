@@ -3,8 +3,9 @@
  *
  * Everything here is the GLES3 translation of the gs_* contract. Two deliberate
  * limitations for this slice:
- *   - texture formats that GLES cannot upload without a CPU swizzle (BGRA/BGRX)
- *     are refused rather than uploaded with the wrong channel order;
+ *   - BGRA/BGRX are stored as RGBA8. GLES3 has no BGRA upload format, so red
+ *     and blue are swapped by the CPU on upload (and swapped back when pixels
+ *     are read out through gs_texture_map or a stage surface);
  *   - texture map/unmap uses readback + upload, because GLES has no
  *     glGetTexImage. It is correct, not fast, and only used for dynamic
  *     textures.
@@ -117,14 +118,40 @@ static bool format_is_supported(enum gs_color_format format)
 	case GS_R8:
 	case GS_R8G8:
 	case GS_RGBA:
+	case GS_BGRX:
+	case GS_BGRA:
 	case GS_RGBA16F:
 	case GS_RGBA32F:
 		return true;
 	default:
-		/* BGRA/BGRX would need a CPU channel swap on GLES; refusing is
-		 * better than rendering with red and blue exchanged. */
 		return false;
 	}
+}
+
+/* GLES3 has no BGRA upload format, so BGRA/BGRX textures are stored as RGBA8
+ * and red/blue are exchanged on the way in and out. */
+static bool format_is_bgr(enum gs_color_format format)
+{
+	return format == GS_BGRA || format == GS_BGRX;
+}
+
+static void swizzle_rb(uint8_t *data, size_t pixels)
+{
+	for (size_t i = 0; i < pixels; i++, data += 4) {
+		uint8_t b = data[0];
+		data[0] = data[2];
+		data[2] = b;
+	}
+}
+
+/* Returns an owned RGBA copy of BGR(A) pixel data. */
+static uint8_t *swizzle_copy(const uint8_t *src, size_t pixels)
+{
+	uint8_t *copy = bmalloc(pixels ? pixels * 4 : 1);
+
+	memcpy(copy, src, pixels * 4);
+	swizzle_rb(copy, pixels);
+	return copy;
 }
 
 gs_texture_t *gles_texture_create_2d(gs_device_t *device, uint32_t width,
@@ -135,6 +162,7 @@ gs_texture_t *gles_texture_create_2d(gs_device_t *device, uint32_t width,
 {
 	struct gles_texture *tex;
 	GLint prev = 0;
+	bool swizzle;
 
 	UNUSED_PARAMETER(device);
 
@@ -146,6 +174,8 @@ gs_texture_t *gles_texture_create_2d(gs_device_t *device, uint32_t width,
 		     (int)color_format);
 		return NULL;
 	}
+
+	swizzle = format_is_bgr(color_format);
 
 	tex = bzalloc(sizeof(*tex));
 	tex->width = width;
@@ -165,15 +195,23 @@ gs_texture_t *gles_texture_create_2d(gs_device_t *device, uint32_t width,
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-	if (tex->levels > 1)
+	if (tex->levels > 1) {
 		glTexStorage2D(GL_TEXTURE_2D, (GLsizei)tex->levels,
 			       tex->gl_internal_format, (GLsizei)width,
 			       (GLsizei)height);
-	else
+	} else if (data && swizzle) {
+		uint8_t *tmp = swizzle_copy(data[0], (size_t)width * height);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, (GLint)tex->gl_internal_format,
+			     (GLsizei)width, (GLsizei)height, 0,
+			     tex->gl_format, tex->gl_type, tmp);
+		bfree(tmp);
+	} else {
 		glTexImage2D(GL_TEXTURE_2D, 0, (GLint)tex->gl_internal_format,
 			     (GLsizei)width, (GLsizei)height, 0,
 			     tex->gl_format, tex->gl_type,
 			     data ? data[0] : NULL);
+	}
 
 	if (glGetError() != GL_NO_ERROR) {
 		glBindTexture(GL_TEXTURE_2D, (GLuint)prev);
@@ -184,11 +222,22 @@ gs_texture_t *gles_texture_create_2d(gs_device_t *device, uint32_t width,
 	}
 
 	if (data && tex->levels > 1) {
-		for (uint32_t i = 0; i < tex->levels && data[i]; i++)
+		for (uint32_t i = 0; i < tex->levels && data[i]; i++) {
+			uint32_t w = width >> i;
+			uint32_t h = height >> i;
+			uint8_t *tmp = NULL;
+			const uint8_t *src = data[i];
+
+			if (swizzle) {
+				tmp = swizzle_copy(src, (size_t)w * h);
+				src = tmp;
+			}
+
 			glTexSubImage2D(GL_TEXTURE_2D, (GLint)i, 0, 0,
-					(GLsizei)(width >> i),
-					(GLsizei)(height >> i), tex->gl_format,
-					tex->gl_type, data[i]);
+					(GLsizei)w, (GLsizei)h, tex->gl_format,
+					tex->gl_type, src);
+			bfree(tmp);
+		}
 	}
 
 	glBindTexture(GL_TEXTURE_2D, (GLuint)prev);
@@ -313,6 +362,10 @@ bool gs_texture_map(gs_texture_t *texture, uint8_t **ptr, uint32_t *linesize)
 		     tex->gl_format, tex->gl_type, tex->map_buffer);
 	glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)prev_fbo);
 
+	/* Pixels live on the GPU as RGBA8; hand BGRA back to the caller. */
+	if (format_is_bgr(tex->format))
+		swizzle_rb(tex->map_buffer, (size_t)tex->width * tex->height);
+
 	*ptr = tex->map_buffer;
 	if (linesize)
 		*linesize = tex->map_linesize;
@@ -330,6 +383,9 @@ void gs_texture_unmap(gs_texture_t *texture)
 	glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev);
 	glBindTexture(GL_TEXTURE_2D, tex->tex);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+	/* map handed out BGRA, upload wants the stored RGBA order. */
+	if (format_is_bgr(tex->format))
+		swizzle_rb(tex->map_buffer, (size_t)tex->width * tex->height);
 	glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, (GLsizei)tex->width,
 			(GLsizei)tex->height, tex->gl_format, tex->gl_type,
 			tex->map_buffer);
@@ -371,6 +427,7 @@ gs_stagesurf_t *device_stagesurface_create(gs_device_t *device, uint32_t width,
 	if (glGetError() != GL_NO_ERROR) {
 		glDeleteBuffers(1, &stage->pack_buffer);
 		bfree(stage);
+		blog(LOG_ERROR, "libobs-gles: stage buffer alloc failed");
 		return NULL;
 	}
 	return (gs_stagesurf_t *)stage;
@@ -433,6 +490,10 @@ bool gs_stagesurface_map(gs_stagesurf_t *stagesurf, uint8_t **data,
 		blog(LOG_ERROR, "libobs-gles: could not map stage buffer");
 		return false;
 	}
+
+	/* Staged pixels are the GPU's RGBA8 bytes; BGRA callers expect BGR. */
+	if (format_is_bgr(stage->format))
+		swizzle_rb(stage->map_buffer, (size_t)stage->width * stage->height);
 
 	*data = ptr;
 	if (linesize)

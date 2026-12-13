@@ -153,6 +153,9 @@ struct gles_swapchain {
 	EGLSurface surface;
 	uint32_t width;
 	uint32_t height;
+	/* True when surface came from an ANativeWindow and must be swapped;
+	 * false for the offscreen pbuffer used by tests. */
+	bool is_window;
 };
 
 struct gles_device {
@@ -160,6 +163,9 @@ struct gles_device {
 	EGLConfig config;
 	EGLContext context;
 	EGLSurface surface;
+	/* The swapchain currently bound by obs_display; present() swaps it when
+	 * it belongs to an Android window. Not owned here. */
+	struct gles_swapchain *cur_swapchain;
 	uint32_t width;
 	uint32_t height;
 

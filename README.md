@@ -12,10 +12,11 @@ recording. **Android first**, iOS later.
 > renderer, shader translation, NV12 conversion and display pipeline are host-tested, and
 > the **preview APK renders correctly on a Redmi Pad SE** — colour bars, moving box, live
 > GPU line ([report](docs/device-test-report.md)). Phase 2 has started: libobs 33.0.3 now
-> loads our `libobs-gles` backend, renders offscreen, compiles OBS effects to GLSL ES,
-> and converts a real NV12 frame with `format_conversion.effect` on the development host
-> ([phase notes](docs/phase-2.md)); camera, mic and encoding are next. No store-ready app
-> yet.
+> loads our `libobs-gles` backend, compiles OBS effects to GLSL ES, converts a real NV12
+> frame with `format_conversion.effect`, and renders it through `obs_display` in a full
+> engine run on the development host ([phase notes](docs/phase-2.md)); that engine is in
+> the Android build and is **waiting for its first phone report**. Camera, mic and encoding
+> are next. No store-ready app yet.
 
 ## Try it on a phone
 
@@ -25,8 +26,9 @@ recording. **Android first**, iOS later.
 3. Open **OBS Phone** and tap **Test pattern**.
 
 Expected: eight colour bars (white, yellow, cyan, green, magenta, red, blue, black), a
-black box that moves on each tap, and a status line with your GPU name. Runs on Android
-6.0+ (`minSdk 23`), on 64-bit and 32-bit ARM phones. A screenshot is the most useful
+black box that moves on each tap, and a status line with your GPU name. The released
+preview runs on Android 6.0+ (`minSdk 23`), on 64-bit and 32-bit ARM phones; engine builds
+in progress require Android 10+ (`minSdk 29`). A screenshot is the most useful
 feedback — see [`docs/obs-for-phone-explained.pdf`](docs/obs-for-phone-explained.pdf) for
 the one-page version of this, and
 [`docs/device-test-report.md`](docs/device-test-report.md) for what has been confirmed on

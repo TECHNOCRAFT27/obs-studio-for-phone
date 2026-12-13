@@ -57,6 +57,29 @@ bool mobile_audio_configure(mobile_ctx_t *ctx, uint32_t sample_rate,
 /* Registers the fixed mobile module set (no dynamic .so discovery). */
 void obs_mobile_register_modules(void);
 
+/*
+ * Engine preview surface (Phase 2).
+ *
+ * mobile_startup() runs the OBS engine headless; it renders into an offscreen
+ * surface and compiles its effects. Once Android hands over an ANativeWindow,
+ * attach it here: the engine's graphics thread then renders the registered
+ * sources into that window at its configured fps. Re-attach on every surface
+ * change (rotation, pause/resume); detach keeps libobs and its GPU objects
+ * alive while the platform window is gone.
+ *
+ * Engine thread only, after mobile_startup().
+ */
+bool mobile_engine_attach_display(mobile_ctx_t *ctx, void *native_window,
+				  uint32_t width, uint32_t height);
+/* Same window, new size (rotation, surfaceChanged without a new Surface). */
+bool mobile_engine_resize_display(mobile_ctx_t *ctx, uint32_t width,
+				  uint32_t height);
+void mobile_engine_detach_display(mobile_ctx_t *ctx);
+bool mobile_engine_has_display(const mobile_ctx_t *ctx);
+
+/* GPU renderer/EGL report, for the on-device status line. */
+const char *mobile_engine_gpu_info(mobile_ctx_t *ctx);
+
 #ifdef __cplusplus
 }
 #endif

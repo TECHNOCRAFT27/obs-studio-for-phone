@@ -31,12 +31,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     private val engineThread = HandlerThread("obs-engine").apply { start() }
     private val engine = Handler(engineThread.looper)
     private var frame = 0
     private var attachedSurface: Surface? = null
+    private var engineStarted = false
     private var status by mutableStateOf("starting…")
 
     /**
@@ -49,15 +51,80 @@ class MainActivity : ComponentActivity() {
             val sameWindow = surface === attachedSurface
             attachedSurface = surface
 
+            ensureEngine(width, height)
+
             val ready = (sameWindow &&
                 EngineBridge.nativeResizeSurface(width, height)) ||
                 EngineBridge.nativeAttachSurface(surface, width, height)
 
-            if (ready)
+            if (ready && EngineBridge.nativeIsPreview())
                 scheduleDraws()
 
             val line = EngineBridge.nativeGlInfo()
             runOnUiThread { status = line }
+        }
+    }
+
+    /**
+     * Starts libobs the first time a surface arrives. The engine then owns the
+     * window: its graphics thread renders the registered test-pattern source at
+     * the configured fps, so no Java-side frame pump is needed.
+     *
+     * The preview build (no libobs for this ABI) skips this and keeps the Phase
+     * 1 EGL test pattern.
+     */
+    private fun ensureEngine(width: Int, height: Int) {
+        if (engineStarted || EngineBridge.nativeIsPreview())
+            return
+
+        val configDir = File(filesDir, "obs-config").apply { mkdirs() }
+        val dataDir = copyBundledData()
+        val fps = 30
+
+        engineStarted = EngineBridge.nativeStart(
+            configDir.absolutePath,
+            dataDir,
+            width,
+            height,
+            fps,
+        )
+
+        if (!engineStarted) {
+            runOnUiThread { status = "engine start failed (see logcat)" }
+        }
+    }
+
+    /**
+     * libobs loads its effects from the filesystem during video reset. Gradle
+     * packs third_party/obs-studio/libobs/data as assets; copy them once into
+     * the app's private storage and hand that path to obs_add_data_path().
+     */
+    private fun copyBundledData(): String {
+        val dir = File(filesDir, "libobs-data")
+        if (!dir.exists())
+            dir.mkdirs()
+
+        copyAssetTree("", dir)
+        return dir.absolutePath
+    }
+
+    private fun copyAssetTree(path: String, target: File) {
+        val children = assets.list(path) ?: return
+
+        for (name in children) {
+            val rel = if (path.isEmpty()) name else "$path/$name"
+            val out = File(target, rel)
+            val nested = assets.list(rel) ?: emptyArray()
+
+            if (nested.isNotEmpty()) {
+                out.mkdirs()
+                copyAssetTree(rel, target)
+            } else {
+                out.parentFile?.mkdirs()
+                assets.open(rel).use { input ->
+                    out.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
         }
     }
 
@@ -136,10 +203,14 @@ class MainActivity : ComponentActivity() {
                                 runOnUiThread { status = line }
                             }
                         }) {
-                            Text("Test pattern")
+                            Text(
+                                if (EngineBridge.nativeIsPreview()) "Test pattern"
+                                else "Refresh status",
+                            )
                         }
-                        // nativeStart() is wired for Phase 2, when libobs-gles exists;
-                        // until then the engine cannot start on a GLES-only device.
+                        // The engine (full build) starts on the first surface
+                        // and renders through obs_display by itself; the button
+                        // above only refreshes the status line there.
                     }
                 }
             }

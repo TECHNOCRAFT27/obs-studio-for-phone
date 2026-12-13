@@ -11,13 +11,14 @@ android {
 
     defaultConfig {
         applicationId = "com.technocraft27.obsphone"
-        // 23 = Android 6.0. The preview path only needs EGL + GLES3, so older
-        // test devices can install it; the Phase 2 engine build will raise this
-        // to 26 for AAudio once libobs is in.
-        minSdk = 23
+        // 29 = Android 10. Bionic grows timespec_get() and a few C11/posix
+        // pieces libobs uses at 29, and AAudio (the microphone path) needs 26.
+        // The J7 Prime (API 27) is already deferred as the 32-bit reference
+        // device, so the engine build's floor follows libobs.
+        minSdk = 29
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.3.5"
+        versionCode = 7
+        versionName = "0.3.6"
 
         ndk {
             // Some 2016-2018 devices — including the Samsung J7 Prime — run a
@@ -46,6 +47,15 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    sourceSets {
+        getByName("main") {
+            // libobs reads its effects from disk during obs_reset_video().
+            // Pack them as assets; MainActivity copies them into filesDir and
+            // registers that directory with obs_add_data_path().
+            assets.srcDirs("../../../third_party/obs-studio/libobs/data")
+        }
     }
 
     compileOptions {

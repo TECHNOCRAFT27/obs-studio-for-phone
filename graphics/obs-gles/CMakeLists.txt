@@ -38,6 +38,10 @@ set_target_properties(obs-gles PROPERTIES
   OUTPUT_NAME "obs-gles")
 
 if(ANDROID)
+  # The backend is dlopen()ed by libobs and resolves libobs' symbols when the
+  # loader maps it, exactly like libobs-opengl. The NDK links shared objects
+  # with --no-undefined by default, which would reject every libobs symbol.
+  target_link_options(obs-gles PRIVATE "LINKER:-z,undefs")
   target_link_libraries(obs-gles PRIVATE EGL GLESv3 log)
 else()
   find_package(PkgConfig REQUIRED)

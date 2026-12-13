@@ -95,6 +95,25 @@ bool attach_window_locked(ANativeWindow *window, uint32_t width,
 		return false;
 	}
 
+#if OBS_MOBILE_WITH_LIBOBS
+	/* Once the engine is running it owns the window: the graphics thread
+	 * renders registered sources into it, so the Phase 1 preview display
+	 * must step aside. */
+	if (g_ctx) {
+		if (g_display) {
+			mobile_display_destroy(g_display);
+			g_display = nullptr;
+		}
+		if (!mobile_engine_attach_display(g_ctx, window, width, height)) {
+			set_error("engine display attach failed");
+			return false;
+		}
+		g_width = width;
+		g_height = height;
+		return true;
+	}
+#endif
+
 	if (g_display) {
 		if (!mobile_display_recreate_surface(g_display, window, width,
 						    height)) {
@@ -194,6 +213,13 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
 	std::lock_guard<std::mutex> lock(g_lock);
 	char buf[256];
 
+#if OBS_MOBILE_WITH_LIBOBS
+	if (g_ctx) {
+		snprintf(buf, sizeof(buf), "%s", mobile_engine_gpu_info(g_ctx));
+		return env->NewStringUTF(buf);
+	}
+#endif
+
 	if (!g_display) {
 		const char *why = g_last_error[0] ? g_last_error
 						  : mobile_egl_last_error();
@@ -245,6 +271,22 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStart(
 
 	env->ReleaseStringUTFChars(config_path, config_utf);
 	env->ReleaseStringUTFChars(data_path, data_utf);
+
+	if (ok && g_window) {
+		/* A surface can arrive before the engine starts (the app attaches
+		 * as soon as the SurfaceView exists). Attach it now that libobs is
+		 * running, and retire the preview display. */
+		if (g_display) {
+			mobile_display_destroy(g_display);
+			g_display = nullptr;
+		}
+		if (!mobile_engine_attach_display(g_ctx, g_window, g_width,
+						  g_height)) {
+			set_error("engine display attach failed");
+			ok = false;
+		}
+	}
+
 	return ok ? JNI_TRUE : JNI_FALSE;
 #else
 	(void)env;
@@ -308,6 +350,20 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 	g_width = (uint32_t)width;
 	g_height = (uint32_t)height;
 
+#if OBS_MOBILE_WITH_LIBOBS
+	/* The engine owns the window once it runs; keep its display and only
+	 * change the render area instead of rebuilding the EGL surface. */
+	if (g_ctx) {
+		if (!g_window) {
+			set_error("no window to attach");
+			return JNI_FALSE;
+		}
+		return mobile_engine_resize_display(g_ctx, g_width, g_height)
+			       ? JNI_TRUE
+			       : JNI_FALSE;
+	}
+#endif
+
 	/* A failed attach used to be permanent: surfaceChanged only resized a
 	 * display that did not exist. Retry the attach instead. */
 	if (!g_display) {
@@ -352,6 +408,10 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeDetachSurface(JNIEnv *env,
 	}
 
 	/* Keep the GL objects; only the platform window goes away. */
+#if OBS_MOBILE_WITH_LIBOBS
+	if (g_ctx)
+		mobile_engine_detach_display(g_ctx);
+#endif
 	if (g_display)
 		mobile_display_detach(g_display);
 	release_window_locked();
@@ -399,6 +459,13 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeRenderTestPattern(JNIEnv *,
 	size_t y_stride, uv_stride;
 	uint8_t *y, *uv;
 	bool ok;
+
+#if OBS_MOBILE_WITH_LIBOBS
+	/* The engine renders every vsync once its display is attached; there is
+	 * no preview surface to submit a frame to. */
+	if (g_ctx)
+		return mobile_engine_has_display(g_ctx) ? JNI_TRUE : JNI_FALSE;
+#endif
 
 	if (!g_display || g_width == 0 || g_height == 0)
 		return JNI_FALSE;

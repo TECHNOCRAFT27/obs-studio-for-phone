@@ -3,14 +3,30 @@
 Every claim in this repo is meant to be traceable to a machine it ran on. This file
 records what ran on real hardware, who reported it, and what is still unproven.
 
-## Engine milestones are host-only so far
+## Engine milestones 1–4 are host-verified; milestone 4 awaits a device report
 
 Phase 2 milestones 1–3 (`libobs` loads `libobs-gles`, effects compile to GLSL ES, an NV12
 frame is drawn through `format_conversion.effect`) are verified on the development host's
-Mesa EGL/GLES only. `graphics/obs-gles` is not linked into the Android app yet, so none of
-that code runs on a phone, and the preview APK is still Phase 1's renderer. The first
-device claim about the engine will come from milestone 4 (`obs_display` on an Android
-`Surface`), and it will be recorded here as its own report.
+Mesa EGL/GLES. Milestone 4 puts that engine in the app: `obs_display` now owns the preview
+surface, `libobs` runs its own video thread on the phone, and `libobs-gles` presents to the
+app's `ANativeWindow`.
+
+Milestone 4 is **host-verified only**. The `gles_engine` test starts the real engine,
+opens a display, renders the async test source through the video thread and counts five
+frames; no phone was attached to `adb` while it was built, so the first engine claim on
+hardware will be Report 6.
+
+### What will become Report 6
+
+| Field | Value |
+|---|---|
+| Build | `0.3.6` (debug-signed engine APK) |
+| Device | Xiaomi Redmi Pad SE (expected, `arm64-v8a`) |
+| Action | install `0.3.6`, open **OBS Phone**, wait for the status line, rotate, background and return |
+| Expected | the colour-bar test pattern is drawn by `libobs` (not the Phase 1 renderer), the status line says "libobs engine", and the picture survives rotation without recompiling shaders |
+
+Nothing below this point should be read as proof that the engine runs on a phone.
+
 
 ## Report 5 — Redmi Pad SE, build 0.3.5: rotation black screen fixed
 

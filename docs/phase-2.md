@@ -33,7 +33,7 @@ library that only includes libobs headers, exactly like `libobs-opengl` on deskt
 | 1 | Device loads, clears, reads back | libobs can `dlopen` our backend, create an EGL/GLES3 device, render into a texture and stage the pixels | **done, host-verified** |
 | 2 | Textures + shaders + effects | an `.effect` file compiles to GLSL ES and a textured quad draws | **done, host-verified** |
 | 3 | NV12 frame through `gs_draw` | `format_conversion.effect` turns the shared test pattern into RGB, and the read-back pixels match the bars and the moving box | **done, host-verified** |
-| 4 | Native window swapchain | `obs_display` presents on an Android `Surface` and survives rotation | |
+| 4 | Native window swapchain | `obs_display` presents on an Android `Surface` and survives rotation | **done, host-verified; device report pending** |
 | 5 | Camera + audio capture | `android_camera` and `android_audio` sources feed frames | |
 | 6 | MediaCodec H.264/HEVC encoder | `obs_encoder` writes an MP4 with `obs_output` | |
 | 7 | Record and stream | the phone records a file and pushes RTMP | |
@@ -76,8 +76,8 @@ the NDK on Android, pbuffer when the display offers one and FBO-only when it doe
 - 2D textures: RGBA8, R8/A8, RGBA16F/32F render targets, map/unmap, FBO render targets.
 - Stage surfaces: PBO readback, the path a screenshot or a recorder uses.
 - Samplers, z-stencils, vertex/index buffers (interleaved, flush, direct flush).
-- Honest refusals: BGRA/BGRX upload, cube/volume textures, GPU timers and
-  dmabuf/pixmap import log what is missing instead of silently returning garbage.
+- Honest refusals: cube/volume textures, GPU timers and dmabuf/pixmap import log what is
+  missing instead of silently returning garbage.
 
 ## Milestone 2: what is verified
 
@@ -190,9 +190,95 @@ If that file compiles, the parser is no longer only handling the easy effects.
 
 ### Still not device-verified
 
-Everything above runs on the host's Mesa EGL/GLES. `graphics/obs-gles` is not part of the
-Android build yet, so the preview APK is still Phase 1's renderer. Connecting the backend
-to an Android `Surface` is milestone 4; until then no claim is made about phone drivers.
+Everything above runs on the host's Mesa EGL/GLES. Milestone 4 links the backend into the
+Android app and hands it the preview surface; until a phone report exists, milestone 4's
+own section states exactly what is and is not claimed.
+
+## Milestone 4: the engine renders through `obs_display`
+
+The engine is no longer a test harness. `mobile_startup()` starts libobs, registers the
+async test source and sets up video; the JNI bridge hands the app's `ANativeWindow` to
+`obs_display`, and libobs' own video thread renders the source every tick.
+
+```
+Kotlin SurfaceView ──surfaceCreated──▶ jni-bridge ──▶ mobile_engine_attach_display
+                                                        │ ANativeWindow
+                                                        ▼
+                                             obs_display_create (gs_init_data.window)
+                                                        │
+libobs video thread ── render_displays ──▶ gs_load_swapchain ──▶ eglCreateWindowSurface
+                                                        │          (context reused)
+                                                        ▼
+                                              gs_draw conversion ──▶ eglSwapBuffers
+```
+
+The important design choice is that the EGL context and config are created once, in
+`device_create`, and only the *surface* changes when the phone rotates or the app is
+backgrounded. A rotation therefore does not recompile any effect or recreate the device.
+
+### What the `gles_engine` host test proves
+
+`tools/libobs-host/test-engine.c` runs the whole engine: `obs_startup()`,
+`obs_add_data_path()`, `obs_reset_video()` with `libobs-gles` (which compiles every core
+effect), `obs_source_create()` on the async NV12 source, `obs_display_create()`, then five
+frames from the video thread's display loop. There is no camera or window on the host, so
+the display gets a pbuffer swapchain; everything around the surface is the code an
+Android surface uses.
+
+```
+$ ctest --test-dir build-libobs --output-on-failure
+1/5 Test #1: gles_offscreen ...................   Passed
+2/5 Test #2: gles_effect ......................   Passed
+3/5 Test #3: gles_effects .....................   Passed
+4/5 Test #4: gles_nv12 ........................   Passed
+5/5 Test #5: gles_engine ......................   Passed
+```
+
+The first run failed, and the failures were real backend gaps rather than test noise:
+
+- **Effect parameters changed after `gs_technique_begin_pass()` were never uploaded.**
+  `obs-source.c` sets the colour matrices *after* beginning the pass, and relies on
+  `device_draw()` calling `gs_effect_update_params()` (the GL backend does). Ours did
+  not, so the conversion effect received empty uniforms — the log was full of
+  `Parameter 'color_vec0' set to invalid size 0`. Fixed in `device_draw`.
+- **`device_leave_context()` released the context with `EGL_NO_DISPLAY`.** Mesa rejects
+  that with `EGL_BAD_DISPLAY` and leaves the context current on the main thread, so the
+  video thread's first `gs_enter_context()` failed with `EGL_BAD_ACCESS` and every GL
+  call after it failed. It now releases against the device's display.
+- **`GS_BGRA` textures were refused.** `obs_init_textures()` uses a `GS_BGRA` render
+  target and stage surfaces for the CPU-conversion path. GLES3 has no BGRA upload format,
+  so BGRA/BGRX are now stored as RGBA8 with a CPU red/blue swap on upload and read-back.
+
+### Android wiring
+
+- `tools/libobs-android/` builds `libobs` for Android from the pinned obs-studio
+  checkout: no `OS_LINUX`, only `helpers_common`, `-Wl,-z,undefs` (libobs symbols resolve
+  at `dlopen` time), a minimal platform layer (`platform-nix.c`, `threading-posix.c`,
+  `pipe-posix.c`, null audio monitoring), a `compat/uuid` shim for Bionic, and
+  `obs-android.c` for the module extension and data-file lookup.
+- `core/mobile-context.c` owns startup order and the display: it registers the data
+  directory before `obs_reset_video()`, attaches/resizes/detaches the display, and the
+  draw callback renders the test source with `obs_source_video_render()`.
+- `platform/android/jni-bridge.cpp` retires the Phase 1 preview when the engine is
+  present: `surfaceCreated` attaches, `surfaceChanged` resizes, `surfaceDestroyed`
+  detaches (which keeps libobs and the GPU objects alive), and `nativeGlInfo` reports the
+  engine's own driver strings.
+- `MainActivity.kt` extracts the effect files from `assets/` into `filesDir/libobs-data`
+  on first start, because libobs reads them from disk during `obs_reset_video()`.
+- `minSdk` is **29** (Android 10) for engine builds: `timespec_get()` only exists in
+  Bionic from API 29. The deferred Galaxy J7 Prime (API 27) is unaffected by design.
+
+### Limitations of milestone 4
+
+- **No device report yet.** No phone was attached while this was built, so nothing here
+  claims the engine starts on hardware. `adb` was empty; the APK is waiting for a report.
+- The preview stretches the 640×360 test frame to the display size instead of preserving
+  aspect ratio.
+- No camera, microphone, encoding or streaming. The source is the deterministic NV12 test
+  pattern; milestone 5 adds capture.
+- The display uses the same single-source draw callback; there is no scene collection or
+  scene editor yet.
+- Cube/volume textures, GPU timers and dmabuf import are still refused.
 
 ## Host build notes
 

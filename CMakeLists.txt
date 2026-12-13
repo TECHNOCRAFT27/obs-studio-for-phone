@@ -200,6 +200,50 @@ endif()
 if(OBS_MOBILE_ANDROID)
     message(STATUS "Android build: NDK ${ANDROID_NDK}, ABI ${ANDROID_ABI}, "
                    "API ${ANDROID_PLATFORM}")
+
+    # Phase 2: libobs is built from the vendored checkout for this ABI. The
+    # dependency prefix (FFmpeg 8.x + jansson) defaults to an untracked local
+    # build; without it the app still builds in preview-only mode.
+    if(NOT OBS_ANDROID_DEPS_DIR)
+        set(_obs_android_deps_default
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/android-deps/${ANDROID_ABI}")
+        if(EXISTS "${_obs_android_deps_default}/include/jansson.h")
+            set(OBS_ANDROID_DEPS_DIR "${_obs_android_deps_default}")
+        endif()
+    endif()
+
+    if(OBS_ANDROID_DEPS_DIR AND EXISTS
+       "${CMAKE_CURRENT_SOURCE_DIR}/third_party/obs-studio/libobs/CMakeLists.txt")
+        add_subdirectory(tools/libobs-android)
+        set(OBS_ANDROID_ENGINE ON)
+
+        # The mobile core and the deterministic test-pattern source, now
+        # against the Android libobs target (the host path uses pkg-config).
+        add_library(mobile_core STATIC
+            core/mobile-context.c
+            core/module-registry.c)
+        target_include_directories(mobile_core PUBLIC core)
+        target_link_libraries(mobile_core PUBLIC libobs)
+        target_compile_options(mobile_core PRIVATE -Wall -Wextra)
+
+        add_library(mobile_sources STATIC platform/host/fake-camera.c)
+        target_link_libraries(mobile_sources PUBLIC libobs mobile_pattern)
+        target_include_directories(mobile_sources PUBLIC platform/host)
+        target_compile_options(mobile_sources PRIVATE -Wall -Wextra)
+
+        add_library(mobile INTERFACE)
+        target_link_libraries(mobile INTERFACE mobile_core mobile_sources)
+
+        message(STATUS "Android: libobs engine enabled "
+                       "(deps: ${OBS_ANDROID_DEPS_DIR})")
+    else()
+        message(STATUS
+            "Android: libobs deps not found at "
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/android-deps/${ANDROID_ABI}; "
+            "building the preview-only APK. Set OBS_ANDROID_DEPS_DIR to the "
+            "arm64-v8a FFmpeg/jansson prefix to build the engine.")
+    endif()
+
     add_subdirectory(platform/android)
 endif()
 

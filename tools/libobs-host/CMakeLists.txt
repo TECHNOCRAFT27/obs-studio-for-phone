@@ -130,3 +130,19 @@ add_dependencies(test-nv12 obs-gles)
 add_test(NAME gles_nv12
   COMMAND test-nv12 $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
 set_tests_properties(gles_nv12 PROPERTIES SKIP_RETURN_CODE 77)
+
+# Milestone 4: the engine itself. obs_reset_video() loads libobs-gles, compiles
+# the core effects and starts the video thread; obs_display then drives the
+# render loop (load swapchain, resize, begin scene, draw, present) from that
+# thread, exactly as it will on an Android surface.
+add_executable(test-engine test-engine.c
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/host/fake-camera.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common/test-pattern.c")
+target_link_libraries(test-engine PRIVATE libobs)
+target_include_directories(test-engine PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/common"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../platform/host")
+add_dependencies(test-engine obs-gles)
+add_test(NAME gles_engine
+  COMMAND test-engine $<TARGET_FILE:obs-gles> "${OBS_SOURCE_DIR}/libobs/data")
+set_tests_properties(gles_engine PROPERTIES SKIP_RETURN_CODE 77)

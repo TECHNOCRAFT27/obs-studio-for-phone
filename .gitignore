@@ -29,6 +29,8 @@ dist/
 *.aab
 *.keystore
 !debug.keystore
+# Cross-built Android libraries (FFmpeg, jansson) used by the engine build.
+third_party/android-deps/
 
 # iOS / Xcode
 DerivedData/

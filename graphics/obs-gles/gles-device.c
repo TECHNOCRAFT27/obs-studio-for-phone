@@ -107,6 +107,42 @@ static bool egl_init_config(struct gles_device *dev)
 	};
 	EGLint count = 0;
 
+#if defined(__ANDROID__)
+	/* The app renders into an ANativeWindow, so the config must accept a
+	 * window surface. Prefer one that also supports a pbuffer: libobs
+	 * creates its graphics device and compiles its effects before the
+	 * Android surface exists, and that needs a current draw surface. */
+	const EGLint window_and_pbuffer[] = {
+		EGL_SURFACE_TYPE, EGL_WINDOW_BIT | EGL_PBUFFER_BIT,
+		EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+		EGL_RED_SIZE, 8,
+		EGL_GREEN_SIZE, 8,
+		EGL_BLUE_SIZE, 8,
+		EGL_ALPHA_SIZE, 8,
+		EGL_NONE,
+	};
+
+	if (eglChooseConfig(dev->display, window_and_pbuffer, &dev->config, 1,
+			    &count) &&
+	    count >= 1)
+		return true;
+
+	const EGLint window_only[] = {
+		EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+		EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+		EGL_RED_SIZE, 8,
+		EGL_GREEN_SIZE, 8,
+		EGL_BLUE_SIZE, 8,
+		EGL_ALPHA_SIZE, 8,
+		EGL_NONE,
+	};
+
+	if (eglChooseConfig(dev->display, window_only, &dev->config, 1,
+			    &count) &&
+	    count >= 1)
+		return true;
+#endif
+
 	if (eglChooseConfig(dev->display, attribs, &dev->config, 1, &count) &&
 	    count >= 1)
 		return true;
@@ -342,9 +378,16 @@ void device_leave_context(gs_device_t *device)
 {
 	struct gles_device *dev = gles_device_from(device);
 
-	UNUSED_PARAMETER(dev);
-	eglMakeCurrent(EGL_NO_DISPLAY, EGL_NO_SURFACE, EGL_NO_SURFACE,
-		       EGL_NO_CONTEXT);
+	if (!dev || dev->display == EGL_NO_DISPLAY)
+		return;
+
+	/* Release against the device's display. Passing EGL_NO_DISPLAY is not
+	 * portable: Mesa rejects it with EGL_BAD_DISPLAY and leaves the context
+	 * current on this thread, which makes the next gs_enter_context() on the
+	 * video thread fail with EGL_BAD_ACCESS. */
+	if (!eglMakeCurrent(dev->display, EGL_NO_SURFACE, EGL_NO_SURFACE,
+			    EGL_NO_CONTEXT))
+		gles_log_egl("eglMakeCurrent(release)");
 }
 
 void *device_get_device_obj(gs_device_t *device)
@@ -392,6 +435,18 @@ void device_resize(gs_device_t *device, uint32_t width, uint32_t height)
 	if (width == dev->width && height == dev->height)
 		return;
 
+	/* A window swapchain is owned by the platform: the ANativeWindow decides
+	 * the buffer size, and the surface must not be destroyed while it is
+	 * being displayed. Only the viewport follows libobs' request. */
+	if (dev->cur_swapchain && dev->cur_swapchain->is_window) {
+		dev->cur_swapchain->width = width;
+		dev->cur_swapchain->height = height;
+		dev->viewport.cx = (int)width;
+		dev->viewport.cy = (int)height;
+		glViewport(0, 0, (GLsizei)width, (GLsizei)height);
+		return;
+	}
+
 	eglMakeCurrent(dev->display, EGL_NO_SURFACE, EGL_NO_SURFACE,
 		       EGL_NO_CONTEXT);
 	surface = dev->surface;
@@ -420,6 +475,27 @@ gs_swapchain_t *device_swapchain_create(gs_device_t *device,
 		EGL_NONE,
 	};
 
+#if defined(__ANDROID__)
+	/* obs_display hands over the app's surface in gs_init_data. See
+	 * mobile_engine_attach_display(): on Android the window lives in the
+	 * Linux gs_window's `display` pointer. Reuse the EGL context and config:
+	 * only the surface is new, so a rotation or a pause/resume does not
+	 * recompile every effect. */
+	if (data->window.display) {
+		swap->surface = eglCreateWindowSurface(
+			dev->display, dev->config, data->window.display, NULL);
+		if (swap->surface == EGL_NO_SURFACE) {
+			gles_log_egl("swapchain eglCreateWindowSurface");
+			bfree(swap);
+			return NULL;
+		}
+		swap->is_window = true;
+		swap->width = data->cx;
+		swap->height = data->cy;
+		return (gs_swapchain_t *)swap;
+	}
+#endif
+
 	swap->surface = eglCreatePbufferSurface(dev->display, dev->config,
 						attribs);
 	if (swap->surface == EGL_NO_SURFACE) {
@@ -440,6 +516,8 @@ void gs_swapchain_destroy(gs_swapchain_t *swapchain)
 		return;
 	if (g_device && g_device->display != EGL_NO_DISPLAY)
 		eglDestroySurface(g_device->display, swap->surface);
+	if (g_device && g_device->cur_swapchain == swap)
+		g_device->cur_swapchain = NULL;
 	bfree(swap);
 }
 
@@ -451,6 +529,7 @@ void device_load_swapchain(gs_device_t *device, gs_swapchain_t *swapchain)
 	if (!dev || !swap)
 		return;
 	eglMakeCurrent(dev->display, swap->surface, swap->surface, dev->context);
+	dev->cur_swapchain = swap;
 	dev->viewport.cx = (int)swap->width;
 	dev->viewport.cy = (int)swap->height;
 	glViewport(0, 0, (GLsizei)swap->width, (GLsizei)swap->height);
@@ -466,10 +545,18 @@ void device_present(gs_device_t *device)
 {
 	struct gles_device *dev = gles_device_from(device);
 
-	/* The current surface is a pbuffer, which has nothing to swap. The
-	 * Android window path (device_set_native_window) will swap here. */
 	if (!dev)
 		return;
+
+	/* Swap only when libobs is drawing into an app surface; the pbuffer
+	 * used for tests and pre-attach startup has nothing to present. */
+	if (dev->cur_swapchain && dev->cur_swapchain->is_window &&
+	    dev->cur_swapchain->surface != EGL_NO_SURFACE) {
+		if (!eglSwapBuffers(dev->display, dev->cur_swapchain->surface))
+			gles_log_egl("eglSwapBuffers");
+		return;
+	}
+
 	glFinish();
 }
 
@@ -697,6 +784,7 @@ void device_draw(gs_device_t *device, enum gs_draw_mode draw_mode,
 	struct gles_vertbuffer *vb = (struct gles_vertbuffer *)dev->cur_vertbuffer;
 	struct gles_indexbuffer *ib =
 		(struct gles_indexbuffer *)dev->cur_indexbuffer;
+	gs_effect_t *effect = gs_get_effect();
 	struct gles_program *program;
 
 	if (!dev->cur_vertex_shader || !dev->cur_pixel_shader) {
@@ -712,6 +800,12 @@ void device_draw(gs_device_t *device, enum gs_draw_mode draw_mode,
 		num_verts = ib ? (uint32_t)ib->num
 			       : (uint32_t)(vb ? vb->data->num : 0);
 	}
+
+	/* Parameters changed after gs_technique_begin_pass() (exactly how
+	 * libobs sets the conversion matrices) only reach the shader params
+	 * here, matching the GL backend. */
+	if (effect)
+		gs_effect_update_params(effect);
 
 	program = gles_find_program(dev);
 	if (!program)

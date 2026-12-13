@@ -8,6 +8,20 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ### Added
 
+- **Phase 2, milestone 4: libobs draws the preview on Android.** The app now starts the
+  real engine: `obs_display` owns the `ANativeWindow` swapchain, libobs' video thread
+  renders the async test source, and `libobs-gles` presents with `eglSwapBuffers`. The
+  EGL context is created once, so rotation and pause/resume only replace the surface.
+  A new `gles_engine` host test runs `obs_startup` → `obs_reset_video` → `obs_display` and
+  counts five rendered frames; milestone 4's device report is still pending. See
+  [`docs/phase-2.md`](docs/phase-2.md) and
+  [`docs/device-test-report.md`](docs/device-test-report.md).
+- Android build of libobs under `tools/libobs-android/` (platform layer, `uuid` shim,
+  `-Wl,-z,undefs`, minimal CMake wrapper) plus the JNI display lifecycle in
+  `platform/android/jni-bridge.cpp` and effect extraction from APK assets in
+  `MainActivity.kt`.
+- `GS_BGRA`/`GS_BGRX` textures in the GLES backend, stored as RGBA8 with a CPU red/blue
+  swap on upload and read-back, because GLES3 has no BGRA upload format.
 - **Phase 2, milestone 3: the OBS conversion effect renders an NV12 frame.** The shared
   test pattern is uploaded as `GS_R8` (luma) and `GS_R8G8` (chroma) textures and drawn
   through `format_conversion.effect`'s `NV12_Reverse` technique — the path
@@ -52,6 +66,17 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 - The Samsung Galaxy J7 Prime is deferred as the 32-bit low-end reference: it remains in
   the support matrix with its specification recorded, but does not gate Phase 2 until a
   run is reported. See [`docs/device-test-report.md`](docs/device-test-report.md).
+- Engine builds raise `minSdk` from 23 to 29: Bionic only provides `timespec_get()` from
+  API 29. The Phase 1 preview APK is unchanged.
+
+### Fixed
+
+- `device_draw()` now calls `gs_effect_update_params()` before uploading uniforms.
+  libobs sets the conversion matrices *after* `gs_technique_begin_pass()`, so without it
+  the effect received empty parameters and logged `set to invalid size 0`.
+- `device_leave_context()` releases the EGL context against the device display instead of
+  `EGL_NO_DISPLAY`. Mesa rejects the latter with `EGL_BAD_DISPLAY` and leaves the context
+  current on the main thread, which made the video thread fail with `EGL_BAD_ACCESS`.
 
 ## [0.3.5] — renderer verified on device; rotation redraw fixed
 
