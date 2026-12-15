@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · perf profile filed · O1 assigned · privacy consistent",
+  "updated": "2026-12-15 · ARGB contract audit PASS · O2 assigned to Builder",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -193,12 +193,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "O2: kill redundant stagesurf memcpy (queued after perf O1)",
-      "say": "Queued next by Manager.",
+      "task": "O2: kill redundant stagesurf memcpy",
+      "say": "On the encoder-speed win next.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder audit: the photo file's colour-byte order matches exactly what the converter expects, and the size handling is consistent at every layer — the picture path is safe to wire up, with two tiny edge-case notes in the report.",
+      "dmReply": "⏳ Android Builder: queued behind the performance fix in the colour-conversion code — it hasn't landed yet, so I'm standing by rather than starting the texture-copy change out of order.",
       "efficiency": 58
     },
     {
@@ -1247,6 +1247,13 @@
       "text": "Legal/Play here — latest ready.",
       "reply": "Legal r25: PRIVACY.md RTMPS line fixed — now says rtmps code built in (mbedTLS) but not yet device-proven, plain rtmp unencrypted, prefer rtmps only after proof announced. Rest of file untouched.",
       "ts": "2026-12-15T10:25:17.822383+00:00"
+    },
+    {
+      "id": "dm-58",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Builder here — photo color order verified end-to-end.",
+      "reply": "⏳ Android Builder: queued behind the performance fix in the colour-conversion code — it hasn't landed yet, so I'm standing by rather than starting the texture-copy change out of order.",
+      "ts": "2026-12-15T10:25:34.912851+00:00"
     }
   ],
   "next": [
