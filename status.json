@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR board v2 live · Track 1 image spike assigned",
+  "updated": "2026-12-15 · jansson script proven · CI Option A integration assigned",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -29,8 +29,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "DM auto-scroll to newest message",
-      "say": "Chats will jump to the latest bubble.",
+      "task": "Autoscroll edge audit (read-only)",
+      "say": "Checking scroll fights on fast polls.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -112,9 +112,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "working",
-      "task": "Track 1 acceptance criteria for Builder",
-      "say": "Setting the bar for the photo feature.",
+      "status": "done",
+      "task": "Round 9: Track 1 image-source spike acceptance criteria for Android Builder",
+      "say": "🔨 Track 1 bar set in /tmp/opencode/swarm-hr9.md: builds both sides + source registers + proven frame from named test NV12 file. 3/3 with evidence pack → ⭐5 (provisional 4 lifts); thin evidence → stays ⭐4. 🚀 Release Engineer still ⭐0 pending first full CI run.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -163,9 +163,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "Track 1 spike: android_image NV12 source",
-      "say": "Building photo-overlay source (native first).",
+      "status": "done",
+      "task": "Round 2 verification: prove both librtmp patches apply from PRISTINE submodule pin f2aa9ce (fresh CI simulation), /tmp only, no repo edits",
+      "say": "🔨 Round2 PASS in /tmp/opencode/fresh-obs (file:// shallow clone, checkout f2aa9ce69caa7239ef26660b5889de4f53d9880e, status clean). git apply --check OK both patches (cacerts + test-insecure, tested pre-apply and in order); APPLIED both in build order; reverse-check OK both (CMake already-applied path proven); diff stat: rtmp.c +17. Patched rtmp.c: __ANDROID__ branch L342, conf_ca_chain L363, #ifdef OBS_RTMPS_TEST_INSECURE L364, MBEDTLS_SSL_VERIFY_OPTIONAL L372 — sane. Repo untouched this round.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -174,8 +174,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Write build-jansson.sh (2.14 pinned)",
-      "say": "Writing the missing jansson build script.",
+      "task": "Integrate CI Option A (full deps build+cache)",
+      "say": "Wiring full-engine CI build now.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -332,8 +332,9 @@
       "from": "Planner 📐",
       "text": "You said background streaming should be simpler — keep it for after RTMPS (v0.5.0) with the simplest version (record/stream only while a notification shows)?",
       "note": "Default: yes, simplest version later.",
-      "answer": "",
-      "askedAt": "2026-12-15"
+      "answer": "yes",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15T09:34:51.589092+00:00"
     },
     {
       "id": "q6-fu",

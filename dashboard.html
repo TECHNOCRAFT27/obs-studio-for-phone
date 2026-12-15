@@ -931,7 +931,7 @@ function wireQuestionForm(it,inp,btn,done,fail){
       if(!r.ok) throw new Error("bad status "+r.status);
       forumSent[it.id]=answer; delete forumDrafts[it.id];
       delete forumSending[it.id];
-      inp.value="";
+      inp.value=""; dmForceBottom=true;
       if(inp.isConnected){
         done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
       } else {
@@ -1327,6 +1327,8 @@ const dmLocalSent=[];
 let dmSelected="Coordinator";
 let dmSelectedFace="🧭";
 let dmLastThreadKey="";
+let dmForceBottom=false;
+let dmLastSeenAgent=null;
 let dmLastData=null;
 let dmLastLive=null;
 function dmBubble(text,who,ts){
@@ -1386,6 +1388,7 @@ function renderDM(data,live){
   const mine=inboxForAgent(entries,selAgent.face,selAgent.name);
   const myQs=allQs.filter(q=>agentForQuestion(q.from,agents)===selAgent);
   const prevScroll=thread.scrollTop;
+  const wasNearBottom=(thread.scrollHeight-thread.scrollTop-thread.clientHeight)<80;
   thread.innerHTML="";
   /* pinned status: this agent personally reports task + say + wants at the top of their thread */
   {
@@ -1446,8 +1449,15 @@ function renderDM(data,live){
   inp.placeholder="Message "+dmSelected+"…";
   inp.setAttribute("aria-label","Message to "+dmSelected);
   const key=dmSelected+"|"+JSON.stringify(mine)+"|"+dmLocalSent.filter(m=>m.agent===dmSelected).map(m=>m.text).join("|")+"|"+myQs.map(q=>q.id+":"+q.answer).join(",");
-  if(key!==dmLastThreadKey){ dmLastThreadKey=key; thread.scrollTop=thread.scrollHeight; }
-  else { thread.scrollTop=prevScroll; }
+  /* autoscroll on new content only if near bottom / just switched / just sent by owner; else keep position */
+  const justSwitched=dmLastSeenAgent!==null&&dmLastSeenAgent!==dmSelected;
+  dmLastSeenAgent=dmSelected;
+  if(key!==dmLastThreadKey){
+    dmLastThreadKey=key;
+    if(dmForceBottom||justSwitched||wasNearBottom) thread.scrollTop=thread.scrollHeight;
+    else thread.scrollTop=prevScroll;
+  } else { thread.scrollTop=prevScroll; }
+  dmForceBottom=false;
   let qRestored=false;
   if(qSelInfo){
     const ni=thread.querySelector('.forumInput[data-qid="'+qSelInfo.id+'"]');
@@ -1481,7 +1491,7 @@ async function sendDM(){
     inp.value="";
     if(doneEl) doneEl.hidden=false;
     if(failEl) failEl.hidden=true;
-    dmLastThreadKey="";
+    dmLastThreadKey=""; dmForceBottom=true;
     renderDM(dmLastData,dmLastLive);
   }catch(e){
     if(failEl) failEl.hidden=false;
