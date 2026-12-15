@@ -4,11 +4,13 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -31,6 +33,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,6 +104,9 @@ class MainActivity : ComponentActivity() {
     // Compose-visible copy of the CAMERA grant, so the "Allow camera & mic"
     // button appears/disappears without a stale permission check.
     private var cameraGranted by mutableStateOf(false)
+    // Set after a real CAMERA denial; with rationale==false the system
+    // dialog will never show again, so the UI offers Settings instead.
+    private var cameraDeniedOnce by mutableStateOf(false)
     // Failed surface attaches are retried a few times (see pushSurface).
     private var attachRetries = 0
     // Set on the UI thread before a toggle is posted to the engine thread,
@@ -292,6 +298,8 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             dialogInFlight = false
             cameraGranted = hasCameraPermission()
+            if (results[Manifest.permission.CAMERA] == false) cameraDeniedOnce = true
+            if (cameraGranted) cameraDeniedOnce = false
             // CAMERA granted is enough to start capture (mic is best-effort
             // and must not block the picture), so re-push the current
             // surface to turn the test pattern into the real camera.
@@ -313,9 +321,13 @@ class MainActivity : ComponentActivity() {
                 startForegroundService(Intent(this, ScreenShareService::class.java))
                 engine.post {
                     screenController?.start(result.resultCode, data)
+                    // Truthful tag: sharing only once the controller really
+                    // created its VirtualDisplay (isSharing runs on this
+                    // engine thread, same as start()).
+                    val ok = screenController?.isSharing == true
                     val line = EngineBridge.nativeGlInfo()
                     runOnUiThread {
-                        sharingScreen = true
+                        sharingScreen = ok
                         status = line
                     }
                 }
@@ -337,7 +349,7 @@ class MainActivity : ComponentActivity() {
                 // Green chip honesty: active only once the session is
                 // actually configured ("camera live"), off on any failure.
                 when {
-                    line == "camera live" -> cameraActive = true
+                    line.startsWith("camera live") -> cameraActive = true
                     line.contains("failed") || line.contains("denied") ||
                         line.contains("error") || line.contains("disconnected") ||
                         line.contains("unavailable") || line.contains("no preview") ->
@@ -346,7 +358,18 @@ class MainActivity : ComponentActivity() {
             }
         }
         screenController = ScreenShareController(this, engine) { line ->
-            runOnUiThread { screenStatusLine = line }
+            runOnUiThread {
+                screenStatusLine = line
+                // Keep the tag honest after consent too: failure lines turn
+                // sharing off (chip detail shows the failure), a real
+                // "screen WxH@fps" line turns it on. Failure check first:
+                // "screen source start failed" also starts with "screen ".
+                when {
+                    line.contains("failed") || line.contains("unavailable") ||
+                        line.contains("no media projection") -> sharingScreen = false
+                    line.startsWith("screen ") -> sharingScreen = true
+                }
+            }
         }
 
         cameraGranted = hasCameraPermission()
@@ -363,8 +386,26 @@ class MainActivity : ComponentActivity() {
                     nowTick = SystemClock.elapsedRealtime()
                     kotlinx.coroutines.delay(1000)
                     engine.post {
+                        // Native truth wins over UI state: if the engine
+                        // stopped on its own, never keep showing LIVE/REC.
+                        val nativeRecording = EngineBridge.nativeIsRecording()
+                        val nativeStreaming = EngineBridge.nativeIsStreaming()
                         val line = EngineBridge.nativeGlInfo()
-                        runOnUiThread { status = line }
+                        runOnUiThread {
+                            status = line
+                            if (recording && !nativeRecording) {
+                                recording = false
+                                recStartedAt = 0L
+                                recordStatusLine =
+                                    "Recording stopped — see status ERR line"
+                            }
+                            if (streaming && !nativeStreaming) {
+                                streaming = false
+                                streamStartedAt = 0L
+                                streamStatusLine =
+                                    "Go live stopped — see status ERR line"
+                            }
+                        }
                     }
                 }
             }
@@ -397,6 +438,10 @@ class MainActivity : ComponentActivity() {
                                 // window and must not detach the new one.
                                 if (surface === attachedSurface)
                                     attachedSurface = null
+                                // Same guard for the re-push cache: a destroyed
+                                // surface must never be pushed again later.
+                                if (surface === lastSurface)
+                                    lastSurface = null
                             }
                         },
                     )
@@ -419,6 +464,13 @@ class MainActivity : ComponentActivity() {
                         } else {
                             "fallback — camera & screen off"
                         }
+                    }
+                    // Big capture size while the camera is really live,
+                    // parsed from its status line ("camera live 1280x720@30").
+                    val camSize = if (cameraActive) {
+                        Regex("""(\d+x\d+)""").find(cameraStatusLine)?.value ?: ""
+                    } else {
+                        ""
                     }
                     val previewTrailer = listOfNotNull(
                         if (recording) "REC ${fmtElapsed(recStartedAt, nowTick)}" else null,
@@ -480,6 +532,7 @@ class MainActivity : ComponentActivity() {
                                 source = previewName,
                                 detail = previewDetail,
                                 trailer = previewTrailer,
+                                bigSize = camSize,
                                 realSource = previewName != "TEST PATTERN",
                                 modifier = Modifier
                                     .align(Alignment.TopStart)
@@ -521,7 +574,7 @@ class MainActivity : ComponentActivity() {
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     SourcesSection(Modifier.fillMaxWidth())
-                                    ControlsSection(Modifier.fillMaxWidth())
+                                    ControlsSection(Modifier.fillMaxWidth(), portrait = true)
                                     StreamSection(Modifier.fillMaxWidth())
                                 }
                             }
@@ -593,7 +646,7 @@ class MainActivity : ComponentActivity() {
 
     /** OBS "Controls" dock: source actions, then record / go-live. */
     @Composable
-    private fun ControlsSection(modifier: Modifier = Modifier) {
+    private fun ControlsSection(modifier: Modifier = Modifier, portrait: Boolean = false) {
         Column(
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -625,6 +678,27 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxWidth().alpha(pulseAlpha),
                 ) {
                     launchCameraPermissionRequest()
+                }
+                // Denied with "never ask again": the system dialog will
+                // never show, so the only way back is the app Settings page.
+                if (cameraDeniedOnce &&
+                    !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+                ) {
+                    ObsButton(
+                        text = "Open Settings",
+                        container = ObsAccent,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        try {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:$packageName"),
+                                ),
+                            )
+                        } catch (_: Exception) {
+                        }
+                    }
                 }
             }
             Row(
@@ -709,6 +783,7 @@ class MainActivity : ComponentActivity() {
                         },
                         container = if (recording) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
+                        tall = portrait && recording,
                     ) {
                         // Ignore rapid repeat taps until this toggle lands:
                         // its engine job would otherwise read stale state.
@@ -758,6 +833,7 @@ class MainActivity : ComponentActivity() {
                         },
                         container = if (streaming) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
+                        tall = portrait && streaming,
                     ) {
                         // Same in-flight guard as Record: ignore rapid taps.
                         if (!streamToggleInFlight) {
@@ -844,7 +920,15 @@ class MainActivity : ComponentActivity() {
                     serverUrl = it
                     prefs().edit().putString("server_url", it).apply()
                 },
-                label = { Text("RTMP / RTMPS server URL") },
+                label = {
+                    Text(
+                        if (serverUrl.startsWith("rtmps://")) {
+                            "🔒 RTMP server URL (secure)"
+                        } else {
+                            "🔓 RTMP server URL (unencrypted)"
+                        },
+                    )
+                },
                 singleLine = true,
                 colors = obsFieldColors(),
                 modifier = Modifier.fillMaxWidth(),
@@ -921,6 +1005,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         cameraGranted = hasCameraPermission()
+        if (cameraGranted) cameraDeniedOnce = false
         // Dialogs (permission/consent) may not re-fire surfaceChanged;
         // re-push so a stopped camera restarts on return.
         val surface = lastSurface
@@ -993,11 +1078,12 @@ private fun ObsButton(
     text: String,
     container: Color,
     modifier: Modifier = Modifier,
+    tall: Boolean = false,
     onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (tall) modifier.heightIn(min = 56.dp) else modifier,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = Color.White,
@@ -1132,6 +1218,7 @@ private fun PreviewSourceTag(
     trailer: String,
     realSource: Boolean,
     modifier: Modifier = Modifier,
+    bigSize: String = "",
 ) {
     Column(
         modifier = modifier
@@ -1157,6 +1244,15 @@ private fun PreviewSourceTag(
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (bigSize.isNotBlank()) {
+            Text(
+                bigSize,
+                color = Color(0xFF9BD8A7),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
             )
         }
         if (detail.isNotBlank()) {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · v0.4.1 one-sitting retest card ready in INSTRUCTIONS.md",
+  "updated": "2026-12-15 · false-LIVE fixed · kill-mid-stream test prep next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 16: header version badge (id=versionBadge, static fallback 'Version 0.4.0') now updates from status.json latestRelease.version inside renderLatestRelease on each poll (same change-signature guard); verified against status v0.4.0. Header badges (version/tests/CI) are now all live-driven; everything else untouched.",
-      "say": "Done ✅ The version at the top now updates itself from the live data too.",
+      "status": "working",
+      "task": "Optimistic-state audit (remaining UI lies)",
+      "say": "Hunting any other fake “live” states.",
       "blessings": 5
     },
     {
