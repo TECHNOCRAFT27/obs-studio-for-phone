@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR hires formalized · card wants filled for new hires",
+  "updated": "2026-12-15 · DM pinned agent cards live (task + wants per thread)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -28,8 +28,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "Agent status pinned at top of each DM thread",
-      "say": "Showing each agent’s job + wants inside their chat.",
+      "task": "DM pinned card narrow-width check",
+      "say": "Checking chat headers fit small portrait screens.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look."

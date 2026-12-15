@@ -295,6 +295,14 @@
   .actRow{display:flex;gap:12px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:baseline}
   .actTs{flex:0 0 124px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tsLine{margin-top:3px;font-size:11.5px;color:var(--faint)}
+  .dmAgentTxt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;text-align:left}
+  .dmTaskPrev{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pinCard{position:sticky;top:-14px;z-index:3;background:var(--panel3);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .pinHead{display:flex;align-items:center;gap:8px;font-size:14px}
+  .pinHead .tsLine{margin:0 0 0 auto;white-space:nowrap}
+  .pinTask{margin-top:6px;font-size:13.5px;line-height:1.45}
+  .pinSay{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.45}
+  .pinWants{margin-top:6px;font-size:13px;color:var(--amber-tx);background:var(--amber-t);border-radius:8px;padding:6px 9px;line-height:1.4}
 
   /* responsive: tablet portrait / narrow */
   @media (max-width:1080px){
@@ -1333,11 +1341,11 @@ function renderDM(data,live){
   const inp=document.getElementById("dmInput");
   if(!agentsBox||!thread||!inp) return;
   dmLastData=data; dmLastLive=live;
-  const _dsig=JSON.stringify([data&&data.inbox,data&&data.questions,(live||[]).map(a=>[a&&a.face,a&&a.name]),dmSelected,dmLocalSent,forumSent,forumFailed,forumSending]);
+  const _dsig=JSON.stringify([data&&data.inbox,data&&data.questions,(live||[]).map(a=>[a&&a.face,a&&a.name,a&&a.status,a&&a.task,a&&a.say,a&&a.wants,a&&a.updatedAt]),dmSelected,dmLocalSent,forumSent,forumFailed,forumSending]);
   if(_dsig===renderDM._sig) return; renderDM._sig=_dsig;
   const agents=(live&&live.length)
-    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent"}))
-    : AGENTS.map(a=>({face:a.face,name:a.name}));
+    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent",status:a.status||"",task:a.task||"",say:a.say||"",wants:a.wants||"",updatedAt:a.updatedAt||""}))
+    : AGENTS.map(a=>({face:a.face,name:a.name,status:a.status||"",task:a.job||"",say:"",wants:"",updatedAt:""}));
   if(!agents.some(a=>a.name===dmSelected)) dmSelected=agents[0].name;
   const entries=(data&&Array.isArray(data.inbox)&&data.inbox.length)?data.inbox:FALLBACK_INBOX;
   const wasActive=document.activeElement===inp;
@@ -1350,7 +1358,11 @@ function renderDM(data,live){
   agents.forEach(a=>{
     const b=document.createElement("button"); b.type="button";
     b.className="dmAgent"+(a.name===dmSelected?" sel":"");
-    const sp=document.createElement("span"); sp.textContent=a.face+" "+a.name; b.appendChild(sp);
+    const tw=document.createElement("span"); tw.className="dmAgentTxt";
+    const sp=document.createElement("span"); sp.textContent=a.face+" "+a.name; tw.appendChild(sp);
+    const prev=shortSay(a.task||a.say||"");
+    if(prev){ const pv=document.createElement("span"); pv.className="dmTaskPrev"; pv.textContent=prev; tw.appendChild(pv); }
+    b.appendChild(tw);
     const un=inboxForAgent(entries,a.face,a.name).some(e=>e&&!(""+(e.reply||"")).trim()&&(""+(e.text||"")).trim());
     if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; b.appendChild(d); }
     const qOpen=allQs.filter(q=>!q.answer&&agentForQuestion(q.from,agents)===a).length;
@@ -1367,7 +1379,24 @@ function renderDM(data,live){
   dmSelectedFace=selAgent.face;
   const mine=inboxForAgent(entries,selAgent.face,selAgent.name);
   const myQs=allQs.filter(q=>agentForQuestion(q.from,agents)===selAgent);
+  const prevScroll=thread.scrollTop;
   thread.innerHTML="";
+  /* pinned status: this agent personally reports task + say + wants at the top of their thread */
+  {
+    const st=(selAgent.status==="ok")?"done":selAgent.status;
+    const dotCls=st==="working"?"work":st==="done"?"ok":st==="blocked"?"bad":"todo";
+    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":"Waiting";
+    const pin=document.createElement("div"); pin.className="pinCard";
+    const head=document.createElement("div"); head.className="pinHead";
+    const dot=document.createElement("span"); dot.className="dot "+dotCls; head.appendChild(dot);
+    const nm=document.createElement("b"); nm.textContent=selAgent.face+" "+selAgent.name; head.appendChild(nm);
+    const meta=document.createElement("span"); meta.className="tsLine"; meta.textContent=stTxt+(selAgent.updatedAt?(" · "+relTime(selAgent.updatedAt)):""); head.appendChild(meta);
+    pin.appendChild(head);
+    if(selAgent.task){ const tk=document.createElement("div"); tk.className="pinTask"; tk.textContent="🧰 "+selAgent.task; pin.appendChild(tk); }
+    if(selAgent.say){ const sy=document.createElement("div"); sy.className="pinSay"; sy.textContent="“"+selAgent.say+"”"; pin.appendChild(sy); }
+    if(selAgent.wants){ const wn=document.createElement("div"); wn.className="pinWants"; wn.textContent="🙋 "+(/^\s*wants:/i.test(selAgent.wants)?selAgent.wants.trim():("Wants: "+selAgent.wants.trim())); pin.appendChild(wn); }
+    thread.appendChild(pin);
+  }
   /* merged questions: each opens this agent's thread; answer inline, or ✓ bubble once answered */
   myQs.forEach(it=>{
     const block=document.createElement("div"); block.className="qBlock";
@@ -1403,7 +1432,7 @@ function renderDM(data,live){
   dmLocalSent.filter(m=>m.agent===dmSelected).forEach(m=>{
     if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me",""));
   });
-  if(!thread.children.length){
+  if(!myQs.length&&!mine.length&&!dmLocalSent.some(m=>m.agent===dmSelected)){
     thread.appendChild(dmBubble("No messages yet — type below to say hello 👋","them",""));
   }
   inp.value=dmDrafts[dmSelected]||"";
@@ -1411,6 +1440,7 @@ function renderDM(data,live){
   inp.setAttribute("aria-label","Message to "+dmSelected);
   const key=dmSelected+"|"+JSON.stringify(mine)+"|"+dmLocalSent.filter(m=>m.agent===dmSelected).map(m=>m.text).join("|")+"|"+myQs.map(q=>q.id+":"+q.answer).join(",");
   if(key!==dmLastThreadKey){ dmLastThreadKey=key; thread.scrollTop=thread.scrollHeight; }
+  else { thread.scrollTop=prevScroll; }
   let qRestored=false;
   if(qSelInfo){
     const ni=thread.querySelector('.forumInput[data-qid="'+qSelInfo.id+'"]');
