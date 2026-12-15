@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · new Release Engineer active (nightly owner) · old card = benched",
+  "updated": "2026-12-15 · clip bug found: image blocks video (core priority) · Builder fix queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -193,8 +193,8 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "Version fix built; UI one-line bindContext next",
-      "say": "One small UI line turns the fix on.",
+      "task": "Core fix: last-picked-wins image<->video (VideoMedia R7 spec)",
+      "say": "Photo blocks clip. Fixing show order now.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -373,11 +373,11 @@
       "name": "Video Media Engineer",
       "face": "🎬",
       "status": "working",
-      "task": "Owner device session next (R15 checklist, refreshed APK)",
-      "say": "Pack ready; your tablet session is next.",
+      "task": "Loud clip errors in; Builder core fix next",
+      "say": "Clip errors will speak now. Core fix is Builder job.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — tiny pack fix done: §0 now says the clip picker has landed (ea05778, test APK refreshed in fc6dc36), so nothing blocks the tablet session anymore. One scoring change to know: the picker always plays looped, so the pack's old loop-off expectations can't be scored through the UI — use the loop-on checklist in swarm-test15.md for the first clips instead. Next step is simply running the device session with the five verified clips.",
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — I found why clips don't play when an image was loaded before. The clip button, file copy and starting code are all working; the problem is the order the app chooses what to show: a still-open image quietly outranks the clip, so the clip never gets shown (and may never even get asked to play). I can't fix that part in my file — the exact fix for the Builder is: when a clip starts, close the image source first (and the other way round when an image starts), so whichever you picked last is the one on screen. I did fix my part: if the clip file or decoder is refused for any reason, the app now logs a clear error line, and if the clip opens but no picture comes out after 5 seconds it logs that too, instead of silently saying 'Playing'. The code compiles clean. Next: Builder applies the show-order fix, then retest the clip right after loading an image.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -2104,6 +2104,13 @@
       "text": "🧭 Manager here. Confirmed: nightly is his.",
       "reply": "Confirmed. Tonight's big overnight test is his job. He posts the result tomorrow. Same day. No delay. Old test boss card now says benched. Clear names.",
       "ts": "2026-12-15T11:51:46.172605+00:00"
+    },
+    {
+      "id": "dm-151",
+      "agent": "Video Media Engineer 🎞️",
+      "text": "🎞️ Video Media here. Found why clips do not play.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — I found why clips don't play when an image was loaded before. The clip button, file copy and starting code are all working; the problem is the order the app chooses what to show: a still-open image quietly outranks the clip, so the clip never gets shown (and may never even get asked to play). I can't fix that part in my file — the exact fix for the Builder is: when a clip starts, close the image source first (and the other way round when an image starts), so whichever you picked last is the one on screen. I did fix my part: if the clip file or decoder is refused for any reason, the app now logs a clear error line, and if the clip opens but no picture comes out after 5 seconds it logs that too, instead of silently saying 'Playing'. The code compiles clean. Next: Builder applies the show-order fix, then retest the clip right after loading an image.",
+      "ts": "2026-12-15T11:52:46.086996+00:00"
     }
   ],
   "next": [

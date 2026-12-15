@@ -148,6 +148,11 @@ struct android_video {
 	bool warned_partial;
 	bool warned_encrypted;
 	bool warned_crop;
+	/* Loud-diagnostics latches (round 7): a source that opens but
+	 * never produces a frame must say so, not fail silently. */
+	int64_t opened_at_ns;
+	bool stall_logged;
+	bool first_frame_logged;
 	uint64_t frames_out;
 };
 
@@ -220,6 +225,9 @@ static void close_locked(struct android_video *v)
 	v->warned_partial = false;
 	v->warned_encrypted = false;
 	v->warned_crop = false;
+	v->opened_at_ns = 0;
+	v->stall_logged = false;
+	v->first_frame_logged = false;
 }
 
 /* HDR transfer (PQ/HLG) or an explicit "hdr"=1: we output plain
@@ -631,6 +639,9 @@ static bool open_locked(struct android_video *v)
 	v->restart_on_eos = false;
 	v->finished = false;
 	v->next_due_ns = 0;
+	v->opened_at_ns = os_gettime_ns();
+	v->stall_logged = false;
+	v->first_frame_logged = false;
 	blog(LOG_INFO,
 	     "android_video: opened '%s' %ux%u (crop %ux%u+%u,%u out %ux%u rot=%u) %s file_fps=%u fps_setting=%u loop=%d",
 	     v->path, v->width, v->height, v->crop_width, v->crop_height,
@@ -998,6 +1009,15 @@ static void *android_video_create(obs_data_t *settings,
 	v->source = source;
 	pthread_mutex_init(&v->lock, NULL);
 	apply_settings_locked(v, settings);
+	if (v->failed) {
+		/* create() still returns the instance (libobs pattern
+		 * in this codebase), so say loudly that it will NOT
+		 * play — otherwise callers report success/"Playing"
+		 * for a source that can never output a frame. */
+		blog(LOG_ERROR,
+		     "android_video: create failed for '%s' — source will not play (reason above)",
+		     v->path ? v->path : "?");
+	}
 
 	pthread_mutex_lock(&g_video_lock);
 	g_video = v;
@@ -1031,6 +1051,11 @@ static void android_video_update(void *data, obs_data_t *settings)
 
 	pthread_mutex_lock(&v->lock);
 	apply_settings_locked(v, settings);
+	if (v->failed) {
+		blog(LOG_ERROR,
+		     "android_video: update failed for '%s' — video will not play (reason above)",
+		     v->path ? v->path : "?");
+	}
 	pthread_mutex_unlock(&v->lock);
 }
 
@@ -1071,6 +1096,19 @@ static void android_video_tick(void *data, float seconds)
 		goto done;
 
 	interval_ns = 1000000000LL / (int64_t)effective_fps_locked(v);
+
+	/* Loud stall report: opened fine but no frame after 5 s in
+	 * ticks (decoder starved — e.g. source not scene-active so
+	 * this tick barely runs, or codec wedged). Without this the
+	 * failure is invisible everywhere except a frozen preview. */
+	if (!v->frames_out && !v->stall_logged && v->opened_at_ns &&
+	    os_gettime_ns() - v->opened_at_ns > 5000000000LL) {
+		v->stall_logged = true;
+		blog(LOG_ERROR,
+		     "android_video: no decoded frame 5s after open '%s' (color=%d stride=%u slice_height=%u codec=%p) — see earlier android_video lines",
+		     v->path ? v->path : "?", v->color_format, v->stride,
+		     v->slice_height, (void *)v->codec);
+	}
 
 	for (outputs = 0; outputs < AV_MAX_OUTPUTS_PER_TICK; outputs++) {
 		int64_t now = os_gettime_ns();
@@ -1140,6 +1178,12 @@ static void android_video_tick(void *data, float seconds)
 
 		obs_source_output_video2(v->source, &frame);
 		v->frames_out++;
+		if (!v->first_frame_logged) {
+			v->first_frame_logged = true;
+			blog(LOG_INFO,
+			     "android_video: first frame %ux%u rot=%u from '%s'",
+			     ow, oh, v->rotation, v->path ? v->path : "?");
+		}
 		v->last_ts_ns = ts;
 		v->have_pending = false;
 
