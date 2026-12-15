@@ -1,23 +1,105 @@
 {
-  "updated": "2026-12-15 · swarm round 1 complete · packaging rc.3",
+  "updated": "2026-12-15 · v0.4.0 released · marketing + scout started",
   "progress": 72,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
   "agents": [
-    {"name": "Coordinator", "face": "🧭", "status": "working", "task": "Packaging rc.3 with all P0 fixes", "say": "Black-preview + streaming fixes going into rc.3 now…"},
-    {"name": "Explorer", "face": "🔍", "status": "done", "task": "Full project audit saved", "say": "Audit done — nothing will be rebuilt twice."},
-    {"name": "UI designer", "face": "🎨", "status": "done", "task": "OBS-style screen polish", "say": "On-preview tag + red on-air frame shipped!"},
-    {"name": "Tester", "face": "🧪", "status": "blocked", "task": "Emulator launch test", "say": "Tests pass 13/13. Emulator download blocked by network."},
-    {"name": "Critic", "face": "🧐", "status": "done", "task": "Bug hunt review", "say": "7 serious bugs found — fixes applied in rc.3."},
-    {"name": "Planner", "face": "📐", "status": "done", "task": "PROJECT.md + CONFIG.md", "say": "Plain-words guides saved to GitHub."},
-    {"name": "Security", "face": "🔐", "status": "done", "task": "Vulnerability audit", "say": "2 big items: unencrypted streaming (labelled), proper signing needed for Play."},
-    {"name": "Legal/Play", "face": "⚖️", "status": "done", "task": "CONTRIBUTING, privacy, Play Store checklist", "say": "Community + store paperwork ready in GitHub."}
+    {
+      "name": "Coordinator",
+      "face": "🧭",
+      "status": "working",
+      "task": "v0.4.0 published; coordinating marketing + scout",
+      "say": "v0.4.0 is out! Dashboard: localhost:8123"
+    },
+    {
+      "name": "Explorer",
+      "face": "🔍",
+      "status": "done",
+      "task": "Full project audit saved",
+      "say": "Audit done — nothing will be rebuilt twice."
+    },
+    {
+      "name": "UI designer",
+      "face": "🎨",
+      "status": "done",
+      "task": "OBS-style screen polish",
+      "say": "On-preview tag + red on-air frame shipped!"
+    },
+    {
+      "name": "Tester",
+      "face": "🧪",
+      "status": "blocked",
+      "task": "Emulator launch test",
+      "say": "Tests pass 13/13. Emulator download blocked by network."
+    },
+    {
+      "name": "Critic",
+      "face": "🧐",
+      "status": "done",
+      "task": "Bug hunt review",
+      "say": "7 serious bugs found — fixes applied in rc.3."
+    },
+    {
+      "name": "Planner",
+      "face": "📐",
+      "status": "done",
+      "task": "PROJECT.md + CONFIG.md",
+      "say": "Plain-words guides saved to GitHub."
+    },
+    {
+      "name": "Security",
+      "face": "🔐",
+      "status": "done",
+      "task": "Vulnerability audit",
+      "say": "2 big items: unencrypted streaming (labelled), proper signing needed for Play."
+    },
+    {
+      "name": "Legal/Play",
+      "face": "⚖️",
+      "status": "done",
+      "task": "CONTRIBUTING, privacy, Play Store checklist",
+      "say": "Community + store paperwork ready in GitHub."
+    },
+    {
+      "name": "Marketing",
+      "face": "📣",
+      "status": "working",
+      "task": "Launch/marketing plan (docs/MARKETING.md)",
+      "say": "Planning how to announce the app honestly…"
+    },
+    {
+      "name": "Repo Scout",
+      "face": "🔎",
+      "status": "working",
+      "task": "Hunting helpful repos (license-checked)",
+      "say": "Searching GitHub for proven solutions…"
+    }
   ],
   "issues": [
-    {"sev": "p0", "title": "Black preview on tablet", "text": "Fixes in rc.3: correct YUV camera sizes, preview stays on test pattern until real frames flow, failures show on the Camera chip and Restart recovers. Please retest in portrait + landscape."},
-    {"sev": "info", "title": "Missing INTERNET permission — FIXED", "text": "Streaming could never connect in rc.1/rc.2. Fixed in rc.3."},
-    {"sev": "info", "title": "16 KB alignment — FIXED", "text": "All libraries now 16 KB aligned (verified 0x4000), required by Play Store."},
-    {"sev": "p1", "title": "Unencrypted streaming (security)", "text": "RTMP sends picture + key in clear. Fine for home/LAN testing; public streaming needs RTMPS (later). Field is labelled 'unencrypted'."},
-    {"sev": "info", "title": "Emulator blocked by network", "text": "This machine cannot download Google's emulator. Testing continues on host tests + your tablet."}
+    {
+      "sev": "p0",
+      "title": "Black preview on tablet",
+      "text": "Fixes in rc.3: correct YUV camera sizes, preview stays on test pattern until real frames flow, failures show on the Camera chip and Restart recovers. Please retest in portrait + landscape."
+    },
+    {
+      "sev": "info",
+      "title": "Missing INTERNET permission — FIXED",
+      "text": "Streaming could never connect in rc.1/rc.2. Fixed in rc.3."
+    },
+    {
+      "sev": "info",
+      "title": "16 KB alignment — FIXED",
+      "text": "All libraries now 16 KB aligned (verified 0x4000), required by Play Store."
+    },
+    {
+      "sev": "p1",
+      "title": "Unencrypted streaming (security)",
+      "text": "RTMP sends picture + key in clear. Fine for home/LAN testing; public streaming needs RTMPS (later). Field is labelled 'unencrypted'."
+    },
+    {
+      "sev": "info",
+      "title": "Emulator blocked by network",
+      "text": "This machine cannot download Google's emulator. Testing continues on host tests + your tablet."
+    }
   ]
 }
