@@ -309,6 +309,11 @@ class MainActivity : ComponentActivity() {
                         cameraStatusLine = LOGIC_PERMISSION_DENIED
                     }
                 }
+                // A share tapped before the engine existed kept its
+                // consent token pending; retry it now that we're ready.
+                screenController?.retryPendingStart()
+                val sharingNow = screenController?.isSharing == true
+                runOnUiThread { sharingScreen = sharingNow }
                 screenController?.updateSizeForDisplay()
             }
 
@@ -328,7 +333,9 @@ class MainActivity : ComponentActivity() {
      * 1 EGL test pattern.
      */
     private fun ensureEngine(width: Int, height: Int) {
-        if (engineStarted || EngineBridge.nativeIsPreview())
+        // No size yet (first surface pending): a nativeStart(0, 0) attempt
+        // is doomed and only produces a misleading failure status.
+        if (width <= 0 || height <= 0 || engineStarted || EngineBridge.nativeIsPreview())
             return
 
         val configDir = File(filesDir, "obs-config").apply { mkdirs() }
@@ -425,6 +432,7 @@ class MainActivity : ComponentActivity() {
                 // service to be running before the token is used.
                 startForegroundService(Intent(this, ScreenShareService::class.java))
                 engine.post {
+                    if (lastWidth > 0 && lastHeight > 0) ensureEngine(lastWidth, lastHeight)
                     screenController?.start(result.resultCode, data)
                     // Truthful tag: sharing only once the controller really
                     // created its VirtualDisplay (isSharing runs on this
@@ -516,7 +524,7 @@ class MainActivity : ComponentActivity() {
                 // Tapped before the first surface ran ensureEngine: start it here
                 // (same engine thread + last surface sizes as pushSurface) so the
                 // diagnostics below describe a real engine, not "not created".
-                ensureEngine(w, h)
+                if (w > 0 && h > 0) ensureEngine(w, h)
                 val permText = buildString {
                     appendLine("Permissions:")
                     appendLine("camera: " + if (hasCameraPermission()) "granted" else "denied")
@@ -1005,6 +1013,7 @@ class MainActivity : ComponentActivity() {
                         launchCameraPermissionRequest()
                     } else {
                         engine.post {
+                            if (lastWidth > 0 && lastHeight > 0) ensureEngine(lastWidth, lastHeight)
                             if (EngineBridge.nativeIsPreview()) {
                                 EngineBridge.nativeRenderTestPattern(frame++)
                             } else {

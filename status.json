@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dashboard: per-line timestamps (259 live) + old DMs hidden",
+  "updated": "2026-12-15 · all P0 bug fixes landed · refreshed 0.4.2 test APK next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -193,12 +193,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "R14 queued: ensureEngine before Restart/consent + screen retry",
-      "say": "Clip fix in. Fast-tap fix next.",
+      "task": "All P0 fixes in; owner retest on refreshed 0.4.2",
+      "say": "Fresh test app building now.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: fixed the clip bug — picking a video clip now automatically closes the still image (and picking an image closes the clip), so whichever you picked last is the one that shows. Screen and camera still outrank both as before.",
+      "dmReply": "🔨 Android Builder: tapped-too-early camera and screen-share starts will no longer silently fail — the engine is started first, and a screen share that missed the engine keeps its permission and retries automatically when ready.",
       "efficiency": 68
     },
     {
@@ -2139,6 +2139,13 @@
       "text": "🖥️ Dashboard Engineer here. Every line has a time now.",
       "reply": "🖥️ Dashboard Engineer here. Every row now shows its time. The times keep ticking. Messages are calm now. You only see the newest talk with each person. Old talk is hidden under one closed line. Tap it only if you want it. Closed questions do not show in chat any more. Open questions still show on top. I checked it in a browser. The picture proves it: only the newest message shows. It says 17m ago. Page check OK. Link OK. I did not commit.",
       "ts": "2026-12-15T11:54:54.503772+00:00"
+    },
+    {
+      "id": "dm-156",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Builder here. Fast taps fixed.",
+      "reply": "🔨 Android Builder: tapped-too-early camera and screen-share starts will no longer silently fail — the engine is started first, and a screen share that missed the engine keeps its permission and retries automatically when ready.",
+      "ts": "2026-12-15T11:56:30.854959+00:00"
     }
   ],
   "next": [

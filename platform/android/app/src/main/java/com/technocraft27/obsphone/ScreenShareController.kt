@@ -32,29 +32,46 @@ class ScreenShareController(
     private var captureWidth = 0
     private var captureHeight = 0
 
+    // Consent token kept when nativeStartScreen fails only because the
+    // engine is not up yet; retried from MainActivity.pushSurface once
+    // the engine is ready (see retryPendingStart). The token has not
+    // been consumed at that point (getMediaProjection runs later), so
+    // reusing it for the retry is safe.
+    private var pendingResultCode = 0
+    private var pendingData: Intent? = null
+
     val isSharing: Boolean
         get() = virtualDisplay != null
 
-    /** [resultCode]/[data] come from the consent activity result. */
-    fun start(resultCode: Int, data: Intent) {
-        if (isSharing) return
+    /**
+     * [resultCode]/[data] come from the consent activity result. Returns
+     * true once sharing (VirtualDisplay created); false on any failure.
+     * A failure at nativeStartScreen (engine not ready yet) keeps the
+     * consent token pending for [retryPendingStart].
+     */
+    fun start(resultCode: Int, data: Intent): Boolean {
+        if (isSharing) return true
 
         val (width, height) = captureSize()
         if (!EngineBridge.nativeStartScreen(width, height, FPS)) {
+            pendingResultCode = resultCode
+            pendingData = data
             onStatus("screen source start failed (see logcat)")
-            return
+            return false
         }
+        // Past the retryable failure: the token is being consumed now.
+        pendingData = null
         val target = EngineBridge.nativeScreenSurface() ?: run {
             onStatus("screen surface unavailable")
             EngineBridge.nativeStopScreen()
-            return
+            return false
         }
 
         val manager =
             context.getSystemService(MediaProjectionManager::class.java) ?: run {
                 onStatus("no media projection manager")
                 EngineBridge.nativeStopScreen()
-                return
+                return false
             }
         val proj = try {
             manager.getMediaProjection(resultCode, data)
@@ -63,7 +80,7 @@ class ScreenShareController(
             // service token is not ready — never crash the engine thread.
             onStatus("screen share failed: ${e.message}")
             EngineBridge.nativeStopScreen()
-            return
+            return false
         }
         proj.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
@@ -89,6 +106,7 @@ class ScreenShareController(
             captureWidth = width
             captureHeight = height
             onStatus("screen ${width}x${height}@$FPS")
+            return true
         } catch (e: Exception) {
             onStatus("screen share failed: ${e.message}")
             try {
@@ -97,7 +115,22 @@ class ScreenShareController(
             }
             releaseSurface()
             EngineBridge.nativeStopScreen()
+            return false
         }
+    }
+
+    /**
+     * Retries a [start] that failed only at nativeStartScreen (engine not
+     * ready at consent time). MainActivity.pushSurface calls this once
+     * the engine/display is ready, next to [updateSizeForDisplay]. The
+     * pending token is cleared up front and re-stored by [start] if the
+     * retry hits the same failure; cleared for good on success/[stop].
+     */
+    fun retryPendingStart() {
+        val data = pendingData ?: return
+        val resultCode = pendingResultCode
+        pendingData = null
+        start(resultCode, data)
     }
 
     /** Device rotated: recreate at the new orientation's size if sharing. */
@@ -143,6 +176,7 @@ class ScreenShareController(
     }
 
     fun stop() {
+        pendingData = null
         try {
             virtualDisplay?.release()
         } catch (_: Exception) {
