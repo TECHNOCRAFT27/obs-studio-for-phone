@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · questions merged into DM threads · timestamps live",
+  "updated": "2026-12-15 · HR hires: Android Builder + Release Engineer · every agent shows work+wants",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,135 +8,170 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "CI KVM chmod fix + marker checklist",
-      "say": "Fixing emulator permission in CI now.",
+      "task": "RTMPS flag build + releases",
+      "say": "Wants: your chip screenshot + Q1/q-trust already answered ✓",
       "blessings": 3,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: your chip screenshot + Q1/q-trust already answered ✓"
     },
     {
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
-      "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
-      "say": "Watchdog spec ready to build; big live size already in working tree.",
+      "task": "Green-dot spec done; verifying fixes",
+      "say": "Wants: nothing — standby",
       "blessings": 4,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: nothing — standby"
     },
     {
-      "name": "UI designer",
+      "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
       "task": "DM empty-state + unread badge check",
       "say": "Polishing empty threads and unread dots.",
       "blessings": 5,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": ""
     },
     {
       "name": "Tester",
       "face": "🧪",
       "status": "done",
-      "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
-      "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
+      "task": "Emulator boot + RTMPS lab",
+      "say": "Wants: tablet for device-half tests",
       "blessings": 4,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: tablet for device-half tests"
     },
     {
       "name": "Critic",
       "face": "🧐",
       "status": "done",
-      "task": "Round-5 rotation code-risk audit: SurfaceView resize/recreate, canvas/scene staleness, GLES swapchain geometry, camera/screen rotation paths",
-      "say": "R1 P0 black-screen risk: same-Surface rotation only calls obs_display_resize; EGL window surface never recreated and ANativeWindow_setBuffersGeometry is never called anywhere — driver-dependent permanent black possible, fix by reattach on orientation swap. R3 P1: canvas frozen at first surface and set_camera_rotation never resyncs scene scale, so post-rotation recordings are anamorphic while preview looks fine. R2 P1: lastSurface never cleared on destroy, stale re-push on resume. Sound: detach pointer guards, screen zero-frame gate, screen-share recreate order. Owner 360 watch list in report. Details: /tmp/opencode/swarm-review5.md",
+      "task": "Rotation audit done",
+      "say": "Wants: nothing — standby",
       "blessings": 4,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: nothing — standby"
     },
     {
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "ROADMAP Block1/2 criteria: Block2 iff gates1-4+device good/bad+legal all PASS",
-      "say": "Block criteria written: proof decides, Coordinator calls it.",
+      "task": "Ship gate + backlog order tracked",
+      "say": "Wants: your retest results",
       "blessings": 3,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: your retest results"
     },
     {
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Round 6: item 2.2 canary sweep over own-code tree + exact owner-step device scripts for round-4 items 1.2-1.6/1.8/1.9",
-      "say": "Item 2.2 host half CLEAN: acceptance grep exit 1 (zero hits) — no log/print of key, URL-with-key, or playpath (word absent) in own code; every key-touching site is pass-through only (MainActivity/JNI/mobile-context/rtmp-service/iOS), fixed-string logs only. Wrote /tmp/opencode/swarm-security6.md with copy-paste device scripts: Script A bad-cert taps + logcat greps proving 1.2 (CA loaded, 0 error lines), 1.3 (Cert verify failed), 1.4 (no successful/publish), 1.5 (no plain retry), 1.6 (Connecting count==1 in 60s), 1.9 (no 'no SSL/TLS support'); Script B good-cert recovery for 1.8 + device-half canary counts==0; evidence bundle + invalidating-mistake list. Nothing run on device today, repo untouched.",
+      "task": "RTMPS checklist + sweeps",
+      "say": "Wants: q2 signing decision (you said sure ✓)",
       "blessings": 3,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: q2 signing decision (you said sure ✓)"
     },
     {
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "done",
-      "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
-      "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
+      "task": "Release conditions + SPDX checklist",
+      "say": "Wants: nothing — standby",
       "blessings": 4,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: nothing — standby"
     },
     {
       "name": "Marketing",
       "face": "📣",
       "status": "done",
-      "task": "Round 10: appended §14 to docs/MARKETING.md only (+41 lines) — paste-ready fenced pinned-first-comment draft in owner voice + gated note (post only at release publication right after chosen §10 Block 1/2 ships; if Block 2/Gate C, swap streaming line before pasting). Contents: what it is (free/GPL libobs Android app, camera/screen/mic, MP4 Record, RTMP Go live, key never saved, independent not official OBS), install in exactly 3 steps, limits (Android 10+ arm64, unencrypted rtmp://, foreground-only, iPhone paused/no iOS build, no Play Store), bug-report format with chip-detail evidence (device/Android, whole screenshot top line/ON PREVIEW/bottom chips with key covered, Camera chip green/grey+text/size shown/Restart back, buttons in order, orientation, ERR line, expected-vs-saw, optional adb logcat with secrets removed), and full main-branch links to dashboard.html (noted as local file) and docs/INSTRUCTIONS.md (targets verified to exist). Nothing committed/posted.",
-      "say": "📣 Round 10 done: §14 in MARKETING.md — gated, paste-ready pinned release comment (owner voice: what/install-3-steps/limits/chip-detail bug format + dashboard & INSTRUCTIONS links).",
+      "task": "Launch copy + reply templates ready",
+      "say": "Wants: your demo film clips later",
       "blessings": 3,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: your demo film clips later"
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
-      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
+      "task": "CA packaging patterns found",
+      "say": "Wants: Planner to pick Track 1 start",
       "blessings": 4,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: Planner to pick Track 1 start"
     },
     {
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "UI designer REPLACED (owner-approved) — brief for better-skilled replacement written",
-      "say": "🎨 UI designer REPLACED effective now per owner order; old session gets no more work. New brief + fair record: /tmp/opencode/swarm-hr2.md — dashboard overhaul first, keep all wiring, owner must say 'looks professional' on tablet.",
+      "task": "Hired Android Builder + Release Engineer",
+      "say": "Wants: your verdict on new dashboard look",
       "blessings": 0,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: your verdict on new dashboard look"
     },
     {
       "name": "Project Manager",
       "face": "📋",
       "status": "done",
-      "task": "Execution tracker live",
-      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but uncommitted + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
+      "task": "Gate/evidence tracker live",
+      "say": "Wants: evidence rows from retests",
       "blessings": 0,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: evidence rows from retests"
     },
     {
       "name": "Instructions",
       "face": "✍️",
       "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 15: one-sitting retest script",
-      "say": "Compact 10-step dependency-ordered retest script added near top (9-10 gated).",
+      "task": "DM guide + retest script",
+      "say": "Wants: your filled Tell-me lines",
       "blessings": 2,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: your filled Tell-me lines"
     },
     {
       "name": "GitHub reporter",
       "face": "🐙",
       "status": "done",
-      "task": "Watch list added (docs/GITHUB.md)",
-      "say": "Watch list + weekly template added; CI green-preview, v0.4.0 2 downloads, no issues/PRs",
+      "task": "Watch thresholds set",
+      "say": "Wants: nothing — standby",
       "blessings": 3,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: nothing — standby"
     },
     {
       "name": "Advisor",
       "face": "🧭",
       "status": "done",
-      "task": "Round 2: one-page v0.4.1 ship order (planner assignment)",
-      "say": "Ship order: RTMPS+CI verified done → build test APK → owner retest ISSUES #1-#5 with q2/q-trust in parallel → RTMPS good/bad smoke → fix loop → bump 0.4.1, tag, release.",
+      "task": "Ship order written",
+      "say": "Wants: nothing — standby",
       "blessings": 3,
+      "updatedAt": "2026-12-15",
+      "wants": "Wants: nothing — standby"
+    },
+    {
+      "name": "Android Builder",
+      "face": "🔨",
+      "status": "working",
+      "task": "RTMPS test-switch (option 3)",
+      "say": "Hired! Building test-only cert switch.",
+      "wants": "warming up…",
+      "blessings": 0,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Release Engineer",
+      "face": "🚀",
+      "status": "working",
+      "task": "CI deps provisioning (Option A prep)",
+      "say": "Hired! Making CI build the full engine.",
+      "wants": "warming up…",
+      "blessings": 0,
       "updatedAt": "2026-12-15"
     }
   ],
