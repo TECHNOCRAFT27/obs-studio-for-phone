@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--
+  SHIP-DAY STATUS.JSON CHECKLIST (Coordinator)
+  When v0.4.1 ships, update status.json (dashboard re-renders live on its 3s poll; no dashboard.html edit needed):
+    [ ] latestRelease {version, url, fixed[]}  -> new tag/version, release-page URL, what's-fixed list
+        (drives: header version badge, Latest-version KPI tile, release card version + Download button + fixed list)
+    [ ] releases[] append entry {v, commits, note}  -> growth chart bar + timeline entry (totals count up from last entry)
+    [ ] progress %  -> overall bar + pnum + Overall-progress KPI tile
+    [ ] updated string  -> office + agent-table "Updated:" lines
+    [ ] tests / ci strings  -> header Tests + GitHub-CI badges (green styling when text says 13/13 / green)
+    [ ] agents[].say / .task (blessings, status)  -> office bubbles, agent table, DM agent list
+  Also still live-wired from status.json: issues[], next[], questions[], plannerThink, graph{}, inbox[] (DM).
+  Fallbacks: if status.json is unreachable the page keeps embedded copies — refresh them only if schema changes.
+-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OBS Phone — Project Dashboard</title>
