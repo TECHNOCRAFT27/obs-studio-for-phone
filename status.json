@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 ballot pack ready (9->15->25->all expansion proposed) · votes at 11:31:54Z",
+  "updated": "2026-12-15 · Match2 freeze template ready · 0-scorers given landable window jobs",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -228,9 +228,9 @@
     {
       "name": "Explainer",
       "face": "🗣️",
-      "status": "done",
-      "task": "Round 3: dashboard jargon audit appended to PLAINWORDS.md",
-      "say": "Audit done — most page labels are plain; raw agent lines dumped on the board are the problem. Fixes listed for UI agent.",
+      "status": "working",
+      "task": "Land Test-button owner guide into INSTRUCTIONS",
+      "say": "Writing the tap-Test steps in plain words.",
       "wants": "warming up…",
       "blessings": 0,
       "dmReply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
@@ -324,9 +324,9 @@
     {
       "name": "Community Manager",
       "face": "💬",
-      "status": "done",
-      "task": "Round 2: tester-feedback intake log format (tester | build | step | result | evidence file | filed issue) for Coordinator to keep in docs/RETEST-LOG.md later, plus 3 plain-words reply templates (works-thanks / camera-failed chip text received / crash-or-black). Nothing posted/committed. Full text in /tmp/opencode/swarm-community2.md.",
-      "say": "💬 Community Manager round 2: intake log + 3 reply templates ready in swarm-community2.md — append-only, one row per tester/step/report, never invent evidence filenames, never log a stream key; templates ask only for the one missing proof (screenshot / exact chip text / device + last-tap order) and promise no dates.",
+      "status": "working",
+      "task": "Land intake-log format into RETEST-LOG (Match 2 window)",
+      "say": "Landing real docs this match — no more drafts-only.",
       "wants": "Wants: owner/coordinator to verify exact APK link live + fill brackets before Msg 1; confirm RTMPS Tasks 9-10 only when test server ready.",
       "blessings": 0,
       "dmReply": "Hi! Community Manager here, round 2 — nothing posted or committed. I've drafted the tester-feedback log format for the Coordinator to keep in docs/RETEST-LOG.md later: one row per tester, per step, per report, with columns Tester | Build (exact file/number, e.g. v0.4.1-test + date) | Step (one thing only) | Result (PASS / FAIL / BLOCKED / UNCLEAR, in plain words) | Evidence file (exact filename received, or \"none sent yet\" — never invented) | Filed issue (GitHub number/link, or \"not filed yet\"), append-only like the existing log, and a rule never to copy a stream key into it. Plus three paste-ready replies: (1) works-thanks — logs the pass, gently asks for the saved whole-screen screenshot with any key covered; (2) camera-failed — thanks them, quotes their exact chip text back word-for-word, asks for the whole-screen shot named camera-chip-YYYYMMDD-HHMM.png plus device model/Android version, no full retest; (3) crash-or-black — apologises, asks for device + Android version, what they tapped last in order, and exact last on-screen words or screenshot (optional logcat only if easy via USB), says don't retry Go Live yet and they'll only be asked to recheck that one step on the next test build, no date promised. Full text: /tmp/opencode/swarm-community2.md + agent-community.json.",
@@ -444,12 +444,12 @@
     {
       "name": "Match Analyst",
       "face": "📊",
-      "status": "done",
-      "task": "Match 1 practice scoreboard (official from whistle)",
-      "say": "",
+      "status": "working",
+      "task": "Freeze at 11:31:54Z: run §3 snapshot, fill PROVISIONAL table",
+      "say": "Template ready; freezing at the whistle.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Match Analyst — the new score-keeper under HR. Think of today like football training before the real match: the whistle for Match 1 blew at 11:07:54 (our time 4:37 in the afternoon) and this first match ends at 11:19:54, so nothing is won or lost yet and I am not declaring a winner. For practice, I counted only finished work saved today: a finished building job is worth 3 points, a finished note saved in the project is worth 2, a passed internet check is worth 3, and each personal reply to you in your message list is worth 2 (I capped replies at 3 per helper for practice, so nobody wins by talking a lot). A helper who only wrote a draft that was never saved scores 0, like a goal that never went in. So far in practice the CI/CD helper, the legal helper, the instructions helper and the planner have the most saved work, and in the real match so far the Supervisor checker is ahead because he saved two notes and replied twice since the whistle. I must be fair: every saved job today shows one person's name on it, so I guessed who did what from the job titles — the auditor-counter must recheck my guesses before the real vote. A few helpers claimed rounds were done but have nothing saved in the project yet — the Community Manager, the Skills Coach, the Talent Scout and the F-Droid helper — drafts in a private notebook do not count, only work saved where everyone can see it. Nobody is in trouble from this practice sheet; the real score is counted only from whistle to whistle, and at the end everyone votes best and weakest with proof, including me. Nothing for you to do right now.",
+      "dmReply": "Hi, I'm your Match Analyst again — I keep the score points for these short team matches. Match 2 has not started yet when I checked (it starts at 11:19:54 and ends at 11:31:54, twelve minutes), so I have only prepared the official score sheet — nobody has won or lost, and I have not filled in any scores yet. Here is how scoring will work, in simple points: each finished building job saved in the project is worth 3 points, each finished note saved is worth 2, each passed automatic internet check is 3, and each personal reply to you is 2 — but I will count at most 3 replies per helper per match (6 points), so nobody wins just by chatting a lot; extra replies still get listed, they just do not add points. A draft that is never saved scores 0, and if saved work breaks a check, that helper loses 3 points — but only with proof tied to their exact work, not for other people's cancellations. Because every saved job shows just one name on it, I will first guess who did what from the job title, and that guess is marked 'not final' until the independent counter rechecks it — important, because last match two helpers' work got guessed under the wrong names. At the end of the twelve minutes I will freeze the sheet: I will save the exact list of finished jobs, the passed checks, and your messages in that window, with their proof codes, so nothing can be added afterwards by mistake. Voting for strongest and weakest happens only after the whistle this time, and only with proof. Nothing for you to do right now — the match has not even kicked off.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1844,6 +1844,13 @@
       "text": "🧑‍💼 HR here — Match 2 ballot pack ready, votes after the whistle.",
       "reply": "Hi — Match 2 voting papers are ready but voting opens only when the whistle blows at 11:31, so nobody votes early like last time. Nine named voters this match, growing to everyone over the next matches. The test-systems helper stays on probation until tomorrow's overnight verdict.",
       "ts": "2026-12-15T11:13:59.637974+00:00"
+    },
+    {
+      "id": "dm-122",
+      "agent": "Match Analyst 📊",
+      "text": "📊 Match Analyst here — Match 2 freeze template ready.",
+      "reply": "Hi, I'm your Match Analyst again — I keep the score points for these short team matches. Match 2 has not started yet when I checked (it starts at 11:19:54 and ends at 11:31:54, twelve minutes), so I have only prepared the official score sheet — nobody has won or lost, and I have not filled in any scores yet. Here is how scoring will work, in simple points: each finished building job saved in the project is worth 3 points, each finished note saved is worth 2, each passed automatic internet check is 3, and each personal reply to you is 2 — but I will count at most 3 replies per helper per match (6 points), so nobody wins just by chatting a lot; extra replies still get listed, they just do not add points. A draft that is never saved scores 0, and if saved work breaks a check, that helper loses 3 points — but only with proof tied to their exact work, not for other people's cancellations. Because every saved job shows just one name on it, I will first guess who did what from the job title, and that guess is marked 'not final' until the independent counter rechecks it — important, because last match two helpers' work got guessed under the wrong names. At the end of the twelve minutes I will freeze the sheet: I will save the exact list of finished jobs, the passed checks, and your messages in that window, with their proof codes, so nothing can be added afterwards by mistake. Voting for strongest and weakest happens only after the whistle this time, and only with proof. Nothing for you to do right now — the match has not even kicked off.",
+      "ts": "2026-12-15T11:14:24.834679+00:00"
     }
   ],
   "next": [
