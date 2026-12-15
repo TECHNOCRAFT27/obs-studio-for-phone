@@ -57,6 +57,7 @@ struct mobile_ctx {
 	uint32_t img_height;
 	uint32_t img_fps;
 	char *img_path;
+	char *img_mode;
 	uint32_t scr_height;
 	uint32_t scr_fps;
 	uint32_t fake_width;
@@ -769,7 +770,8 @@ void *mobile_engine_screen_window(mobile_ctx_t *ctx)
 }
 
 bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
-			       uint32_t width, uint32_t height, uint32_t fps)
+			       uint32_t width, uint32_t height, uint32_t fps,
+			       const char *mode)
 {
 	obs_data_t *settings;
 	obs_source_t *source;
@@ -779,6 +781,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 
 	if (!ctx || !path || !path[0] || width < 16 || height < 16)
 		return false;
+	if (!mode || !mode[0])
+		mode = "nv12";
 	for (i = 0; obs_enum_source_types(i, &type_id); i++) {
 		if (type_id && strcmp(type_id, "android_image") == 0)
 			registered = true;
@@ -792,7 +796,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 
 	if (ctx->image_source && ctx->img_width == width &&
 	    ctx->img_height == height && ctx->img_fps == fps &&
-	    ctx->img_path && strcmp(ctx->img_path, path) == 0) {
+	    ctx->img_path && strcmp(ctx->img_path, path) == 0 &&
+	    ctx->img_mode && strcmp(ctx->img_mode, mode) == 0) {
 		refresh_display_source(ctx);
 		return true;
 	}
@@ -802,12 +807,15 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 		ctx->image_source = NULL;
 		free(ctx->img_path);
 		ctx->img_path = NULL;
+		free(ctx->img_mode);
+		ctx->img_mode = NULL;
 		refresh_display_source(ctx);
 		obs_source_release(old);
 	}
 
 	settings = obs_data_create();
 	obs_data_set_string(settings, "path", path);
+	obs_data_set_string(settings, "input_mode", mode);
 	obs_data_set_int(settings, "width", width);
 	obs_data_set_int(settings, "height", height);
 	obs_data_set_int(settings, "fps", fps);
@@ -822,6 +830,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 	ctx->image_source = source;
 	free(ctx->img_path);
 	ctx->img_path = strdup(path);
+	free(ctx->img_mode);
+	ctx->img_mode = strdup(mode);
 	ctx->img_width = width;
 	ctx->img_height = height;
 	ctx->img_fps = fps;
@@ -839,6 +849,8 @@ void mobile_engine_stop_image(mobile_ctx_t *ctx)
 	ctx->image_source = NULL;
 	free(ctx->img_path);
 	ctx->img_path = NULL;
+	free(ctx->img_mode);
+	ctx->img_mode = NULL;
 	if (!ctx->fake_source)
 		create_fake_source(ctx, ctx->fake_width ? ctx->fake_width : 640,
 				   ctx->fake_height ? ctx->fake_height : 360);

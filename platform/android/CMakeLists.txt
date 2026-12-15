@@ -106,6 +106,10 @@ if(TARGET mobile_core)
         mediandk
         aaudio
         "${OBS_ANDROID_DEPS_DIR}/lib/libjansson.a"
+        # swscale (+ its avutil dependency) for capture-image.c's ARGB->NV12
+        # conversion; linked statically so sws_* resolve inside obsphone.
+        "${OBS_ANDROID_DEPS_DIR}/lib/libswscale.a"
+        "${OBS_ANDROID_DEPS_DIR}/lib/libavutil.a"
         "${OBS_ANDROID_DEPS_DIR}/lib/libmbedtls.a"
         "${OBS_ANDROID_DEPS_DIR}/lib/libmbedx509.a"
         "${OBS_ANDROID_DEPS_DIR}/lib/libmbedcrypto.a")

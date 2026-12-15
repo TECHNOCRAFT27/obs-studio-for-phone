@@ -781,6 +781,59 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopScreen(JNIEnv *,
 #endif
 }
 
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartImage(
+	JNIEnv *env, jobject, jstring path, jint width, jint height, jint fps,
+	jstring mode)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	const char *path_utf = env->GetStringUTFChars(path, nullptr);
+	const char *mode_utf = mode ? env->GetStringUTFChars(mode, nullptr) : nullptr;
+	bool ok;
+
+	if (!g_ctx || !path_utf || width <= 0 || height <= 0) {
+		if (path_utf)
+			env->ReleaseStringUTFChars(path, path_utf);
+		if (mode_utf)
+			env->ReleaseStringUTFChars(mode, mode_utf);
+		return JNI_FALSE;
+	}
+
+	ok = mobile_engine_start_image(g_ctx, path_utf, (uint32_t)width,
+				       (uint32_t)height,
+				       (uint32_t)(fps > 0 ? fps : 30),
+				       mode_utf ? mode_utf : "nv12");
+	env->ReleaseStringUTFChars(path, path_utf);
+	if (mode_utf)
+		env->ReleaseStringUTFChars(mode, mode_utf);
+	if (ok)
+		clear_error();
+	else
+		set_error("image source create failed");
+	return ok ? JNI_TRUE : JNI_FALSE;
+#else
+	(void)env;
+	(void)path;
+	(void)width;
+	(void)height;
+	(void)fps;
+	(void)mode;
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopImage(JNIEnv *, jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_image(g_ctx);
+#endif
+}
+
 /*
  * On-device smoke test that does not need Camera2 or a stream target: render
  * the deterministic NV12 pattern into the attached surface. Used by the

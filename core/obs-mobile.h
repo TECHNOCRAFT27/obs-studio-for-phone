@@ -115,9 +115,12 @@ bool mobile_engine_start_screen(mobile_ctx_t *ctx, uint32_t width,
 				uint32_t height, uint32_t fps);
 void mobile_engine_stop_screen(mobile_ctx_t *ctx);
 bool mobile_engine_screen_active(const mobile_ctx_t *ctx);
-/* Still-image source (Track 1): raw NV12 file, below camera in priority. */
+/* Still-image source (Track 1), below camera in priority. `mode` is the
+ * file layout: "nv12" (default when NULL/empty) or "argb" (packed
+ * ARGB8888, converted to NV12 by the source). */
 bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
-			       uint32_t width, uint32_t height, uint32_t fps);
+			       uint32_t width, uint32_t height, uint32_t fps,
+			       const char *mode);
 void mobile_engine_stop_image(mobile_ctx_t *ctx);
 bool mobile_engine_image_active(const mobile_ctx_t *ctx);
 /* ANativeWindow* of the screen reader on Android, NULL elsewhere. */

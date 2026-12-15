@@ -73,6 +73,15 @@ object EngineBridge {
 
     external fun nativeStopScreen()
 
+    /**
+     * Starts the still-image source from a raw file at [path]. [mode] is the
+     * file layout: "nv12" (tight NV12) or "argb" (packed ARGB8888, converted
+     * to NV12 natively). The file must already be in place at [width]x[height].
+     */
+    external fun nativeStartImage(path: String, width: Int, height: Int, fps: Int, mode: String): Boolean
+
+    external fun nativeStopImage()
+
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()
 
