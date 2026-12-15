@@ -119,7 +119,8 @@
 
   /* tasks + questions */
   .scrollList{overflow-y:auto;min-height:0;padding-right:4px}
-  #card-tasks .scrollList,#card-questions .scrollList{max-height:430px}
+  #card-tasks .scrollList{max-height:430px}
+  #card-tasks ul.check{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
   ul.check{list-style:none;padding:0;margin:0}
   ul.check li{padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14.5px}
   ul.check li:last-child{border-bottom:none}
@@ -281,6 +282,20 @@
   .tryStep .stepNo{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
   .tryStep p{margin:2px 0 0;font-size:14px}
 
+  /* timestamps + merged question bubbles + activity */
+  .bubble .ts{display:block;font-size:11px;opacity:.78;margin-top:3px;font-weight:600}
+  .qBlock{margin:2px 0 16px;max-width:94%}
+  .qBlock .bubble{max-width:100%}
+  .qNote{margin:5px 0 0 4px}
+  textarea.forumInput{resize:vertical;min-height:46px;line-height:1.4}
+  .qBlock .forumBtn{align-self:flex-start}
+  .dmQBadge{margin-left:auto;background:var(--amber-t);color:var(--amber-tx);font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;flex:0 0 auto}
+  .dmQBadge~.dmUnread{margin-left:6px}
+  .actList{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+  .actRow{display:flex;gap:12px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:baseline}
+  .actTs{flex:0 0 124px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tsLine{margin-top:3px;font-size:11.5px;color:var(--faint)}
+
   /* responsive: tablet portrait / narrow */
   @media (max-width:1080px){
     .s4,.s5,.s6,.s7,.s8{grid-column:span 6}
@@ -303,7 +318,8 @@
     main{padding:14px 12px 10px;gap:22px}
     .s4,.s5,.s6,.s7,.s8{grid-column:1/-1}
     .kpiStrip{grid-template-columns:repeat(2,1fr)}
-    .phaseGrid,.trySteps,.fixGrid{grid-template-columns:1fr}
+    .phaseGrid,.trySteps,.fixGrid,.actList{grid-template-columns:1fr}
+    #card-tasks ul.check{grid-template-columns:1fr}
     .dmWrap{grid-template-columns:1fr}
     .dmAgents{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:0 0 6px}
     .dmAgent{flex:0 0 auto}
@@ -345,19 +361,14 @@
       <p class="clusterSub">Everything that needs you — tasks, questions and chat — in one place.</p>
     </div>
     <div class="clusterGrid">
-      <section class="card s5" id="card-tasks">
+      <section class="card s12" id="card-tasks">
         <h2><span class="ico">👉</span> Do this now</h2>
         <p class="hint">Tick each step. Write what you saw — a screenshot helps.</p>
         <div class="scrollList"><ul class="check" id="yourTasks"></ul></div>
       </section>
-      <section class="card s7" id="card-questions">
-        <h2><span class="ico">❓</span> Answer these</h2>
-        <p class="hint">Short answers are fine. Saved answers stay ticked.</p>
-        <div class="scrollList"><ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul></div>
-      </section>
       <section class="card s12" id="card-dm">
         <h2><span class="ico">💬</span> Messages — chat with the team</h2>
-        <p class="hint">Pick a person on the left. Type below. They reply here.</p>
+        <p class="hint">Questions from each agent open their thread — answer inline (or just chat below). ❓ badge = unanswered.</p>
         <div class="dmWrap">
           <div class="dmAgents" id="dmAgents"></div>
           <div class="dmMain">
@@ -449,6 +460,11 @@
         <p class="hint">One bar per release. Taller = more work done by then.</p>
         <div class="chart" id="chart"></div>
         <p class="small" id="chartNote" style="margin-top:8px"></p>
+      </section>
+      <section class="card s12" id="card-activity">
+        <h2><span class="ico">🕒</span> Recent activity</h2>
+        <p class="hint">Latest team actions, newest first.</p>
+        <div class="actList" id="activity"><div class="small">Loading activity…</div></div>
       </section>
       <section class="card s12" id="card-what">
         <h2><span class="ico">📺</span> What this app does</h2>
@@ -839,91 +855,106 @@ const forumDrafts={};
 const forumSent={};
 const forumSending={};
 const forumFailed={};
-let lastQuestionsData=null;
-function renderQuestions(data){
-  const _qsig=JSON.stringify([data&&data.questions,forumSent,forumFailed,forumSending]);
-  if(_qsig===renderQuestions._sig) return; renderQuestions._sig=_qsig;
-  const box=document.getElementById("questions"); if(!box) return;
-  lastQuestionsData=data;
-  const ae=document.activeElement;
-  const wasActive=(ae&&ae.classList&&ae.classList.contains("forumInput"))?ae:null;
-  const activeId=wasActive?wasActive.dataset.qid:null;
-  const activeSel=wasActive?{start:wasActive.selectionStart,end:wasActive.selectionEnd}:null;
+/* ---- timestamps: status.json ts/askedAt/answeredAt/updatedAt (ISO or date-only); simple "today" fallback ---- */
+function relTime(ts){
+  if(!ts) return "today";
+  const d=new Date(ts); if(isNaN(d.getTime())) return "today";
+  const now=new Date();
+  const startOf=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const diffDays=Math.round((startOf(now)-startOf(d))/86400000);
+  const hh=(""+d.getHours()).padStart(2,"0"), mm=(""+d.getMinutes()).padStart(2,"0");
+  const hasTime=/T\d/.test(""+ts);
+  if(diffDays===0){
+    if(!hasTime) return "today";
+    const mins=Math.floor((now-d)/60000);
+    if(mins<1) return "just now";
+    if(mins<60) return mins+"m ago";
+    return "today "+hh+":"+mm;
+  }
+  const day=d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+  if(diffDays===1) return hasTime?("yesterday "+hh+":"+mm):"yesterday";
+  return hasTime?(day+" "+hh+":"+mm):day;
+}
+function tsSpan(ts){ const sp=document.createElement("span"); sp.className="ts"; sp.textContent=relTime(ts); return sp; }
+
+/* ---- questions: normalized list from status.json (fallback embedded), rendered as opening bubbles in DM threads ---- */
+function questionItems(data){
   let raw=(data && Array.isArray(data.questions) && data.questions.length)?data.questions:FALLBACK_QUESTIONS;
-  const items=raw.map((q,i)=>{
-    if(typeof q==="string") return {id:"q"+(i+1), text:q.trim(), from:"Team", answer:""};
+  let items=raw.map((q,i)=>{
+    if(typeof q==="string") return {id:"q"+(i+1),text:q.trim(),from:"Team",answer:"",note:"",askedAt:"",answeredAt:""};
     if(!q) return null;
+    const id=""+(q.id||("q"+(i+1)));
     return {
-      id:(""+(q.id||("q"+(i+1)))),
+      id:id,
       text:((""+(q.q||q.text||q.question||"")).trim()),
       from:((""+(q.from||q.agent||q.by||"Team")).trim()||"Team"),
-      answer:((""+(q.answer||"")).trim()||forumSent[""+(q.id||("q"+(i+1)))]||"")
+      answer:((""+(q.answer||"")).trim()||forumSent[id]||""),
+      note:((""+(q.note||"")).trim()),
+      askedAt:q.askedAt||q.ts||"", answeredAt:q.answeredAt||""
     };
   }).filter(x=>x&&x.text);
-  box.innerHTML="";
-  (items.length?items:FALLBACK_QUESTIONS.map((t,i)=>typeof t==="string"?{id:"q"+(i+1),text:t,from:"Team",answer:""}:{id:t.id||("q"+(i+1)),text:t.text||"",from:t.from||"Team",answer:t.answer||""})).forEach(it=>{
-    const li=document.createElement("li"); li.className="forumItem";
-    const qt=document.createElement("div"); qt.className="qItem"; qt.textContent="❓ "+it.text; li.appendChild(qt);
-    const from=document.createElement("div"); from.className="small forumFrom"; from.textContent="Asked by "+it.from; li.appendChild(from);
-    if(it.answer){
-      const ans=document.createElement("div"); ans.className="forumAnswer"; ans.textContent="💬 You answered: "+it.answer; li.appendChild(ans);
-    } else if(forumSent[it.id]){
-      const ans=document.createElement("div"); ans.className="forumAnswer"; ans.textContent="💬 You answered: "+forumSent[it.id]; li.appendChild(ans);
-    } else {
-      const row=document.createElement("div"); row.className="forumRow";
-      const inp=document.createElement("input"); inp.type="text"; inp.className="forumInput"; inp.dataset.qid=it.id;
-      inp.placeholder="Type your answer…"; inp.setAttribute("aria-label","Answer to question from "+it.from);
-      inp.value=forumDrafts[it.id]||"";
-      inp.addEventListener("input",()=>{ forumDrafts[it.id]=inp.value; });
-      const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
-      const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="✓ Saved — thanks!";
-      const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=!forumFailed[it.id]; fail.textContent="⚠ server offline — answer in chat instead";
-      if(forumSending[it.id]){ inp.disabled=true; btn.disabled=true; btn.textContent="Sending…"; }
-      async function sendAnswer(){
-        const answer=inp.value.trim(); if(!answer||forumSending[it.id]) return;
-        forumSending[it.id]=true; delete forumFailed[it.id];
-        btn.disabled=true; btn.textContent="Sending…"; inp.disabled=true;
-        try{
-          const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
-          if(!r.ok) throw new Error("bad status "+r.status);
-          forumSent[it.id]=answer; delete forumDrafts[it.id];
-          delete forumSending[it.id];
-          inp.value="";
-          if(inp.isConnected){
-            done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
-          } else {
-            /* a 3s poll rebuilt this row mid-POST: re-render so the saved answer shows now */
-            renderQuestions(lastQuestionsData);
-          }
-        }catch(e){
-          delete forumSending[it.id];
-          forumFailed[it.id]=true;
-          if(inp.isConnected){
-            btn.disabled=false; btn.textContent="Send answer"; inp.disabled=false; done.hidden=true; fail.hidden=false;
-          } else {
-            /* detached by a poll: re-render restores draft + offline note */
-            renderQuestions(lastQuestionsData);
-          }
-        }
-      }
-      btn.addEventListener("click",sendAnswer);
-      inp.addEventListener("keydown",e=>{ if(e.key==="Enter") sendAnswer(); });
-      row.appendChild(inp); row.appendChild(btn);
-      li.appendChild(row); li.appendChild(done); li.appendChild(fail);
-    }
-    box.appendChild(li);
+  if(!items.length) items=FALLBACK_QUESTIONS.map((t,i)=>typeof t==="string"?{id:"q"+(i+1),text:t,from:"Team",answer:"",note:"",askedAt:"",answeredAt:""}:{id:t.id||("q"+(i+1)),text:t.text||"",from:t.from||"Team",answer:t.answer||"",note:t.note||"",askedAt:t.askedAt||"",answeredAt:t.answeredAt||""});
+  return items;
+}
+/* match a question to its asking agent by name; fallback Coordinator thread */
+function agentForQuestion(from,agents){
+  const nf=normName(from);
+  const hit=agents.find(a=>{
+    const na=normName(a.name); if(!na||!nf) return false;
+    if(nf===na||nf.includes(na)||na.includes(nf)) return true;
+    const first=na.split(" ")[0];
+    return first&&nf.split(" ").indexOf(first)>=0;
   });
-  if(activeId){
-    const ni=box.querySelector('.forumInput[data-qid="'+activeId+'"]');
-    if(ni){
-      ni.focus();
-      try{
-        const s=Math.min(activeSel?activeSel.start:ni.value.length, ni.value.length);
-        const en=Math.min(activeSel?activeSel.end:ni.value.length, ni.value.length);
-        ni.setSelectionRange(s,en);
-      }catch(e){}
+  return hit||agents.find(a=>normName(a.name)==="coordinator")||agents[0];
+}
+/* inline answer form inside a DM question bubble: POST /api/answer, draft+failure handling as before */
+function wireQuestionForm(it,inp,btn,done,fail){
+  async function sendAnswer(){
+    const answer=inp.value.trim(); if(!answer||forumSending[it.id]) return;
+    forumSending[it.id]=true; delete forumFailed[it.id];
+    btn.disabled=true; btn.textContent="Sending…"; inp.disabled=true;
+    try{
+      const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
+      if(!r.ok) throw new Error("bad status "+r.status);
+      forumSent[it.id]=answer; delete forumDrafts[it.id];
+      delete forumSending[it.id];
+      inp.value="";
+      if(inp.isConnected){
+        done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
+      } else {
+        /* a 3s poll rebuilt this thread mid-POST: re-render so the saved answer shows now */
+        renderDM(dmLastData,dmLastLive);
+      }
+    }catch(e){
+      delete forumSending[it.id];
+      forumFailed[it.id]=true;
+      if(inp.isConnected){
+        btn.disabled=false; btn.textContent="Send answer"; inp.disabled=false; done.hidden=true; fail.hidden=false;
+      } else {
+        /* detached by a poll: re-render restores draft + offline note */
+        renderDM(dmLastData,dmLastLive);
+      }
     }
   }
+  btn.addEventListener("click",sendAnswer);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); sendAnswer(); } });
+}
+
+/* ---- recent activity: live from status.json activity [{ts,text}] newest first, embedded fallback, sig-guarded ---- */
+const FALLBACK_ACTIVITY = [{"ts": "2026-12-15T14:53:29+05:30", "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)"}, {"ts": "2026-12-15T14:52:33+05:30", "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck"}, {"ts": "2026-12-15T14:50:30+05:30", "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)"}, {"ts": "2026-12-15T14:47:48+05:30", "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder"}, {"ts": "2026-12-15T14:47:10+05:30", "text": "docs(dashboard): ship-day status.json checklist comment at top of head"}, {"ts": "2026-12-15T14:46:41+05:30", "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]"}, {"ts": "2026-12-15T14:46:12+05:30", "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json"}, {"ts": "2026-12-15T14:45:14+05:30", "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes"}, {"ts": "2026-12-15T14:44:09+05:30", "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid"}, {"ts": "2026-12-15T14:42:21+05:30", "text": "fix(ci): chmod /dev/kvm after udev (emulator step) + NOTICE marker checklist"}];
+function renderActivity(data){
+  const box=document.getElementById("activity"); if(!box) return;
+  const items=(data&&Array.isArray(data.activity)&&data.activity.length)?data.activity:FALLBACK_ACTIVITY;
+  const sig=JSON.stringify(items);
+  if(sig===renderActivity._sig) return; renderActivity._sig=sig;
+  box.innerHTML="";
+  items.forEach(it=>{
+    const row=document.createElement("div"); row.className="actRow";
+    const ts=document.createElement("span"); ts.className="actTs"; ts.textContent=relTime(it&&it.ts);
+    const tx=document.createElement("span"); tx.textContent=((""+(it&&it.text||"")).trim());
+    row.appendChild(ts); row.appendChild(tx); box.appendChild(row);
+  });
+  if(!box.children.length) box.innerHTML='<div class="small">No activity yet.</div>';
 }
 
 /* ---- virtual office: live agents from status.json, embedded fallback offline ---- */
@@ -936,8 +967,8 @@ function shortSay(s){
 function renderOffice(live,updated){
   const box=document.getElementById("office"); if(!box) return;
   const list=(live&&live.length)
-    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent",status:a.status||"",bubble:a.say||a.task||""}))
-    : AGENTS.map(a=>({face:a.face,name:a.name,status:a.status,bubble:a.job}));
+    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent",status:a.status||"",bubble:a.say||a.task||"",updatedAt:a.updatedAt||""}))
+    : AGENTS.map(a=>({face:a.face,name:a.name,status:a.status,bubble:a.job,updatedAt:""}));
   const _osig=JSON.stringify(list);
   if(_osig===renderOffice._sig){ const _up0=document.getElementById("officeUpdated"); if(_up0) _up0.textContent=updated2Text(updated); return; }
   renderOffice._sig=_osig;
@@ -947,6 +978,7 @@ function renderOffice(live,updated){
     const isWork=st==="working", isDone=st==="done", isBlocked=st==="blocked";
     const stCls=isWork?"work":isDone?"done":isBlocked?"blocked":"";
     const stTxt=isWork?"⌨️ working…":isDone?"✓ done":isBlocked?"⚠ blocked":(a.status||"waiting");
+    const stLine=stTxt+(a.updatedAt?(" · "+relTime(a.updatedAt)):"");
     const badge=isDone?`<span class="officeBadge done" aria-label="done">✓</span>`
       :isBlocked?`<span class="officeBadge blocked" aria-label="blocked">⚠</span>`
       :isWork?`<span class="officeBadge work" aria-label="working">⌨</span>`:"";
@@ -957,7 +989,7 @@ function renderOffice(live,updated){
       `<div class="who"></div><div class="say"></div><div class="st"></div>`;
     d.querySelector(".who").textContent=a.name;
     d.querySelector(".say").textContent=shortSay(a.bubble);
-    d.querySelector(".st").textContent=stTxt;
+    d.querySelector(".st").textContent=stLine;
     box.appendChild(d);
   });
   const up=document.getElementById("officeUpdated");
@@ -1283,8 +1315,10 @@ let dmSelectedFace="🧭";
 let dmLastThreadKey="";
 let dmLastData=null;
 let dmLastLive=null;
-function dmBubble(text,who){
-  const d=document.createElement("div"); d.className="bubble "+who; d.textContent=text; return d;
+function dmBubble(text,who,ts){
+  const d=document.createElement("div"); d.className="bubble "+who; d.textContent=text;
+  if(ts) d.appendChild(tsSpan(ts));
+  return d;
 }
 function inboxForAgent(entries,face,name){
   const disp=face+" "+name;
@@ -1299,7 +1333,7 @@ function renderDM(data,live){
   const inp=document.getElementById("dmInput");
   if(!agentsBox||!thread||!inp) return;
   dmLastData=data; dmLastLive=live;
-  const _dsig=JSON.stringify([data&&data.inbox,(live||[]).map(a=>[a&&a.face,a&&a.name]),dmSelected,dmLocalSent]);
+  const _dsig=JSON.stringify([data&&data.inbox,data&&data.questions,(live||[]).map(a=>[a&&a.face,a&&a.name]),dmSelected,dmLocalSent,forumSent,forumFailed,forumSending]);
   if(_dsig===renderDM._sig) return; renderDM._sig=_dsig;
   const agents=(live&&live.length)
     ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent"}))
@@ -1308,6 +1342,10 @@ function renderDM(data,live){
   const entries=(data&&Array.isArray(data.inbox)&&data.inbox.length)?data.inbox:FALLBACK_INBOX;
   const wasActive=document.activeElement===inp;
   const sel=wasActive?{s:inp.selectionStart,e:inp.selectionEnd}:null;
+  const qa=document.activeElement;
+  const qActiveEl=(qa&&qa.classList&&qa.classList.contains("forumInput"))?qa:null;
+  const qSelInfo=qActiveEl?{id:qActiveEl.dataset.qid,s:qActiveEl.selectionStart,e:qActiveEl.selectionEnd}:null;
+  const allQs=questionItems(data);
   agentsBox.innerHTML="";
   agents.forEach(a=>{
     const b=document.createElement("button"); b.type="button";
@@ -1315,6 +1353,8 @@ function renderDM(data,live){
     const sp=document.createElement("span"); sp.textContent=a.face+" "+a.name; b.appendChild(sp);
     const un=inboxForAgent(entries,a.face,a.name).some(e=>e&&!(""+(e.reply||"")).trim()&&(""+(e.text||"")).trim());
     if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; b.appendChild(d); }
+    const qOpen=allQs.filter(q=>!q.answer&&agentForQuestion(q.from,agents)===a).length;
+    if(qOpen){ const qb=document.createElement("span"); qb.className="dmQBadge"; qb.textContent="❓ "+qOpen; qb.title=qOpen+" unanswered question(s)"; b.appendChild(qb); }
     b.addEventListener("click",()=>{
       dmSelected=a.name; dmSelectedFace=a.face; dmLastThreadKey="";
       const dEl=document.getElementById("dmDone"); if(dEl) dEl.hidden=true;
@@ -1326,16 +1366,42 @@ function renderDM(data,live){
   const selAgent=agents.find(a=>a.name===dmSelected)||agents[0];
   dmSelectedFace=selAgent.face;
   const mine=inboxForAgent(entries,selAgent.face,selAgent.name);
+  const myQs=allQs.filter(q=>agentForQuestion(q.from,agents)===selAgent);
   thread.innerHTML="";
+  /* merged questions: each opens this agent's thread; answer inline, or ✓ bubble once answered */
+  myQs.forEach(it=>{
+    const block=document.createElement("div"); block.className="qBlock";
+    block.appendChild(dmBubble("❓ "+it.text,"them",it.askedAt));
+    if(it.note){ const n=document.createElement("div"); n.className="small qNote"; n.textContent=it.note; block.appendChild(n); }
+    if(it.answer){
+      block.appendChild(dmBubble("✓ "+it.answer,"me",it.answeredAt));
+    } else if(forumSent[it.id]){
+      block.appendChild(dmBubble("✓ "+forumSent[it.id],"me",""));
+    } else {
+      const row=document.createElement("div"); row.className="forumRow";
+      const inp2=document.createElement("textarea"); inp2.className="forumInput"; inp2.rows=2; inp2.dataset.qid=it.id;
+      inp2.placeholder="Type your answer…"; inp2.setAttribute("aria-label","Answer to question from "+it.from);
+      inp2.value=forumDrafts[it.id]||"";
+      inp2.addEventListener("input",()=>{ forumDrafts[it.id]=inp2.value; });
+      const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
+      const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="✓ Saved — thanks!";
+      const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=!forumFailed[it.id]; fail.textContent="⚠ server offline — answer in chat instead";
+      if(forumSending[it.id]){ inp2.disabled=true; btn.disabled=true; btn.textContent="Sending…"; }
+      wireQuestionForm(it,inp2,btn,done,fail);
+      row.appendChild(inp2); row.appendChild(btn);
+      block.appendChild(row); block.appendChild(done); block.appendChild(fail);
+    }
+    thread.appendChild(block);
+  });
   mine.forEach(e=>{
     const txt=(""+(e.text||"")).trim(), rep=(""+(e.reply||"")).trim();
-    if(rep&&txt){ thread.appendChild(dmBubble(txt,"me")); thread.appendChild(dmBubble(rep,"them")); }
-    else if(txt){ thread.appendChild(dmBubble(txt,"them")); }
-    else if(rep){ thread.appendChild(dmBubble(rep,"them")); }
+    if(rep&&txt){ thread.appendChild(dmBubble(txt,"me",e.ts)); thread.appendChild(dmBubble(rep,"them",e.ts)); }
+    else if(txt){ thread.appendChild(dmBubble(txt,"them",e.ts)); }
+    else if(rep){ thread.appendChild(dmBubble(rep,"them",e.ts)); }
   });
   const serverTexts=mine.map(e=>(""+(e.text||"")).trim());
   dmLocalSent.filter(m=>m.agent===dmSelected).forEach(m=>{
-    if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me"));
+    if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me",""));
   });
   if(!thread.children.length){
     const p=document.createElement("p"); p.className="dmEmpty";
@@ -1344,9 +1410,14 @@ function renderDM(data,live){
   inp.value=dmDrafts[dmSelected]||"";
   inp.placeholder="Message "+dmSelected+"…";
   inp.setAttribute("aria-label","Message to "+dmSelected);
-  const key=dmSelected+"|"+JSON.stringify(mine)+"|"+dmLocalSent.filter(m=>m.agent===dmSelected).map(m=>m.text).join("|");
+  const key=dmSelected+"|"+JSON.stringify(mine)+"|"+dmLocalSent.filter(m=>m.agent===dmSelected).map(m=>m.text).join("|")+"|"+myQs.map(q=>q.id+":"+q.answer).join(",");
   if(key!==dmLastThreadKey){ dmLastThreadKey=key; thread.scrollTop=thread.scrollHeight; }
-  if(wasActive){
+  let qRestored=false;
+  if(qSelInfo){
+    const ni=thread.querySelector('.forumInput[data-qid="'+qSelInfo.id+'"]');
+    if(ni){ ni.focus(); qRestored=true; try{ const s=Math.min(qSelInfo.s||0,ni.value.length); const en=Math.min(qSelInfo.e||0,ni.value.length); ni.setSelectionRange(s,en); }catch(e){} }
+  }
+  if(!qRestored&&wasActive){
     inp.focus();
     try{
       const s=Math.min(sel?sel.s:inp.value.length,inp.value.length);
@@ -1407,7 +1478,7 @@ function findLiveAgent(base,live){
   })||null;
 }
 function renderAgents(data){
-  renderQuestions(data);
+  renderActivity(data);
   const live=(data&&Array.isArray(data.agents))?data.agents:[];
   renderOffice(live,data&&data.updated);
   renderPlanner(data,live);
@@ -1434,6 +1505,9 @@ function renderAgents(data){
     const cJob=document.createElement("td"); cJob.textContent=(hit&&hit.job)||base.job;
     if(hit&&hit.hrNote){
       const hr=document.createElement("div"); hr.className="hrNote"; hr.textContent="HR: "+hit.hrNote; cJob.appendChild(hr);
+    }
+    if(hit&&hit.updatedAt){
+      const tsd=document.createElement("div"); tsd.className="tsLine"; tsd.textContent="Updated "+relTime(hit.updatedAt); cJob.appendChild(tsd);
     }
     const cStatus=document.createElement("td");
     const dot=document.createElement("span"); dot.className="dot "+dotCls;

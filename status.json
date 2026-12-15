@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · owner answers filed (RTMPS ✓ signing ✓ trust ok) · follow-ups asked",
+  "updated": "2026-12-15 · questions merged into DM threads · timestamps live",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -26,8 +26,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Forum fetch error-handling audit",
-      "say": "Checking send failures can never eat your typed answer.",
+      "task": "DM empty-state + unread badge check",
+      "say": "Polishing empty threads and unread dots.",
       "blessings": 5,
       "updatedAt": "2026-12-15"
     },
