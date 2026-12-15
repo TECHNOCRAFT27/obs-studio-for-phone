@@ -257,6 +257,27 @@ tests locked streaming.
 | Replay buffer ("save the last 30 seconds") | Needs a memory-heavy ring buffer and careful saving; do after background streaming (v0.5.0) is stable (technical: in-memory frame ring buffer). |
 | New live-stream formats (SRT / WHIP) | Needs a server-side decision and testing against a real server first (technical: SRT, WebRTC-WHIP ingest). |
 | Remote control from a computer/browser | Needs a secure local-network connection design and pairing flow; security review first (technical: local HTTP/WebSocket control channel). |
+| Add media — IMAGE source: photo/logo overlay (Track 1) | **Not blocked — feasible now, effort M.** Still pictures need no video decoder: owner picks a photo → app decodes the still picture → converts it → shows it as a source over the camera (technical: Android Bitmap decode in Kotlin → NV12 → new obs image source). Schedule after v0.4.1 fixes. |
+| Add media — VIDEO file source: play a clip file (Track 2) | **Blocked on a decision — effort L.** Playing a video file needs a video decoder we do not ship today: either add FFmpeg decode parts (currently demux-only = we can handle the file container, not decode its pictures) or build an Android MediaCodec decode pipeline (decoder + timing/sync work). Pick one before scheduling. |
+
+### Add media — owner request 2026-12-15, two tracks
+
+- **Track 1 — picture/logo overlay (effort M, no blocker):** in
+  simple words, add a button “Add media (picture)”, let the owner
+  pick a photo or logo from the tablet, and show it on the preview
+  on top of the camera picture.
+  - **Done when (owner can test):** pick a logo/photo from Gallery →
+    it appears over your camera preview → Record 10 seconds → the
+    saved video has the logo in the corner → tap remove and it is
+    gone. Portrait + landscape both work.
+- **Track 2 — video clip file (effort L, decision first):** play a
+  saved clip (e.g. a 10-second phone video) as a source beside the
+  camera. **Blocker:** choose FFmpeg decode parts vs Android
+  MediaCodec decode pipeline first (technical: decoder deps +
+  clock/audio sync); only then schedule.
+  - **Done when (owner can test):** pick a short clip → it plays
+    (looping) beside the camera on the preview → Record 10 seconds
+    → saved video shows camera + clip together.
 
 ## Who owns what next (agent by agent)
 

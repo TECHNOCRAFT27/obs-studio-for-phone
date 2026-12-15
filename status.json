@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · launch checklist saved · camera/record fixes in flight",
+  "updated": "2026-12-15 · media backlog planned · decoder costing next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -47,9 +47,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "Chased q-trust in plannerThink + chase note (blocker for device RTMPS test)",
-      "say": "q-trust chased: no answer by v0.4.1 build = option 3, release stays strict.",
+      "status": "working",
+      "task": "Track 2 decoder decision costing (with Scout)",
+      "say": "Photo overlay planned. Costing video-file options.",
       "blessings": 3
     },
     {
@@ -172,7 +172,7 @@
       "from": "Tester 🧪",
       "text": "Do this now: approve using your tablet checks as the main device test? The fake test phone download (emulator = test phone on this computer) keeps stalling on this network.",
       "note": "Your taps on the real tablet are the real pass/fail gate (final check).",
-      "answer": ""
+      "answer": "yes ,"
     },
     {
       "id": "q4",
