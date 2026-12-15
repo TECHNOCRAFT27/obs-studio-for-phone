@@ -24,6 +24,8 @@
   .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:4px 12px;font-size:12px;color:var(--text)}
   .badge.rc{border-color:var(--amber);color:var(--amber)}
+  .badge.ok{border-color:var(--green);color:#7bd88f}
+  .badge.bad{border-color:var(--red);color:#ff8a94}
   main{padding:24px 18px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start;grid-auto-flow:dense}
   /* entrance + hover motion (v3) */
   @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -222,8 +224,8 @@
     <div class="sub">Turn your phone into a live studio. Plain words. Updated <span id="today"></span>.</div>
   </div>
   <span class="badge rc">Version 0.4.0</span>
-  <span class="badge" id="testsBadge">Checks: 13 of 13 passed</span>
-  <span class="badge" id="ciBadge">Auto-checks on GitHub: all green</span>
+  <span class="badge ok" id="testsBadge">Checks: 13 of 13 passed</span>
+  <span class="badge ok" id="ciBadge">Auto-checks on GitHub: all green</span>
 </header>
 
 <main>
@@ -477,6 +479,25 @@ const issuesBox=document.getElementById("issues");
 ISSUES.forEach(([sev,title,text])=>{
   issuesBox.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
 });
+
+/* header badges: live from status.json tests/ci fields, green = healthy, embedded fallback in HTML */
+function renderBadges(data){
+  if(!data) return;
+  const tb=document.getElementById("testsBadge");
+  if(tb&&typeof data.tests==="string"&&data.tests.trim()){
+    tb.textContent=data.tests;
+    const ok=/13\/13/.test(data.tests);
+    tb.classList.toggle("ok",ok);
+    tb.classList.toggle("bad",!ok);
+  }
+  const cb=document.getElementById("ciBadge");
+  if(cb&&typeof data.ci==="string"&&data.ci.trim()){
+    cb.textContent=data.ci;
+    const ok=/green/i.test(data.ci);
+    cb.classList.toggle("ok",ok);
+    cb.classList.toggle("bad",!ok);
+  }
+}
 
 /* latest release card: live from status.json latestRelease {version,url,fixed[]}, embedded v0.4.0 fallback */
 const FALLBACK_LATEST_RELEASE={"version": "v0.4.0", "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0", "fixed": ["Streaming connects (INTERNET permission)", "No more black preview on camera failure", "Record/LIVE timers on screen", "Secure-streaming code built in (testing now)"]};
@@ -1086,6 +1107,7 @@ function renderAgents(data){
   renderGraph(data);
   renderReleases(data&&data.releases);
   renderLatestRelease(data&&data.latestRelease);
+  renderBadges(data);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;
   tbody.innerHTML="";
   AGENTS.forEach(base=>{

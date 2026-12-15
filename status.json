@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · consistency sweep clean · badges going live next",
+  "updated": "2026-12-15 · header badges live · version badge next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 14 consistency sweep: verified agents 15/15, questions 9/9 (incl q-trust/q-hr-1/q-hr-2), plannerThink and graph already exact; fixed mismatches — RELEASES notes + fallback latestRelease + ISSUES list (now 5) synced verbatim to status.json, progress count 68%->74% and pnum now follows live progress, stale 'release final v0.4.0' line and rc.2 apk filename replaced. Layout/logic otherwise untouched.",
-      "say": "Done ✅ Everything on the page now matches the live data: 15 agents, 9 questions, 74% progress, version 0.4.0.",
+      "task": "Round 15: header Tests/CI badges now live from status.json tests/ci on each 3s poll (renderBadges), green (.badge.ok) when tests contain 13/13 / ci contains green, red (.badge.bad) otherwise; static HTML fallback keeps current 13-of-13 + all-green values with ok class. Everything else untouched.",
+      "say": "Done ✅ The two badges at the top now tell the truth by themselves — green when tests pass and checks are green.",
       "blessings": 5
     },
     {
