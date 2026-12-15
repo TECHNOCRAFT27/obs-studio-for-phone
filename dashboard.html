@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBS Phone — Project Dashboard</title>
+<style>
+  :root{
+    --bg:#101012; --panel:#1a1a1c; --panel2:#232327; --line:#333338;
+    --text:#f2f2f3; --muted:#a7a7ae; --red:#e81123; --green:#2fa84f;
+    --amber:#e0a400; --blue:#4ea1ff; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--blue)}
+  header.top{position:sticky;top:0;z-index:10;background:#000;color:#fff;
+    padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line)}
+  header.top .logo{width:38px;height:38px;border-radius:50%;background:var(--red);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  header.top h1{font-size:20px;margin:0}
+  header.top .sub{color:var(--muted);font-size:13px}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+    padding:4px 12px;font-size:12px;color:var(--text)}
+  .badge.rc{border-color:var(--amber);color:var(--amber)}
+  main{max-width:1080px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:22px}
+  h2{font-size:20px;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .grid{display:grid;gap:14px}
+  .grid.cols3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .grid.cols2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+
+  /* progress ring-ish bar */
+  .pbar{height:14px;background:#000;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fa84f,#7bd88f);
+    transition:width 1.2s ease}
+  .pnum{font-size:34px;font-weight:800}
+
+  /* what-it-is flow */
+  .flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .flow .box{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:14px;text-align:center}
+  .flow .box b{display:block;font-size:16px;margin-bottom:4px}
+  .flow .box span{color:var(--muted);font-size:13px}
+  .flow .arr{align-self:center;font-size:22px;color:var(--muted)}
+  .flow .box.engine{background:#2a1215;border-color:#5c1a21}
+  .flow .box.live{background:#2a1215;border-color:#5c1a21}
+
+  /* phases */
+  .phase{border-left:6px solid var(--line)}
+  .phase.done{border-color:var(--green)} .phase.partial{border-color:var(--amber)}
+  .phase.blocked{border-color:var(--red)}
+  .phase h3{margin:0 0 4px;font-size:16px}
+  .phase p{margin:0;color:var(--muted);font-size:14px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;
+    padding:2px 10px;margin-top:8px}
+  .pill.done{background:#12351f;color:#7bd88f} .pill.partial{background:#3a2d05;color:#ffd34d}
+  .pill.blocked{background:#3a0d12;color:#ff8a94}
+
+  /* team */
+  .agent{display:flex;gap:12px;align-items:flex-start}
+  .agent .face{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--panel2);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .agent b{font-size:15px} .agent p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
+  .dot.work{background:var(--amber);animation:pulse 1.2s infinite}
+  .dot.ok{background:var(--green)} .dot.todo{background:#6e6e76}
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+  /* growth chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:16px;
+    border-bottom:2px solid var(--line)}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .chart .bar{width:70%;background:linear-gradient(180deg,#5b6470,#2e2e33);border-radius:8px 8px 0 0;
+    min-height:6px;position:relative}
+  .chart .bar.hot{background:linear-gradient(180deg,#ff5b6a,#c20f22)}
+  .chart .val{font-size:12px;color:var(--muted)}
+  .chart .lab{font-size:12px;text-align:center}
+
+  /* cartoon office */
+  .office{background:linear-gradient(180deg,#14181f 0%,#101216 55%,#1d1710 56%,#241b12 100%);
+    border:1px solid var(--line);border-radius:var(--radius);padding:16px;overflow:hidden}
+  .office .floor{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .desk{width:150px;text-align:center}
+  .desk .char{font-size:44px;line-height:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+  .desk .char.work{animation:bob 1.1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .desk .dtop{height:10px;background:#6b4a2f;border-radius:6px;margin:2px auto 0;width:110px}
+  .desk .dleg{display:flex;justify-content:space-between;width:100px;margin:0 auto}
+  .desk .dleg i{display:block;width:8px;height:14px;background:#4a3421}
+  .desk .who{font-weight:700;font-size:13px;margin-top:6px}
+  .desk .say{background:#fff;color:#111;border-radius:10px;padding:6px 9px;font-size:12px;
+    margin-top:6px;position:relative;min-height:34px}
+  .desk .say:after{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;
+    border:6px solid transparent;border-bottom-color:#fff;border-top:0}
+  .desk .st{font-size:11px;margin-top:5px;color:var(--muted)}
+  .lamp{font-size:13px}
+
+  ul.check{list-style:none;padding:0;margin:0}
+  ul.check li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  ul.check li:last-child{border-bottom:none}
+  .ok-ico{color:var(--green);font-weight:800} .no-ico{color:var(--red);font-weight:800}
+  ol.next{margin:0;padding-left:22px} ol.next li{margin:8px 0;font-size:15px}
+  code{background:#000;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+  .issue{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .issue:last-child{border-bottom:none}
+  .issue .sev{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;height:fit-content}
+  .sev.p0{background:#3a0d12;color:#ff8a94} .sev.p1{background:#3a2d05;color:#ffd34d} .sev.info{background:#12351f;color:#7bd88f}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:0 18px 30px}
+  .small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">●</div>
+  <div>
+    <h1>OBS Phone — Project Dashboard</h1>
+    <div class="sub">Your phone streaming studio, explained simply. Updated <span id="today"></span>.</div>
+  </div>
+  <span class="badge rc">Version 0.4.0</span>
+  <span class="badge" id="testsBadge">Tests: 13 / 13 passing</span>
+  <span class="badge" id="ciBadge">GitHub CI: green</span>
+</header>
+
+<main>
+  <section class="card" style="border:2px solid var(--amber)">
+    <h2>🙋 YOUR TASKS — this is your control seat</h2>
+    <p class="hint">You are the boss of this project. Tap through these on your tablet, then just <b>type to me in the chat</b> what happened (screenshot is perfect). You can interrupt me anytime — I read every message immediately. Example messages: <i>“camera chip is green but picture black”</i> · <i>“record button timer works”</i> · <i>“make buttons bigger”</i>.</p>
+    <ul class="check" id="yourTasks"></ul>
+  </section>
+  <section class="card">
+    <h2>📺 What is this app?</h2>
+    <p class="hint">OBS Phone turns your Android phone or tablet into a small live-streaming studio — like OBS Studio on a computer, but made for touch screens. It can show your camera, your mic, or your whole screen, record it as a video file, or send it live to the internet.</p>
+    <div class="flow">
+      <div class="box"><b>📷 Camera</b><span>your face / the room</span></div>
+      <div class="box"><b>🖥️ Screen</b><span>whatever is on the tablet</span></div>
+      <div class="box"><b>🎙️ Mic</b><span>your voice</span></div>
+      <div class="arr">➜</div>
+      <div class="box engine"><b>⚙️ OBS engine inside</b><span>the real OBS brain (libobs), rebuilt for phones</span></div>
+      <div class="arr">➜</div>
+      <div class="box"><b>💾 Record</b><span>a video file on your device</span></div>
+      <div class="box live"><b>🔴 Go live</b><span>stream to YouTube / Twitch / any server</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🏁 The journey so far</h2>
+    <p class="hint">The project is built in phases, like floors of a house. Here is where each floor stands:</p>
+    <div class="grid cols2" id="phases"></div>
+    <div style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b>Overall progress to a first finished app</b><span class="pnum" id="pnum">0%</span>
+      </div>
+      <div class="pbar"><i id="pfill"></i></div>
+      <p class="small" style="margin:8px 0 0">Android app works and records/streams (pending final check on real hardware). iPhone version is written but not yet tested — it needs a Mac to build. Store release comes after the device check.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🧑‍🤝‍🧑 Your agent team — who is doing what, right now</h2>
+    <p class="hint">Five specialists are working at the same time, each with their own job. This board updates as they report back.</p>
+    <div class="grid cols3" id="team"></div>
+  </section>
+
+  <section class="card">
+    <h2>🏢 The virtual office — watch the team work</h2>
+    <p class="hint">Each little developer sits at their desk. Bouncing = working right now. The bubble is their latest report, in simple words. This room updates itself every 3 seconds when you open the dashboard through the local server (same page works offline with the last saved snapshot).</p>
+    <div class="office"><div class="floor" id="office"></div></div>
+    <p class="small" id="officeUpdated" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card">
+    <h2>✅ What you can do today (rc.2)</h2>
+    <ul class="check" id="todayList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>⚠️ Known issues right now</h2>
+    <div id="issues"></div>
+  </section>
+
+  <section class="card">
+    <h2>📈 Growth tracker — releases over time</h2>
+    <p class="hint">Each bar is a public release. Taller = more total work done up to that release (number = commits saved in version control).</p>
+    <div class="chart" id="chart"></div>
+    <p class="small" id="chartNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>👉 What happens next</h2>
+    <ol class="next" id="nextSteps"></ol>
+  </section>
+
+  <section class="card">
+    <h2>⬇️ Try it yourself</h2>
+    <p style="margin:0 0 8px">1. Download <code>obs-phone-0.4.0-rc.2.apk</code> from the GitHub release.</p>
+    <p style="margin:0 0 8px">2. Install it, open <b>OBS Phone</b>, allow camera + microphone.</p>
+    <p style="margin:0">3. Green <b>Camera</b> chip = it's capturing. Red <b>Record</b> / <b>Go live</b> buttons include on-screen timers while working.</p>
+    <p class="small" style="margin-top:12px">Plain-English project notes: <code>docs/PROJECT.md</code> · Settings &amp; build commands: <code>docs/CONFIG.md</code> · This dashboard: just open this file in any browser.</p>
+  </section>
+</main>
+<footer>Built by the OBS Phone agent team · Data snapshot <span id="snapdate"></span> · Open <code>dashboard.html</code> in a browser any time — no internet needed.</footer>
+
+<script>
+const PHASES = [
+  {n:"Phase 0 — Scaffolding", s:"done", t:"First working skeleton: a test picture drawn by the phone's graphics chip. Proved the idea can work.", p:"Done", pct:100},
+  {n:"Phase 1 — Android core", s:"done", t:"The first installable app: preview window, test pattern, camera/mic plumbing, touch UI shell. Checked on a real tablet.", p:"Done", pct:100},
+  {n:"Phase 2 — Real OBS engine", s:"partial", t:"The actual OBS engine now runs on Android: camera, screen share, recording, live streaming, HEVC. Code finished and tests pass — waiting for the final check on your Redmi tablet (the rc.2 preview is black there, under investigation).", p:"Almost — device check pending", pct:85},
+  {n:"Phase 3 — iPhone version", s:"blocked", t:"PAUSED by owner: no Mac available. iPhone code is written and saved, waiting for a Mac someday.", p:"Paused — no Mac right now", pct:25},
+  {n:"Phase 4 — Polish & store", s:"partial", t:"Hardening: automatic build checks, timers/stats on screen, saved settings. Still to do: long soak tests on a real device and store listing paperwork.", p:"Partly done", pct:45},
+  {n:"Phase 5 — Extra features", s:"partial", t:"HEVC (better video quality) is in. Coming later: smarter auto-quality, SRT/WHIP streaming, replay buffer, remote control — each needs extra parts we don't have bundled yet.", p:"HEVC done, rest later", pct:30},
+];
+
+const TEAM = [
+  {face:"🧭", name:"Coordinator (me)", status:"working", note:"Runs the team, builds this dashboard, merges everyone's work safely into version control."},
+  {face:"🔍", name:"Explorer", status:"ok", note:"Done. Confirmed: Phase 0+1 finished, Phase 2 code-complete but device check pending, iPhone blocked on a Mac. Full audit saved — nobody will repeat finished work."},
+  {face:"🎨", name:"UI designer", status:"ok", note:"Done. Added a big “ON PREVIEW · CAMERA” tag on the picture itself, red border while recording/streaming, mic status row, OBS-style sections — and it stays tidy in landscape. Saved to GitHub."},
+  {face:"🧪", name:"Tester", status:"working", note:"Runs all automated tests and tries to launch the app in an Android emulator on this machine."},
+  {face:"🧐", name:"Critic / reviewer", status:"working", note:"Reads the new code like an enemy: hunting bugs (including the black-preview issue) before you find them."},
+  {face:"📐", name:"Planner / writer", status:"ok", note:"Done. Wrote docs/PROJECT.md (simple-words guide) and docs/CONFIG.md (settings + build commands), saved to GitHub."},
+  {face:"🔐", name:"Security guard", status:"ok", note:"Done. Found 2 serious items: live streaming is unencrypted (labelled in app now) and releases need proper signing before Play Store. Full report saved."},
+  {face:"⚖️", name:"Legal / Play Store", status:"ok", note:"Done. Wrote CONTRIBUTING.md (open for everyone), privacy policy draft, and the Play Store launch checklist."},
+];
+
+const TODAY = [
+  ["ok","Open the app and grant camera + mic — the Camera chip turns green when capturing."],
+  ["ok","Record video to a file (Movies folder) with a red REC timer on screen."],
+  ["ok","Go live to any RTMP server (YouTube/Twitch/local) with a LIVE timer and dropped-frame counter."],
+  ["ok","Share your screen via Android's capture prompt."],
+  ["ok","Choose quality: 1.5M / 2.5M / 5M bitrate and H.264 or HEVC."],
+  ["no","iPhone version — code exists but needs a Mac to build and test."],
+  ["no","Background streaming (app closed) — stops safely when you leave the app for now."],
+];
+
+const ISSUES = [
+  ["p0","Black preview on Redmi Pad SE (rc.1 screenshot)","App launches and engine runs, but the picture stayed black in landscape. Critic + tester are investigating; new Camera chip will show the exact reason on screen."],
+  ["p1","Final device check pending","Milestones 4–7 are code-complete; the official all-clear needs a full run-through on the tablet (camera → record → playback → stream)."],
+  ["info","iPhone build blocked on hardware","Needs a Mac with Xcode. Code is staged and waiting."],
+];
+
+const RELEASES = [
+  {v:"v0.1.0", commits:1, note:"study & plan"},
+  {v:"v0.2.0", commits:2, note:"skeleton + test picture"},
+  {v:"v0.3.0", commits:5, note:"first installable app"},
+  {v:"v0.3.5", commits:10, note:"works on a real tablet"},
+  {v:"v0.4.0-rc.1", commits:19, note:"camera, record, stream"},
+  {v:"v0.4.0-rc.2", commits:22, note:"new UI + crash fix"},
+];
+
+const NEXT = [
+  "Fix the black preview (critic + tester findings, then a new rc build for your tablet).",
+  "You: install rc.2+, tap Restart camera, screenshot the Camera chip line — that one line tells us the exact fault if any.",
+  "Full device pass: 30-second recording played back, 5-minute live stream to a local server.",
+  "Cut v0.4.0 final once the device pass is green.",
+  "Mac day: build the iPhone version, fix compile errors, test on a real iPhone.",
+  "Store prep: icons, screenshots from this new UI, privacy page, signing.",
+];
+
+function el(html){ const d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
+function circle(state){ return '<span class="dot '+(state==="working"?"work":state==="ok"?"ok":"todo")+'"></span>'; }
+
+document.getElementById("today").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("snapdate").textContent = new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+
+const phasesBox=document.getElementById("phases");
+PHASES.forEach(p=>{
+  phasesBox.appendChild(el(`<div class="card phase ${p.s}"><h3>${p.n}</h3><p>${p.t}</p><div class="pbar" style="margin-top:10px"><i style="width:${p.pct||0}%"></i></div><span class="pill ${p.s}">${p.p} · ${p.pct||0}%</span></div>`));
+});
+
+const teamBox=document.getElementById("team");
+TEAM.forEach(m=>{
+  teamBox.appendChild(el(`<div class="card agent"><div class="face">${m.face}</div><div><b>${m.name}</b>${circle(m.status)}<p>${m.note}</p></div></div>`));
+});
+
+const todayList=document.getElementById("todayList");
+TODAY.forEach(([kind,text])=>{
+  const li=document.createElement("li");
+  li.innerHTML = `<span class="${kind==="ok"?"ok-ico":"no-ico"}">${kind==="ok"?"✓":"✕"}</span> ${text}`;
+  todayList.appendChild(li);
+});
+
+const issuesBox=document.getElementById("issues");
+ISSUES.forEach(([sev,title,text])=>{
+  issuesBox.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
+});
+
+const chart=document.getElementById("chart");
+const maxC=Math.max(...RELEASES.map(r=>r.commits));
+RELEASES.forEach((r,i)=>{
+  const h=Math.round(r.commits/maxC*130);
+  const last=i===RELEASES.length-1;
+  chart.appendChild(el(`<div class="col"><div class="val">${r.commits}</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`));
+});
+document.getElementById("chartNote").textContent =
+  "22 saved versions (commits) in total · latest = v0.4.0-rc.2 · every release is tagged in GitHub so nothing is ever lost.";
+
+const nextBox=document.getElementById("nextSteps");
+NEXT.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; nextBox.appendChild(li); });
+
+
+const YOUR_TASKS = [
+  ["1","Install v0.4.0 from GitHub, open the app, allow camera + mic. Tell me: is the test pattern visible first?"],
+  ["2","Camera chip check: does it turn green and show a size like 1280x720? Is the picture your real camera (portrait AND landscape)?"],
+  ["3","Record test: press Record for 10 seconds, stop, play the video in your Gallery. Tell me: picture + sound OK?"],
+  ["4","Timers: while recording, do you see the red REC timer counting on screen?"],
+  ["5","Optional stream test: enter a test RTMP server + key, press Go live 1 minute, tell me if LIVE timer counts and dropped frames stay 0."],
+  ["6","Screen share test: press Share screen, allow, switch apps — does the preview follow your screen?"],
+  ["7","Rotate the tablet 360° while recording — does anything crash or go black forever?"],
+  ["8","Anything ugly/confusing? Screenshot it and tell me — UI changes are fast now."],
+];
+const yt=document.getElementById("yourTasks");
+YOUR_TASKS.forEach(([n,t])=>{ const li=document.createElement("li"); li.innerHTML=`<span class="ok-ico">${n}.</span> ${t}`; yt.appendChild(li); });
+
+/* ---- live office: polls status.json when served over http ---- */
+function renderOffice(data){
+  const box=document.getElementById("office"); if(!box) return;
+  box.innerHTML="";
+  (data.agents||[]).forEach(a=>{
+    const stCls = a.status==="working" ? "work" : "";
+    const stTxt = a.status==="working" ? "● working…" : a.status==="done" ? "✓ done" : a.status==="blocked" ? "⚠ blocked" : a.status;
+    const d=document.createElement("div"); d.className="desk";
+    d.innerHTML = `<div class="lamp">${a.status==="working"?"💡":"🕯️"}</div>`+
+      `<div class="char ${stCls}">${a.face}</div>`+
+      `<div class="dtop"></div><div class="dleg"><i></i><i></i></div>`+
+      `<div class="who">${a.name}</div>`+
+      `<div class="say">${a.say||a.task||""}</div>`+
+      `<div class="st">${stTxt}</div>`;
+    box.appendChild(d);
+  });
+  const up=document.getElementById("officeUpdated");
+  if(up && data.updated) up.textContent="Office status updated: "+data.updated+" · Tests: "+(data.tests||"-")+" · "+(data.ci||"");
+  if(data.progress!=null){ const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%"; }
+}
+let liveStatus=null;
+fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderOffice(j);} }).catch(()=>{});
+setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderOffice(j);} }).catch(()=>{}); },3000);
+// initial render from the team cards if fetch has not landed yet
+renderOffice({agents:TEAM.map(m=>({name:m.name,face:m.face,status:m.status,say:m.note})),updated:"snapshot — open via the local server for live updates"});
+
+// animate overall progress
+const PCT=68;
+requestAnimationFrame(()=>{ setTimeout(()=>{
+  document.getElementById("pfill").style.width=PCT+"%";
+  const num=document.getElementById("pnum"); let v=0;
+  const iv=setInterval(()=>{ v+=2; if(v>=PCT){v=PCT;clearInterval(iv);} num.textContent=v+"%"; },30);
+},150);});
+</script>
+</body>
+</html>

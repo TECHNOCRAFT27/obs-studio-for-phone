@@ -155,7 +155,11 @@ set_target_properties(libobs PROPERTIES
   SOVERSION ""
   SONAME "libobs.so")
 
+# 16 KB page-size alignment: required for Play uploads targeting SDK 35+.
+target_link_options(libobs PRIVATE "LINKER:-z,max-page-size=16384")
+
 # libobs-gles is dlopen()ed by libobs; build it next to it for the APK.
 # Same SONAME rule: it must match the packaged file name exactly.
 add_subdirectory("${CMAKE_SOURCE_DIR}/graphics/obs-gles" obs-gles)
 set_target_properties(obs-gles PROPERTIES SONAME "libobs-gles.so")
+target_link_options(obs-gles PRIVATE "LINKER:-z,max-page-size=16384")

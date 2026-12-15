@@ -108,6 +108,16 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
+    // Camera needs only CAMERA; the mic is best-effort on top of it and
+    // must never block the picture.
+    private fun hasCameraPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+
+    // True while a system permission/consent dialog is on screen: the
+    // activity pauses for those, and onPause must not stop anything.
+    private var dialogInFlight = false
+
     /**
      * One path for every surface event. A resize keeps the existing EGL surface;
      * a different Surface needs a fresh attach, and a failed attach is retried
@@ -136,7 +146,7 @@ class MainActivity : ComponentActivity() {
             var denied = false
             if (ready && !EngineBridge.nativeIsPreview()) {
                 val controller = cameraController
-                if (controller != null && hasCapturePermissions()) {
+                if (controller != null && hasCameraPermission()) {
                     controller.start()
                     controller.refreshRotation()
                     runOnUiThread { cameraActive = true }
@@ -239,6 +249,7 @@ class MainActivity : ComponentActivity() {
 
     private val permissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            dialogInFlight = false
             // Granting permissions is what turns the test pattern into the
             // real camera, so re-push the current surface to start capture.
             if (results.values.all { it }) {
@@ -251,6 +262,7 @@ class MainActivity : ComponentActivity() {
 
     private val screenConsent =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            dialogInFlight = false
             val data = result.data
             if (result.resultCode == RESULT_OK && data != null) {
                 // Android 14+ requires the mediaProjection foreground
@@ -291,6 +303,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (!EngineBridge.nativeIsPreview() && !hasCapturePermissions()) {
+            dialogInFlight = true
             permissions.launch(
                 arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
             )
@@ -590,6 +603,7 @@ class MainActivity : ComponentActivity() {
                             val consentIntent =
                                 manager?.createScreenCaptureIntent()
                             if (consentIntent != null) {
+                                dialogInFlight = true
                                 screenConsent.launch(consentIntent)
                             }
                         }
@@ -661,6 +675,9 @@ class MainActivity : ComponentActivity() {
                                     0L
                                 }
                                 nowTick = streamStartedAt
+                                // Key now lives only in the native service;
+                                // clear the field so it is not left on screen.
+                                if (nowStreaming) streamKey = ""
                                 status = line
                             }
                         }
@@ -685,7 +702,7 @@ class MainActivity : ComponentActivity() {
                     serverUrl = it
                     prefs().edit().putString("server_url", it).apply()
                 },
-                label = { Text("RTMP server URL") },
+                label = { Text("RTMP server URL (unencrypted)") },
                 singleLine = true,
                 colors = obsFieldColors(),
                 modifier = Modifier.fillMaxWidth(),
@@ -758,8 +775,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Dialogs (permission/consent) may not re-fire surfaceChanged;
+        // re-push so a stopped camera restarts on return.
+        val surface = lastSurface
+        if (surface != null && lastWidth > 0 && lastHeight > 0 && !dialogInFlight) {
+            pushSurface(surface, lastWidth, lastHeight)
+        }
+    }
+
     override fun onPause() {
         super.onPause()
+        // A system dialog pausing us is not "backgrounded": keep capture
+        // and any recording/stream exactly as they are.
+        if (dialogInFlight) return
         // Backgrounded: Android blocks background camera access, and a
         // recording/stream would silently go black. Stop everything
         // cleanly (MP4 is finalised on stop); returning re-pushes the
@@ -783,8 +813,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        // Close the camera session before the engine (and its AImageReader)
-        // goes away; both run on the engine thread, in this order.
+        // Close capture sessions before the engine (and its readers) go
+        // away; all run on the engine thread, in this order.
+        screenController?.let { controller -> engine.post { controller.stop() } }
         cameraController?.let { controller -> engine.post { controller.stop() } }
         engine.post { EngineBridge.nativeStop() }
         engineThread.quitSafely()

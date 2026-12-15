@@ -227,6 +227,14 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeGlInfo(JNIEnv *env, jobject)
 				 mobile_engine_gpu_info(g_ctx),
 				 mobile_engine_source_label(g_ctx));
 		}
+		/* Never hide the last failure behind a healthy GPU line. */
+		if (g_last_error[0]) {
+			char with_error[256];
+
+			snprintf(with_error, sizeof(with_error), "%s | ERR: %s",
+				 buf, g_last_error);
+			snprintf(buf, sizeof(buf), "%s", with_error);
+		}
 		return env->NewStringUTF(buf);
 	}
 #endif
@@ -269,10 +277,24 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStart(
 	config.data_path = data_utf;
 	config.config_path = config_utf;
 	config.graphics_module = "libobs-gles";
-	config.base_width = (uint32_t)width;
-	config.base_height = (uint32_t)height;
-	config.output_width = (uint32_t)width;
-	config.output_height = (uint32_t)height;
+	/* Canvas is capped at 1920 on the long edge, independent of the
+	 * tablet's raw panel size: hardware encoders reject 2560x1600-class
+	 * sizes. The preview still stretches to the real surface. */
+	{
+		uint32_t cw = (uint32_t)width, ch = (uint32_t)height;
+		uint32_t longest = cw > ch ? cw : ch;
+
+		if (longest > 1920) {
+			float scale = 1920.0f / (float)longest;
+
+			cw = (uint32_t)(cw * scale) & ~1u;
+			ch = (uint32_t)(ch * scale) & ~1u;
+		}
+		config.base_width = cw;
+		config.base_height = ch;
+		config.output_width = cw;
+		config.output_height = ch;
+	}
 	config.fps_num = (uint32_t)(fps > 0 ? fps : 30);
 	config.fps_den = 1;
 	config.audio_sample_rate = 48000;

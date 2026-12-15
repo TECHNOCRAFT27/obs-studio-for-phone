@@ -56,7 +56,15 @@ class ScreenShareController(
                 EngineBridge.nativeStopScreen()
                 return
             }
-        val proj = manager.getMediaProjection(resultCode, data)
+        val proj = try {
+            manager.getMediaProjection(resultCode, data)
+        } catch (e: Exception) {
+            // E.g. Android 14 SecurityException when the foreground
+            // service token is not ready — never crash the engine thread.
+            onStatus("screen share failed: ${e.message}")
+            EngineBridge.nativeStopScreen()
+            return
+        }
         proj.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
                 engine.post { stop() }

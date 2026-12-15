@@ -1,6 +1,6 @@
 # Phase 3 — iOS v1
 
-Status: **sources written, not yet built or run on Apple hardware.** The
+Status: **paused by owner decision (no Mac available). Sources written and saved, not built.** The
 development environment for this repository is Linux (no macOS/Xcode), and
 `libobs` has no iOS build wiring yet, so nothing here is device-verified.
 This document records exactly what exists and what the macOS-side work is.

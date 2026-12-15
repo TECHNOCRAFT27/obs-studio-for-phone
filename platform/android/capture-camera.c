@@ -51,6 +51,9 @@ struct android_camera {
 	uint8_t *rot_frame;
 	size_t rot_stride;
 	bool reader_failed;
+	/* Frames handed to libobs; the preview stays on the test pattern
+	 * until the first real frame arrives (never black by design). */
+	uint64_t frames_out;
 };
 
 static uint32_t normalize_rotation(int64_t degrees)
@@ -352,6 +355,7 @@ void mobile_android_camera_drain(void)
 				    out.color_range_max);
 
 	obs_source_output_video2(cam->source, &out);
+	cam->frames_out++;
 
 done:
 	if (image)
@@ -404,9 +408,21 @@ ANativeWindow *mobile_android_camera_window(void)
 		pthread_mutex_unlock(&g_camera_lock);
 		return NULL;
 	}
-	if (!g_camera->window && !g_camera->reader_failed)
+	/* Retry even after a failure: a transient reader error must not be
+	 * sticky for the source's whole life (Restart camera must recover). */
+	if (!g_camera->window)
 		open_reader(g_camera, g_camera->width, g_camera->height);
 	window = g_camera->window;
 	pthread_mutex_unlock(&g_camera_lock);
 	return window;
+}
+
+uint64_t mobile_android_camera_frames(void)
+{
+	uint64_t frames;
+
+	pthread_mutex_lock(&g_camera_lock);
+	frames = g_camera ? g_camera->frames_out : 0;
+	pthread_mutex_unlock(&g_camera_lock);
+	return frames;
 }

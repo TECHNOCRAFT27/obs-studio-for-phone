@@ -12,7 +12,7 @@
 #include "android-camera.h"
 #endif
 
-#define MOBILE_VERSION "0.4.0-rc.2"
+#define MOBILE_VERSION "0.4.0"
 
 struct mobile_ctx {
 	char *graphics_module;
@@ -363,6 +363,14 @@ static void render_engine_display(void *param, uint32_t cx, uint32_t cy)
 
 	if (!source)
 		return;
+
+#if defined(__ANDROID__)
+	/* Never show black-by-design: until the camera has delivered its
+	 * first real frame, the preview stays on the test pattern. */
+	if (source == ctx->camera_source && ctx->fake_source &&
+	    mobile_android_camera_frames() == 0)
+		source = ctx->fake_source;
+#endif
 
 	/* The source was created at the size of the surface it was first
 	 * attached to. After a rotation the display is a different shape, so

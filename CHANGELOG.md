@@ -6,7 +6,36 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 ## [Unreleased]
 
-## [0.4.0-rc.2] — OBS-style UI, capture indicators (pre-release)
+## [0.4.0] — capture, recording, streaming + black-preview fixes
+
+### Fixed
+
+- **Streaming could never connect:** the `INTERNET` permission was missing.
+- **Black preview on camera failure:** preview now stays on the test pattern
+  until the first real camera frame arrives; camera sizes come from the
+  YUV_420_888 list the reader actually supports; reader failures retry on
+  Restart instead of sticking forever; Camera2 callbacks are generation-
+  guarded so stop/start can't resurrect a dead session.
+- **Dialogs no longer kill recordings:** permission/consent dialogs exempt
+  from the background stop; camera gated on CAMERA permission only (mic
+  optional); surface re-pushed on return.
+- **Encoder canvas capped at 1920px** (tablets' raw panels exceed hardware
+  encoder limits); failures now surface in the status line (`ERR: …`).
+- **16 KB page alignment** for Play targetSdk 35 (`-z,max-page-size=16384`).
+- Stream key field clears after going live; server field labelled
+  "unencrypted". Screen-share token guard against Android 14 crashes.
+
+### Added
+
+- `dashboard.html` + live `status.json` (serve with
+  `python3 -m http.server 8123`), `docs/PROJECT.md`, `docs/CONFIG.md`,
+  `CONTRIBUTING.md`, `docs/PRIVACY.md`, `docs/PLAYSTORE.md` (swarm round 1).
+
+### Changed
+
+- Version `0.4.0`.
+
+## [0.4.0-rc.2] — OBS-style UI, capture indicators
 
 ### Added
 
@@ -26,7 +55,7 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Version `0.4.0-rc.2` (pre-release; Phase 2 device gate still pending).
 
-## [0.4.0-rc.1] — Phase 2 capture, recording and streaming (pre-release)
+## [0.4.0-rc.1] — Phase 2 capture, recording and streaming
 
 Pre-release: Phase 2 is code-complete and host-tested, but the device gate
 (Redmi Pad SE report for milestones 4–7) is still pending, so this is an

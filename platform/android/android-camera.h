@@ -29,6 +29,9 @@ ANativeWindow *mobile_android_camera_window(void);
 /* Callback drain used by the obs source's video_tick; safe to call often. */
 void mobile_android_camera_drain(void);
 
+/* Frames handed to libobs so far; 0 = camera not producing pictures yet. */
+uint64_t mobile_android_camera_frames(void);
+
 /* Same pair for the MediaProjection screen source: Kotlin wraps the
  * returned window in a Surface for its VirtualDisplay. */
 ANativeWindow *mobile_android_screen_window(void);

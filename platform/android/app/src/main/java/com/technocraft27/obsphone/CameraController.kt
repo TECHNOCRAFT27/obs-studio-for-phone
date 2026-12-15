@@ -3,6 +3,7 @@ package com.technocraft27.obsphone
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.ImageFormat
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
@@ -37,12 +38,25 @@ class CameraController(
     private var session: CameraCaptureSession? = null
     private var surface: Surface? = null
     private var started = false
+    private var opening = false
+    // Bumped on every start/stop: async Camera2 callbacks from an older
+    // attempt bail out instead of resurrecting a stopped camera.
+    private var generation = 0
     private var sensorOrientation = -1
     private var lastRotationCw = -1
 
+    /** Reports failure and drops the native source back to the test pattern. */
+    private fun failStop(message: String) {
+        started = false
+        opening = false
+        onStatus(message)
+        EngineBridge.nativeStopCapture()
+    }
+
     fun start(force: Boolean = false) {
-        if (started && !force) return
-        if (started) stop()
+        if ((started || opening) && !force) return
+        if (started || opening) stop()
+        val gen = ++generation
 
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) !=
             PackageManager.PERMISSION_GRANTED
@@ -76,36 +90,46 @@ class CameraController(
 
         val target =
             EngineBridge.nativeCameraSurface() ?: run {
-                onStatus("camera surface unavailable")
+                failStop("camera surface unavailable")
                 return
             }
         surface = target
+        opening = true
 
         try {
             manager.openCamera(cameraId, object : CameraDevice.StateCallback() {
                 override fun onOpened(device: CameraDevice) {
+                    if (gen != generation) {
+                        device.close()
+                        return
+                    }
                     cameraDevice = device
-                    createSession(device, target)
+                    createSession(device, target, gen)
                 }
 
                 override fun onDisconnected(device: CameraDevice) {
                     device.close()
-                    if (cameraDevice === device) cameraDevice = null
+                    if (gen == generation && cameraDevice === device) {
+                        cameraDevice = null
+                        failStop("camera disconnected")
+                    }
                 }
 
                 override fun onError(device: CameraDevice, error: Int) {
                     device.close()
+                    if (gen != generation) return
                     if (cameraDevice === device) cameraDevice = null
-                    started = false
-                    onStatus("camera error $error")
+                    failStop("camera error $error")
                 }
             }, engine)
         } catch (e: Exception) {
-            onStatus("camera open failed: ${e.message}")
+            failStop("camera open failed: ${e.message}")
             return
         }
-        started = true
-        onStatus("camera ${size.width}x${size.height}@$FPS")
+        onStatus(
+            "camera ${size.width}x${size.height}@$FPS " +
+                "sensor=$sensorOrientation rot=$rotationCw (opening…)",
+        )
     }
 
     /** Device rotated: tell the native source the new upright turn. */
@@ -119,6 +143,7 @@ class CameraController(
     }
 
     fun stop() {
+        generation++
         try {
             session?.close()
         } catch (_: Exception) {
@@ -132,15 +157,21 @@ class CameraController(
         surface?.release()
         surface = null
         started = false
+        opening = false
+        EngineBridge.nativeStopCapture()
     }
 
-    private fun createSession(device: CameraDevice, target: Surface) {
+    private fun createSession(device: CameraDevice, target: Surface, gen: Int) {
         try {
             @Suppress("DEPRECATION")
             device.createCaptureSession(
                 listOf(target),
                 object : CameraCaptureSession.StateCallback() {
                     override fun onConfigured(captureSession: CameraCaptureSession) {
+                        if (gen != generation) {
+                            captureSession.close()
+                            return
+                        }
                         session = captureSession
                         try {
                             val request =
@@ -155,21 +186,24 @@ class CameraController(
                                 null,
                                 engine,
                             )
+                            started = true
+                            opening = false
                         } catch (e: Exception) {
-                            onStatus("camera request failed: ${e.message}")
+                            failStop("camera request failed: ${e.message}")
                         }
                     }
 
                     override fun onConfigureFailed(captureSession: CameraCaptureSession) {
-                        started = false
-                        onStatus("camera session failed")
+                        if (gen != generation) return
+                        failStop("camera session failed")
                     }
                 },
                 engine,
             )
         } catch (e: Exception) {
-            started = false
-            onStatus("camera session failed: ${e.message}")
+            if (gen == generation) {
+                failStop("camera session failed: ${e.message}")
+            }
         }
     }
 
@@ -184,13 +218,24 @@ class CameraController(
         return fallback
     }
 
-    /** 1280x720 if offered, otherwise the closest smaller/equal size. */
+    /**
+     * 1280x720 if offered, otherwise the closest smaller/equal size.
+     * Sizes come from the YUV_420_888 list — the format the AImageReader
+     * actually consumes; Surface-class sizes are not guaranteed to be
+     * YUV-configurable and caused session configure failures.
+     */
     private fun pickSize(characteristics: CameraCharacteristics): Size? {
         val map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
             ?: return null
+        val yuvSizes = map.getOutputSizes(ImageFormat.YUV_420_888)
+            ?.filter { it.width % 2 == 0 && it.height % 2 == 0 && it.width <= MAX_WIDTH }
         @Suppress("UNCHECKED_CAST")
-        val sizes = (map.getOutputSizes(Surface::class.java) ?: return null)
-            .filter { it.width % 2 == 0 && it.height % 2 == 0 && it.width <= MAX_WIDTH }
+        val sizes = if (!yuvSizes.isNullOrEmpty()) {
+            yuvSizes
+        } else {
+            (map.getOutputSizes(Surface::class.java) ?: return null)
+                .filter { it.width % 2 == 0 && it.height % 2 == 0 && it.width <= MAX_WIDTH }
+        }
         if (sizes.isEmpty()) return null
 
         val targetArea = 1280 * 720

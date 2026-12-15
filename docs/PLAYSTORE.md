@@ -1,0 +1,178 @@
+# Google Play publish checklist — OBS Phone
+
+Status today (`README.md`, `docs/phase-4.md`): **not store-ready
+yet.** The app is Phase 2 code-complete on an `-rc` tag, device gates
+are pending, and no store submission has happened. This checklist is
+the path from the current debug-signed APK to a publishable release.
+Update the status column as items close; Phase 4 owns the remaining
+device-bound work (soak test, store assets).
+
+Hot references: `platform/android/app/build.gradle.kts`,
+`platform/android/app/src/main/AndroidManifest.xml`,
+`docs/CONFIG.md`, `docs/PRIVACY.md`, `PROCESS.md`.
+
+## 1. Signing — currently debug-signed ⏳
+
+- [ ] **Create an upload key** and enroll in **Play App Signing**
+      (Google holds the final signing key; you hold the upload key).
+      The repo currently has **no `signingConfigs`** in
+      `build.gradle.kts` — the only builds are debug-signed, and CI
+      uploads a debug APK (`:app:assembleDebug`). A debug-signed
+      build **cannot** be uploaded to Play.
+- [ ] Add a release `signingConfig` that reads the keystore from
+      environment/CI secrets (never from the repo). Keep
+      `*.keystore` uncommitted — `.gitignore` already excludes it;
+      never attach signing keys to a release (`PROCESS.md` §4).
+- [ ] Build a **signed AAB** (`:app:bundleRelease`), not an APK, for
+      Play upload. Note `release { isMinifyEnabled = false }` is
+      currently set — decide deliberately whether to enable shrinking
+      and re-test if so.
+- [ ] Bump `versionCode` (currently `9`) on **every** upload and keep
+      `versionName` in step with `CMakeLists.txt` / `MOBILE_VERSION`
+      (`docs/CONFIG.md` §2). Drop the `-rc.N` suffix only when the
+      Phase 2 device gate passes.
+
+## 2. SDK levels and 16 KB page size
+
+- [x] `compileSdk = 35`, **`targetSdk = 35`**, `minSdk = 29`
+      (Android 10+; needed for AAudio/`timespec_get` in libobs)
+      — `build.gradle.kts:9,18-19`. Re-check at submission time that
+      targetSdk 35 is still inside Play's current target-API window;
+      raise it if Play has moved on.
+- [x] 64-bit ABIs shipped: `arm64-v8a` + `armeabi-v7a`
+      (`abiFilters`). Play's 64-bit requirement is met.
+- [ ] **16 KB page size: status UNKNOWN — verify before upload.**
+      Nothing in the repo currently enforces or checks 16 KB ELF
+      alignment (no mention in `build.gradle.kts`, CMake, or docs).
+      Before submitting, run Google's alignment checker
+      (`check_elf_alignment.sh` from the Android SDK) on **every**
+      native library in the AAB — `libobs.so`, `libobs-gles.so`,
+      `libobsphone.so`, and the bundled FFmpeg/jansson deps — and fix
+      any `LOAD` segment alignment < 16 KB (typically via the NDK /
+      linker `-Wl,-z,max-page-size=16384`). Also boot-test on a
+      16 KB-page-size emulator/device image. Record the result here
+      when done.
+- [ ] Cold-start check on a current Pixel/Android release image
+      (the device gate so far is a Redmi Pad SE, Android 10+).
+
+## 3. Foreground-service and sensitive-permission declarations
+
+Current manifest state (`AndroidManifest.xml:8-26`): `CAMERA`,
+`RECORD_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE`,
+`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`, and one
+service `.ScreenShareService` with
+`foregroundServiceType="mediaProjection"`, `exported=false`.
+
+Play policy requires declarations that match reality — declare only
+what the shipped build actually uses:
+
+- [ ] **MediaProjection / screen capture (today):** complete Play
+      Console's prominent-disclosure + declaration for screen
+      capture and the `mediaProjection` foreground-service type.
+      The app's MediaProjection consent flow + persistent
+      notification is the user-visible disclosure; describe it
+      accurately in the declaration and in review notes.
+- [ ] **Camera / microphone:** complete the sensitive-permissions
+      declaration for camera and microphone foreground use. Note:
+      the current build is **foreground-only** (backgrounding stops
+      capture — `docs/phase-4.md`). Do **not** declare the `camera`
+      or `microphone` foreground-service types until Phase 4 ships
+      background streaming; when it does, they each need their own
+      declaration + disclosure (and a `PRIVACY.md` update).
+- [ ] No `POST_NOTIFICATIONS` posting currently beyond the FGS
+      notification; if the FGS notification needs the runtime
+      permission on Android 13+, request it deliberately and note it
+      in the declaration rather than silently.
+- [ ] Review notes for the Play reviewer: how to reach each feature
+      (grant camera/mic → preview swaps from test pattern; **Share
+      screen** → MediaProjection prompt; **Record** → MP4 in
+      `Movies/recordings/`; **Go live** → RTMP to a user-entered URL;
+      local test server instructions). Mention the app is
+      foreground-only and the stream key is never persisted.
+
+## 4. Privacy policy and Data safety answers
+
+- [ ] Host [`docs/PRIVACY.md`](PRIVACY.md) at a public URL, fill in
+      the TODOs (effective date, monitored contact e-mail), and link
+      it in the Play Console listing. The draft already states the
+      facts below; re-verify against the shipped build before
+      submitting (policies must match behaviour).
+- [ ] **Data safety form — draft answers** (verify against the exact
+      uploaded build):
+
+  | Play question | Draft answer | Why |
+  |---|---|---|
+  | Does the app collect or share user data? | **No collection by the developer.** The only data leaving the device is the user-initiated RTMP stream to a server the user chooses | No analytics/ads/accounts/backends in the app |
+  | Personal info | None collected | No account, no identifiers sent anywhere |
+  | Photos/videos, audio | **Processed on-device;** recordings stay in `Movies/recordings/`. When the user taps Go live, video/audio are transmitted to the user's chosen RTMP server (unencrypted) | This is the app's core, user-directed function — disclose it in the form as user-initiated transfer to a destination the user configures, not developer collection |
+  | Data encrypted in transit? | **No** for RTMP (`rtmps://` unsupported, librtmp `NO_CRYPTO=1` — `docs/CONFIG.md` §4) | Answer honestly; recommend trusted/private servers |
+  | User can request data deletion | Nothing is held server-side; on-device prefs/recordings are deletable/uninstallable. No account exists, so in-app account deletion is N/A | State this in the form |
+  | Is data shared with third parties? | No third-party SDKs; the stream goes only to the server URL entered by the user | |
+
+- [ ] If opt-in crash reporting is ever added (Phase 4 "Remaining":
+      "privacy-reviewed, opt-in"), update both the form and
+      `PRIVACY.md` **before** shipping that build.
+
+## 5. Content rating and listing basics
+
+- [ ] Complete the IARC content-rating questionnaire truthfully for a
+      live-streaming tool: no violence/sexual content/gambling in the
+      app itself; the app can transmit user-generated live content to
+      third-party servers, which the questionnaire's user-generated
+      content / communication questions must reflect. Expected rating
+      is low, but do not pre-fill answers without going through the
+      questionnaire.
+- [ ] Store assets: app icon (1024×1024), feature graphic,
+      phone/tablet screenshots (preview, recording, streaming UI),
+      short + full description. Description must say plainly:
+      foreground-only capture, RTMP is unencrypted, screen share via
+      MediaProjection consent, local recordings only.
+- [ ] Trademark: the listing and app name must not imply an official
+      OBS product ("OBS" is a trademark of the OBS Project —
+      `README.md` "Licensing"). Keep the independent-project framing.
+
+## 6. GPL source offer (required for distribution)
+
+The app links libobs and is **GPL-2.0-or-later**; distribution
+requires the complete corresponding source (`README.md` "Licensing",
+`docs/phone-plan.md` §3, `docs/phase-4.md`).
+
+- [ ] Public source repo URL linked in the store listing **and** an
+      in-app "Source code" link (planned "from day one" —
+      `phone-plan.md` §3; verify it exists in the shipped build).
+- [ ] The tagged source for the exact uploaded version must be
+      public and buildable (corresponding source, including the
+      pinned libobs 33.0.3 submodule and build scripts); match tags
+      to `versionName` per `PROCESS.md` §1/§4.
+- [ ] Include `LICENSE` (GPL-2.0) and third-party notices in the app
+      (FFmpeg **LGPL-2.1+ only** — no `--enable-gpl`, no
+      `--enable-nonfree`, no x264/x265; plus FreeType/libpng/jansson
+      etc. per `phone-plan.md` §3). Keep notices current
+      (`PROCESS.md` §3 gate item 8).
+- [ ] Written offer: the public repo link in the listing + in-app
+      link serves as the source offer; state the offer period
+      (GPLv2 requires ≥3 years for written offers) in the listing /
+      source page.
+
+## 7. iOS App Store — GPL legal blocker ⛔
+
+- [ ] **Do not submit to the Apple App Store until legal review
+      clears the GPLv2 conflict.** Apple's terms impose restrictions
+      widely considered incompatible with GPLv2's "no additional
+      restrictions" clause; the repo treats this as a hard blocker
+      (`README.md` "Licensing", `docs/phase-3.md` macOS checklist
+      item 5, `docs/phone-plan.md` §3/§13). TestFlight does not avoid
+      it. Phase 3 iOS sources also remain unbuilt on Apple tooling.
+      This checklist covers Google Play only.
+
+## 8. Pre-submission smoke test
+
+- [ ] Signed AAB installs from Play internal testing on a clean
+      device; permission denials degrade to the test pattern (no
+      crash); record → MP4 plays back; **Go live** → stream received
+      by a local RTMP server; backgrounding stops capture cleanly;
+      screen share completes the MediaProjection flow.
+- [ ] Phase 4 remainder (`docs/phase-4.md`): 2-hour soak + thermal /
+      memory profiling on the Redmi Pad SE, reconnect chaos test
+      against a real RTMP server, accessibility pass. The exit gate
+      there is not yet met.

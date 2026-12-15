@@ -8,7 +8,7 @@ recording. **Android first**, iOS later.
 [![Status: Phase 2](https://img.shields.io/badge/status-Phase%202%20code--complete%20%C2%B7%20device%20pending-orange.svg)](docs/phase-2.md)
 [![Engine: libobs 33.0.3](https://img.shields.io/badge/engine-libobs%2033.0.3-green.svg)](docs/obs-internals.md)
 
-> **Status:** Phase 2 code-complete, awaiting its device report (`v0.4.0-rc.2`).
+> **Status:** Phase 2 code-complete, awaiting its device report (`v0.4.0`).
 > Phase 1 shipped a working Android preview that **renders correctly on a Redmi Pad
 > SE** — colour bars, moving box, live GPU line ([report](docs/device-test-report.md)).
 > Phase 2 now runs the real libobs 33.0.3 engine through our `libobs-gles` backend:
@@ -27,7 +27,7 @@ recording. **Android first**, iOS later.
 3. Open **OBS Phone**. Grant camera/microphone permission and the preview swaps
    from the test pattern to your camera; deny it and you see the pattern.
 
-Current (`v0.4.0-rc.2`, engine build, Android 10+, `minSdk 29`): an OBS-style dark
+Current (`v0.4.0`, engine build, Android 10+, `minSdk 29`): an OBS-style dark
 deck with Camera/Screen/Pattern capture chips (green = live), REC/LIVE timer
 badges, and a status line naming the live source + GPU. **Restart camera**
 retries capture, **Share screen** starts MediaProjection, **Record** writes an

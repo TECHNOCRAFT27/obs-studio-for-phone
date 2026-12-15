@@ -102,6 +102,9 @@ if(TARGET mobile_core)
         aaudio
         "${OBS_ANDROID_DEPS_DIR}/lib/libjansson.a")
 
+    # 16 KB page-size alignment for Play targetSdk 35+.
+    target_link_options(obsphone PRIVATE "LINKER:-z,max-page-size=16384")
+
     target_compile_definitions(obsphone PRIVATE OBS_MOBILE_WITH_LIBOBS=1)
     # Vendored librtmp without TLS: plain RTMP only, no mbedTLS dependency.
     target_compile_definitions(obsphone PRIVATE NO_CRYPTO=1)
