@@ -507,10 +507,16 @@ class MainActivity : ComponentActivity() {
     // Test button: collect native diagnostics on the engine thread, fill the
     // Permissions placeholder from existing helpers, save repo.txt + copy to clipboard.
     private fun runTestDiagnostics() {
+        val w = lastWidth
+        val h = lastHeight
         engine.post {
             var text: String
             var note: String
             try {
+                // Tapped before the first surface ran ensureEngine: start it here
+                // (same engine thread + last surface sizes as pushSurface) so the
+                // diagnostics below describe a real engine, not "not created".
+                ensureEngine(w, h)
                 val permText = buildString {
                     appendLine("Permissions:")
                     appendLine("camera: " + if (hasCameraPermission()) "granted" else "denied")

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · FIRST repo.txt paste received (device proof) · 2 faults filed, fixes queued",
+  "updated": "2026-12-15 · Test tap fix in (ensureEngine first) · Builder version fix running",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,13 +32,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Test tap: start engine first, then collect",
-      "say": "Fixing fast-tap: engine starts first now.",
+      "task": "Test-handler fix in; owner cold-tap retest next",
+      "say": "Tap fast is fine now. Engine wakes first.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Small safety fix: if the Test button ever fails, the saved file just says there was an engine error — no private details can slip into what you paste.",
+      "dmReply": "Fixed: tapping Test now starts everything first, so the saved file shows the real engine state instead of 'not created'.",
       "efficiency": 88
     },
     {
@@ -632,8 +632,9 @@
       "from": "Manager 🧭",
       "text": "Install the new test app. Tap Test. Paste the text here. When can you do it?",
       "note": "This one thing unblocks camera + clip tests.",
-      "answer": "",
-      "askedAt": "2026-12-15"
+      "answer": "Closed by owner",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15T11:32:17.079062+00:00"
     }
   ],
   "orders": [
@@ -1965,6 +1966,13 @@
       "text": "🧭 Manager here. Your paste worked. Thank you.",
       "reply": "It worked. Thank you. Your phone is Xiaomi. Android 15. Camera permission: yes. Mic: yes. Good. Two small faults found. One: app version says unknown. Our bug. Builder fixes it. Two: engine says not created. You tapped Test too fast, before the app woke up. UI helper fixes it. Next time: open app. Wait 5 seconds. See camera picture. Then tap Test. Paste again. Then we see camera numbers. That proves camera works.",
       "ts": "2026-12-15T11:31:52.217328+00:00"
+    },
+    {
+      "id": "dm-135",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here. Test now wakes the app first.",
+      "reply": "Fixed: tapping Test now starts everything first, so the saved file shows the real engine state instead of 'not created'.",
+      "ts": "2026-12-15T11:33:48.814792+00:00"
     }
   ],
   "next": [
