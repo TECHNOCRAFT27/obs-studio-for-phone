@@ -724,8 +724,16 @@ if(trackerBox){
   });
 }
 
-const nextBox=document.getElementById("nextSteps");
-NEXT.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; nextBox.appendChild(li); });
+/* next steps: live from status.json next [strings], embedded NEXT fallback offline, re-renders only on change */
+function renderNext(list){
+  const box=document.getElementById("nextSteps"); if(!box) return;
+  const items=(Array.isArray(list)&&list.length)?list.map(t=>String(t)).filter(Boolean):NEXT;
+  const sig=JSON.stringify(items);
+  if(sig===renderNext._sig) return; renderNext._sig=sig;
+  box.innerHTML="";
+  items.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; box.appendChild(li); });
+}
+renderNext(null);
 
 
 const YOUR_TASKS = [
@@ -1388,6 +1396,7 @@ function renderAgents(data){
   renderPlanner(data,live);
   renderGraph(data);
   renderIssues(data&&data.issues);
+  renderNext(data&&data.next);
   renderReleases(data&&data.releases);
   renderLatestRelease(data&&data.latestRelease);
   renderBadges(data);

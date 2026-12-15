@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · NEXT list now in status.json (6 items)",
+  "updated": "2026-12-15 · NEXT card live-driven · ship-day checklist next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "NEXT card driven by status.json next[]",
-      "say": "Next-steps card goes live-driven like the rest.",
+      "task": "Ship-day status.json update checklist (in-code comment)",
+      "say": "Documenting exactly what to flip when v0.4.1 ships.",
       "blessings": 5
     },
     {
