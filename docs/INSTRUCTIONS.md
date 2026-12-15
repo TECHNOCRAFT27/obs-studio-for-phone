@@ -8,6 +8,34 @@ Rule for every task below: **do it → look → copy the “👉 Tell me:” lin
 
 ---
 
+## ⭐ v0.4.1 retest — one sitting (15 min)
+
+Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Steps 1–8 are on every new build; **skip 9a–9b until the coordinator says the v0.4.1 RTMPS test build is ready.**
+
+1. **Open the app (Task 1):** open OBS Phone, wait 5 seconds (screenshot at ~2s and ~5s), then turn the tablet sideways and back.
+   👉 Tell me: `Open/pattern: test picture at 2s: yes/no · real camera at 5s: yes/no · portrait: ___ · landscape: ___ · text I saw: …`
+2. **Allow camera & mic (Task 2):** tap **Allow camera & mic** if shown, then tap **Allow** on the pop-up.
+   👉 Tell me: `Permission popup: appeared yes/no · after Allow: preview changed yes/no · after Deny+tap button again: popup returned yes/no · text I saw: …`
+3. **Camera chip (Task 3):** look at the bottom Camera label, then tap **Restart camera** and wait 5 seconds.
+   👉 Tell me: `Camera chip: green/grey + text I saw: … · size shown: yes/no (…) · after Restart camera: back yes/no · portrait+landscape both OK: yes/no`
+4. **Record 10 seconds (Task 4):** tap **Record**, wait 10 seconds, tap **Stop**, then play it in Gallery.
+   👉 Tell me: `Record: REC timer counting yes/no (…) · status line text: … · Stop worked yes/no · Gallery playback: picture OK yes/no, sound OK yes/no`
+5. **Go live 1 minute (Task 5):** private/local test server only (hide the key) — tap **Go live**, wait 1 minute, stop.
+   👉 Tell me: `Go live: said live yes/no + text I saw: … · LIVE timer counting yes/no (…) · stopped OK yes/no`
+6. **Share screen (Task 6):** tap **Share screen** → **Start now** → wait 5 seconds → switch to another app → switch back.
+   👉 Tell me: `Screen share: preview follows my screen yes/no · tag text: … · black/test-pattern instead: yes/no · after switching apps and back: still OK yes/no`
+7. **Turn the tablet round (Task 7):** slowly portrait → landscape → upside-down → portrait, once with preview live and once while recording.
+   👉 Tell me: `Rotation: broke at portrait/landscape/upside-down/none · black/frozen/crash: … · while recording: OK yes/no`
+8. **Overall look (Task 8):** use the app normally for a minute; screenshot the whole screen.
+   👉 Tell me: `Look/feel: purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes`
+9. **Secure streaming — only when the v0.4.1 RTMPS test build exists (Task 9):**
+   - **9a GOOD:** URL exactly `rtmps://…:1933/live` (Tester’s host/key, key hidden) → **Go live** → must stay LIVE, timer to 60s, no lock error.
+     👉 Tell me: `RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no`
+   - **9b BAD:** URL exactly `rtmps://…:1934/live` (change only the port) → **Go live** → must fail fast with a clear certificate error, **never** LIVE.
+     👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
+
+---
+
 ## 1. Current tasks (your tablet retests)
 
 Do them in order on the newest build. Short answers are fine — use the templates exactly.
