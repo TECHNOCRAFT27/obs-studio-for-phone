@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Hindi clip strings PASS · native sign-off parked to release",
+  "updated": "2026-12-15 · owner orders: PC-first dashboard · Test/repo.txt · closable questions · Supervisor hired · football votes · phase teams",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -131,9 +131,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 22 QUEUED check: nightly not yet run — PENDING report filed",
-      "say": "⏳ Nightly PENDING (/tmp/opencode/swarm-hr22.md): 0 schedule runs yet, first slot tonight 03:23Z. Interim: CI/CD watch PASS credited; RelEng ⭐3/QA ⭐2/CI-CD ⭐1 applied; Reporter caveat refresh + RelEng dmReply still owed today.",
+      "status": "working",
+      "task": "R23: football match + vote system, phase teams, hiring sprint",
+      "say": "Writing the match rules: play well or get voted out — including me.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -427,6 +427,18 @@
       "dmReply": "Plain words: I checked the Hindi clip words. The sentence चुना गया क्लिप खोला नहीं जा सका is okay and clear, so it passes and needs no change. The word क्लिप also passes and should stay, because the app already uses everyday loanwords like फ़ोटो and कैमरा. I also checked 8 clip lines and they all pass. Honest note: I am not a native Hindi speaker, so I am sure about grammar and matching the app style, but only fairly sure about how natural it sounds. A native speaker should still give it a quick look before release.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Supervisor",
+      "face": "👁️",
+      "status": "working",
+      "task": "Round 1: audit Manager claims vs evidence (CI x2 green, APK, DMs)",
+      "say": "Watching the Manager. Checking every claim against proof.",
+      "wants": "Evidence access: git/gh/status — read-only",
+      "blessings": 0,
+      "dmReply": "",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
     }
   ],
   "issues": [
@@ -562,9 +574,10 @@
       "from": "Security 🔐",
       "text": "Signing: create your private key now (5 min, guide in docs/SIGNING.md) or wait until Play Store prep?",
       "note": "Default: wait until Play prep; key stays only with you.",
-      "answer": "sure",
+      "answer": "Closed — F-Droid signs builds, no owner key needed",
       "askedAt": "2026-12-15",
-      "answeredAt": "2026-12-15T09:35:09.788189+00:00"
+      "answeredAt": "2026-12-15T09:35:09.788189+00:00",
+      "closed": true
     },
     {
       "id": "q5-fu",
@@ -581,21 +594,31 @@
       "text": "Demo film: after v0.4.1 passes your tablet tests, OK to film the 30-second REC-timer clip then?",
       "note": "Default: yes, film after fixes proven.",
       "answer": "",
-      "askedAt": "2026-12-15"
+      "askedAt": "2026-12-15",
+      "closed": false
     },
     {
       "id": "q-trust-fu",
       "from": "Planner 📐",
       "text": "Padlock-trust pick (number please): 1 = install test certificate on tablet, 2 = app pinning, 3 = test-only switch (recommended, release stays strict).",
       "note": "Default if silent: option 3.",
-      "answer": "",
-      "askedAt": "2026-12-15"
+      "answer": "Closed by owner — trust pick already answered ok + F-Droid pivot",
+      "askedAt": "2026-12-15",
+      "closed": true
     },
     {
       "id": "q-title",
       "from": "Play Store Owner 🛒",
       "text": "Pick a store title: 1 Phone Live & Record · 2 Stream & Record — Phone · 3 OBS Phone (with not-official disclaimer).",
       "note": "Default if silent: 1 (safest, no trademark risk).",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q-device",
+      "from": "Manager 🧭",
+      "text": "Tablet session: install refreshed test APK (Clip button inside) — camera check + clip loop test, then one line here with what you saw. When today/tomorrow fits?",
+      "note": "This is THE blocker for gates 1-5 + video device proof.",
       "answer": "",
       "askedAt": "2026-12-15"
     }
@@ -1682,6 +1705,13 @@
       "text": "🌐 Localization Engineer here — Hindi Clip words checked.",
       "reply": "Plain words: I checked the Hindi clip words. The sentence चुना गया क्लिप खोला नहीं जा सका is okay and clear, so it passes and needs no change. The word क्लिप also passes and should stay, because the app already uses everyday loanwords like फ़ोटो and कैमरा. I also checked 8 clip lines and they all pass. Honest note: I am not a native Hindi speaker, so I am sure about grammar and matching the app style, but only fairly sure about how natural it sounds. A native speaker should still give it a quick look before release.",
       "ts": "2026-12-15T11:02:16.112074+00:00"
+    },
+    {
+      "id": "dm-104",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here — your orders are in motion, point by point.",
+      "reply": "Understood, all of it. (1) Tablet idea for the dashboard: DROPPED — PC-first from now, Dashboard Engineer is redoing that. (2) Test button: Builder is building the diagnostics engine now (repo.txt with camera frames, engine state, errors); UI wires the button next — tap it, text copies, paste it to me here. (3) DM mess: old questions are being closable and collapsed; only OPEN questions + newest messages show big. I closed the two stale ones myself today and asked one fresh question (tablet session timing). Agents now must ask when blocked — Supervisor checks. (4) Supervisor agent HIRED (👁️) — his first job is auditing MY claims against proof. (5) Football system: HR is writing match windows + end-of-match votes (every agent votes strongest/weakest with evidence; nobody permanent — not HR, not me, not Supervisor). (6) Phase teams: Planner is splitting the roadmap into per-phase squads so each phase gets enough people. You will see new hires + faster visible progress, or heads roll by vote.",
+      "ts": "2026-12-15T11:06:57.692124+00:00"
     }
   ],
   "next": [
