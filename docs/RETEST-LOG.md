@@ -76,3 +76,61 @@ Android “never ask again” there is no “open tablet Settings” button yet.
 small still-open item: the Stop button text is still small/low in portrait.
 Kill-mid-stream (Task 10) is **not** a row above: it stays gated separately,
 proved by `kill-mid-stream.txt` in the mini-guide above.
+
+## Tester intake log format
+
+One row per tester per step per report. Append only; a retest is a new row.
+This adds who reported it and the GitHub issue it became — map "filed issue"
+onto that log's evidence cell when merging, never rewrite an old row.
+
+| Tester | Build | Step | Result | Evidence file | Filed issue |
+|---|---|---|---|---|---|
+| [name/handle] | [e.g. v0.4.1-test, 2026-12-15] | [step name / Task N] | PASS / FAIL / BLOCKED / UNCLEAR | [exact filename sent, or "none sent yet"] | [#issue or link, or "not filed yet"] |
+
+Rules (plain words, paste under the table):
+- **Tester** = who sent it. **Build** = exact file/number they ran, never "latest".
+- **Step** = one thing only ("Camera preview", not "everything worked").
+- **Result**: PASS = saw it work · FAIL = saw it not work · BLOCKED = couldn't try
+  (no camera/server/build) · UNCLEAR = report missing the exact words/screenshot.
+- **Evidence file** = the exact filename received (e.g. `camera-chip-20261215-1430.png`).
+  Never invent a name; "none sent yet" is a valid entry.
+- **Filed issue** = GitHub issue number/link once filed, else "not filed yet".
+- Never copy a stream key into this log — if one appears in a screenshot, ask the
+  tester to resend it covered before filing/sharing the file anywhere.
+
+### Tester reply templates
+
+#### Template 1 — "It works, thanks!"
+
+> Thank you — that's logged as a pass for [step] on [build] on your [device model].
+> If you have a whole-screen screenshot saved, sending it (named as in the test
+> steps) would be the proof we keep with the result — no rush, and please cover
+> any stream key first. If anything odd happens later, just reply here with the
+> exact words on screen; screenshots help most. Thanks again for testing!
+
+#### Template 2 — camera failed, chip text received
+
+> Thank you — I've logged [build] camera as failed and kept your exact words:
+> "[paste the tiny text under the Camera box, word-for-word]". That exact text
+> tells us where it stopped, so please don't retype it from memory next time —
+> a whole-screen screenshot (bottom deck visible, stream key covered), named
+> `camera-chip-YYYYMMDD-HHMM.png`, is the best proof.
+> Next that helps, only if easy: your device model + Android version, and whether
+> the on-screen size text (like `1280x720@30`) was shown. No need to redo the
+> whole test — we'll tell you when a new test build is ready and only ask you to
+> recheck this one step. Sorry it failed, and thank you for sending the exact words.
+
+#### Template 3 — crash or black screen report
+
+> Thank you for reporting this — sorry the app crashed/black-screened. I've logged
+> it on [build] as failed for [step]. To pin it down, please send (only what you
+> have, no need to make it happen again):
+> 1. Your device model + Android version.
+> 2. What you tapped last, in order, before it happened.
+> 3. The exact last words on screen, word-for-word if you remember them — or a
+>    whole-screen screenshot if you took one (cover any stream key first).
+> 4. Only if it's easy and you have the computer/USB handy: the log file
+>    (`adb logcat -d` output) — otherwise skip it, the three items above help most.
+> Please don't retry streaming/recorded Go Live until we've had a look. We'll
+> reply here when a new test build is ready and ask only for this one recheck —
+> no promised date, but you won't have to explain it twice. Thank you!
