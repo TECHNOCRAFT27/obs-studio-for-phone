@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · v0.4.1 shipping · owner DM dm-9 answered (dashboard tablet optional)",
+  "updated": "2026-12-15 · camera dead-retry fixed · test APK refreshed with it",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -203,6 +203,17 @@
       "blessings": 0,
       "dmReply": "",
       "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Camera Specialist",
+      "face": "🎥",
+      "status": "working",
+      "task": "Watchdog/retry interplay audit",
+      "say": "Checking the new retry + watchdog work together.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "🎥 Camera Specialist: Camera picture still black and no green light? I found why the camera part alone can fail even though screen share works. The camera reader (the part that catches camera pictures) was tried with only one setting, and if our tablet said no to that setting, the retry button in the code could never actually retry — the size was remembered as zero, so it gave up forever. I fixed both: it now tries a second allowed setting if the first is refused, and the retry now remembers the real picture size. I also added clearer notes in the log so the next test tells us exactly where it stops. The app builds cleanly. Please test again: tap Restart camera (or reopen the app), wait a few seconds, and tell us exactly what the Camera label under the picture says — for example “camera surface unavailable”, “camera live 1280x720@30”, or “camera failed: stalled”. That one line tells us if the fix worked or where it still stops.",
+      "updatedAt": "2026-12-15"
     }
   ],
   "issues": [
@@ -373,7 +384,7 @@
       "owner": "Coordinator 🧭",
       "stage": "working",
       "priority": "P0",
-      "note": "Screen path proven OK; camera session still failing on tablet — camera guard + chip-detail next."
+      "note": "Dead-retry bug + reader fallback ladder fixed in test build. Retest: chip text tells which case."
     },
     {
       "title": "Record: no stop/timer seen",
@@ -387,7 +398,7 @@
       "owner": "Coordinator 🧭",
       "stage": "served",
       "priority": "P0",
-      "note": "Owner confirmed Dec 15: picture follows the screen ✓. Remaining: camera/record fixes."
+      "note": "Dead-retry bug + reader fallback ladder fixed in test build. Retest: chip text tells which case."
     },
     {
       "title": "Green capture light (720p indicator)",
@@ -784,6 +795,13 @@
       "text": "Second part about the side loading on the tab. It is taking too much long time to respond so its connection is failed. It is not loading so we need to fix it but currently can we avoid it. The side is working on my PC. No need of it work on dashboard. It's okay.",
       "reply": "Got it — thanks for telling me. Dashboard on your PC is the main view; on the tablet it is OK to skip it for now (app testing there matters more). If it loads later, great; if not, no action needed from you.",
       "ts": "2026-12-15T09:44:13.667938+00:00"
+    },
+    {
+      "id": "dm-10",
+      "agent": "Camera Specialist 🎥",
+      "text": "🎥 Camera Specialist here — I found why Restart could never recover the camera. Details in thread.",
+      "reply": "🎥 Camera Specialist: Camera picture still black and no green light? I found why the camera part alone can fail even though screen share works. The camera reader (the part that catches camera pictures) was tried with only one setting, and if our tablet said no to that setting, the retry button in the code could never actually retry — the size was remembered as zero, so it gave up forever. I fixed both: it now tries a second allowed setting if the first is refused, and the retry now remembers the real picture size. I also added clearer notes in the log so the next test tells us exactly where it stops. The app builds cleanly. Please test again: tap Restart camera (or reopen the app), wait a few seconds, and tell us exactly what the Camera label under the picture says — for example “camera surface unavailable”, “camera live 1280x720@30”, or “camera failed: stalled”. That one line tells us if the fix worked or where it still stops.",
+      "ts": "2026-12-15T09:53:22.080411+00:00"
     }
   ],
   "next": [

@@ -54,6 +54,12 @@ struct android_camera {
 	/* Frames handed to libobs; the preview stays on the test pattern
 	 * until the first real frame arrives (never black by design). */
 	uint64_t frames_out;
+	/* Drain diagnostics (rate-limited): ticks since the last output
+	 * frame, drop-reason logs emitted for this reader, and whether the
+	 * "no image at all" warning already fired for this stall. */
+	uint32_t ticks_since_frame;
+	uint32_t drops_logged;
+	bool no_frame_logged;
 };
 
 static uint32_t normalize_rotation(int64_t degrees)
@@ -123,19 +129,52 @@ static void close_reader(struct android_camera *cam)
 static bool open_reader(struct android_camera *cam, uint32_t width,
 			uint32_t height)
 {
-	media_status_t status;
+	media_status_t status = AMEDIA_ERROR_UNKNOWN;
+	/* Fallback ladder for HALs that reject one consumer usage at
+	 * allocation time. The SDK header's compatibility table for
+	 * AImageReader_newWithUsage allows only CPU_READ_RARELY/OFTEN for
+	 * non-PRIVATE formats such as YUV_420_888 (a GPU_TEXTURE or
+	 * CPU_WRITE flag is an invalid-parameter error), so the ladder
+	 * stays within those two: OFTEN first (the plain
+	 * AImageReader_new equivalent), RARELY second. */
+	static const uint64_t usages[] = {
+		AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN,
+		AHARDWAREBUFFER_USAGE_CPU_READ_RARELY,
+	};
+	size_t i;
 
 	close_reader(cam);
 
-	status = AImageReader_newWithUsage(
-		width, height, AIMAGE_FORMAT_YUV_420_888,
-		AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, 4, &cam->reader);
-	if (status != AMEDIA_OK) {
-		blog(LOG_ERROR, "android_camera: AImageReader_new failed: %d",
+	/* Record the wanted size up front, even if creation fails below:
+	 * mobile_android_camera_window() retries a failed open with
+	 * cam->width/height, and leaving them 0 after a failed first
+	 * attempt turned that retry into dead code (window permanently
+	 * null, Kotlin reports "camera surface unavailable"). */
+	cam->width = width;
+	cam->height = height;
+
+	for (i = 0; i < sizeof(usages) / sizeof(usages[0]); i++) {
+		cam->reader = NULL;
+		status = AImageReader_newWithUsage(
+			width, height, AIMAGE_FORMAT_YUV_420_888, usages[i], 4,
+			&cam->reader);
+		if (status == AMEDIA_OK)
+			break;
+		blog(LOG_ERROR,
+		     "android_camera: AImageReader_newWithUsage usage=%llu"
+		     " %ux%u failed: %d",
+		     (unsigned long long)usages[i], width, height,
 		     (int)status);
+	}
+	if (status != AMEDIA_OK) {
+		cam->reader = NULL;
 		cam->reader_failed = true;
 		return false;
 	}
+	if (i > 0)
+		blog(LOG_WARNING,
+		     "android_camera: reader created with fallback usage"
+		     " CPU_READ_RARELY after CPU_READ_OFTEN failed");
 
 	status = AImageReader_getWindow(cam->reader, &cam->window);
 	if (status != AMEDIA_OK) {
@@ -159,6 +198,9 @@ static bool open_reader(struct android_camera *cam, uint32_t width,
 		return false;
 	}
 
+	cam->ticks_since_frame = 0;
+	cam->drops_logged = 0;
+	cam->no_frame_logged = false;
 	cam->reader_failed = false;
 	return true;
 }
@@ -231,10 +273,18 @@ static void android_camera_update(void *data, obs_data_t *settings)
 			obs_data_get_int(settings, "rotation"));
 
 		if (rotation != cam->rotation) {
+			uint32_t previous = cam->rotation;
+
 			cam->rotation = rotation;
 			/* Reallocating the rotated frame is enough; the
-			 * reader itself still produces sensor frames. */
-			alloc_rot_frame(cam);
+			 * reader itself still produces sensor frames. On
+			 * allocation failure keep the old rotation (and
+			 * re-allocate for it) so drain never labels an
+			 * unrotated buffer with swapped output dims. */
+			if (!alloc_rot_frame(cam)) {
+				cam->rotation = previous;
+				alloc_rot_frame(cam);
+			}
 		}
 	}
 
@@ -290,6 +340,7 @@ void mobile_android_camera_drain(void)
 	int32_t y_row = 0, y_pix = 1, u_row = 0, u_pix = 1, v_row = 0,
 		v_pix = 1;
 	int32_t width = 0, height = 0;
+	media_status_t status;
 	struct obs_source_frame2 out;
 
 	pthread_mutex_lock(&g_camera_lock);
@@ -297,8 +348,28 @@ void mobile_android_camera_drain(void)
 	if (!cam || !cam->reader || !cam->frame)
 		goto done;
 
-	if (AImageReader_acquireLatestImage(cam->reader, &image) != AMEDIA_OK)
+	cam->ticks_since_frame++;
+	status = AImageReader_acquireLatestImage(cam->reader, &image);
+	if (status != AMEDIA_OK) {
+		/* AMEDIA_ERROR_UNKNOWN_AGAIN just means "no image this
+		 * tick", which is normal between frames — but ~90 ticks
+		 * (~3 s at 30 fps) without one image while a session is
+		 * supposedly streaming means the HAL is delivering
+		 * nothing. Say so once per stall instead of failing
+		 * silently (the Kotlin watchdog only sees frames_out
+		 * frozen and cannot tell this apart from a size or
+		 * plane drop). */
+		if (!cam->no_frame_logged && cam->ticks_since_frame >= 90) {
+			cam->no_frame_logged = true;
+			blog(LOG_WARNING,
+			     "android_camera: no image after %u ticks"
+			     " (acquire=%d) reader=%ux%u frames_out=%llu",
+			     cam->ticks_since_frame, (int)status,
+			     cam->width, cam->height,
+			     (unsigned long long)cam->frames_out);
+		}
 		goto done;
+	}
 
 	if (AImage_getWidth(image, &width) != AMEDIA_OK ||
 	    AImage_getHeight(image, &height) != AMEDIA_OK ||
@@ -308,17 +379,31 @@ void mobile_android_camera_drain(void)
 	if ((uint32_t)width != cam->width || (uint32_t)height != cam->height) {
 		/* The session was reconfigured behind our back. Do not rebuild the
 		 * reader while we hold one of its images; drop the frame and let
-		 * the next update() (or the Kotlin reattach) resize it. */
-		blog(LOG_WARNING,
-		     "android_camera: frame %dx%d does not match reader %ux%u",
-		     width, height, cam->width, cam->height);
+		 * the next update() (or the Kotlin reattach) resize it.
+		 * Rate-limited: at 30 fps an unfiltered warning here is
+		 * pure log spam. */
+		if (cam->drops_logged < 3) {
+			cam->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_camera: frame %dx%d does not match reader %ux%u",
+			     width, height, cam->width, cam->height);
+		}
 		goto done;
 	}
 
 	if (!image_plane(image, 0, &yp, &y_row, &y_pix) ||
 	    !image_plane(image, 1, &up, &u_row, &u_pix) ||
-	    !image_plane(image, 2, &vp, &v_row, &v_pix))
+	    !image_plane(image, 2, &vp, &v_row, &v_pix)) {
+		if (cam->drops_logged < 3) {
+			cam->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_camera: image plane query failed"
+			     " (%dx%d, frames_out=%llu) — dropping frame",
+			     width, height,
+			     (unsigned long long)cam->frames_out);
+		}
 		goto done;
+	}
 
 	mobile_yuv420_to_nv12(cam->frame, cam->y_stride, yp, (size_t)y_row,
 			      (size_t)y_pix, up, (size_t)u_row,
@@ -357,6 +442,8 @@ void mobile_android_camera_drain(void)
 
 	obs_source_output_video2(cam->source, &out);
 	cam->frames_out++;
+	cam->ticks_since_frame = 0;
+	cam->no_frame_logged = false;
 
 done:
 	if (image)
