@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · narrow DM fixes in · full-board sweep next",
+  "updated": "2026-12-15 · HR workload board in status.json (21 lines)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -107,9 +107,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 4: first-delivery pass/fail criteria + blessings for Android Builder and Release Engineer",
-      "say": "🔨🚀 Bar set in /tmp/opencode/swarm-hr4.md: Builder builds both ways + default-off proof; Release Engineer full CI build inside cache/time budget. 3/3 = ⭐⭐⭐⭐, safety/core fail = ⭐0 + flag (Owner decides replacement). 5 standby agents named as review pool.",
+      "status": "working",
+      "task": "Standby-pool activation triggers",
+      "say": "Listing exactly when each standby agent wakes up.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look"
@@ -751,5 +751,28 @@
       "ts": "2026-12-15T14:42:21+05:30",
       "text": "fix(ci): chmod /dev/kvm after udev (emulator step) + NOTICE marker checklist"
     }
+  ],
+  "hrBoard": [
+    "🧑‍🤝‍🧑 Team workload — who does what, what they need, blessings",
+    "Coordinator 🧭 — RTMPS flag build + releases — needs: your chip screenshot — blessings ⭐⭐⭐ ⚠️ OVERLOADED: manager + builder + releases; Builder/Release Engineer now take the build and CI load",
+    "Explorer 🔍 — Green-dot spec done; verifying fixes — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool",
+    "UI designer (new) 🎨 — DM pinned card narrow-width check — needs: your tablet verdict on v5 look — blessings ⭐⭐⭐⭐⭐",
+    "Tester 🧪 — Emulator boot + RTMPS lab — needs: tablet for device-half tests — blessings ⭐⭐⭐⭐ ⚠️ OVERLOADED: emulator + lab + CI smoke (3 jobs); help comes from the 2 new hires",
+    "Critic 🧐 — Rotation audit done — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool: reviews Builder's first delivery",
+    "Planner 📐 — Ship gate + backlog order tracked — needs: your retest results — blessings ⭐⭐⭐",
+    "Security 🔐 — RTMPS checklist + sweeps — needs: q2 signing decision (you said sure ✓) — blessings ⭐⭐⭐",
+    "Legal/Play ⚖️ — Release conditions + SPDX checklist — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool: licence gate at release",
+    "Marketing 📣 — Launch copy + reply templates ready — needs: your demo film clips later — blessings ⭐⭐⭐",
+    "Repo Scout 🔎 — CA packaging patterns found — needs: Planner to pick Track 1 start — blessings ⭐⭐⭐⭐",
+    "HR 🧑‍💼 — Hires formalised + first-delivery bars set — needs: first deliveries from the 2 new hires — blessings ⭐0",
+    "Project Manager 🗂️ — Gate/evidence tracker live — needs: evidence rows from retests — blessings ⭐0",
+    "Instructions ✍️ — DM guide + retest script — needs: your filled Tell-me lines — blessings ⭐⭐",
+    "GitHub reporter 🐙 — Watch thresholds set — needs: nothing (standby) — blessings ⭐⭐⭐ 💤 standby pool: verifies first full CI run",
+    "Advisor 🧭 — Ship order written — needs: nothing (standby) — blessings ⭐⭐⭐ 💤 standby pool",
+    "Android Builder 🔨 — NEW: RTMPS test-switch (option 3) — needs: warming up… (real need at first delivery) — blessings ⭐0, judged after first delivery",
+    "Release Engineer 🚀 — NEW: CI deps provisioning (Option A prep) — needs: warming up… (real need at first delivery) — blessings ⭐0, judged after first delivery",
+    "⚠️ Overloaded: Coordinator, Tester — help is the 2 new hires + standby pool.",
+    "💤 Standby pool (ready when called): Explorer, Critic, Legal/Play, GitHub reporter, Advisor.",
+    "Slow progress now = waiting for your tablet retest answers, not missing workers."
   ]
 }
