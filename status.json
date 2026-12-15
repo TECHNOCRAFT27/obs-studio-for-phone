@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR workload board in status.json (21 lines)",
+  "updated": "2026-12-15 · planner/agent views added for dashboard panel",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -12,7 +12,8 @@
       "say": "Wants: your chip screenshot + Q1/q-trust already answered ✓",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your chip screenshot + Q1/q-trust already answered ✓"
+      "wants": "Wants: your chip screenshot + Q1/q-trust already answered ✓",
+      "view": "Merging everything + RTMPS spike. Blocked only by tablet evidence + q-trust (answered ✓)."
     },
     {
       "name": "Explorer",
@@ -32,7 +33,8 @@
       "say": "Checking every card renders with today’s data.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your tablet verdict on v5 look."
+      "wants": "Wants: your tablet verdict on v5 look.",
+      "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad."
     },
     {
       "name": "Tester",
@@ -42,7 +44,8 @@
       "say": "Wants: tablet for device-half tests",
       "blessings": 4,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: tablet for device-half tests"
+      "wants": "Wants: tablet for device-half tests",
+      "view": "Emulator x86 works for preview; full engine needs your tablet or full x86 build."
     },
     {
       "name": "Critic",
@@ -62,7 +65,8 @@
       "say": "Wants: your retest results",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your retest results"
+      "wants": "Wants: your retest results",
+      "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence."
     },
     {
       "name": "Security",
@@ -102,7 +106,8 @@
       "say": "Wants: Planner to pick Track 1 start",
       "blessings": 4,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: Planner to pick Track 1 start"
+      "wants": "Wants: Planner to pick Track 1 start",
+      "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming."
     },
     {
       "name": "HR",
@@ -112,7 +117,8 @@
       "say": "Listing exactly when each standby agent wakes up.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your verdict on new dashboard look"
+      "wants": "Wants: your verdict on new dashboard look",
+      "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK."
     },
     {
       "name": "Project Manager",
