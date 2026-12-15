@@ -78,8 +78,9 @@ echo "building FFmpeg ${VERSION} for ${ABI} -> ${PREFIX}"
         --enable-pic
     # Configure tokens match the shipped prefix (extracted from
     # libavutil.a strings; see docs/licenses/FFMPEG-CONFIGURE.txt).
-    # Component parity with the shipped archives is the remaining step
-    # before the NOTICE §5 marker can come off (legal TODO 6).
+    # Clean-prefix parity rebuild proven 2026-12-15 (sizes within
+    # 0.03% of shipped). Remaining before marker removal: relink-zip
+    # publication at release + Tester AAB check (NOTICE §5).
     make -j"$(nproc)" >/dev/null
     make install >/dev/null
 )

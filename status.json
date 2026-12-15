@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · FFmpeg parity rebuild proven (script = shipped config)",
+  "updated": "2026-12-15 · relink bundle published on v0.4.0 release",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,8 +8,8 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "FFmpeg parity rebuild proven",
-      "say": "Parity sizes match — script is exact now.",
+      "task": "Relink zip published on v0.4.0 release",
+      "say": "Bundle live on GitHub for relinking rights.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Record parity proof in NOTICE §5",
-      "say": "Sizes match shipped within 0.02%. Writing it down.",
+      "task": "Verify relink zip contents vs §5 checklist",
+      "say": "Checking the published bundle is complete.",
       "blessings": 4
     },
     {

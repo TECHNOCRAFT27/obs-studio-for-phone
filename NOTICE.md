@@ -249,22 +249,27 @@ FFmpeg libraries are linked statically from
    exists and now **builds**: clean-prefix run completed to
    `/tmp/opencode/ffmpeg-clean/arm64-v8a` (FFmpeg 8.0 pinned
    `140fd653…`; clang names fixed; libavutil major 60 verified) —
-   ✅ **script-execution proof DONE, as a minimal documented
-   configuration only**. It is **not** parity with the shipped archives:
-   clean archives are much smaller (libswscale 1.25 MB clean vs 6.66 MB
-   shipped; libavutil 1.12 MB vs 4.46 MB) because the script's component
-   lists are narrower, and the shipped prefix still predates the script
-   (hand-built). ⚠️ PLACEHOLDER marker therefore stays. Still missing
-   before Play: [Coordinator] **parity rebuild** — adjust the script
-   until its output matches the shipped prefix (or replace the shipped
-   prefix with script output and re-verify TODOs 1–2), and publish/keep
-   the archives (local, untracked prefix — `CMakeLists.txt:212`) with
-   the release as the relink inputs. Exact in-app line pointing to the
+   ✅ **script-execution proof DONE** (first as a minimal clean build).
+   **Parity rebuild DONE (2026-12-15, Legal round 15)**: the shipped
+   configure line was extracted verbatim from `libavutil.a` into
+   `docs/licenses/FFMPEG-CONFIGURE.txt`; `build-ffmpeg.sh` was rewritten
+   token-for-token (NDK clang/llvm-* tools, `--target-os=android`,
+   `--disable-everything`, the five `--enable-*` libraries,
+   `--enable-pic`); a clean-prefix rebuild at
+   `/tmp/opencode/ffmpeg-parity/arm64-v8a` matches the shipped archive
+   sizes to within a few hundred bytes (≤0.03%): libavutil 4,459,262 vs
+   4,460,214 shipped; libavcodec 3,481,598 vs 3,482,166; libavformat
+   2,421,162 vs 2,421,410; libswresample 569,154 vs 569,306; libswscale
+   6,662,624 vs 6,662,888. ⚠️ PLACEHOLDER marker stays — remaining
+   conditions: (1) [Coordinator] publish the relink zip with the release
+   (checklist below; archives are still a local untracked prefix,
+   `CMakeLists.txt:212`); (2) [Tester] TODO 6 AAB re-check. Exact
+   in-app line pointing to the
    assets (use verbatim):
    `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`
    **Relink-archive publication checklist** [Coordinator, with each
-   release — publish only after the parity rebuild above, so the zip
-   matches the shipped `.so` exactly]:
+   release — parity rebuild DONE (round 15), so build the zip from
+   script output matching the shipped `.so` exactly]:
    - One zip per release, e.g. `relink-vX.Y.Z-arm64-v8a.zip` (add ABIs
      when shipped), containing: (1) FFmpeg 8.0 archives:
      `libavcodec.a libavformat.a libavutil.a libswresample.a
@@ -285,12 +290,13 @@ FFmpeg libraries are linked statically from
      at least the 3-year offer period above.
    - In-app pointer: keep the verbatim line above unchanged (`assets/licenses/FFMPEG-NOTICE.txt`
      already ships — TODO 4); the GitHub release notes link the zip.
-   Status: **not done** — parity rebuild (Coordinator) comes first;
-   ⚠️ PLACEHOLDER marker stays until then + TODO 6.
+   Status: **not done** — publish the zip with the release (parity
+   rebuild ✅ done, round 15); ⚠️ PLACEHOLDER marker stays until the
+   zip is published + TODO 6 passes.
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
-   Precondition: the TODO 5 parity rebuild is done (script output =
-   shipped archives). Only then delete this ⚠️ PLACEHOLDER marker.
+   Preconditions: TODO 5 parity rebuild ✅ done (round 15) and relink
+   zip published with the release. Only then delete this ⚠️ PLACEHOLDER marker.
 
 ### librtmp — LGPL-2.1
 
