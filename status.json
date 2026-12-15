@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · picker audit PARTIAL (chip wording) · frames JNI assigned",
+  "updated": "2026-12-15 · company hierarchy seeded (6 departments) · HR dept hiring",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -1198,5 +1198,73 @@
   ],
   "links": {
     "plainwords": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md"
-  }
+  },
+  "org": [
+    {
+      "dept": "👑 Owner",
+      "head": "You 🙋",
+      "members": []
+    },
+    {
+      "dept": "Office",
+      "head": "Coordinator 🧭",
+      "members": [
+        "Project Manager 📋",
+        "Advisor 🗺️",
+        "Instructions ✍️",
+        "GitHub reporter 🐙"
+      ]
+    },
+    {
+      "dept": "HR Department",
+      "head": "HR 🧑‍💼",
+      "members": [
+        "Talent Scout 🎯",
+        "Performance Auditor 📊",
+        "Skills Coach 🎓"
+      ]
+    },
+    {
+      "dept": "Engineering",
+      "head": "Android Builder 🔨",
+      "members": [
+        "Camera Specialist 🎥",
+        "Media Engineer 🖼️",
+        "Video Media Engineer 🎞️"
+      ]
+    },
+    {
+      "dept": "Quality",
+      "head": "Release Engineer 🚀",
+      "members": [
+        "Tester 🧪",
+        "QA Automation 🤖",
+        "Device QA 🔬",
+        "Critic 🧐",
+        "Security 🔐",
+        "Performance Engineer 📈",
+        "CI/CD Engineer ⚙️"
+      ]
+    },
+    {
+      "dept": "Design",
+      "head": "UI designer 🎨",
+      "members": [
+        "Visual Designer 🖌️",
+        "Accessibility Engineer ♿",
+        "Localization Engineer 🌍"
+      ]
+    },
+    {
+      "dept": "Product & Trust",
+      "head": "Planner 📐",
+      "members": [
+        "Legal/Play ⚖️",
+        "Marketing 📣",
+        "Community Manager 💬",
+        "Repo Scout 🔎",
+        "Explainer 🗣️"
+      ]
+    }
+  ]
 }
