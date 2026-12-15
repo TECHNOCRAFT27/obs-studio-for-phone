@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Track 1 acceptance bar set (T1-T3) · CI emulator verdict pending",
+  "updated": "2026-12-15 · autoscroll audit: 3 PASS, momentum fix assigned",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -29,8 +29,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "Autoscroll edge audit (read-only)",
-      "say": "Checking scroll fights on fast polls.",
+      "task": "DM smooth-scroll fight fix",
+      "say": "Removing the glide that fights your finger.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
