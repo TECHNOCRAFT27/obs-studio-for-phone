@@ -24,7 +24,38 @@
   .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:4px 12px;font-size:12px;color:var(--text)}
   .badge.rc{border-color:var(--amber);color:var(--amber)}
-  main{padding:24px 18px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start}
+  main{padding:24px 18px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start;grid-auto-flow:dense}
+  /* entrance + hover motion (v3) */
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  main>.card{animation:cardIn .5s ease both}
+  main>.card:nth-child(2){animation-delay:.05s} main>.card:nth-child(3){animation-delay:.1s}
+  main>.card:nth-child(4){animation-delay:.15s} main>.card:nth-child(5){animation-delay:.2s}
+  main>.card:nth-child(6){animation-delay:.25s} main>.card:nth-child(7){animation-delay:.3s}
+  main>.card:nth-child(n+8){animation-delay:.35s}
+  .card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+  @keyframes barIn{from{width:0}}
+  .pbar>i{animation:barIn 1.1s ease both}
+  @keyframes growY{from{transform:scaleY(0)}}
+  .chart .bar{transform-origin:bottom;animation:growY .8s ease both}
+  @media (prefers-reduced-motion:reduce){
+    main>.card,.pbar>i,.chart .bar{animation:none}
+    .card:hover{transform:none}
+  }
+  /* drag to reorder */
+  .grip{cursor:grab;color:var(--muted);font-size:18px;margin-right:8px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .grip:active{cursor:grabbing}
+  .card.dragging{opacity:.45}
+  .card.dragOver{outline:2px dashed var(--blue);outline-offset:-6px}
+  /* You + Team group */
+  .youTeam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px}
+  .youCol h3{margin:0 0 4px;font-size:17px}
+  .teamCluster{border:2px solid #8a6d1c;background:#1c1a14}
+  /* download button */
+  .dlBtn{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:17px;
+    padding:12px 22px;border-radius:12px;text-decoration:none;margin:2px 0 14px;transition:transform .15s ease,filter .15s ease}
+  .dlBtn:hover{transform:translateY(-2px);filter:brightness(1.15);color:#fff}
+  .mini li{font-size:14px;padding:6px 0}
   .card.wide{grid-column:1/-1}
   .tableWrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
   table.agents{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
@@ -32,20 +63,6 @@
   table.agents thead th{position:sticky;top:0;background:#000;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
   table.agents tbody tr:last-child td{border-bottom:none}
   .dot.bad{background:var(--red)}
-  /* live order board */
-  .orderBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
-  .orderCol{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .orderCol h3{margin:0 0 10px;font-size:15px}
-  .orderCol .empty{color:var(--muted);font-size:13px;margin:0}
-  .orderCard{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
-  .orderCard:last-child{margin-bottom:0}
-  .orderCard .ot{font-weight:700;font-size:14px;margin:0}
-  .orderCard .on{color:var(--muted);font-size:13px;margin:6px 0 0}
-  .orderMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
-  .orderMeta .oo{font-size:13px}
-  .prio{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px}
-  .prio.p0{background:#3a0d12;color:#ff8a94} .prio.p1{background:#3a2d05;color:#ffd34d}
-  .prio.px{background:#26262a;color:#bdbdc4;border:1px solid var(--line)}
   h2{font-size:20px;margin:0 0 6px}
   .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
@@ -83,7 +100,7 @@
   /* status dots (agent table) */
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
   .dot.work{background:var(--amber);animation:pulse 1.2s infinite}
-  .dot.ok{background:var(--green)} .dot.todo{background:#6e6e76}
+  .dot.ok{background:var(--green);animation:pulse 2.4s infinite} .dot.todo{background:#6e6e76}
   @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
 
   /* growth chart */
@@ -125,6 +142,76 @@
   .phaseChart .lab{font-size:12px;text-align:center}
   .taskTell{margin-left:24px;color:var(--text)}
   .qItem{font-size:16px}
+  /* virtual office (v4) */
+  .office{background:linear-gradient(180deg,#14181f 0%,#101216 55%,#1d1710 56%,#241b12 100%);
+    border:1px solid var(--line);border-radius:12px;padding:16px;overflow:hidden}
+  .office .floor{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .desk{width:150px;text-align:center}
+  .desk .char{font-size:44px;line-height:1;display:inline-block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+  .desk .char.work{animation:typeBob .85s ease-in-out infinite}
+  .desk .char.done{animation:happyBob 1.6s ease-in-out infinite}
+  .desk .char.blocked{animation:shakeX 1.2s ease-in-out infinite}
+  @keyframes typeBob{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px) rotate(-3deg)}75%{transform:translateY(-1px) rotate(3deg)}}
+  @keyframes happyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+  .charWrap{position:relative;display:inline-block}
+  .officeBadge{position:absolute;top:-8px;right:-16px;width:24px;height:24px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+    background:#fff;color:#111;border:2px solid var(--line);z-index:1}
+  .officeBadge.done{background:#12351f;color:#7bd88f;border-color:var(--green)}
+  .officeBadge.blocked{background:#3a0d12;color:#ff8a94;border-color:var(--red);animation:pulse 1s infinite}
+  .officeBadge.work{background:#3a2d05;color:#ffd34d;border-color:var(--amber)}
+  .desk .dtop{height:10px;background:#6b4a2f;border-radius:6px;margin:2px auto 0;width:110px}
+  .desk .dleg{display:flex;justify-content:space-between;width:100px;margin:0 auto}
+  .desk .dleg i{display:block;width:8px;height:14px;background:#4a3421}
+  .desk .who{font-weight:700;font-size:13px;margin-top:6px}
+  .desk .say{background:#fff;color:#111;border-radius:10px;padding:6px 9px;font-size:12px;
+    margin-top:6px;position:relative;min-height:34px}
+  .desk .say:after{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;
+    border:6px solid transparent;border-bottom-color:#fff;border-top:0}
+  .desk .st{font-size:11px;margin-top:5px;color:var(--muted)}
+  .lamp{font-size:13px}
+  @media (prefers-reduced-motion:reduce){
+    .desk .char,.officeBadge.blocked{animation:none}
+  }
+  /* planner thinking */
+  .thinkLines{background:#000;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .thinkLines p{margin:0 0 8px} .thinkLines p:last-child{margin-bottom:0}
+  .viewLine{font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .viewLine:last-child{border-bottom:none}
+  /* timeline + tracker */
+  .trackRow{display:flex;align-items:center;gap:12px;margin:10px 0}
+  .trackRow .trackName{flex:0 0 170px;font-size:14px}
+  .trackRow .pbar{flex:1}
+  .trackPct{font-weight:800;font-size:18px;min-width:52px;text-align:right}
+  @media (max-width:560px){ .trackRow .trackName{flex-basis:108px} }
+  .tl{list-style:none;margin:18px 0 0;padding:0 0 0 26px;position:relative}
+  .tl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+  .tl li{position:relative;padding:0 0 18px 14px}
+  .tl li:last-child{padding-bottom:2px}
+  .tl .dotMark{position:absolute;left:-26px;top:0;width:23px;height:23px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  /* questions forum */
+  .forumItem{padding:10px 0}
+  .forumFrom{margin-top:2px}
+  .forumRow{display:flex;gap:8px;margin-top:8px}
+  .forumInput{flex:1;min-width:0;background:#000;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px}
+  .forumBtn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit;font-size:14px}
+  .forumBtn:hover{filter:brightness(1.15)} .forumBtn:disabled{opacity:.6;cursor:default}
+  .forumAnswer{background:#12351f;color:#c8f2d4;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14px}
+  .forumDone{color:#7bd88f;margin-top:6px} .forumFail{color:#ff8a94;margin-top:6px}
+  /* node graph */
+  .graphSvg{width:100%;height:auto;background:#000;border:1px solid var(--line);border-radius:12px}
+  .gEdge{stroke:#3a3a40;stroke-width:2}
+  .gEdge.hl{stroke:var(--blue);stroke-width:3.5}
+  .gNode{cursor:pointer}
+  .gNode circle.core{stroke:#000;stroke-width:2}
+  .gNode.sel circle.core{stroke:#fff;stroke-width:3}
+  .gNode.nb circle.halo{opacity:.4}
+  .gNode text{fill:var(--text);font-size:13px;font-weight:700}
+  .graphDetail{margin-top:10px}
+  /* blessings + HR */
+  .bless{margin-top:4px;font-size:13px;color:#ffd34d}
+  .hrNote{color:var(--amber);font-size:12px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -140,22 +227,73 @@
 </header>
 
 <main>
-  <section class="card" style="border:2px solid var(--amber)">
-    <h2>🙋 Your tasks</h2>
-    <p class="hint">Try these on your tablet. Then type in the chat what you saw. A screenshot is perfect.</p>
-    <ul class="check" id="yourTasks"></ul>
+  <section class="card wide" id="card-you-team" style="border:2px solid var(--amber)">
+    <h2>🙋 You + Team</h2>
+    <p class="hint">Drag the ⠿ grip on a card title to move cards. Your jobs are left. Team questions are right.</p>
+    <div class="youTeam">
+      <div class="youCol">
+        <h3>🙋 Your tasks</h3>
+        <p class="hint">Try these on your tablet. Then type what you saw. A screenshot is perfect.</p>
+        <ul class="check" id="yourTasks"></ul>
+      </div>
+      <div class="youCol">
+        <h3>❓ Questions for you</h3>
+        <p class="hint">Answer in the chat. Short answers are fine.</p>
+        <ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul>
+      </div>
+    </div>
   </section>
-  <section class="card wide">
-    <h2>🍔 Live Order Board (like a food-order tracker)</h2>
-    <p class="hint">Each job is an order. It moves from left to right until it is served. This board updates by itself.</p>
-    <div class="orderBoard" id="orderBoard"></div>
+  <section class="card wide" id="card-office">
+    <h2>🏢 Virtual office — watch the team work</h2>
+    <p class="hint">Bobbing and typing = working now. ✓ = done. ⚠ = stuck. The bubble is what they are doing right now.</p>
+    <div class="office"><div class="floor" id="office"></div></div>
+    <p class="small" id="officeUpdated" style="margin-top:10px"></p>
   </section>
-  <section class="card" style="border:2px solid var(--blue)">
-    <h2>❓ Questions for you</h2>
-    <p class="hint">Please answer in the chat. Short answers are fine. If you are not sure, a screenshot helps a lot.</p>
-    <ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul>
+  <section class="card" id="card-planner">
+    <h2>🧠 Planner is thinking…</h2>
+    <p class="hint">Reply to any agent by name in chat, e.g. 'Planner: …'</p>
+    <div class="thinkLines" id="plannerThink"><p>Planner has not shared thoughts yet. Check back soon.</p></div>
+    <h3 style="margin:16px 0 4px">What each agent thinks</h3>
+    <div id="plannerViews"><div class="small">No agent views yet.</div></div>
   </section>
-  <section class="card">
+  <section class="card" id="card-release" style="border:2px solid var(--green)">
+    <h2>🚀 Latest release — test this</h2>
+    <p class="hint">Version <b>v0.4.0</b>. One tap gets the newest app.</p>
+    <a class="dlBtn" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
+    <h3>What's fixed</h3>
+    <ul class="check mini">
+      <li><span class="ok-ico">✓</span> Big “Allow camera &amp; mic” button. It pulses.</li>
+      <li><span class="ok-ico">✓</span> Record shows a timer. Live shows a timer.</li>
+      <li><span class="ok-ico">✓</span> Black-screen fixes are in.</li>
+      <li><span class="ok-ico">✓</span> Green Camera box means: camera is really live.</li>
+    </ul>
+    <h3>What to test</h3>
+    <ul class="check mini">
+      <li>1. Open the app. Allow camera &amp; mic.</li>
+      <li>2. See your camera? Turn the tablet.</li>
+      <li>3. Record 10 seconds. Play it back.</li>
+      <li>4. Turn the tablet while recording.</li>
+    </ul>
+    <p class="small">Older test builds, like rc.2, are in the release history on GitHub.</p>
+  </section>
+  <section class="card wide teamCluster" id="card-agents">
+    <h2>🧑‍🤝‍🧑 Agent table — who does what</h2>
+    <p class="hint">Team cluster, next to your card above. A worker finishes → asks the manager → Planner finds the next job.</p>
+    <div class="tableWrap">
+      <table class="agents">
+        <thead><tr><th>Agent</th><th>Job</th><th>Status</th><th>What they do next</th></tr></thead>
+        <tbody id="agentRows"><tr><td colspan="4">Loading agents…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small" id="agentUpdated" style="margin-top:10px"></p>
+  </section>
+  <section class="card wide" id="card-graph">
+    <h2>🕸️ Team brain — who connects to what</h2>
+    <p class="hint">Tap a dot. Lit-up dots and lines are its neighbours.</p>
+    <div id="graphBox"></div>
+    <p class="small graphDetail" id="graphDetail">Tap a dot to see what it connects to.</p>
+  </section>
+  <section class="card" id="card-what">
     <h2>📺 What is this app?</h2>
     <p class="hint">OBS Phone turns your Android phone or tablet into a small live-streaming studio — like OBS Studio on a computer, but made for touch screens. It can show your camera, your mic, or your whole screen, record it as a video file, or send it live to the internet.</p>
     <div class="flow">
@@ -170,7 +308,7 @@
     </div>
   </section>
 
-  <section class="card wide">
+  <section class="card wide" id="card-journey">
     <h2>🏁 How far we have got</h2>
     <p class="hint">We build step by step. Here is how far each step got.</p>
     <h3 style="margin:14px 0 2px">📊 Tap a bar — see that step</h3>
@@ -187,41 +325,35 @@
     </div>
   </section>
 
-  <section class="card wide">
-    <h2>🧑‍🤝‍🧑 Agent table — who does what</h2>
-    <p class="hint">When an agent finishes, they ask the manager. The manager asks the Planner. The Planner finds the next job — then asks you if needed.</p>
-    <div class="tableWrap">
-      <table class="agents">
-        <thead><tr><th>Agent</th><th>Job</th><th>Status</th><th>What they do next</th></tr></thead>
-        <tbody id="agentRows"><tr><td colspan="4">Loading agents…</td></tr></tbody>
-      </table>
-    </div>
-    <p class="small" id="agentUpdated" style="margin-top:10px"></p>
+  <section class="card wide" id="card-timeline">
+    <h2>🕐 Timeline + tracker</h2>
+    <p class="hint">How far each step got, and every release on the way.</p>
+    <div id="tracker"></div>
+    <ol class="tl" id="timeline"></ol>
   </section>
-
-  <section class="card">
+  <section class="card" id="card-today">
     <h2>✅ What you can do today (rc.2)</h2>
     <ul class="check" id="todayList"></ul>
   </section>
 
-  <section class="card">
+  <section class="card" id="card-issues">
     <h2>⚠️ Known issues right now</h2>
     <div id="issues"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="card-growth">
     <h2>📈 Growth tracker — releases over time</h2>
     <p class="hint">Each bar is a public release. Taller = more total work done up to that release (number = commits saved in version control).</p>
     <div class="chart" id="chart"></div>
     <p class="small" id="chartNote"></p>
   </section>
 
-  <section class="card">
+  <section class="card" id="card-next">
     <h2>👉 What happens next</h2>
     <ol class="next" id="nextSteps"></ol>
   </section>
 
-  <section class="card">
+  <section class="card" id="card-try">
     <h2>⬇️ Try it yourself</h2>
     <p style="margin:0 0 8px">1. Download <code>obs-phone-0.4.0-rc.2.apk</code> from the GitHub release.</p>
     <p style="margin:0 0 8px">2. Install it, open <b>OBS Phone</b>, allow camera + microphone.</p>
@@ -295,7 +427,7 @@ document.getElementById("snapdate").textContent = new Date().toLocaleDateString(
 
 const phasesBox=document.getElementById("phases");
 PHASES.forEach((p,i)=>{
-  const card=el(`<div class="card phase ${p.s}" id="phaseCard-${i}" data-phase="${i}" tabindex="0"><div class="bigEmoji">${p.emoji||"•"}</div><h3>${p.n}</h3><p>${p.t}</p><div class="pbar" style="margin-top:10px"><i style="width:${p.pct||0}%"></i></div><span class="pill ${p.s}">${p.p} · ${p.pct||0}%</span></div>`);
+  const card=el(`<div class="card phase ${p.s}" id="phaseCard-${i}" data-phase="${i}" tabindex="0"><div class="bigEmoji">${p.emoji||"•"}</div><h3>${p.n}</h3><p>${p.t}</p><div class="trackRow"><div class="pbar"><i style="width:${p.pct||0}%"></i></div><span class="trackPct">${p.pct||0}%</span></div><span class="pill ${p.s}">${p.p} · ${p.pct||0}%</span></div>`);
   phasesBox.appendChild(card);
 });
 
@@ -343,8 +475,27 @@ const maxC=Math.max(...RELEASES.map(r=>r.commits));
 RELEASES.forEach((r,i)=>{
   const h=Math.round(r.commits/maxC*130);
   const last=i===RELEASES.length-1;
-  chart.appendChild(el(`<div class="col"><div class="val">${r.commits}</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`));
+  const col=el(`<div class="col"><div class="val">0</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`);
+  chart.appendChild(col);
+  setTimeout(()=>countUp(col.querySelector(".val"),r.commits,""),150+i*80);
 });
+/* timeline + tracker (tracker rows count up, fills animate via CSS) */
+const trackerBox=document.getElementById("tracker");
+if(trackerBox){
+  PHASES.forEach(p=>{
+    const row=document.createElement("div"); row.className="trackRow";
+    row.innerHTML=`<span class="trackName">${p.emoji||""} ${p.n}</span><span class="pbar"><i style="width:${p.pct||0}%"></i></span><span class="trackPct">0%</span>`;
+    trackerBox.appendChild(row);
+    setTimeout(()=>countUp(row.querySelector(".trackPct"),p.pct||0,"%"),250);
+  });
+  const tl=document.getElementById("timeline");
+  RELEASES.forEach(r=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<span class="dotMark">✓</span><b>${r.v}</b> — ${r.note} <span class="small">(${r.commits} saved versions)</span>`;
+    tl.appendChild(li);
+  });
+}
+
 document.getElementById("chartNote").textContent =
   "22 saved versions (commits) in total · latest = v0.4.0-rc.2 · every release is tagged in GitHub so nothing is ever lost.";
 
@@ -377,74 +528,209 @@ const FALLBACK_QUESTIONS = [
   "When you press Record, does it say “Recording…” under the button?",
   "When you press Go live, does it say you are live?",
 ];
+const forumDrafts={};
+const forumSent={};
 function renderQuestions(data){
   const box=document.getElementById("questions"); if(!box) return;
+  const activeId=(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("forumInput"))?document.activeElement.dataset.qid:null;
   let raw=(data && Array.isArray(data.questions) && data.questions.length)?data.questions:FALLBACK_QUESTIONS;
-  const list=raw.map(q=>{
-    if(typeof q==="string") return q;
-    return (q && (q.q||q.text||q.question||""))+"";
-  }).map(s=>s.trim()).filter(Boolean);
+  const items=raw.map((q,i)=>{
+    if(typeof q==="string") return {id:"q"+(i+1), text:q.trim(), from:"Team", answer:""};
+    if(!q) return null;
+    return {
+      id:(""+(q.id||("q"+(i+1)))),
+      text:((""+(q.q||q.text||q.question||"")).trim()),
+      from:((""+(q.from||q.agent||q.by||"Team")).trim()||"Team"),
+      answer:((""+(q.answer||"")).trim()||forumSent[""+(q.id||("q"+(i+1)))]||"")
+    };
+  }).filter(x=>x&&x.text);
   box.innerHTML="";
-  (list.length?list:FALLBACK_QUESTIONS).forEach(q=>{
-    const li=document.createElement("li"); li.className="qItem"; li.textContent="❓ "+q; box.appendChild(li);
+  (items.length?items:FALLBACK_QUESTIONS.map((t,i)=>({id:"q"+(i+1),text:t,from:"Team",answer:""}))).forEach(it=>{
+    const li=document.createElement("li"); li.className="forumItem";
+    const qt=document.createElement("div"); qt.className="qItem"; qt.textContent="❓ "+it.text; li.appendChild(qt);
+    const from=document.createElement("div"); from.className="small forumFrom"; from.textContent="Asked by "+it.from; li.appendChild(from);
+    if(it.answer){
+      const ans=document.createElement("div"); ans.className="forumAnswer"; ans.textContent="💬 You answered: "+it.answer; li.appendChild(ans);
+    } else if(forumSent[it.id]){
+      const ans=document.createElement("div"); ans.className="forumAnswer"; ans.textContent="💬 You answered: "+forumSent[it.id]; li.appendChild(ans);
+    } else {
+      const row=document.createElement("div"); row.className="forumRow";
+      const inp=document.createElement("input"); inp.type="text"; inp.className="forumInput"; inp.dataset.qid=it.id;
+      inp.placeholder="Type your answer…"; inp.setAttribute("aria-label","Answer to question from "+it.from);
+      inp.value=forumDrafts[it.id]||"";
+      inp.addEventListener("input",()=>{ forumDrafts[it.id]=inp.value; });
+      const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
+      const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="Saved ✓ Thank you!";
+      const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=true; fail.textContent="⚠ server offline — answer in chat instead";
+      async function sendAnswer(){
+        const answer=inp.value.trim(); if(!answer) return;
+        btn.disabled=true; btn.textContent="Sending…";
+        try{
+          const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
+          if(!r.ok) throw new Error("bad status "+r.status);
+          forumSent[it.id]=answer; delete forumDrafts[it.id];
+          done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
+        }catch(e){
+          btn.disabled=false; btn.textContent="Send answer"; done.hidden=true; fail.hidden=false;
+        }
+      }
+      btn.addEventListener("click",sendAnswer);
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter") sendAnswer(); });
+      row.appendChild(inp); row.appendChild(btn);
+      li.appendChild(row); li.appendChild(done); li.appendChild(fail);
+    }
+    box.appendChild(li);
   });
+  if(activeId){
+    const ni=box.querySelector('.forumInput[data-qid="'+activeId+'"]');
+    if(ni){ ni.focus(); try{ const v=ni.value.length; ni.setSelectionRange(v,v); }catch(e){} }
+  }
 }
 
-/* ---- live order board: orders from status.json, embedded snapshot offline ---- */
-const ORDER_STAGES = [
-  {key:"received", label:"📥 Received", color:"#9aa0a6"},
-  {key:"working", label:"👨‍🍳 In Kitchen", color:"#e0a400"},
-  {key:"quality", label:"🔍 Quality Check", color:"#4ea1ff"},
-  {key:"blocked", label:"⛔ Blocked", color:"#e81123"},
-  {key:"served", label:"✅ Served", color:"#2fa84f"},
-];
-const FALLBACK_ORDERS = [
-  {title:"No permission prompt on first launch", owner:"UI designer 🎨", stage:"quality", priority:"P0", note:"Allow button + re-ask added. Waiting: your tablet retest."},
-  {title:"Test pattern not visible (black preview)", owner:"Coordinator 🧭", stage:"quality", priority:"P0", note:"First-frame gate + attach retry + YUV sizes shipped. Retest: portrait + landscape."},
-  {title:"Record: no stop/timer seen", owner:"UI designer 🎨", stage:"quality", priority:"P0", note:"REC badge + button timer + status line added. Retest: record 10s, play in Gallery."},
-  {title:"Screen share preview black", owner:"Coordinator 🧭", stage:"quality", priority:"P0", note:"Screen first-frame gate added. Retest: share screen, switch apps."},
-  {title:"Green capture light (720p indicator)", owner:"Critic 🧐", stage:"working", priority:"P0", note:"Chip now driven by real camera-live signal (UI round 4)."},
-  {title:"Dashboard wide grid + agent table", owner:"UI designer 🎨", stage:"working", priority:"P1", note:"Office removed, infinite board + employee table being built now."},
-  {title:"Emulator launch test", owner:"Tester 🧪", stage:"working", priority:"P1", note:"Java fixed, download running in background."},
-  {title:"More helpful repos (round 3)", owner:"Repo Scout 🔎", stage:"working", priority:"P2", note:"Hunting replay/RTMPS/watchdog repos; proposal for Planner."},
-  {title:"Secure streaming RTMPS", owner:"Repo Scout 🔎", stage:"received", priority:"P1", note:"Spike plan ready (TLS build). Legal gate first, then build."},
-  {title:"Release signing (Play Store)", owner:"Security 🔐", stage:"received", priority:"P1", note:"Guide ready. Needs YOUR private key creation (SIGNING.md)."},
-  {title:"iPhone version", owner:"Planner 📐", stage:"blocked", priority:"P3", note:"Paused — no Mac. Code saved for later."},
-  {title:"v0.4.0 release (GitHub)", owner:"Coordinator 🧭", stage:"served", priority:"P0", note:"Published Dec 15. Download: releases page, Latest."},
-  {title:"Startup crash SONAME fix", owner:"Coordinator 🧭", stage:"served", priority:"P0", note:"Confirmed launching on your tablet."},
-  {title:"Docs: PROJECT/CONFIG/ROADMAP/ISSUES", owner:"Planner 📐", stage:"served", priority:"P2", note:"All saved to GitHub."},
-  {title:"Marketing launch plan", owner:"Marketing 📣", stage:"served", priority:"P2", note:"Plan + demo script saved. GitHub topics applied."},
-];
-function orderStageOf(o){
-  const s=(""+((o&&(o.stage||o.status))||"received")).toLowerCase().trim();
-  return ORDER_STAGES.some(x=>x.key===s)?s:"received";
+/* ---- virtual office: live agents from status.json, embedded fallback offline ---- */
+function shortSay(s){
+  const t=(""+(s||"")).trim().replace(/\s+/g," ");
+  if(!t) return "";
+  const first=t.split(/[.!?]\s+/)[0];
+  return first.length>72?first.slice(0,69).trim()+"…":first;
 }
-function renderOrders(data){
-  const board=document.getElementById("orderBoard"); if(!board) return;
-  const orders=(data&&Array.isArray(data.orders)&&data.orders.length)?data.orders:FALLBACK_ORDERS;
-  board.innerHTML="";
-  ORDER_STAGES.forEach(st=>{
-    const col=document.createElement("div"); col.className="orderCol";
-    const h=document.createElement("h3"); h.textContent=st.label; col.appendChild(h);
-    const items=orders.filter(o=>orderStageOf(o)===st.key);
-    if(!items.length){
-      const e=document.createElement("p"); e.className="empty"; e.textContent="Nothing here yet."; col.appendChild(e);
-    }
-    items.forEach(o=>{
-      const pr=((""+((o&&o.priority)||"P3")).toUpperCase());
-      const prio=["P0","P1","P2","P3"].indexOf(pr)>=0?pr:"P3";
-      const card=document.createElement("div"); card.className="orderCard"; card.style.borderLeftColor=st.color;
-      const t=document.createElement("p"); t.className="ot"; t.textContent=(o&&o.title)||"Untitled order";
-      const meta=document.createElement("div"); meta.className="orderMeta";
-      const pill=document.createElement("span"); pill.className="prio "+(prio==="P0"?"p0":prio==="P1"?"p1":"px"); pill.textContent=prio;
-      const own=document.createElement("span"); own.className="oo"; own.textContent=(o&&o.owner)||"—";
-      meta.appendChild(pill); meta.appendChild(own);
-      const note=document.createElement("p"); note.className="on"; note.textContent=(o&&o.note)||"";
-      card.appendChild(t); card.appendChild(meta); if(note.textContent) card.appendChild(note);
-      col.appendChild(card);
-    });
-    board.appendChild(col);
+function renderOffice(live,updated){
+  const box=document.getElementById("office"); if(!box) return;
+  const list=(live&&live.length)
+    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent",status:a.status||"",bubble:a.say||a.task||""}))
+    : AGENTS.map(a=>({face:a.face,name:a.name,status:a.status,bubble:a.job}));
+  box.innerHTML="";
+  list.forEach(a=>{
+    const st=(a.status==="ok")?"done":a.status;
+    const isWork=st==="working", isDone=st==="done", isBlocked=st==="blocked";
+    const stCls=isWork?"work":isDone?"done":isBlocked?"blocked":"";
+    const stTxt=isWork?"⌨️ working…":isDone?"✓ done":isBlocked?"⚠ blocked":(a.status||"waiting");
+    const badge=isDone?`<span class="officeBadge done" aria-label="done">✓</span>`
+      :isBlocked?`<span class="officeBadge blocked" aria-label="blocked">⚠</span>`
+      :isWork?`<span class="officeBadge work" aria-label="working">⌨</span>`:"";
+    const d=document.createElement("div"); d.className="desk";
+    d.innerHTML=`<div class="lamp">${isWork?"💡":"🕯️"}</div>`+
+      `<span class="charWrap"><span class="char ${stCls}">${a.face}</span>${badge}</span>`+
+      `<div class="dtop"></div><div class="dleg"><i></i><i></i></div>`+
+      `<div class="who"></div><div class="say"></div><div class="st"></div>`;
+    d.querySelector(".who").textContent=a.name;
+    d.querySelector(".say").textContent=shortSay(a.bubble);
+    d.querySelector(".st").textContent=stTxt;
+    box.appendChild(d);
   });
+  const up=document.getElementById("officeUpdated");
+  if(up) up.textContent=updated2Text(updated);
+}
+function updated2Text(updated){
+  return updated?("Updated: "+updated):"Saved snapshot — open via the local server for live updates.";
+}
+
+/* ---- planner thinking panel: status.json plannerThink + agents[].view ---- */
+function renderPlanner(data,live){
+  const thinkBox=document.getElementById("plannerThink"); if(!thinkBox) return;
+  const raw=(data&&typeof data.plannerThink==="string")?data.plannerThink:"";
+  thinkBox.innerHTML="";
+  const lines=raw.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(lines.length) lines.forEach(l=>{ const p=document.createElement("p"); p.textContent=l; thinkBox.appendChild(p); });
+  else { const p=document.createElement("p"); p.textContent="Planner has not shared thoughts yet. Check back soon."; thinkBox.appendChild(p); }
+  const viewsBox=document.getElementById("plannerViews"); if(!viewsBox) return;
+  viewsBox.innerHTML="";
+  const vs=(live||[]).filter(a=>a&&typeof a.view==="string"&&a.view.trim());
+  if(vs.length) vs.forEach(a=>{
+    const d=document.createElement("div"); d.className="viewLine";
+    d.textContent=(a.face||"")+" "+(a.name||"Agent")+": "+a.view.trim(); viewsBox.appendChild(d);
+  });
+  else { const d=document.createElement("div"); d.className="small"; d.textContent="No agent views yet."; viewsBox.appendChild(d); }
+}
+
+/* ---- node graph ("brain"): status.json graph, embedded fallback offline ---- */
+const FALLBACK_GRAPH = {
+  nodes:[
+    {id:"coordinator",label:"Coordinator",type:"agent"},
+    {id:"planner",label:"Planner",type:"agent"},
+    {id:"ui",label:"UI designer",type:"agent"},
+    {id:"tester",label:"Tester",type:"agent"},
+    {id:"critic",label:"Critic",type:"agent"},
+    {id:"release",label:"v0.4.0 release",type:"task"},
+    {id:"camera-fix",label:"Black preview fix",type:"task"},
+    {id:"record-timer",label:"Record timer",type:"task"},
+    {id:"docs-project",label:"PROJECT.md",type:"doc"},
+    {id:"docs-roadmap",label:"ROADMAP",type:"doc"},
+    {id:"docs-issues",label:"ISSUES",type:"doc"},
+    {id:"release-notes",label:"Release notes",type:"doc"}
+  ],
+  edges:[["coordinator","planner"],["coordinator","ui"],["coordinator","tester"],["coordinator","critic"],["coordinator","release"],["planner","docs-roadmap"],["planner","docs-issues"],["ui","docs-project"],["ui","record-timer"],["tester","camera-fix"],["critic","camera-fix"],["camera-fix","release"],["record-timer","release"],["docs-project","release-notes"],["docs-roadmap","release"]]
+};
+let graphSelected=null;
+function svgEl(tag,attrs){
+  const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  Object.keys(attrs||{}).forEach(k=>e.setAttribute(k,attrs[k]));
+  return e;
+}
+function graphColor(type){
+  const t=(""+(type||"")).toLowerCase();
+  if(t.indexOf("agent")>=0) return "#e0a400";
+  if(t.indexOf("task")>=0) return "#4ea1ff";
+  if(t.indexOf("doc")>=0) return "#9aa0a6";
+  return "#2fa84f";
+}
+function renderGraph(data){
+  const box=document.getElementById("graphBox"); if(!box) return;
+  const detail=document.getElementById("graphDetail");
+  let g=(data&&data.graph&&Array.isArray(data.graph.nodes)&&data.graph.nodes.length)?data.graph:FALLBACK_GRAPH;
+  const nodes=g.nodes.map((n,i)=>({
+    id:""+(n.id||("n"+i)), label:""+(n.label||n.id||("Node "+(i+1))), type:""+(n.type||"node")
+  }));
+  const byId={}; nodes.forEach(n=>{ byId[n.id]=n; });
+  const edges=(Array.isArray(g.edges)?g.edges:[]).map(e=>Array.isArray(e)?e:[e&&e[0],e&&e[1]]).filter(e=>e[0]!=null&&e[1]!=null&&byId[""+e[0]]&&byId[""+e[1]]);
+  const pos={};
+  nodes.forEach((n,i)=>{
+    const ang=(i/Math.max(1,nodes.length))*Math.PI*2-Math.PI/2;
+    const ring=(i%2===0)?1:0.66;
+    pos[n.id]={x:400+Math.cos(ang)*335*ring, y:215+Math.sin(ang)*150*ring};
+  });
+  box.innerHTML="";
+  const svg=svgEl("svg",{class:"graphSvg",viewBox:"0 0 800 430",role:"img","aria-label":"Team connection graph. Tap a dot to highlight its neighbours."});
+  const edgeEls=[];
+  edges.forEach(e=>{
+    const a=pos[""+e[0]], b=pos[""+e[1]];
+    const line=svgEl("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:"gEdge"});
+    line.dataset.a=""+e[0]; line.dataset.b=""+e[1];
+    svg.appendChild(line); edgeEls.push(line);
+  });
+  const nodeEls={};
+  nodes.forEach(n=>{
+    const p=pos[n.id], col=graphColor(n.type);
+    const grp=svgEl("g",{class:"gNode",tabindex:"0",role:"button","aria-label":n.label});
+    grp.dataset.id=n.id;
+    grp.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:17,fill:col,opacity:"0.16",class:"halo"}));
+    grp.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:10,fill:col,class:"core"}));
+    const tx=svgEl("text",{x:p.x,y:p.y+30,"text-anchor":"middle"}); tx.textContent=n.label; grp.appendChild(tx);
+    svg.appendChild(grp); nodeEls[n.id]=grp;
+  });
+  function neighbours(id){
+    const out=[];
+    edges.forEach(e=>{ if(""+e[0]===id) out.push(byId[""+e[1]]); if(""+e[1]===id) out.push(byId[""+e[0]]); });
+    return out;
+  }
+  function applyHighlight(id){
+    Object.keys(nodeEls).forEach(k=>nodeEls[k].classList.remove("sel","nb"));
+    edgeEls.forEach(l=>l.classList.remove("hl"));
+    if(!id||!nodeEls[id]){ if(detail) detail.textContent="Tap a dot to see what it connects to."; return; }
+    nodeEls[id].classList.add("sel");
+    const nbs=neighbours(id);
+    nbs.forEach(nb=>nodeEls[nb.id]&&nodeEls[nb.id].classList.add("nb"));
+    edgeEls.forEach(l=>{ if(l.dataset.a===id||l.dataset.b===id) l.classList.add("hl"); });
+    if(detail) detail.textContent="🔗 "+byId[id].label+" ("+byId[id].type+") — connected to: "+(nbs.length?nbs.map(n=>n.label).join(", "):"nothing yet");
+  }
+  nodes.forEach(n=>{
+    const grp=nodeEls[n.id];
+    const pick=()=>{ graphSelected=(graphSelected===n.id)?null:n.id; applyHighlight(graphSelected); };
+    grp.addEventListener("click",pick);
+    grp.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+  });
+  box.appendChild(svg);
+  if(graphSelected&&byId[graphSelected]) applyHighlight(graphSelected);
 }
 
 /* ---- agent table: live status from status.json, embedded fallback offline ---- */
@@ -460,10 +746,12 @@ function findLiveAgent(base,live){
   })||null;
 }
 function renderAgents(data){
-  renderOrders(data);
   renderQuestions(data);
-  const tbody=document.getElementById("agentRows"); if(!tbody) return;
   const live=(data&&Array.isArray(data.agents))?data.agents:[];
+  renderOffice(live,data&&data.updated);
+  renderPlanner(data,live);
+  renderGraph(data);
+  const tbody=document.getElementById("agentRows"); if(!tbody) return;
   tbody.innerHTML="";
   AGENTS.forEach(base=>{
     const hit=findLiveAgent(base,live);
@@ -474,9 +762,14 @@ function renderAgents(data){
     const tr=document.createElement("tr");
     const cAgent=document.createElement("td"); cAgent.textContent=base.face+" "+base.name;
     const cJob=document.createElement("td"); cJob.textContent=(hit&&hit.job)||base.job;
+    if(hit&&hit.hrNote){
+      const hr=document.createElement("div"); hr.className="hrNote"; hr.textContent="HR: "+hit.hrNote; cJob.appendChild(hr);
+    }
     const cStatus=document.createElement("td");
     const dot=document.createElement("span"); dot.className="dot "+dotCls;
     cStatus.appendChild(dot); cStatus.appendChild(document.createTextNode(stTxt));
+    const bless=(hit&&typeof hit.blessings==="number")?hit.blessings:0;
+    const bl=document.createElement("div"); bl.className="bless"; bl.textContent="⭐ "+bless; cStatus.appendChild(bl);
     const cNext=document.createElement("td"); cNext.textContent=(hit&&(hit.next||hit.say))||base.next;
     tr.appendChild(cAgent); tr.appendChild(cJob); tr.appendChild(cStatus); tr.appendChild(cNext);
     tbody.appendChild(tr);
@@ -493,12 +786,94 @@ setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():
 // initial render from embedded fallback if fetch has not landed yet
 renderAgents(null);
 
-// animate overall progress
+/* ---- draggable cards: drag the ⠿ grip on a card title, order is saved ---- */
+function countUp(elm,target,suffix){
+  if(!elm) return;
+  const dur=900,t0=performance.now();
+  function tick(t){
+    const p=Math.min(1,(t-t0)/dur);
+    elm.textContent=Math.round(target*(1-Math.pow(1-p,3)))+(suffix||"");
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+(function initDraggableCards(){
+  const main=document.querySelector("main"); if(!main) return;
+  const cards=()=>Array.from(main.querySelectorAll(":scope > .card"));
+  cards().forEach((c,i)=>{ if(!c.id) c.id="card-"+i; });
+  try{
+    const saved=JSON.parse(localStorage.getItem("obsDashCardOrder")||"[]");
+    saved.forEach(id=>{ const c=document.getElementById(id); if(c&&c.parentNode===main) main.appendChild(c); });
+  }catch(e){}
+  function saveOrder(){ try{ localStorage.setItem("obsDashCardOrder",JSON.stringify(cards().map(c=>c.id))); }catch(e){} }
+  function moveCard(dragged,target,ev){
+    if(!dragged||!target||dragged===target) return;
+    const r=target.getBoundingClientRect();
+    const before=ev?(ev.clientY<r.top+r.height/2):true;
+    if(before) main.insertBefore(dragged,target);
+    else if(target.nextSibling) main.insertBefore(dragged,target.nextSibling);
+    else main.appendChild(dragged);
+    saveOrder();
+  }
+  let dragCard=null;
+  cards().forEach(card=>{
+    const head=card.querySelector("h2"); if(!head) return;
+    const grip=document.createElement("span");
+    grip.className="grip"; grip.textContent="⠿";
+    grip.title="Drag to move this card";
+    grip.setAttribute("aria-label","Drag to move this card");
+    head.insertBefore(grip,head.firstChild);
+    grip.draggable=true;
+    grip.addEventListener("dragstart",e=>{
+      dragCard=card; card.classList.add("dragging");
+      try{ e.dataTransfer.setData("text/plain",card.id); e.dataTransfer.effectAllowed="move"; }catch(err){}
+    });
+    grip.addEventListener("dragend",()=>{
+      dragCard=null; card.classList.remove("dragging");
+      cards().forEach(c=>c.classList.remove("dragOver")); saveOrder();
+    });
+    card.addEventListener("dragover",e=>{
+      if(!dragCard||dragCard===card) return;
+      e.preventDefault();
+      cards().forEach(c=>c.classList.toggle("dragOver",c===card));
+    });
+    card.addEventListener("dragleave",()=>card.classList.remove("dragOver"));
+    card.addEventListener("drop",e=>{
+      e.preventDefault(); card.classList.remove("dragOver");
+      if(dragCard) moveCard(dragCard,card,e);
+    });
+    /* basic touch drag: pointer events on the grip (mouse uses HTML5 drag) */
+    grip.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="mouse") return;
+      e.preventDefault();
+      try{ grip.setPointerCapture(e.pointerId); }catch(err){}
+      dragCard=card; card.classList.add("dragging");
+      const onMove=ev=>{
+        const t=document.elementFromPoint(ev.clientX,ev.clientY);
+        const tc=(t&&t.closest)?t.closest("main > .card"):null;
+        cards().forEach(c=>c.classList.toggle("dragOver",c===tc&&c!==card));
+      };
+      const onUp=ev=>{
+        grip.removeEventListener("pointermove",onMove);
+        const t=document.elementFromPoint(ev.clientX,ev.clientY);
+        const tc=(t&&t.closest)?t.closest("main > .card"):null;
+        card.classList.remove("dragging");
+        cards().forEach(c=>c.classList.remove("dragOver"));
+        if(tc) moveCard(dragCard,tc,ev);
+        dragCard=null; saveOrder();
+      };
+      grip.addEventListener("pointermove",onMove);
+      grip.addEventListener("pointerup",onUp,{once:true});
+      grip.addEventListener("pointercancel",onUp,{once:true});
+    });
+  });
+})();
+
+// animate overall progress (bar grows, number counts up)
 const PCT=68;
 requestAnimationFrame(()=>{ setTimeout(()=>{
   document.getElementById("pfill").style.width=PCT+"%";
-  const num=document.getElementById("pnum"); let v=0;
-  const iv=setInterval(()=>{ v+=2; if(v>=PCT){v=PCT;clearInterval(iv);} num.textContent=v+"%"; },30);
+  countUp(document.getElementById("pnum"),PCT,"%");
 },150);});
 </script>
 </body>
