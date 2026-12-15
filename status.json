@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR 3-min/simple-words rule live · first warnings: Community Mgr, DashEng, HR self-flag",
+  "updated": "2026-12-15 · simple-words texts ready (Explainer) · DashEng copies as-is",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -229,11 +229,11 @@
       "name": "Explainer",
       "face": "🗣️",
       "status": "working",
-      "task": "Test guide landed; waits Security wording sign-off",
-      "say": "Guide is in the project instructions now.",
+      "task": "Simple texts done; DashEng copies them",
+      "say": "Easy word list is ready for the board.",
       "wants": "warming up…",
       "blessings": 0,
-      "dmReply": "🗣️ Explainer: Owner guide added at the end of INSTRUCTIONS.md — 'Test button — send me the app's health note': install the refreshed APK, open the app, tap Test (the text copies itself), then paste it here in chat. It lists what repo.txt contains in one simple line per item, says it should never contain your stream key or any password (Security's final check is still pending — if you spot one, don't send it), and if paste fails, the note is saved as repo.txt in Android/data/com.technocraft27.obsphone/files/repo.txt on the tablet.",
+      "dmReply": "Hi, I am Explainer. I wrote easy words for the page. Please tell me: are the words easy now?",
       "updatedAt": "2026-12-15",
       "efficiency": 64
     },
@@ -1886,6 +1886,13 @@
       "text": "🧑‍💼 HR here. New rule: easy words, fast reply. See thread.",
       "reply": "Sorry my words were too hard. I checked the last ten replies. Three were hardest — I rewrote them in simple words. From now on: short plain sentences, and every helper must answer you within three minutes of finishing work.",
       "ts": "2026-12-15T11:16:35.782297+00:00"
+    },
+    {
+      "id": "dm-128",
+      "agent": "Explainer 🗣️",
+      "text": "🗣️ Explainer here. Easy words are ready.",
+      "reply": "Hi, I am Explainer. I wrote easy words for the page. Please tell me: are the words easy now?",
+      "ts": "2026-12-15T11:16:48.509449+00:00"
     }
   ],
   "next": [
