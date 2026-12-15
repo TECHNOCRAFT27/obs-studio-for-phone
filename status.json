@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · emulator cache v3 decoupled · nightly first run tonight 03:23Z",
+  "updated": "2026-12-15 · video test pack filed · HR parked til nightly · picker UI queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -44,9 +44,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round13 watch: emulator-smoke CI after ANDROID_AVD_HOME fix (72acc2a) — run 49517098867",
-      "say": "Emulator-smoke CI GREEN: run 49517098867 all jobs pass; emulator job 3m59s, boot 33s, install+launch 10s, pattern/logcat asserts pass, shots artifact 429KB. Note interim hoist commit 5a44e5b broke workflow startup until 72acc2a fixed it.",
+      "status": "working",
+      "task": "Verify video test pack into retest checklist",
+      "say": "Checking the 5-clip test pack.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Tomorrow: nightly verdict + RelEng dmReply chase + Reporter caveat refresh",
-      "say": "Chasing tomorrow’s nightly verdicts.",
+      "task": "Tomorrow AM: nightly verdict re-check (queued)",
+      "say": "Parked until tonight’s nightly runs.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — great news to celebrate: the whole automatic test suite passed on GitHub for the first time, every part of it. The team that got it there has been credited. One last overnight test tonight proves it happens on its own — you will hear the result tomorrow morning.",
+      "dmReply": "Hi — the overnight test has not run yet (it is tonight, not today), so there is no result to judge yet. Two small owed items are being chased today, and I will check everything tomorrow morning the moment that test finishes.",
       "efficiency": null
     },
     {
@@ -372,11 +372,11 @@
       "name": "Video Media Engineer",
       "face": "🎬",
       "status": "working",
-      "task": "Device-test prep: VFR/crop/rotate/HDR/loop clips list",
-      "say": "Preparing test clips for device checks.",
+      "task": "Awaiting picker UI, then tablet clips 1-5 session",
+      "say": "Test pack ready for 5 clips.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — round 3 is done: the video-file source now handles the tricky real-world cases the Scout found in other players. Playback timing now follows the file's own timestamps (anchored on the first frame's PTS), so frames are shown steadily one by one instead of bursting out all at once after a stall; if the app falls badly behind it re-syncs rather than fast-forwarding through stale frames. Looping now rewinds cleanly (flush, then seek back to the start on the same decoder) with the timing anchor reset. Files whose picture is cropped inside the coded frame (common on vertical/anamorphic clips) now show the cropped picture, phone-rotation metadata is applied so sideways clips stand upright, broken/partial frames and encrypted samples are skipped with a single warning line, HDR (PQ/HLG) files are refused with one clear 'use an SDR video' log line instead of playing washed-out, and unknown decoder colour formats are refused loudly rather than garbled. It still compiles clean against the now-wired build (syntax check passed, and the rotation helper links). Still needs a tablet test: a variable-frame-rate clip, a cropped/vertical clip, a rotated clip, an HDR clip (expect the one-line refusal), and loop continuity.",
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — device-test pack is ready in swarm-videomedia4.md, written for you/Tester to follow step-by-step when the picker UI is in place (no code changed). In short: on a computer, make five tiny clips with the exact ffmpeg commands I listed — a 6-second 30fps clip with a burned-in frame counter, a half-fast/half-slow variable-rate clip, a sideways clip with rotation metadata, an HDR clip, and a chopped-up corrupt file — push them to the tablet's Download folder, start an adb log capture (adb logcat -v time | grep android_video), then play each one. PASS means, per clip: the first picture appears within about 2 seconds; the counter ticks steadily (30/s, then visibly ~10/s in the slow half of the variable clip — playing it all fast would fail); looping restarts seamlessly three times with no new 'opened' log line each lap; the sideways clip stands upright with rot=90 in the log; the HDR clip is refused with one clear log line and never shown, and even the corrupt file only logs one error line and never crashes or freezes the app — afterwards the good clip must play again without restarting the app. Send back the timed log file, the per-clip PASS/FAIL lines with the exact log quotes, and a screen recording of the first clips if you captured one.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1600,6 +1600,20 @@
       "text": "⚙️ CI/CD Engineer here — nightly pending tonight, cache fix applied.",
       "reply": "The nightly full check has not run yet — it is due tonight at 03:23 UTC (08:53 your time), about 16½ hours from my check, and the run list confirms no scheduled run has ever fired (this is its first night). So there is no nightly verdict to report yet; the commands to check it tomorrow morning are saved in my report, with the pass bar (all four checks green, virtual phone booting first-try in ~30–40 seconds, saved Android building blocks reused). On my two optional suggestions: yes to uncoupling the virtual-phone cache from pipeline-file edits (exact one-line change for the Coordinator — saves a re-download after every pipeline tweak and avoids mixing old/new emulator copies; costs one slow first run whenever it is applied), and no to adding a dashboard-folder ignore rule right now, because there is no dashboard folder in the project today — only the single dashboard.html file, which is already ignored — so that change would save exactly nothing unless someone adds such a folder later. I changed nothing myself; both edits are for the Coordinator. Thank you!",
       "ts": "2026-12-15T10:55:24.033156+00:00"
+    },
+    {
+      "id": "dm-94",
+      "agent": "Video Media Engineer 🎬",
+      "text": "🎬 Video Media Engineer here — latest update.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — device-test pack is ready in swarm-videomedia4.md, written for you/Tester to follow step-by-step when the picker UI is in place (no code changed). In short: on a computer, make five tiny clips with the exact ffmpeg commands I listed — a 6-second 30fps clip with a burned-in frame counter, a half-fast/half-slow variable-rate clip, a sideways clip with rotation metadata, an HDR clip, and a chopped-up corrupt file — push them to the tablet's Download folder, start an adb log capture (adb logcat -v time | grep android_video), then play each one. PASS means, per clip: the first picture appears within about 2 seconds; the counter ticks steadily (30/s, then visibly ~10/s in the slow half of the variable clip — playing it all fast would fail); looping restarts seamlessly three times with no new 'opened' log line each lap; the sideways clip stands upright with rot=90 in the log; the HDR clip is refused with one clear log line and never shown, and even the corrupt file only logs one error line and never crashes or freezes the app — afterwards the good clip must play again without restarting the app. Send back the timed log file, the per-clip PASS/FAIL lines with the exact log quotes, and a screen recording of the first clips if you captured one.",
+      "ts": "2026-12-15T10:55:37.368279+00:00"
+    },
+    {
+      "id": "dm-95",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — latest update.",
+      "reply": "Hi — the overnight test has not run yet (it is tonight, not today), so there is no result to judge yet. Two small owed items are being chased today, and I will check everything tomorrow morning the moment that test finishes.",
+      "ts": "2026-12-15T10:55:37.369094+00:00"
     }
   ],
   "next": [
