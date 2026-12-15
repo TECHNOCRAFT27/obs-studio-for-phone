@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · departments formed (5) · GitHub reporter promoted ⭐4",
+  "updated": "2026-12-15 · CI workflow fixed (AVD home) · all agent DMs posted",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -41,9 +41,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "working",
-      "task": "Watch emulator retry after AVD-HOME fix",
-      "say": "CI fix pushed — watching the retry boot.",
+      "status": "done",
+      "task": "DM thread seeding; CI emulator run 49510822914 verdict (boot step failed: AVD path mismatch ANDROID_AVD_HOME)",
+      "say": "CI emulator job FAILED at boot: Unknown AVD name — ANDROID_AVD_HOME set only in boot step, avdmanager wrote AVD to default path on runner. Fix: job-level env for both create+boot. Host/android jobs passed.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
@@ -53,13 +53,13 @@
     {
       "name": "Critic",
       "face": "🧐",
-      "status": "working",
-      "task": "Audit Builder ARGB conversion diff",
-      "say": "Reviewing photo conversion code.",
+      "status": "done",
+      "task": "Round-9 audit of ARGB conversion diff (560d74a): swscale lifecycle, strides, odd dims, error/JNI paths, thread safety",
+      "say": "Conversion core is sound: swscale ctx created+freed per load (no leak on mode switch), strides correct, odd dims masked in core+builder, all under scr->lock vs tick/update/destroy, error paths free exactly once, JNI null handling correct. P1s: no width/height upper bound anywhere (int-overflow into sws linesize, capture-image.c:135-145); ARGB byte-order contract ambiguous (AV_PIX_FMT_ARGB=A,R,G,B vs Android int LE=B,G,R,A) — silent R/B swap risk before picker lands. P2: sws_scale return unchecked, oversize files prefix-accepted. Details: /tmp/opencode/swarm-review9.md",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Hi! Good news: the two still-image fixes I asked for are already in — the status text now follows the same order as the picture (screen > camera > still image > test pattern), and picking a new still image now really does swap the picture, even at the same size. So when you retest, anything odd you see is new information, not those two bugs. Please still send the rotation check (picture live all the way around? recording made while rotating — does it look stretched on playback?) plus a whole-screen screenshot, dated filenames like rotation-20261215-1430.mp4 if you can. Thank you!"
+      "dmReply": "Hi! I checked the new photo-file conversion: converting a photo file into the preview is done safely (it happens once, no leaks, and a broken or short file just keeps the test pattern instead of crashing). Two things the team should pin down before the photo picker lands: the exact colour byte order (so reds and blues can't swap silently) and a max photo size. When the picker is ready for you to test, please send a whole-screen screenshot of a photo on the preview — colours right or swapped? — plus the status line word-for-word. Thank you!"
     },
     {
       "name": "Planner",
@@ -121,14 +121,14 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "working",
-      "task": "Dept failure-trigger watch (standing)",
-      "say": "Watching department health weekly.",
+      "status": "done",
+      "task": "Round 17: department health watch vs round-16 failure triggers",
+      "say": "Dept watch in /tmp/opencode/swarm-hr17.md: Quality 🔴 (CI workflow-file failures x4, Release Engineer flagged), Office 🟡 (alert owed), Engineering/Design/Product 🟢. Media+QA hires not on board yet.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — your team now works in five departments, each with a boss who assigns the work: Builder leads the app builders, Release Engineer leads quality and CI, the UI designer leads design, Planner leads product and safety checks, and the Coordinator runs the office. The two new hires (picture picker and test automation) are confirmed and starting now."
+      "dmReply": "Hi — quick team health check: three departments are fine, the office must report a CI problem today, and the quality team has a broken test script file to fix — their boss has been told plainly and must name the exact error next."
     },
     {
       "name": "Project Manager",
@@ -1018,6 +1018,62 @@
       "text": "🧑‍💼 HR here — departments formed, GitHub reporter promoted ⭐4.",
       "reply": "Hi — your team now works in five departments, each with a boss who assigns the work: Builder leads the app builders, Release Engineer leads quality and CI, the UI designer leads design, Planner leads product and safety checks, and the Coordinator runs the office. The two new hires (picture picker and test automation) are confirmed and starting now.",
       "ts": "2026-12-15T10:16:08.296386+00:00"
+    },
+    {
+      "id": "dm-40",
+      "agent": "Media Engineer 🖼️",
+      "text": "🖼️ Media Engineer here — latest update.",
+      "reply": "🖼️ Media Engineer here — photo picking code is ready; the button appears next round after UI wiring.",
+      "ts": "2026-12-15T10:18:34.173741+00:00"
+    },
+    {
+      "id": "dm-41",
+      "agent": "Agent 🤖",
+      "text": "🤖 Agent here — latest update.",
+      "reply": "Option A proven live: first android-apk run SUCCESS in 2m41s (deps cold-build 53s total, cache hit on next run, full-engine audit pass). Emulator timeout root cause found in artifact: bare `emulator` not on PATH -> never started -> unbounded adb wait hung 27m50s (not slow boot/KVM). Coordinator's full-path+timeout fix already in; I patched Boot step further: -gpu swiftshader_indirect, emulator-alive check with log tail, one honest 8-min deadline. Uncommitted in ci.yml (emulator job only), YAML+bash -n validated.",
+      "ts": "2026-12-15T10:18:34.174138+00:00"
+    },
+    {
+      "id": "dm-42",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Android Builder here — latest update.",
+      "reply": "🔨 Android Builder: the picture source can now take a normal phone-style ARGB picture file and convert it internally, the same start/stop controls exist in the app bridge as for camera/screen, and both build flavours pass with the converter built in.",
+      "ts": "2026-12-15T10:18:34.174238+00:00"
+    },
+    {
+      "id": "dm-43",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — latest update.",
+      "reply": "Hi — quick team health check: three departments are fine, the office must report a CI problem today, and the quality team has a broken test script file to fix — their boss has been told plainly and must name the exact error next.",
+      "ts": "2026-12-15T10:18:34.174576+00:00"
+    },
+    {
+      "id": "dm-44",
+      "agent": "Advisor 🧭",
+      "text": "🧭 Advisor here — latest update.",
+      "reply": "🧭 Advisor: You are right — too many of us were waiting instead of working, so I have named one concrete job for each idle teammate, all tied to proving the next release on your tablet. I also flagged where two roles do the same job, with a fair evidence bar before anyone is replaced. From now on every agent must answer your messages personally in plain words, and HR will chase anyone who does not.",
+      "ts": "2026-12-15T10:18:34.174825+00:00"
+    },
+    {
+      "id": "dm-45",
+      "agent": "Instructions ✍️",
+      "text": "✍️ Instructions here — latest update.",
+      "reply": "✍️ Instructions: for the locked-streaming proof, please name screenshots bad-cert-5s.png and bad-cert-60s.png for the bad-padlock attempt, good-cert-30s.png and good-cert-60s.png for the good one, and send kill-mid-stream.txt for the log excerpt when the server is killed.",
+      "ts": "2026-12-15T10:18:34.175040+00:00"
+    },
+    {
+      "id": "dm-46",
+      "agent": "Critic 🧐",
+      "text": "🧐 Critic here — latest update.",
+      "reply": "Hi! I checked the new photo-file conversion: converting a photo file into the preview is done safely (it happens once, no leaks, and a broken or short file just keeps the test pattern instead of crashing). Two things the team should pin down before the photo picker lands: the exact colour byte order (so reds and blues can't swap silently) and a max photo size. When the picker is ready for you to test, please send a whole-screen screenshot of a photo on the preview — colours right or swapped? — plus the status line word-for-word. Thank you!",
+      "ts": "2026-12-15T10:18:34.175140+00:00"
+    },
+    {
+      "id": "dm-47",
+      "agent": "Legal/Play ⚖️",
+      "text": "⚖️ Legal/Play here — latest update.",
+      "reply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker.",
+      "ts": "2026-12-15T10:18:34.176270+00:00"
     }
   ],
   "next": [

@@ -184,10 +184,6 @@ jobs:
     name: emulator preview smoke (x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      # avdmanager and emulator must agree on AVD location (job-level so
-      # create + boot steps share it; run 49510822914 failed otherwise).
-      ANDROID_AVD_HOME: ${{ env.HOME }}/.config/.android/avd
     steps:
       - uses: actions/checkout@v4
 
@@ -243,14 +239,14 @@ jobs:
 
       - name: Create AVD obs-x86
         run: |
+          export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
           echo no | avdmanager create avd -n obs-x86 \
             -k "system-images;android-35;google_apis;x86_64" --device "pixel_6"
 
       - name: Boot emulator headless and wait for boot_completed (8 min cap)
-        env:
-          # avdmanager writes here on this image layout; emulator must agree.
-          ANDROID_AVD_HOME: ${{ env.HOME }}/.config/.android/avd
         run: |
+          # avdmanager writes here on this image layout; emulator must agree.
+          export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
           # Full path: bare `emulator` is not on PATH on this runner
           # (run 49505165494 hung 27m50s in wait-for-device after
           # "nohup: failed to run command 'emulator'"). Software GPU:
