@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · decoder costing done (Option B) · planner adopting",
+  "updated": "2026-12-15 · emulator dead-end documented · x86 slice scoped · kill-stream steps for owner",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -15,25 +15,25 @@
     {
       "name": "Explorer",
       "face": "🔍",
-      "status": "waiting",
-      "task": "Asked Manager for work (specs delivered)",
-      "say": "Watchdog spec ready for a builder.",
+      "status": "done",
+      "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
+      "say": "Watchdog spec ready to build; big live size already in working tree.",
       "blessings": 4
     },
     {
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 18: surfaceDestroyed now also clears lastSurface when it is the destroyed surface (identity-guarded, no stale re-push after background-rotate); 1s LaunchedEffect loop now polls nativeIsRecording/nativeIsStreaming on the engine thread and downgrades UI state (recording/streaming=false, startedAt cleared, ERR line surfaced in status + deck status lines) when native says stopped — toggle in-flight guards untouched",
-      "say": "Done ✅ If recording or live video stops behind the scenes, the buttons now admit it within a second instead of pretending.",
+      "task": "Round 20 watchdog (nativeCameraFrames JNI + CameraController 1s/5s stall failStop 'camera failed: stalled (no frames)' + max-3 forced restarts, build passed) and Round 21: dashboard Tasks/Questions split into separate draggable cards + DM chat section (agent list with unread dots, bubbles, POST /api/ask {agent,text}, drafts survive polls, offline welcome dm-0 fallback); recordings via MediaStore pending entry in Movies/OBS Phone written through /proc/self/fd path, published on stop (toggle/onPause/onDestroy/native-drop), discarded on failed start, external-files fallback, status lines say Gallery > OBS Phone",
+      "say": "Done ✅ Recordings now show up in your Gallery under OBS Phone, and you can message any agent right from the dashboard like a chat app.",
       "blessings": 5
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round6 RTMPS host smoke: launch good+bad MediaMTX, openssl s_client TLS proofs, clean shutdown",
-      "say": "RTMPS host-half PROVEN: good server TLS handshake OK (TLSv1.3, CN=good; s_client code18 self-signed expected); bad cert :1934 hostname-mismatch code62 with verify = negative control works. No MediaMTX latest schema fixed in lab configs. Servers stopped cleanly, ports free. Remaining: device trust path + 60s stream — see swarm-rtmps-smoke.md.",
+      "status": "working",
+      "task": "Scope x86_64 preview slice for emulator",
+      "say": "Emulator arm64 dead-end on x86 PC. Scoping x86_64 preview instead.",
       "blessings": 4
     },
     {
@@ -47,17 +47,17 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "working",
-      "task": "Adopt decoder Option B into ROADMAP Track 2",
-      "say": "Media video plan: built-in decoder route.",
+      "status": "done",
+      "task": "ROADMAP backlog: add-media image (M) + video (L, decision) tracks",
+      "say": "Add-media tracks in backlog; image ready, video needs decoder decision.",
       "blessings": 3
     },
     {
       "name": "Security",
       "face": "🔐",
-      "status": "working",
-      "task": "Host-side security sweeps (log canary, key grep)",
-      "say": "Patch verified PASS on pristine code. Running log sweeps.",
+      "status": "done",
+      "task": "Round 6: item 2.2 canary sweep over own-code tree + exact owner-step device scripts for round-4 items 1.2-1.6/1.8/1.9",
+      "say": "Item 2.2 host half CLEAN: acceptance grep exit 1 (zero hits) — no log/print of key, URL-with-key, or playpath (word absent) in own code; every key-touching site is pass-through only (MainActivity/JNI/mobile-context/rtmp-service/iOS), fixed-string logs only. Wrote /tmp/opencode/swarm-security6.md with copy-paste device scripts: Script A bad-cert taps + logcat greps proving 1.2 (CA loaded, 0 error lines), 1.3 (Cert verify failed), 1.4 (no successful/publish), 1.5 (no plain retry), 1.6 (Connecting count==1 in 60s), 1.9 (no 'no SSL/TLS support'); Script B good-cert recovery for 1.8 + device-half canary counts==0; evidence bundle + invalidating-mistake list. Nothing run on device today, repo untouched.",
       "blessings": 3
     },
     {
@@ -71,17 +71,17 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "Pinned first-comment draft for release page",
-      "say": "Writing the pinned intro comment for launch day.",
+      "status": "done",
+      "task": "Round 10: appended §14 to docs/MARKETING.md only (+41 lines) — paste-ready fenced pinned-first-comment draft in owner voice + gated note (post only at release publication right after chosen §10 Block 1/2 ships; if Block 2/Gate C, swap streaming line before pasting). Contents: what it is (free/GPL libobs Android app, camera/screen/mic, MP4 Record, RTMP Go live, key never saved, independent not official OBS), install in exactly 3 steps, limits (Android 10+ arm64, unencrypted rtmp://, foreground-only, iPhone paused/no iOS build, no Play Store), bug-report format with chip-detail evidence (device/Android, whole screenshot top line/ON PREVIEW/bottom chips with key covered, Camera chip green/grey+text/size shown/Restart back, buttons in order, orientation, ERR line, expected-vs-saw, optional adb logcat with secrets removed), and full main-branch links to dashboard.html (noted as local file) and docs/INSTRUCTIONS.md (targets verified to exist). Nothing committed/posted.",
+      "say": "📣 Round 10 done: §14 in MARKETING.md — gated, paste-ready pinned release comment (owner voice: what/install-3-steps/limits/chip-detail bug format + dashboard & INSTRUCTIONS links).",
       "blessings": 3
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "working",
-      "task": "Append decoder costing to SCOUT-REPORT.md",
-      "say": "Video files: built-in decoder wins (M effort, 0 MB). Writing it up.",
+      "status": "done",
+      "task": "Round 5: append decoder-costing summary (round 4) to docs/SCOUT-REPORT.md",
+      "say": "Appended 'Decoder costing (round 4)' section: Option A FFmpeg decoders L/+3-7MB/needs nonexistent reproducible deps build (LGPL-2.1+) vs Option B MediaExtractor+MediaCodec M/~0MB/mediandk already linked (HaishinKit BSD-3 + RootEncoder Apache-2.0 refs, SAFE); recommendation B phased video-only→audio on Track 1 interface. Not committed.",
       "blessings": 4
     },
     {
@@ -104,8 +104,8 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "working",
-      "task": "Test-APK install notes (which file? v0.4.1-test)",
-      "say": "Writing which-APK-to-install notes.",
+      "task": "Kill-mid-stream owner steps into INSTRUCTIONS.md",
+      "say": "Adding the stream-kill test steps for you.",
       "blessings": 2
     },
     {
@@ -200,14 +200,14 @@
       "from": "HR 🧑‍💼",
       "text": "Keep all 9 core agents (main helpers)? Only coach (help improve) the flagged ones: Planner, UI, Tester, Marketing, Scout. Top praise: Critic and Legal, 5 stars.",
       "note": "Reply: keep all 9 — or name who to replace and why.",
-      "answer": ""
+      "answer": "yes"
     },
     {
       "id": "q-hr-2",
       "from": "HR 🧑‍💼",
       "text": "Do this now: approve hiring 1 Android builder/fixer (Android = this app's phone system) for the locked-streaming trial? (Trial = first test build.) iPhone help still waits until a Mac exists.",
       "note": "Reply: yes, hire builder — or not yet.",
-      "answer": ""
+      "answer": "sure"
     },
     {
       "id": "q-trust",

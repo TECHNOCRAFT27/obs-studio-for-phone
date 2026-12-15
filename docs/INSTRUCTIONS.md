@@ -6,6 +6,15 @@ Rule for every task below: **do it → look → copy the “👉 Tell me:” lin
 
 **Screenshot rule:** send the *whole* tablet screen (not cropped) so we can see the top line, the “ON PREVIEW …” tag, and the bottom Camera/Screen/Pattern labels. For Go-live screens, cover/hide your stream key first — never send it.
 
+## 📥 Which APK do I install?
+
+On the GitHub **v0.4.0** release page you will see two files — pick like this:
+
+| File | What it contains | When to use it |
+|---|---|---|
+| `obs-phone-0.4.0.apk` | The stable v0.4.0 release — the version confirmed working on your tablet. | Use this for normal use, or to go back to the stable version. |
+| `obs-phone-v0.4.1-test.apk` | Newer fixes in a test build. It will be replaced by newer test builds as more fixes land. Same app signature, so it installs over the top (updates in place — no need to uninstall first). | Install this when the coordinator asks you to retest fixes (e.g. the ⭐ card below). |
+
 ---
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)
