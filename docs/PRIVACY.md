@@ -38,10 +38,13 @@ One thing only, and only when you tap **Go live**:
   example a local nginx-rtmp/SRS server, or a streaming platform you
   have an account with). Whatever that server does with the stream is
   governed by that server/operator, not by this app.
-- **The RTMP connection is unencrypted** (`rtmps://` is not
-  supported). Anyone who can observe the network path between your
-  phone and your server may be able to see the stream and the stream
-  key. Use a trusted network and a private/trusted server.
+- **Plain `rtmp://` is unencrypted.** The app also contains secure
+  `rtmps://` support (TLS via mbedTLS), but it is **not yet proven on a
+  real device** — until that proof is done, do not rely on it. Anyone
+  who can observe the network path between your phone and your server
+  may be able to see a plain-`rtmp://` stream and the stream key. Use
+  a trusted network and a private/trusted server; prefer `rtmps://`
+  only once device proof is announced.
 - The stream key is sent only as part of connecting to **your**
   chosen server. It is never sent to the developer or anywhere else.
 

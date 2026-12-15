@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · org corrected (Explorer placed) · Play Store owner hire next",
+  "updated": "2026-12-15 · perf profile filed · O1 assigned · privacy consistent",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -94,9 +94,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 25: fix stale RTMPS line in docs/PRIVACY.md (~42) to built-in-but-unproven wording",
-      "say": "Edited docs/PRIVACY.md only (uncommitted, rest intact): replaced 'The RTMP connection is unencrypted (rtmps:// is not supported)' with accurate text — plain rtmp:// unencrypted; rtmps:// (mbedTLS) code built in but not yet device-proven, do not rely on it until proof announced; network observers may see plain-rtmp stream+key; use trusted network/private server, prefer rtmps:// only after proof. Matches release-notes wording (r20) and ROADMAP gates.",
+      "status": "working",
+      "task": "PRIVACY hosting placeholder note",
+      "say": "Preparing the public privacy page note.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -192,13 +192,13 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 6: JNI nativeImageFrames(): Long -> mobile_android_image_frames(), 0 with no engine/preview build",
-      "say": "🔨 Done, not committed. jni-bridge.cpp: Java_..._nativeImageFrames after nativeStopImage, mirrors nativeCameraFrames (full build returns accessor, preview returns 0; no nativeIsImageActive existed to keep). EngineBridge.kt: external fun nativeImageFrames(): Long. assembleDebug --offline BUILD SUCCESSFUL; nm libobsphone.so T Java_..._nativeImageFrames + T mobile_android_image_frames. Submodule reverted clean.",
+      "status": "working",
+      "task": "O2: kill redundant stagesurf memcpy (queued after perf O1)",
+      "say": "Queued next by Manager.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the app can now ask the native photo source how many pictures it has actually shown (zero when nothing is running), so the screen can confirm a photo really appeared instead of guessing.",
+      "dmReply": "🔨 Android Builder audit: the photo file's colour-byte order matches exactly what the converter expects, and the size handling is consistent at every layer — the picture path is safe to wire up, with two tiny edge-case notes in the report.",
       "efficiency": 58
     },
     {
@@ -310,9 +310,9 @@
     {
       "name": "Visual Designer",
       "face": "🖌️",
-      "status": "working",
-      "task": "App icon SVG master (viewfinder + red dot)",
-      "say": "Drawing your app icon vector.",
+      "status": "done",
+      "task": "Launch asset specs only (no images generated, nothing committed) — report /tmp/opencode/swarm-visual.md. (1) GitHub release screenshots from MARKETING §8 shot-table: 6 core landscape native-res PNGs (01 live-preview hero, 02 pattern-first, 03 allow-camera, 04 REC-timer@5s, 05 gallery-playback, 06 go-live) + 2 conditional (07 screen-share, 08 rotation, publish only if filmed passing); exact filenames, must-be-legible elements, verbatim captions placed in release body under each image (never burned in, keeps frames Play-reusable), alt texts, Gate A/B dependencies, shot-1 no-resolution-claim honesty note per ISSUES #2. (2) App icon — one concept 'Viewfinder + REC dot': charcoal #1A1A1C field (app surface), white #FFFFFF corner brackets, single red #E81123 dot, no text/no OBS logo (trademark), green deliberately excluded; readability gated at 48/24/16px; production geometry for Play 512x512 full-bleed (no baked rounding/shadow) + adaptive 108dp/66dp safe zone + legacy mipmaps; flagged: repo currently has NO icon (no res/, no manifest android:icon) and PLAYSTORE.md §5 wrongly says 1024x1024. (3) Play feature graphic spec ready for store prep, verified vs Play Console Help fetched 2026-12-15: 1024x500 JPEG/24-bit PNG no alpha, full-bleed charcoal gradient, content inside central safe rect x170-854/y60-440, screenshot focal centre-right no device frame, text block = app name + one value line (<=64px/36px type), banned words incl. 'Free' in-graphic, no RTMPS claim until Gate C, alt text drafted; adjacent screenshot/icon/short-description specs noted.",
+      "say": "🖌️ Visual specs done: 6 core + 2 conditional release screenshots with filenames/captions/gates, one no-purple icon concept (white viewfinder + red REC dot on app charcoal), and a locked 1024x500 Play feature-graphic layout — ready for UI/Marketing to execute after the §8 film.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🖌️ Visual Designer: I have written down exactly which tablet photos to take for the release page (the green camera one first, then pattern, allow button, recording timer, playback and go-live — each with its caption), what the new app icon should look like (a white camera frame with one red recording dot on dark grey, readable even tiny), and the size and layout rules for the Play Store banner when that day comes. Nothing is drawn or posted yet — Marketing shoots the photos on the tablet first, then UI draws the icon from my notes.",
@@ -1240,6 +1240,13 @@
       "text": "🎯 Talent Scout here — latest ready.",
       "reply": "🎯 Talent Scout here — I've drafted the next three hires for the Manager to approve: a clip-video builder for Track 2, a Play Store release helper so the Coordinator stops doing every release step alone, and a background-streaming specialist for keeping you live with the app closed. A support/community helper waits until real users arrive, since Marketing already covers launch posts. Nothing for you to do right now.",
       "ts": "2026-12-15T10:24:58.046881+00:00"
+    },
+    {
+      "id": "dm-57",
+      "agent": "Legal/Play ⚖️",
+      "text": "Legal/Play here — latest ready.",
+      "reply": "Legal r25: PRIVACY.md RTMPS line fixed — now says rtmps code built in (mbedTLS) but not yet device-proven, plain rtmp unencrypted, prefer rtmps only after proof announced. Rest of file untouched.",
+      "ts": "2026-12-15T10:25:17.822383+00:00"
     }
   ],
   "next": [
