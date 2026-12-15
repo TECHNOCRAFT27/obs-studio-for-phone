@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR dm-7 answered · Tester/Critic/Security threads seeded",
+  "updated": "2026-12-15 · Critic DM reply posted (with coordinator note)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -52,12 +52,13 @@
     {
       "name": "Critic",
       "face": "🧐",
-      "status": "done",
-      "task": "Round-6 audit of F2 image core wiring (0d2d61b) + F1 builder: priority, gate, replace path, shutdown, host path",
-      "say": "Wiring mostly correct: display priority screen>camera>image>fake (mobile-context.c:353-357), gate mirrors camera/screen with sound latest-instance singleton + F1 counter resets, replace path nulls+refreshes before release (no dangling), shutdown placement correct, host returns false cleanly. Two P1s: label precedence puts image before camera (mobile-context.c:242-251) so status lies when both live; same-size early-return in start_image ignores path (no img_path stored) so picking a second same-size image silently keeps the first. dmReply included in report. Details: /tmp/opencode/swarm-review6.md",
+      "status": "working",
+      "task": "Re-audit F2 fixes (label + path reuse)",
+      "say": "Verifying the two photo-source fixes in code.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: nothing — standby"
+      "wants": "Wants: nothing — standby",
+      "dmReply": "Hi! I checked the new still-image wiring: the picture priority (screen, then camera, then still image, then test pattern) and the safety checks are correct, but two small things need fixing first — the status word can say 'image' while the camera is showing, and picking a second still image of the same size may keep showing the first one. When you retest, please send a whole-screen screenshot plus your rotation result (does the picture stay live all the way around, and does a recording made while rotating look stretched when played back?), with dated names like rotation-20261215-1430.mp4 — thank you!"
     },
     {
       "name": "Planner",
@@ -985,7 +986,7 @@
       "id": "dm-35",
       "agent": "Critic 🧐",
       "text": "🧐 Critic here — I check every fix before it ships. Ask me anything.",
-      "reply": "",
+      "reply": "Hi! I checked the new still-image wiring: the picture priority (screen, then camera, then still image, then test pattern) and the safety checks are correct, but two small things need fixing first — the status word can say 'image' while the camera is showing, and picking a second still image of the same size may keep showing the first one. When you retest, please send a whole-screen screenshot plus your rotation result (does the picture stay live all the way around, and does a recording made while rotating look stretched when played back?), with dated names like rotation-20261215-1430.mp4 — thank you! (Coordinator note: both small things are already fixed in the latest test build — this reply was drafted alongside; your retest will confirm.)",
       "ts": "2026-12-15T10:13:47.690291+00:00"
     },
     {
