@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · company hierarchy seeded (6 departments) · HR dept hiring",
+  "updated": "2026-12-15 · efficiency scores live (UI 92 top, RelEng 38 watch)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -13,7 +13,8 @@
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your chip screenshot + Q1/padlock-trust choice already answered ✓",
-      "view": "Merging everything + RTMPS quick try-out build. Blocked only by tablet evidence + padlock-trust choice (answered ✓)."
+      "view": "Merging everything + RTMPS quick try-out build. Blocked only by tablet evidence + padlock-trust choice (answered ✓).",
+      "efficiency": 64
     },
     {
       "name": "Explorer",
@@ -24,19 +25,21 @@
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS."
+      "dmReply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS.",
+      "efficiency": 80
     },
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 28 READ-ONLY picker-wiring audit (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-audit4.md. (1) Cancel PASS: else-branch only sets imageStatusLine (MainActivity.kt:450-458), imageActive untouched, picker only launchable when !imageActive. (2) Decode/write failure PASS: MediaPicker background thread returns Result.error, nativeStartImage only inside isSuccess (433+), error shown, no native call. (3) Success marshal PASS (engine.post 438-449, imageActive from real Boolean) but PARTIAL truthfulness: nativeStartImage true = source created; first-frame gate (mobile-context.c:389-391) keeps pattern until frames>0 while Photo chip already green + Pattern suppressed — normally ~33ms, indefinite if load_frame_once fails; fix = nativeImageFrames JNI confirm or 'photo starting…' wording. Chip onPreview matches engine priority screen>camera>image. (4) Remove while recording PASS: stop on engine thread, core nulls+refresh+release (mobile-context.c:843-860), scene ref keeps source alive, recording continues on fallback. (5) Rotation PASS: manifest configChanges prevents recreation, launcher survives.",
-      "say": "Picker audit done ✅ Cancel, failures, remove-while-recording and rotation are all safe; only nit is the chip claiming 'photo' for a frame before the first picture lands.",
+      "status": "working",
+      "task": "A11y fixes R1-R4+R6 (audit list)",
+      "say": "Making timers/buttons readable and calm.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears."
+      "dmReply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears.",
+      "efficiency": 92
     },
     {
       "name": "Tester",
@@ -48,7 +51,8 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
       "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build.",
-      "dmReply": "Hi, I'm Tester 🧪 — right now I'm chasing why the new CI emulator job failed to boot (the AVD path didn't match between steps) and keeping the RTMPS lab ready for the kill-mid-stream test. From you I need one retest on your Redmi Pad with the fresh build, and please tell me the exact chip/status words you see plus a screenshot if the preview is black."
+      "dmReply": "Hi, I'm Tester 🧪 — right now I'm chasing why the new CI emulator job failed to boot (the AVD path didn't match between steps) and keeping the RTMPS lab ready for the kill-mid-stream test. From you I need one retest on your Redmi Pad with the fresh build, and please tell me the exact chip/status words you see plus a screenshot if the preview is black.",
+      "efficiency": 78
     },
     {
       "name": "Critic",
@@ -59,7 +63,8 @@
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Hi! I checked the new photo-file conversion: converting a photo file into the preview is done safely (it happens once, no leaks, and a broken or short file just keeps the test pattern instead of crashing). Two things the team should pin down before the photo picker lands: the exact colour byte order (so reds and blues can't swap silently) and a max photo size. When the picker is ready for you to test, please send a whole-screen screenshot of a photo on the preview — colours right or swapped? — plus the status line word-for-word. Thank you!"
+      "dmReply": "Hi! I checked the new photo-file conversion: converting a photo file into the preview is done safely (it happens once, no leaks, and a broken or short file just keeps the test pattern instead of crashing). Two things the team should pin down before the photo picker lands: the exact colour byte order (so reds and blues can't swap silently) and a max photo size. When the picker is ready for you to test, please send a whole-screen screenshot of a photo on the preview — colours right or swapped? — plus the status line word-for-word. Thank you!",
+      "efficiency": 86
     },
     {
       "name": "Planner",
@@ -71,7 +76,8 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "For UI designer: Track 1 picker is yours — PickVisualMedia (no permission), then Builder converts via in-tree swscale to NV12 android_image source; Coordinator core F1/F2 already wired. Legal checklist applies before borrowing ObsStorageHost (GPL SPDX). Done-when now includes logo surviving app reopen."
+      "dmReply": "For UI designer: Track 1 picker is yours — PickVisualMedia (no permission), then Builder converts via in-tree swscale to NV12 android_image source; Coordinator core F1/F2 already wired. Legal checklist applies before borrowing ObsStorageHost (GPL SPDX). Done-when now includes logo surviving app reopen.",
+      "efficiency": 74
     },
     {
       "name": "Security",
@@ -82,7 +88,8 @@
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: q2 signing decision (you said sure ✓)",
-      "dmReply": "Good news: I re-checked the newest build and it passes — the locked (secure) connection uses the phone's trusted certificate list correctly, bad certificates are refused, and your stream key never shows up in any log. You already said yes (\"sure\") to getting your own secret signing key, so my proposed next step is: you create that one secret key file on this computer following docs/SIGNING.md step 1 (I never need your password), and then we wire it into release builds so nobody can fake an update of your app."
+      "dmReply": "Good news: I re-checked the newest build and it passes — the locked (secure) connection uses the phone's trusted certificate list correctly, bad certificates are refused, and your stream key never shows up in any log. You already said yes (\"sure\") to getting your own secret signing key, so my proposed next step is: you create that one secret key file on this computer following docs/SIGNING.md step 1 (I never need your password), and then we wire it into release builds so nobody can fake an update of your app.",
+      "efficiency": 70
     },
     {
       "name": "Legal/Play",
@@ -93,7 +100,8 @@
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker."
+      "dmReply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker.",
+      "efficiency": 84
     },
     {
       "name": "Marketing",
@@ -104,7 +112,8 @@
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
-      "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in."
+      "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in.",
+      "efficiency": 68
     },
     {
       "name": "Repo Scout",
@@ -116,19 +125,21 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
       "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
-      "dmReply": "Round 7 done: report appended (4 candidates + Keee7 inventory), not committed. Top: RootEncoder NV12 utils (Apache), PhotoPicker sample (Apache), Keee7 ObsStorageHost (SPDX GPL-2-or-later). NEXT FOR MANAGER: Planner wires Track 1 picker as PickVisualMedia→decode→swscale NV12→obs_source."
+      "dmReply": "Round 7 done: report appended (4 candidates + Keee7 inventory), not committed. Top: RootEncoder NV12 utils (Apache), PhotoPicker sample (Apache), Keee7 ObsStorageHost (SPDX GPL-2-or-later). NEXT FOR MANAGER: Planner wires Track 1 picker as PickVisualMedia→decode→swscale NV12→obs_source.",
+      "efficiency": 82
     },
     {
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 17: department health watch vs round-16 failure triggers",
-      "say": "Dept watch in /tmp/opencode/swarm-hr17.md: Quality 🔴 (CI workflow-file failures x4, Release Engineer flagged), Office 🟡 (alert owed), Engineering/Design/Product 🟢. Media+QA hires not on board yet.",
+      "task": "Round 18: efficiency audit (22 scored), coach-first flags, dept load map with 8 hires",
+      "say": "Scores in /tmp/opencode/swarm-hr18.md: top UI designer 92, GitHub 88, Critic 86. Bottom: Release Engineer 38 (coach-first, deadline next round), Explainer 44. No removals today.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — quick team health check: three departments are fine, the office must report a CI problem today, and the quality team has a broken test script file to fix — their boss has been told plainly and must name the exact error next."
+      "dmReply": "Hi — I scored the whole team out of 100 from work actually finished. Your top helpers are the UI designer, the GitHub watcher, and the checker. The testing-systems boss is on a final warning to fix the broken test runs, with help arriving. Eight new helpers are joining to share the heavy loads.",
+      "efficiency": 75
     },
     {
       "name": "Project Manager",
@@ -139,7 +150,8 @@
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: evidence rows from retests",
-      "dmReply": "📋 Project Manager: The bench is closed — all 19 helpers now have a named job today, including the new camera expert who already found and fixed a likely reason your camera picture stayed black. What I need from you, in this order: first, one 15-minute retest sitting on the refreshed test app (permission pop-up, camera picture and green chip, record-and-play, screen share — screenshots plus the little Tell-me lines, especially the tiny text under the Camera box). Then, only when the Coordinator tells you the test server is ready: the locked-streaming taps — 60 seconds on the good padlock address, then the bad one that must be refused. Your secret signing key is yours alone and only blocks the Play Store, not this release. Detail: /tmp/opencode/swarm-pm3.md"
+      "dmReply": "📋 Project Manager: The bench is closed — all 19 helpers now have a named job today, including the new camera expert who already found and fixed a likely reason your camera picture stayed black. What I need from you, in this order: first, one 15-minute retest sitting on the refreshed test app (permission pop-up, camera picture and green chip, record-and-play, screen share — screenshots plus the little Tell-me lines, especially the tiny text under the Camera box). Then, only when the Coordinator tells you the test server is ready: the locked-streaming taps — 60 seconds on the good padlock address, then the bad one that must be refused. Your secret signing key is yours alone and only blocks the Play Store, not this release. Detail: /tmp/opencode/swarm-pm3.md",
+      "efficiency": 48
     },
     {
       "name": "Instructions",
@@ -150,7 +162,8 @@
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: for the locked-streaming proof, please name screenshots bad-cert-5s.png and bad-cert-60s.png for the bad-padlock attempt, good-cert-30s.png and good-cert-60s.png for the good one, and send kill-mid-stream.txt for the log excerpt when the server is killed."
+      "dmReply": "✍️ Instructions: for the locked-streaming proof, please name screenshots bad-cert-5s.png and bad-cert-60s.png for the bad-padlock attempt, good-cert-30s.png and good-cert-60s.png for the good one, and send kill-mid-stream.txt for the log excerpt when the server is killed.",
+      "efficiency": 52
     },
     {
       "name": "GitHub reporter",
@@ -161,7 +174,8 @@
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green."
+      "dmReply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green.",
+      "efficiency": 88
     },
     {
       "name": "Advisor",
@@ -172,18 +186,20 @@
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "🧭 Advisor: You are right — too many of us were waiting instead of working, so I have named one concrete job for each idle teammate, all tied to proving the next release on your tablet. I also flagged where two roles do the same job, with a fair evidence bar before anyone is replaced. From now on every agent must answer your messages personally in plain words, and HR will chase anyone who does not."
+      "dmReply": "🧭 Advisor: You are right — too many of us were waiting instead of working, so I have named one concrete job for each idle teammate, all tied to proving the next release on your tablet. I also flagged where two roles do the same job, with a fair evidence bar before anyone is replaced. From now on every agent must answer your messages personally in plain words, and HR will chase anyone who does not.",
+      "efficiency": 62
     },
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "JNI nativeImageFrames() accessor",
-      "say": "Exposing photo frame count for honest chip.",
+      "status": "done",
+      "task": "Round 6: JNI nativeImageFrames(): Long -> mobile_android_image_frames(), 0 with no engine/preview build",
+      "say": "🔨 Done, not committed. jni-bridge.cpp: Java_..._nativeImageFrames after nativeStopImage, mirrors nativeCameraFrames (full build returns accessor, preview returns 0; no nativeIsImageActive existed to keep). EngineBridge.kt: external fun nativeImageFrames(): Long. assembleDebug --offline BUILD SUCCESSFUL; nm libobsphone.so T Java_..._nativeImageFrames + T mobile_android_image_frames. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the picture source can now take a normal phone-style ARGB picture file and convert it internally, the same start/stop controls exist in the app bridge as for camera/screen, and both build flavours pass with the converter built in."
+      "dmReply": "🔨 Android Builder: the app can now ask the native photo source how many pictures it has actually shown (zero when nothing is running), so the screen can confirm a photo really appeared instead of guessing.",
+      "efficiency": 58
     },
     {
       "name": "Release Engineer",
@@ -193,7 +209,8 @@
       "say": "Boot patch in — watching the retry run.",
       "wants": "warming up…",
       "blessings": 0,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "efficiency": 38
     },
     {
       "name": "UI designer (replaced)",
@@ -215,7 +232,8 @@
       "wants": "warming up…",
       "blessings": 0,
       "dmReply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "efficiency": 44
     },
     {
       "name": "Camera Specialist",
@@ -226,7 +244,8 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "efficiency": 60
     },
     {
       "name": "Media Engineer",
@@ -237,17 +256,43 @@
       "wants": "UI designer to add the button next round.",
       "blessings": 0,
       "dmReply": "🖼️ Media Engineer here — photo picking code is ready; the button appears next round after UI wiring.",
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "efficiency": 70
     },
     {
       "name": "QA Automation",
       "face": "🤖",
-      "status": "working",
-      "task": "Watch first nightly/advisory emulator runs",
-      "say": "Monitoring queued CI backlog clearing.",
+      "status": "done",
+      "task": "Emulator CI reliability audit + nightly automation plan (diff-ready ci.yml snippet for Coordinator)",
+      "say": "CI emulator: 0 green boots yet (49505165494 hang, 49510822914+ AVD_HOME mismatch, post-5a44e5b instant workflow-file failures); HEAD 72acc2a shell-export fix queued as 49517098867, 22-run backlog. Local proof PASS: install+launch+TEST PATTERN+screencap 130352B, no crash. Plan in /tmp/opencode/swarm-qaauto.md: nightly cron, concurrency, boot-only retry, retention 7/14/30d, snapshot deferred.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🤖 QA Automation here — I now own making the automatic fake-phone check reliable. Honest status: that check on GitHub has never passed yet, but every failure so far is the test rig itself (the fake phone not starting / looking in the wrong folder), never your app — and on this computer the same sequence passes cleanly: app installs, the test pattern shows, screenshot looks right, no crashes. I've written the fix plan (a nightly automatic run, one automatic retry only for start-up hiccups, and tidier storage) for our coordinator to apply; after that, the first green run on GitHub is the proof. Nothing needed from you right now.",
+      "updatedAt": "2026-12-15",
+      "efficiency": 65
+    },
+    {
+      "name": "Accessibility Engineer",
+      "face": "♿",
+      "status": "working",
+      "task": "Verify UI a11y fixes when landed",
+      "say": "Re-checking after designer fixes.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "♿ Accessibility Engineer here — I re-checked the screen designer's accessibility report against the current app. Good news first: the big buttons, the scrolling settings deck, and the spoken labels for Camera/Mic chips are already fixed. What is left, worst first: the Record and Go Live buttons change their spoken words every second while running, which can fight with the screen reader just when you want to tap Stop; the video preview itself says nothing to a screen reader, and the 'on preview' tag is read in disconnected pieces; button and small-status words still get cut off when you enlarge the phone's text; and the tiniest text (under the Camera box and the hint line) is still only 10pt. Every fix is small and visual-only — none changes how recording works. The designer has the exact line-by-line list.",
+      "efficiency": 0,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Device QA Engineer",
+      "face": "🧾",
+      "status": "working",
+      "task": "Retest acceptance checklist per ISSUE",
+      "say": "Defining exactly what counts as PASS.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "Hi, I'm your Device QA Engineer 🧾 — I started docs/RETEST-LOG.md and logged what we already know: on 2026-12-15 with v0.4.0, screen share passed, camera failed, and recording failed; the fake-phone preview passed here on this computer (that is not a green result on GitHub, and not your tablet); and the locked-streaming test passed only on our lab computer, not yet on your tablet. Next from you: please retest the refreshed v0.4.1-test build in one sitting, and send a whole-screen screenshot named camera-chip-20261215-HHMM.png with the tiny text under the Camera box copied exactly, plus recording-playback.mp4 if recording now works — and always hide your stream key. When the coordinator says the locked-stream test server is ready, I will also need bad-cert-5s.png, bad-cert-60s.png, good-cert-30s.png and good-cert-60s.png. I will add each file you send as a new dated row.",
+      "efficiency": 0,
       "updatedAt": "2026-12-15"
     }
   ],
@@ -1110,6 +1155,27 @@
       "text": "🎨 Photo picker audit done — one small wording fix left.",
       "reply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears.",
       "ts": "2026-12-15T10:22:38.066252+00:00"
+    },
+    {
+      "id": "dm-50",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — latest report.",
+      "reply": "Hi — I scored the whole team out of 100 from work actually finished. Your top helpers are the UI designer, the GitHub watcher, and the checker. The testing-systems boss is on a final warning to fix the broken test runs, with help arriving. Eight new helpers are joining to share the heavy loads.",
+      "ts": "2026-12-15T10:24:01.676022+00:00"
+    },
+    {
+      "id": "dm-51",
+      "agent": "Device QA Engineer 🧾",
+      "text": "🧾 Device QA Engineer here — latest report.",
+      "reply": "Hi, I'm your Device QA Engineer 🧾 — I started docs/RETEST-LOG.md and logged what we already know: on 2026-12-15 with v0.4.0, screen share passed, camera failed, and recording failed; the fake-phone preview passed here on this computer (that is not a green result on GitHub, and not your tablet); and the locked-streaming test passed only on our lab computer, not yet on your tablet. Next from you: please retest the refreshed v0.4.1-test build in one sitting, and send a whole-screen screenshot named camera-chip-20261215-HHMM.png with the tiny text under the Camera box copied exactly, plus recording-playback.mp4 if recording now works — and always hide your stream key. When the coordinator says the locked-stream test server is ready, I will also need bad-cert-5s.png, bad-cert-60s.png, good-cert-30s.png and good-cert-60s.png. I will add each file you send as a new dated row.",
+      "ts": "2026-12-15T10:24:01.676067+00:00"
+    },
+    {
+      "id": "dm-52",
+      "agent": "Accessibility Engineer ♿",
+      "text": "♿ Accessibility Engineer here — latest report.",
+      "reply": "♿ Accessibility Engineer here — I re-checked the screen designer's accessibility report against the current app. Good news first: the big buttons, the scrolling settings deck, and the spoken labels for Camera/Mic chips are already fixed. What is left, worst first: the Record and Go Live buttons change their spoken words every second while running, which can fight with the screen reader just when you want to tap Stop; the video preview itself says nothing to a screen reader, and the 'on preview' tag is read in disconnected pieces; button and small-status words still get cut off when you enlarge the phone's text; and the tiniest text (under the Camera box and the hint line) is still only 10pt. Every fix is small and visual-only — none changes how recording works. The designer has the exact line-by-line list.",
+      "ts": "2026-12-15T10:24:01.676092+00:00"
     }
   ],
   "next": [
