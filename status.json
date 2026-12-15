@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · DM empty-states done · pinned agent status next",
+  "updated": "2026-12-15 · HR hires formalized · card wants filled for new hires",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -32,7 +32,7 @@
       "say": "Showing each agent’s job + wants inside their chat.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
-      "wants": ""
+      "wants": "Wants: your tablet verdict on v5 look."
     },
     {
       "name": "Tester",
@@ -108,8 +108,8 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Hired Android Builder + Release Engineer",
-      "say": "Wants: your verdict on new dashboard look",
+      "task": "Round 3: formalised Android Builder + Release Engineer hires; workload audit; card accountability check",
+      "say": "🔨🚀 Both hires formalised in /tmp/opencode/swarm-hr3.md — review after first delivery. No more hires now: bottleneck is owner retest evidence. Cards: 13/17 clear, new UI wants blank, hires still 'warming up…'.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look"
