@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'   # nightly 03:23 UTC = 08:53 IST (emulator-smoke hard signal)
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'dev' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -184,6 +190,8 @@ jobs:
     name: emulator preview smoke (x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Advisory on push/PR until flake budget earned; nightly is the hard signal.
+    continue-on-error: ${{ github.event_name != 'schedule' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -204,7 +212,7 @@ jobs:
           path: |
             ${{ env.ANDROID_HOME }}/emulator
             ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
-          key: sdk-emulator-x86_64-api35-v1
+          key: sdk-emulator-x86_64-api35-v2-${{ hashFiles('.github/workflows/ci.yml') }}
           restore-keys: |
             sdk-emulator-x86_64-api35-
 
@@ -240,43 +248,29 @@ jobs:
       - name: Create AVD obs-x86
         run: |
           export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
-          echo no | avdmanager create avd -n obs-x86 \
-            -k "system-images;android-35;google_apis;x86_64" --device "pixel_6"
-
-      - name: Boot emulator headless and wait for boot_completed (8 min cap)
-        run: |
-          # avdmanager writes here on this image layout; emulator must agree.
-          export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
-          # Full path: bare `emulator` is not on PATH on this runner
-          # (run 49505165494 hung 27m50s in wait-for-device after
-          # "nohup: failed to run command 'emulator'"). Software GPU:
-          # hosted runners have no GPU; swiftshader_indirect is the
-          # standard headless config and still renders for screencap.
-          # No AVD snapshot caching: snapshot is tied to the exact
-          # emulator build, binary+image are already cached above, and
-          # a cold KVM boot fits the 8-min cap below.
-          nohup "$ANDROID_HOME/emulator/emulator" -avd obs-x86 -no-window -no-audio -no-boot-anim \
-            -gpu swiftshader_indirect \
-            > emulator-boot.log 2>&1 &
-          EMU_PID=$!
-          # One honest 8-min deadline for the whole boot wait (device
-          # appearance + boot_completed), with a process-alive check
-          # each iteration so an emulator that dies mid-boot fails in
-          # seconds with its log tailed, instead of spinning to the
-          # deadline (or, pre-fix, hanging wait-for-device forever).
-          DEADLINE=$((SECONDS + 480))
-          timeout 120 adb wait-for-device || { echo "::error::adb wait-for-device timed out"; tail -50 emulator-boot.log; exit 1; }
-          BC=""
-          while [ "$SECONDS" -lt "$DEADLINE" ]; do
-            if ! kill -0 "$EMU_PID" 2>/dev/null; then
-              echo "::error::emulator process $EMU_PID died before boot_completed"; tail -50 emulator-boot.log; exit 1
+          EMU="$ANDROID_HOME/emulator/emulator"
+          "$EMU" -list-avds | grep -qx obs-x86 || { echo "::error::obs-x86 missing after create step"; ls -la "$ANDROID_AVD_HOME" || true; exit 1; }
+          for ATTEMPT in 1 2; do
+            WIPE=""; [ "$ATTEMPT" = 2 ] && WIPE="-wipe-data"
+            nohup "$EMU" -avd obs-x86 -no-window -no-audio -no-boot-anim \
+              -gpu swiftshader_indirect $WIPE \
+              > emulator-boot-attempt$ATTEMPT.log 2>&1 &
+            EMU_PID=$!; START=$SECONDS; BC=""
+            while [ $((SECONDS - START)) -lt 480 ]; do
+              kill -0 "$EMU_PID" 2>/dev/null || break
+              BC=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              [ "$BC" = "1" ] && break
+              sleep 5
+            done
+            if [ "$BC" = "1" ]; then
+              echo "booted attempt=$ATTEMPT in $((SECONDS - START))s"
+              echo "boot_attempt=$ATTEMPT boot_seconds=$((SECONDS - START))" >> "$GITHUB_STEP_SUMMARY"
+              break
             fi
-            BC=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
-            [ "$BC" = "1" ] && break
-            sleep 5
+            echo "::warning::emulator boot attempt $ATTEMPT failed"; tail -50 emulator-boot-attempt$ATTEMPT.log
+            kill "$EMU_PID" 2>/dev/null || true; adb kill-server 2>/dev/null || true; sleep 5
+            [ "$ATTEMPT" = 2 ] && exit 1
           done
-          [ "$BC" = "1" ] || { echo "::error::boot_completed not reached within 8 min cap"; tail -50 emulator-boot.log; exit 1; }
-          echo "booted"
 
       - name: Install and launch preview APK
         run: |

@@ -105,6 +105,10 @@ class MainActivity : ComponentActivity() {
     private var surfaceReady by mutableStateOf(false)
     private var cameraStatusLine by mutableStateOf("")
     private var screenStatusLine by mutableStateOf("")
+    // Still-image overlay (MediaPicker): active only once nativeStartImage
+    // lands on the engine thread; cleared on Remove-photo tap (no JNI query).
+    private var imageActive by mutableStateOf(false)
+    private var imageStatusLine by mutableStateOf("")
     private var recStartedAt by mutableStateOf(0L)
     private var streamStartedAt by mutableStateOf(0L)
     private var nowTick by mutableStateOf(0L)
@@ -423,6 +427,36 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    // Photo picker: constructed as a property (before STARTED, like screenConsent);
+    // callback arrives on the UI thread, native start marshalled to engine thread.
+    private val mediaPicker = MediaImagePicker(this) { result ->
+        if (result.isSuccess) {
+            val path = result.path!!
+            val w = result.width!!
+            val h = result.height!!
+            val mode = result.colorMode!!
+            engine.post {
+                val ok = EngineBridge.nativeStartImage(path, w, h, 30, mode)
+                val line = EngineBridge.nativeGlInfo()
+                runOnUiThread {
+                    imageActive = ok
+                    imageStatusLine = if (ok) {
+                        "photo overlay: ${path.substringAfterLast('/')} ${w}x${h}"
+                    } else {
+                        "photo failed to start"
+                    }
+                    status = line
+                }
+            }
+        } else {
+            // Cancel/failure: report only — any running photo is untouched.
+            imageStatusLine = when (result.error) {
+                "cancelled" -> "photo picker cancelled"
+                else -> "photo error: ${result.error ?: "unknown"}"
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -729,14 +763,21 @@ class MainActivity : ComponentActivity() {
                 )
                 SourceChip(
                     "Pattern",
-                    !cameraActive && !sharingScreen,
+                    !cameraActive && !sharingScreen && !imageActive,
                     if (EngineBridge.nativeIsPreview()) {
                         "preview build"
                     } else {
                         "fallback"
                     },
                     Modifier.weight(1f),
-                    onPreview = !cameraActive && !sharingScreen,
+                    onPreview = !cameraActive && !sharingScreen && !imageActive,
+                )
+                SourceChip(
+                    "Photo",
+                    imageActive,
+                    imageStatusLine,
+                    Modifier.weight(1f),
+                    onPreview = imageActive && !sharingScreen && !cameraActive,
                 )
             }
             val micDenied = cameraStatusLine.contains("denied")
@@ -884,6 +925,26 @@ class MainActivity : ComponentActivity() {
                                     dialogInFlight = false
                                 }
                             }
+                        }
+                    }
+                    ObsButton(
+                        text = if (imageActive) "Remove photo" else "🖼 Add photo",
+                        container = if (imageActive) ObsGreenDark else ObsBtnIdle,
+                        modifier = Modifier.weight(1f),
+                        a11yDescription = if (imageActive) "Remove photo overlay" else "Add photo overlay",
+                    ) {
+                        if (imageActive) {
+                            engine.post {
+                                EngineBridge.nativeStopImage()
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    imageActive = false
+                                    imageStatusLine = "photo removed"
+                                    status = line
+                                }
+                            }
+                        } else {
+                            mediaPicker.launch()
                         }
                     }
                 }

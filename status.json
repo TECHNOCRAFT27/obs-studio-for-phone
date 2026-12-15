@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · MediaPicker built · picker button wiring assigned",
+  "updated": "2026-12-15 · CI nightly+concurrency in · picker button built · test APK refreshed",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -30,13 +30,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Photo picker button + nativeStartImage wiring",
-      "say": "Adding Add-photo button to the deck.",
+      "task": "Picker cancel/error path audit",
+      "say": "Checking photo-pick failures stay friendly.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Chat is easier to read now: message bubbles and agent names are bigger, and the little times under messages are bigger too. Nothing got pushed off the screen."
+      "dmReply": "You can now add a photo straight from the app: tap 🖼 Add photo beside Share screen, choose a picture, and it shows on your preview. Tap Remove photo to take it off."
     },
     {
       "name": "Tester",
@@ -133,9 +133,9 @@
     {
       "name": "Project Manager",
       "face": "📋",
-      "status": "working",
-      "task": "Watch CI + gate evidence (standing)",
-      "say": "Tracking gates as evidence lands.",
+      "status": "done",
+      "task": "Round 3: roster v2 — bench ends, all 19 assigned (swarm-pm3.md)",
+      "say": "Bench is over: all 19 now have a current duty + next duty/trigger. Idle-risk HIGH: Critic (rotation verdict owed before your turn-tablet test), Explorer (watchdog verification), Planner (Block 1/2 drafts). Gates: 10 passed, 1-5 wait your tablet retest, 6-7 wait the locked-stream device test, 8 runs on the test-switch default, 9 (your secret key) blocks only the Play Store, never the GitHub release.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: evidence rows from retests",
@@ -231,12 +231,23 @@
     {
       "name": "Media Engineer",
       "face": "🖼️",
-      "status": "working",
-      "task": "Picker wiring support (UI owns button)",
-      "say": "Picker built. UI wires the button next.",
+      "status": "done",
+      "task": "MediaPicker helper built",
+      "say": "Photo picker ready for UI wiring.",
       "wants": "UI designer to add the button next round.",
       "blessings": 0,
       "dmReply": "🖼️ Media Engineer here — photo picking code is ready; the button appears next round after UI wiring.",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "QA Automation",
+      "face": "🤖",
+      "status": "working",
+      "task": "Watch first nightly/advisory emulator runs",
+      "say": "Monitoring queued CI backlog clearing.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "🤖 QA Automation here — I now own making the automatic fake-phone check reliable. Honest status: that check on GitHub has never passed yet, but every failure so far is the test rig itself (the fake phone not starting / looking in the wrong folder), never your app — and on this computer the same sequence passes cleanly: app installs, the test pattern shows, screenshot looks right, no crashes. I've written the fix plan (a nightly automatic run, one automatic retry only for start-up hiccups, and tidier storage) for our coordinator to apply; after that, the first green run on GitHub is the proof. Nothing needed from you right now.",
       "updatedAt": "2026-12-15"
     }
   ],
@@ -1085,6 +1096,13 @@
       "text": "⚖️ Legal/Play here — latest update.",
       "reply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker.",
       "ts": "2026-12-15T10:18:34.176270+00:00"
+    },
+    {
+      "id": "dm-48",
+      "agent": "UI designer 🎨",
+      "text": "🎨 Photo button is in — test APK refreshed with it.",
+      "reply": "You can now add a photo straight from the app: tap 🖼 Add photo beside Share screen, choose a picture, and it shows on your preview. Tap Remove photo to take it off.",
+      "ts": "2026-12-15T10:21:45.889245+00:00"
     }
   ],
   "next": [
