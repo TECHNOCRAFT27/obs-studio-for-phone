@@ -251,3 +251,44 @@ Use these exact texts in Play Console for any build with RTMPS enabled
   actually shipped and tested — §4's existing row.)
 - **Data deletion:**
   `"Users can delete recordings and clear settings on the device at any time. The developer holds no copies, so there is no server-side deletion and no account to delete."`
+
+## 10. Final Data Safety answers (Legal round 27, 2026-12-15)
+
+Paste-ready Console entries, based on current `docs/PRIVACY.md`
+(post-rounds 25–26). These supersede §4/§9.3 wording for the submission.
+One line per Console question, with the exact selection:
+
+- **Does your app collect or share any of the required user data types?**
+  → **No.** (Developer collects/shares nothing: no accounts, analytics,
+  ads, trackers, third-party SDKs, or backend.)
+- **Personal info / financial info / messages / app activity / device IDs?**
+  → **None collected, none shared** (no account, identifiers, purchases).
+- **Photos and videos?** → **Collected by developer: No. Shared by
+  developer: No.** On-device recording only; video leaves the phone
+  solely as the user-initiated live stream (next line).
+- **Audio files / voice recordings?** → **Collected by developer: No.
+  Shared by developer: No.** Same user-initiated live-stream transfer only.
+- **Data transmitted off-device (free-text / review note):**
+  `"Only when the user taps Go live, live video/audio and the stream key from the entered server URL are sent to that user-configured server. The developer receives none of it."`
+- **Stored on device (not collected):** recordings (MP4 files) and
+  preferences (server URL, bitrate, codec) stay on-device; **stream key
+  is never persisted** (memory only, re-entered each session).
+  → Console types above stay **No**; on-device storage is not collection.
+- **Is all user data encrypted in transit?** → **No** (for the current
+  build: plain `rtmp://` is unencrypted; `rtmps://` code is built in but
+  **not yet device-proven** per PRIVACY.md — flip to Yes with the §9.3
+  text only after on-device proof).
+- **Can users request data deletion?** → **Yes, on-device:** delete
+  recording files, clear app storage, or uninstall; developer holds no
+  copies and there is no account/server-side deletion.
+- **Independent security review / data-deletion URL:** n/a claims —
+  select **No** / link the hosted privacy policy (PRIVACY.md publishing
+  TODOs, round 26) where a URL is required.
+
+⚠️ **PRIVACY.md inconsistency spotted (fix before submission, separate
+round):** PRIVACY.md still says recordings live in `Movies/recordings/`
+(×3), but 0.4.1 CHANGELOG/release notes save via MediaStore to
+`Movies/OBS Phone`. Data Safety answers are unaffected (on-device
+either way), but the hosted policy must match the shipped build.
+Also note PRIVACY.md footer's contact TODO duplicates the round-26
+header placeholders — fill both once, at hosting time.

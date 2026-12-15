@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Play prep ready · owner asks: key timing/backup place + trust pick number",
+  "updated": "2026-12-15 · CI create/boot steps restored · nightly tonight is first proof",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -94,13 +94,13 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 26: add hosting/effective-date/contact header note to docs/PRIVACY.md",
-      "say": "Added short Publishing TODOs header note to docs/PRIVACY.md only (uncommitted, body intact): effective-date placeholder <YYYY-MM-DD>, contact placeholder <email or GitHub contact>, host at stable public URL (GitHub Pages or raw-file link) before Play submission then link in Play Console; do not link draft as live policy until hosted. Sits under existing DRAFT status block.",
+      "status": "working",
+      "task": "PRIVACY recordings-path fix (Movies/OBS Phone)",
+      "say": "Fixing the stale recordings path in privacy text.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r26: PRIVACY.md now carries explicit publishing TODOs at top — effective date + contact placeholders for owner, host at stable URL (Pages/raw link) before Play submission. Body otherwise untouched.",
+      "dmReply": "Legal r27: final Data Safety answers appended as PLAYSTORE §10 (collect=No, encryption=No until RTMPS proof, key never persisted). One PRIVACY fix flagged for separate round: recordings path Movies/recordings vs shipped Movies/OBS Phone.",
       "efficiency": 85
     },
     {
@@ -263,12 +263,12 @@
     {
       "name": "QA Automation",
       "face": "🤖",
-      "status": "done",
-      "task": "Emulator CI reliability audit + nightly automation plan (diff-ready ci.yml snippet for Coordinator)",
-      "say": "CI emulator: 0 green boots yet (49505165494 hang, 49510822914+ AVD_HOME mismatch, post-5a44e5b instant workflow-file failures); HEAD 72acc2a shell-export fix queued as 49517098867, 22-run backlog. Local proof PASS: install+launch+TEST PATTERN+screencap 130352B, no crash. Plan in /tmp/opencode/swarm-qaauto.md: nightly cron, concurrency, boot-only retry, retention 7/14/30d, snapshot deferred.",
+      "status": "working",
+      "task": "Watch tonight’s first nightly emulator run",
+      "say": "First real nightly proof tonight 03:23 UTC.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🤖 QA Automation here — I now own making the automatic fake-phone check reliable. Honest status: that check on GitHub has never passed yet, but every failure so far is the test rig itself (the fake phone not starting / looking in the wrong folder), never your app — and on this computer the same sequence passes cleanly: app installs, the test pattern shows, screenshot looks right, no crashes. I've written the fix plan (a nightly automatic run, one automatic retry only for start-up hiccups, and tidier storage) for our coordinator to apply; after that, the first green run on GitHub is the proof. Nothing needed from you right now.",
+      "dmReply": "🤖 QA Automation watch update: the new automatic nightly fake-phone check is now installed on GitHub and GitHub accepted it without errors. Honest catch: with updates landing every minute right now, each automatic check gets cancelled by the next update before it even starts — so I still don't have the first clean pass to show you. The nightly run (3:23am UTC, protected from those cancellations) will be the first real test, and on this computer the same sequence already passes. Nothing needed from you; I'll report the moment that first full run completes.",
       "updatedAt": "2026-12-15",
       "efficiency": 52
     },
@@ -335,12 +335,12 @@
     {
       "name": "Play Store Release Owner",
       "face": "🛒",
-      "status": "working",
-      "task": "Console listing drafts (honest, no RTMPS claim)",
-      "say": "Drafting store listing text for your approval.",
+      "status": "done",
+      "task": "Round 2 prep-only (nothing submitted/posted/edited in repo): drafted Console listing texts from PRIVACY/PLAYSTORE/MARKETING §9, filed at /tmp/opencode/swarm-playowner2.md. Titles (3, trademark-safe; 'OBS' is OBS Project trademark, must not imply official OBS product): 'Phone Live & Record' (19), 'Stream & Record — Phone' (23), 'OBS Phone' (9, current name — only with independent-project disclaimer retained); 'OBS Studio for Phone' deliberately not offered as a title. Short description 72/80 chars: 'Record camera, mic & screen to MP4 or stream RTMP live. Foreground only.' Full description BASE variant 519 chars: GPL-2.0/libobs recorder+streamer; foreground camera+mic preview/capture; screen share after Android consent; MP4s on-device only; Go live RTMP to user-entered server, stream key never saved; limits Android 10+ (arm64), foreground-only (leaving stops capture), plain RTMP unencrypted/trusted network only, independent project not official OBS, no accounts/ads/analytics/tracking, collects nothing. RTMPS sentence kept OUT of base texts as a marked swap — [only if Gate C passes] (MARKETING §9.1: real device, good rtmps:// 60s LIVE + server playback + plain rtmp still works AND bad cert refused loudly, plus PLAYSTORE §9 legal/pin checks): 'Encrypted rtmps:// with certificate checks is device-proven (60s LIVE + playback; bad certificates refused); plain rtmp:// stays unencrypted.' (141 chars, swapped full ≈593; Data safety encryption answer must change in step, PLAYSTORE §9.3). Current status: Gate C device smoke pending (PRIVACY: rtmps built in but not yet proven, do not rely on it) so BASE variant is the only submittable wording. Flagged: older MARKETING 'rtmps not supported' lines superseded by §9 correction; '(arm64) only' to re-check vs final AAB abiFilters at submission.",
+      "say": "🛒 Round 2 done, nothing sent to the shop: shop-name options, a 72-character short line, and a ~500-character honest description are drafted — what it records/streams plus foreground-only, plain RTMP not locked, Android 10+, and 'independent, not official OBS'. The locked-streaming sentence sits separate and may only be used if the tablet padlock test passes in full.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🛒 Play Store helper: nothing sent to the shop and no secret seal made yet — that seal is yours alone to create and back up somewhere safe offline, and its secret must never be shared or saved online. When you're ready, say when you'll make it and where the backup lives (not the secret itself), and we can then pack the app-shop version and try it on a clean tablet. We won't claim locked streaming works until the padlock test passes on your tablet, and the shop icon and photos still need making from the designer's notes.",
+      "dmReply": "🛒 Play Store helper: I've drafted the shop words — a short line and a fuller description saying what the app does (camera, screen, recording, going live) and its honest limits (Android 10+, only while the app is open, plain live streaming is not locked, and it's an independent project, not official OBS). The locked-streaming promise is kept separate and can only be used if the padlock test on your tablet passes completely. Nothing has been sent to the shop.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -365,6 +365,18 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Skills Coach 🎓 — I gave every helper one small practice job for next round, each done in a single file so nobody sprawls. The tester's pile is deliberately lightened (numbers on paper only, the nightly fake-phone watch handed to the automation helper), and the designer we replaced gets a read-only checking job that cannot clash with the new designer. Next round each helper proves learning with one checkable thing: a count, a log line, or a screenshot size — no essays.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Video Media Engineer",
+      "face": "🎬",
+      "status": "done",
+      "task": "Round 2: critically review/finish platform/android/capture-video.c spike (MediaExtractor+MediaCodec→NV12, stride/slice-height, EOF/loop, error paths), syntax-check with NDK clang + obsphone includes until clean (not wired), note Coordinator integration",
+      "say": "Finished capture-video.c only (unwired, uncommitted). Critical fixes: blogva arity (the 1 baseline syntax error), CSD use-after-free+bogus bfree (getBuffer pointers outlived track-format delete — now bmalloc-copied), loop-restart recursion replaced by bounded continue, decoder-recreate fallback if explicit semi-planar color-format is rejected, unchecked bstrdup mime. Syntax PASS exit 0 no warnings: NDK 27.2.12479018 clang --target=aarch64-linux-android29 -fsyntax-only -std=gnu11 -Wall -Wextra -pthread, defines OBS_MOBILE_WITH_LIBOBS=1/OBS_PHONE_VERSION/DANDROID from obsphone flags.make, includes platform/android,gfx,core,platform/common,build-android/config,third_party/obs-studio/libobs,platform/host + isystem third_party/simde and third_party/android-deps/arm64-v8a/include. Integration for Coordinator (details in /tmp/opencode/swarm-videomedia.md): CMakeLists obsphone target_sources add capture-video.c (mediandk already linked); module-registry.c extern android_video_info (~:17) + obs_register_source (~:51); optional android-camera.h decl + mobile-context.c first-frame gate via mobile_android_video_frames(); Media Engineer picker must supply a real filesystem path. Limits: video-only first track, no crop/rotation/HDR/audio, NV12-order assumed, CPU copy.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1306,6 +1318,20 @@
       "text": "🛒 Play Store helper here — prep checklist ready, nothing submitted.",
       "reply": "🛒 Play Store helper: nothing sent to the shop and no secret seal made yet — that seal is yours alone to create and back up somewhere safe offline, and its secret must never be shared or saved online. When you're ready, say when you'll make it and where the backup lives (not the secret itself), and we can then pack the app-shop version and try it on a clean tablet. We won't claim locked streaming works until the padlock test passes on your tablet, and the shop icon and photos still need making from the designer's notes.",
       "ts": "2026-12-15T10:26:53.113154+00:00"
+    },
+    {
+      "id": "dm-60",
+      "agent": "Legal/Play ⚖️",
+      "text": "⚖️ Legal/Play here — latest ready.",
+      "reply": "Legal r27: final Data Safety answers appended as PLAYSTORE §10 (collect=No, encryption=No until RTMPS proof, key never persisted). One PRIVACY fix flagged for separate round: recordings path Movies/recordings vs shipped Movies/OBS Phone.",
+      "ts": "2026-12-15T10:28:29.339057+00:00"
+    },
+    {
+      "id": "dm-61",
+      "agent": "QA Automation 🤖",
+      "text": "🤖 QA Automation here — latest ready.",
+      "reply": "🤖 QA Automation watch update: the new automatic nightly fake-phone check is now installed on GitHub and GitHub accepted it without errors. Honest catch: with updates landing every minute right now, each automatic check gets cancelled by the next update before it even starts — so I still don't have the first clean pass to show you. The nightly run (3:23am UTC, protected from those cancellations) will be the first real test, and on this computer the same sequence already passes. Nothing needed from you; I'll report the moment that first full run completes.",
+      "ts": "2026-12-15T10:28:29.339147+00:00"
     }
   ],
   "next": [

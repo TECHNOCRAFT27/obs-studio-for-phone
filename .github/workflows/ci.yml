@@ -168,6 +168,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 14
           name: obs-phone-debug-apk
           path: platform/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
@@ -248,6 +249,14 @@ jobs:
       - name: Create AVD obs-x86
         run: |
           export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
+          echo no | avdmanager create avd -n obs-x86 \
+            -k "system-images;android-35;google_apis;x86_64" --device "pixel_6"
+
+      - name: Boot emulator headless and wait for boot_completed (8 min cap)
+        run: |
+          # avdmanager writes here on this image layout; emulator must agree.
+          # Shell-exported $HOME (not ${{ env.HOME }} — resolves empty in env blocks).
+          export ANDROID_AVD_HOME="$HOME/.config/.android/avd"
           EMU="$ANDROID_HOME/emulator/emulator"
           "$EMU" -list-avds | grep -qx obs-x86 || { echo "::error::obs-x86 missing after create step"; ls -la "$ANDROID_AVD_HOME" || true; exit 1; }
           for ATTEMPT in 1 2; do
@@ -312,6 +321,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: emulator-smoke-shots
           path: |
             x86-shot.png
