@@ -1404,8 +1404,7 @@ function renderDM(data,live){
     if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me",""));
   });
   if(!thread.children.length){
-    const p=document.createElement("p"); p.className="dmEmpty";
-    p.textContent="Say hi to "+dmSelected+" below 👇"; thread.appendChild(p);
+    thread.appendChild(dmBubble("No messages yet — type below to say hello 👋","them",""));
   }
   inp.value=dmDrafts[dmSelected]||"";
   inp.placeholder="Message "+dmSelected+"…";

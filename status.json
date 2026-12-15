@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR hires: Android Builder + Release Engineer · every agent shows work+wants",
+  "updated": "2026-12-15 · DM empty-states done · pinned agent status next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -28,8 +28,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "DM empty-state + unread badge check",
-      "say": "Polishing empty threads and unread dots.",
+      "task": "Agent status pinned at top of each DM thread",
+      "say": "Showing each agent’s job + wants inside their chat.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": ""
