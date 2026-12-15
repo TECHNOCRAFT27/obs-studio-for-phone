@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · planner order B→C→A→D · cosmetic fixes in · evidence log next",
+  "updated": "2026-12-15 · top camera-ask visible in instructions · retest script next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -103,9 +103,9 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 14: camera-failed line under title",
-      "say": "High-visibility camera-diagnostic line added under the title, linked to evidence section.",
+      "status": "working",
+      "task": "One-page sequential retest script",
+      "say": "Ordering every check into one sitting.",
       "blessings": 2
     },
     {

@@ -1,5 +1,7 @@
 # 🙋 Your instructions — what to do, what to look at, what to tell us
 
+> 🆘 **Camera preview failed? Send me the tiny text under the Camera box (screenshot ok) — that one line is the key diagnostic.** 👉 [Send the 30-second evidence](#camera-failed-send-me-this-evidence-30-seconds)
+
 Keeper file for everything the owner is asked to do or asked about.
 Updated: **2026-12-15** · Sources: dashboard “Your tasks”, `docs/ISSUES.md` retests, `status.json` questions, `docs/ROADMAP.md` RTMPS steps 4–5 + `q-trust`.
 Rule for every task below: **do it → look → copy the “👉 Tell me:” line, fill the blanks, send it back.** A whole-screen screenshot is perfect.
