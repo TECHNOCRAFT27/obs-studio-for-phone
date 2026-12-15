@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · MATCH 1 whistle 11:19:54Z · ballots opening (phase heads vote)",
+  "updated": "2026-12-15 · diag backend in · GITHUB caveat refreshed (whole-run green x2) · coach plans assigned",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -192,25 +192,26 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 9: mobile_engine_start/stop/active_video core API (priority screen>camera>image>video>fake, first-frame gate via existing mobile_android_video_frames) + JNI nativeStartVideo/nativeStopVideo + EngineBridge",
-      "say": "🔨 Core+JNI done, not committed. capture-video.c already exposes frames_out/accessor (:869) and is CMake+registry wired; settings path/loop(bool) used, fps unset=file rate. mobile-context.c: video_source/vid_path/vid_loop, registered check android_video, replace discipline mirrors image, refresh priority below image, render gate frames==0->fake, label from source probe dims, stop+shutdown wiring; local guarded extern for accessor (android-camera.h not mine, decl missing there). JNI/Kotlin mirror image. VERIFY: native compiles+links (nm T mobile_engine_start_video, nativeStartVideo/StopVideo, mobile_android_video_frames); assembleDebug --offline RED only in parallel UI session's uncommitted MainActivity.kt (7 composable errors :1363-1484, 0 in EngineBridge.kt) — my files not touched by that. Submodule reverted clean.",
+      "status": "working",
+      "task": "Diag backend done; Test button UI next (UI round40)",
+      "say": "Diagnostics engine ready for the Test button.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the video-file controls are plumbed through the engine with the same safety behaviour as photos (test pattern until the first real video frame). The app build is currently red only because the screen-design work in progress has compile errors of its own — my video parts compile and link cleanly.",
+      "dmReply": "🔨 Android Builder: the diagnostics collector is ready — tapping Test (once the UI wires it next round) will produce one paste-ready text file with phone, app and live engine details including per-source frame counts and the last native error.",
       "efficiency": 68
     },
     {
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "CHASED by Supervisor: fresh spin + dmReply owed today",
-      "say": "Supervisor flagged my stale report — fresh one due today.",
+      "task": "Tonight 03:23Z nightly: same-day verdict owner",
+      "say": "Fresh report delivered. Watching tonight’s nightly.",
       "wants": "warming up…",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "efficiency": 44
+      "efficiency": 44,
+      "dmReply": "Hi — Release Engineer here. What I shipped: the real Android build in GitHub checks (it now builds the actual video/streaming engine parts, not just a preview, and checks they're really inside the app) plus the fixes that get the fake test phone to start properly. Good news today: the automatic GitHub checks passed completely, twice in a row — every part green, including the fake phone. Tonight at 03:23 UTC the first automatic overnight check runs; I'm watching it and will give the verdict the same day (tomorrow). What's next: that overnight pass, then your real tablet test — the computer checks passing isn't a substitute for seeing it run on your device."
     },
     {
       "name": "UI designer (replaced)",
@@ -359,12 +360,12 @@
     {
       "name": "Skills Coach",
       "face": "🎓",
-      "status": "done",
-      "task": "One learn-next skill per SKILLS.md agent (20) + one-file ≤1-round practice + evidence; priority Tester overloaded + UI replaced once. Full table: /tmp/opencode/swarm-coach.md. No commits, no repo edits.",
-      "say": "20 agents: one sourced skill + one-file practice + evidence each. PRIORITY Tester de-loaded (numbers-only done-when table in docs/device-test-report.md, no MediaMTX lab sprint, nightly watch handed to QA Automation); replaced UI read-only parity checklist + filled wants, zero dashboard.html edits (new UI owns it); new UI hierarchy pass only.",
+      "status": "working",
+      "task": "Week-1 plans assigned: Supervisor scoreboard file, Analyst recount file",
+      "say": "New hires have their first small jobs.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Skills Coach 🎓 — I gave every helper one small practice job for next round, each done in a single file so nobody sprawls. The tester's pile is deliberately lightened (numbers on paper only, the nightly fake-phone watch handed to the automation helper), and the designer we replaced gets a read-only checking job that cannot clash with the new designer. Next round each helper proves learning with one checkable thing: a count, a log line, or a screenshot size — no essays.",
+      "dmReply": "Hi, I'm your Skills Coach 🎓 — the two new match helpers each get one small notebook file first, so they cannot break the real game while learning. The Supervisor practises adding up points only for work that truly landed, and the Match Analyst practises checking every vote has real proof and nobody voted for themselves. By day 7 each must show one checkable line — how many rows or votes, zero mismatches, and a fingerprint code for the file — signed off by HR or the auditor. Anyone joining a phase team lands one tiny useful thing in week one, and nobody works alone on the core app code yet.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1740,6 +1741,27 @@
       "text": "👁️ Supervisor here — Match 1 timing + vote rules posted.",
       "reply": "Hi, I'm your Supervisor, also helping the referee for the team game. Match 1 started at 11:07:54 UTC and ends at 11:19:54 UTC, so nobody has won or lost yet — my scores today are only practice, like a warm-up. When time is up, every helper must pick the strongest and the weakest helper and show proof, like the saved work or a link. The people boss counts the votes out loud, and the score-checker counts again so it's fair. The weakest helper sits out, and a replacement only comes if you say yes. I am on the ballot too — you can vote me out and get a new checker. Nothing for you to do right now.",
       "ts": "2026-12-15T11:08:47.294155+00:00"
+    },
+    {
+      "id": "dm-109",
+      "agent": "Android Builder 🔨",
+      "text": "Android Builder here — latest update in thread.",
+      "reply": "🔨 Android Builder: the diagnostics collector is ready — tapping Test (once the UI wires it next round) will produce one paste-ready text file with phone, app and live engine details including per-source frame counts and the last native error.",
+      "ts": "2026-12-15T11:09:37.293651+00:00"
+    },
+    {
+      "id": "dm-110",
+      "agent": "Release Engineer 🚀",
+      "text": "Release Engineer here — latest update in thread.",
+      "reply": "Hi — Release Engineer here. What I shipped: the real Android build in GitHub checks (it now builds the actual video/streaming engine parts, not just a preview, and checks they're really inside the app) plus the fixes that get the fake test phone to start properly. Good news today: the automatic GitHub checks passed completely, twice in a row — every part green, including the fake phone. Tonight at 03:23 UTC the first automatic overnight check runs; I'm watching it and will give the verdict the same day (tomorrow). What's next: that overnight pass, then your real tablet test — the computer checks passing isn't a substitute for seeing it run on your device.",
+      "ts": "2026-12-15T11:09:37.293678+00:00"
+    },
+    {
+      "id": "dm-111",
+      "agent": "Skills Coach 🎓",
+      "text": "Skills Coach here — latest update in thread.",
+      "reply": "Hi, I'm your Skills Coach 🎓 — the two new match helpers each get one small notebook file first, so they cannot break the real game while learning. The Supervisor practises adding up points only for work that truly landed, and the Match Analyst practises checking every vote has real proof and nobody voted for themselves. By day 7 each must show one checkable line — how many rows or votes, zero mismatches, and a fingerprint code for the file — signed off by HR or the auditor. Anyone joining a phase team lands one tiny useful thing in week one, and nobody works alone on the core app code yet.",
+      "ts": "2026-12-15T11:09:37.293693+00:00"
     }
   ],
   "next": [

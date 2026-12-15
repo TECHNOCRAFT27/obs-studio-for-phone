@@ -877,6 +877,33 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopVideo(JNIEnv *, jobject)
 #endif
 }
 
+/* Engine snapshot for the diagnostics dump (repo.txt). The latest JNI
+ * error string rides along as the core API's caller-supplied field. */
+JNIEXPORT jstring JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeDiag(JNIEnv *env, jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	char buf[4096];
+
+	if (!g_ctx) {
+		snprintf(buf, sizeof(buf), "engine: not created\nlast_error: %s\n",
+			 g_last_error[0] ? g_last_error : "(none)");
+		return env->NewStringUTF(buf);
+	}
+	mobile_engine_diag(g_ctx, buf, sizeof(buf),
+			   g_last_error[0] ? g_last_error : nullptr);
+	return env->NewStringUTF(buf);
+#else
+	char buf[256];
+
+	snprintf(buf, sizeof(buf),
+		 "engine: not created (preview build)\nlast_error: %s\n",
+		 g_last_error[0] ? g_last_error : "(none)");
+	return env->NewStringUTF(buf);
+#endif
+}
+
 /* Frames handed to libobs by the still-image source so far; 0 = no
  * image source live, none output yet, or the preview-build answer. */
 JNIEXPORT jlong JNICALL

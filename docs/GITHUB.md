@@ -7,19 +7,16 @@ Repo: https://github.com/TECHNOCRAFT27/obs-studio-for-phone
 
 ## 2026-12-15
 
-Checked: 2026-12-15 ~10:05 UTC (`gh run list -L 5`). Short version: **Option A Android job passed twice in full mode — but whole CI runs are not finished green yet, so the preview-only caveat stays (see verdict below). Latest release is v0.4.0. No open issues. No open pull requests.**
+Checked: 2026-12-15 (Coordinator refresh, Release Engineer R6). Short version: **Whole CI runs are now green end-to-end (x2) — the preview-only caveat is retired. Latest release is v0.4.1. No open issues. No open pull requests.**
 
-> ⚠️ **TODAY'S VERDICT (simple words) — Option A has run for Android, full CI run is NOT green yet, so keep the preview-only caveat.**
-> - **Yes, Option A ran.** `.github/workflows/ci.yml` now builds the real deps (FFmpeg + jansson + mbedTLS, arm64, cache-backed) and the audit step now *requires* `libobs.so` in the APK — a preview-only Android build would fail.
-> - **First Option A run** ([49509647835](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49509647835), 2026-12-15 ~09:55 UTC): android APK build **passed in 2m41s** — cache **MISS** (deps built from source, cache saved), far under the 45-minute cap.
-> - **Second Option A run** ([49509730963](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49509730963), ~09:58 UTC): android APK build **passed in 1m43s** — cache **HIT** (deps build and save skipped), also far under 45 minutes.
-> - **ELF audit (full mode): passed both times.** That means `libobs.so` was in the APK and the ELF checks passed (no absolute dev paths in `DT_NEEDED`; `libobsphone.so` needs `libobs.so`; `libobs.so` SONAME correct; 16KB `0x4000` LOAD).
-> - **STATUS advisory: present, as a warning only** — “full-engine STATUS not in gradle log (AGP may discard CMake STATUS) — audit step APK assertion is the gate.” It does not fail the job; the audit step above is the real proof.
-> - **Why the caveat stays:** both runs as a whole were still `in_progress` when checked (emulator preview smoke job still running), and the newest 5 runs were all `queued` (backlog). **Preview-only caveat stays until one complete CI run — every job — finishes green.**
+**TODAY'S VERDICT (simple words) — whole CI runs are green twice; preview-only caveat RETIRED.**
+> - **Whole runs green x2 (2026-12-15):** [49522313001](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49522313001) (@bc207fc) and [49524689538](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49524689538) (@fc6dc36) — all 4 jobs passed incl. emulator smoke (boot ~36s).
+> - **Android APK job = FULL engine (Option A):** real FFmpeg/jansson/mbedTLS arm64 deps, audit requires `libobs.so` in APK + ELF checks — green CI no longer means preview-only for that job.
+> - **Remaining caveats:** (a) emulator-smoke job itself still tests the x86_64 preview slice (by design, no libobs prefix); (b) first HARD nightly signal is tonight's scheduled run 03:23Z — verdict due same day 2026-12-16 (Release Engineer watches); (c) CI green is NOT device proof — tablet evidence still separate.
 >
-> (History: before Option A, green CI meant preview-only — the Android job built only mbedTLS (§“Option B guard” audit). That old warning is superseded for the Android job by the verdict above, but not yet for a whole green run.)
+> (History: before Option A, green CI meant preview-only; the 2026-12-15 ~10:05Z verdict kept the caveat until one whole run finished green — that gate is now met twice on push events.)
 
-**Round 4 refresh — latest runs (`gh run list -L 5`, checked 2026-12-15 ~10:05 UTC):** newest 5 all **queued** (49514719671, 49514435499, 49514085540, 49513960311, 49513854964 — see links via run IDs). The two Option A runs above are the newest with a finished android APK job: **android APK build passed (full mode) in both**; host build and toolchain wiring also passed; emulator smoke still running in both.
+**Round 6 refresh (2026-12-15):** whole-run green x2 above (49522313001, 49524689538); nightly schedule run pending tonight 03:23Z.
 
 **Release downloads (last re-checked round 2, unchanged then):** v0.4.0 — `obs-phone-0.4.0.apk` **2 downloads**; v0.4.0-rc.2 — 1 download; v0.4.0-rc.1 — 2 downloads. Still no open issues or pull requests.
 
@@ -114,7 +111,7 @@ So code on `main` has moved after v0.4.0 was published (runs at 06:31, 07:10, 07
 
 ### Needs owner / coordinator action?
 
-- **Red CI? No — but green is preview-only** (see warning at top; full engine not exercised until CI Option A lands). Latest completed run above passed all jobs; 2 newer runs were still in progress when checked.
+- **Red CI? No — whole runs green x2** (see verdict at top). Remaining caveat: first hard nightly signal tonight 03:23Z; device proof still separate from CI.
 - **Open issues/PRs waiting? No.** None open.
 - **New release needed? Not urgent, but owner may want one.** `main` is ahead of v0.4.0 by today's later commits. If those changes should be installable by people, cut a new release (or a new rc) when ready. Nothing is broken, so this is a timing choice, not a fix-it-now problem.
 

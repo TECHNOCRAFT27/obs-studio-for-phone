@@ -1,5 +1,6 @@
 #include "obs-mobile.h"
 
+#include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -50,6 +51,7 @@ struct mobile_ctx {
 	uint32_t video_bitrate;
 	uint32_t audio_bitrate;
 	char *video_codec;
+	int64_t created_ns;
 	int64_t rec_start_ns;
 	int64_t stream_start_ns;
 	char stats_label[160];
@@ -160,6 +162,7 @@ bool mobile_startup(const struct mobile_config *config, mobile_ctx_t **out)
 	ctx = calloc(1, sizeof(*ctx));
 	if (!ctx)
 		return false;
+	ctx->created_ns = os_gettime_ns();
 
 	ctx->graphics_module = strdup(config->graphics_module);
 	if (config->data_path)
@@ -1292,6 +1295,115 @@ const char *mobile_engine_stats_label(mobile_ctx_t *ctx)
 	}
 
 	return ctx->stats_label;
+}
+
+static void diag_append(char *buf, size_t buf_size, size_t *off,
+			const char *fmt, ...)
+{
+	va_list ap;
+	int n;
+
+	if (*off >= buf_size)
+		return;
+	va_start(ap, fmt);
+	n = vsnprintf(buf + *off, buf_size - *off, fmt, ap);
+	va_end(ap);
+	if (n < 0)
+		return;
+	*off = ((size_t)n >= buf_size - *off) ? buf_size - 1 : *off + (size_t)n;
+}
+
+int mobile_engine_diag(mobile_ctx_t *ctx, char *buf, size_t buf_size,
+		       const char *last_error)
+{
+	size_t off = 0;
+	struct obs_video_info ovi;
+	bool have_ovi = false;
+	const char *display = "none";
+	char elapsed[32];
+	int64_t now;
+	uint64_t cam_frames = 0, scr_frames = 0, img_frames = 0, vid_frames = 0;
+
+	if (!ctx || !buf || !buf_size)
+		return -1;
+	buf[0] = '\0';
+	now = os_gettime_ns();
+
+	if (ctx->video_configured)
+		have_ovi = obs_get_video_info(&ovi);
+
+#if defined(__ANDROID__)
+	if (ctx->camera_source)
+		cam_frames = mobile_android_camera_frames();
+	if (ctx->screen_source)
+		scr_frames = mobile_android_screen_frames();
+	if (ctx->image_source)
+		img_frames = mobile_android_image_frames();
+	if (ctx->video_source)
+		vid_frames = mobile_android_video_frames();
+#endif
+
+	if (ctx->display_source == ctx->screen_source && ctx->screen_source)
+		display = "screen";
+	else if (ctx->display_source == ctx->camera_source && ctx->camera_source)
+		display = "camera";
+	else if (ctx->display_source == ctx->image_source && ctx->image_source)
+		display = "image";
+	else if (ctx->display_source == ctx->video_source && ctx->video_source)
+		display = "video";
+	else if (ctx->display_source == ctx->fake_source && ctx->fake_source)
+		display = "pattern";
+
+	diag_append(buf, buf_size, &off, "engine: created\n");
+	format_elapsed(elapsed, sizeof(elapsed), ctx->created_ns, now);
+	diag_append(buf, buf_size, &off, "uptime: %s\n", elapsed);
+	if (have_ovi) {
+		diag_append(buf, buf_size, &off,
+			    "canvas: base=%ux%u output=%ux%u fps=%u/%u\n",
+			    ovi.base_width, ovi.base_height, ovi.output_width,
+			    ovi.output_height, ovi.fps_num, ovi.fps_den);
+	} else {
+		diag_append(buf, buf_size, &off,
+			    "canvas: not configured (output=%ux%u)\n",
+			    ctx->output_width, ctx->output_height);
+	}
+	diag_append(buf, buf_size, &off, "display: %s\n", display);
+	/* Test pattern frames are not exported by its source; n/a there. */
+	diag_append(buf, buf_size, &off, "source pattern: %s frames=n/a\n",
+		    ctx->fake_source ? "active" : "inactive");
+	diag_append(buf, buf_size, &off, "source camera: %s frames_out=%llu\n",
+		    ctx->camera_source ? "active" : "inactive",
+		    (unsigned long long)cam_frames);
+	diag_append(buf, buf_size, &off, "source screen: %s frames_out=%llu\n",
+		    ctx->screen_source ? "active" : "inactive",
+		    (unsigned long long)scr_frames);
+	diag_append(buf, buf_size, &off, "source image: %s frames_out=%llu\n",
+		    ctx->image_source ? "active" : "inactive",
+		    (unsigned long long)img_frames);
+	diag_append(buf, buf_size, &off, "source video: %s frames_out=%llu\n",
+		    ctx->video_source ? "active" : "inactive",
+		    (unsigned long long)vid_frames);
+	diag_append(buf, buf_size, &off, "source mic: %s\n",
+		    ctx->mic_source ? "active" : "inactive");
+	if (ctx->recording_output) {
+		format_elapsed(elapsed, sizeof(elapsed), ctx->rec_start_ns, now);
+		diag_append(buf, buf_size, &off, "recording: on elapsed=%s\n",
+			    elapsed);
+	} else {
+		diag_append(buf, buf_size, &off, "recording: off\n");
+	}
+	if (ctx->streaming_output) {
+		format_elapsed(elapsed, sizeof(elapsed), ctx->stream_start_ns,
+			       now);
+		diag_append(buf, buf_size, &off,
+			    "streaming: on elapsed=%s dropped=%d\n", elapsed,
+			    obs_output_get_frames_dropped(ctx->streaming_output));
+	} else {
+		diag_append(buf, buf_size, &off, "streaming: off\n");
+	}
+	diag_append(buf, buf_size, &off, "last_error: %s\n",
+		    (last_error && last_error[0]) ? last_error : "(none)");
+	return (int)off;
 }
 
 void mobile_shutdown(mobile_ctx_t *ctx)

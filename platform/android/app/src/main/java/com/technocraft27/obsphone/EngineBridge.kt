@@ -1,6 +1,10 @@
 package com.technocraft27.obsphone
 
+import android.os.Build
 import android.view.Surface
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The only Kotlin entry point into the native engine.
@@ -93,6 +97,58 @@ object EngineBridge {
     external fun nativeStartVideo(path: String, loop: Boolean): Boolean
 
     external fun nativeStopVideo()
+
+    /** Raw native-engine diagnostics block (see [collectDiag] for the full repo.txt text). */
+    external fun nativeDiag(): String
+
+    /**
+     * Assembles the full diagnostics text the Test button saves as
+     * repo.txt: device/app header, the native engine block, and a
+     * permissions section the UI fills in next round (permission state
+     * needs an Activity, which this context-free object does not have).
+     * No-arg by design; marshal onto the engine thread like every other
+     * native call (nativeDiag touches the core context).
+     */
+    fun collectDiag(): String {
+        val runtime = Runtime.getRuntime()
+        val heapUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
+        val heapMaxMb = runtime.maxMemory() / (1024 * 1024)
+        return buildString {
+            appendLine("=== OBS Studio for Phone diagnostics — paste this whole block into chat ===")
+            appendLine(
+                "timestamp: " +
+                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date()),
+            )
+            appendLine("app: versionName=${appVersionName()} versionCode=${appVersionCode()}")
+            appendLine("device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+            appendLine("android: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+            appendLine("abi: ${Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"}")
+            appendLine("heap: used=${heapUsedMb}MB max=${heapMaxMb}MB")
+            appendLine("--- native engine ---")
+            appendLine(nativeDiag().trimEnd())
+            appendLine("--- permissions ---")
+            appendLine("Permissions: <filled by UI next round>")
+            appendLine("=== end diagnostics ===")
+        }
+    }
+
+    // BuildConfig is only generated when the gradle build enables it; read
+    // it reflectively so this collector works either way (else "unknown").
+    private fun appVersionName(): String =
+        try {
+            Class.forName("com.technocraft27.obsphone.BuildConfig")
+                .getField("VERSION_NAME").get(null) as? String ?: "unknown"
+        } catch (e: Exception) {
+            "unknown"
+        }
+
+    private fun appVersionCode(): String =
+        try {
+            Class.forName("com.technocraft27.obsphone.BuildConfig")
+                .getField("VERSION_CODE").get(null)?.toString() ?: "unknown"
+        } catch (e: Exception) {
+            "unknown"
+        }
 
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()

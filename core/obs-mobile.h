@@ -162,6 +162,15 @@ void mobile_engine_set_bitrates(mobile_ctx_t *ctx, uint32_t video_bps,
 				uint32_t audio_bps);
 /* "" when idle, else e.g. "rec 12:03 45.2MB · live 03:12 drop 3". */
 const char *mobile_engine_stats_label(mobile_ctx_t *ctx);
+/* Human-readable engine snapshot for the in-app diagnostics dump
+ * (repo.txt): engine/uptime, canvas sizes, every source's active state
+ * and frame count, recording/streaming state with elapsed times, and the
+ * caller-supplied last error. Writes a NUL-terminated, truncated-if-
+ * needed summary into buf and returns its length (excluding the NUL),
+ * or -1 on a null ctx/buf. last_error may be NULL ("(none)" printed).
+ * Engine thread only. */
+int mobile_engine_diag(mobile_ctx_t *ctx, char *buf, size_t buf_size,
+		       const char *last_error);
 
 #ifdef __cplusplus
 }
