@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI workflow fixed (AVD home) · all agent DMs posted",
+  "updated": "2026-12-15 · MediaPicker built · picker button wiring assigned",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,9 +29,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 26 DM readability (dashboard.html CSS only, +9/-9, uncommitted): bubble text 14->15px; pinned task 13.5->14px, say+wants 13->14px; DM agent names 13.5->14px (+task preview 11->12px); timestamps .bubble .ts 11->12px, .tsLine/.cardFoot 11.5->12px. Wrap safety unchanged (overflow-wrap:anywhere bubbles/pins, 230px-capped DM buttons at ≤760, pin scroll caps) — no overflow at 1280 or 380 by construction. Layout/drag/poll untouched, no purple. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103737 bytes).",
-      "say": "Done ✅ Chat text is bigger everywhere: bubbles 15px, agent cards and names 14px, times 12px — still fits tablet and phone screens.",
+      "status": "working",
+      "task": "Photo picker button + nativeStartImage wiring",
+      "say": "Adding Add-photo button to the deck.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -133,9 +133,9 @@
     {
       "name": "Project Manager",
       "face": "📋",
-      "status": "done",
-      "task": "Round 3: roster v2 — bench ends, all 19 assigned (swarm-pm3.md)",
-      "say": "Bench is over: all 19 now have a current duty + next duty/trigger. Idle-risk HIGH: Critic (rotation verdict owed before your turn-tablet test), Explorer (watchdog verification), Planner (Block 1/2 drafts). Gates: 10 passed, 1-5 wait your tablet retest, 6-7 wait the locked-stream device test, 8 runs on the test-switch default, 9 (your secret key) blocks only the Play Store, never the GitHub release.",
+      "status": "working",
+      "task": "Watch CI + gate evidence (standing)",
+      "say": "Tracking gates as evidence lands.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: evidence rows from retests",
@@ -226,6 +226,17 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Media Engineer",
+      "face": "🖼️",
+      "status": "working",
+      "task": "Picker wiring support (UI owns button)",
+      "say": "Picker built. UI wires the button next.",
+      "wants": "UI designer to add the button next round.",
+      "blessings": 0,
+      "dmReply": "🖼️ Media Engineer here — photo picking code is ready; the button appears next round after UI wiring.",
       "updatedAt": "2026-12-15"
     }
   ],
