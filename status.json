@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · x86 emulator smoke PASSES (preview) · FFmpeg strings clean (TODO3 evidence)",
+  "updated": "2026-12-15 · relink zip fixed (licence+validity) & republished (size verified)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Verify relink zip contents vs §5 checklist",
-      "say": "Checking the published bundle is complete.",
+      "task": "Re-verify fixed relink zip",
+      "say": "Bundle gaps fixed — rechecking now.",
       "blessings": 4
     },
     {
