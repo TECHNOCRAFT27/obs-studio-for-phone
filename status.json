@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · strings extracted (EN+HI) · frames JNI in · community pack ready",
+  "updated": "2026-12-15 · org corrected (Explorer placed) · Play Store owner hire next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,9 +31,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Wire R.string into MainActivity (queued after a11y)",
-      "say": "Localisation wiring queued.",
+      "status": "done",
+      "task": "Round 28 READ-ONLY picker-wiring audit (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-audit4.md. (1) Cancel PASS: else-branch only sets imageStatusLine (MainActivity.kt:450-458), imageActive untouched, picker only launchable when !imageActive. (2) Decode/write failure PASS: MediaPicker background thread returns Result.error, nativeStartImage only inside isSuccess (433+), error shown, no native call. (3) Success marshal PASS (engine.post 438-449, imageActive from real Boolean) but PARTIAL truthfulness: nativeStartImage true = source created; first-frame gate (mobile-context.c:389-391) keeps pattern until frames>0 while Photo chip already green + Pattern suppressed — normally ~33ms, indefinite if load_frame_once fails; fix = nativeImageFrames JNI confirm or 'photo starting…' wording. Chip onPreview matches engine priority screen>camera>image. (4) Remove while recording PASS: stop on engine thread, core nulls+refresh+release (mobile-context.c:843-860), scene ref keeps source alive, recording continues on fallback. (5) Rotation PASS: manifest configChanges prevents recreation, launcher survives.",
+      "say": "Picker audit done ✅ Cancel, failures, remove-while-recording and rotation are all safe; only nit is the chip claiming 'photo' for a frame before the first picture lands.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -94,13 +94,13 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "Fix PRIVACY.md stale rtmps line",
-      "say": "Aligning privacy wording with pending-proof status.",
+      "status": "done",
+      "task": "Round 25: fix stale RTMPS line in docs/PRIVACY.md (~42) to built-in-but-unproven wording",
+      "say": "Edited docs/PRIVACY.md only (uncommitted, rest intact): replaced 'The RTMP connection is unencrypted (rtmps:// is not supported)' with accurate text — plain rtmp:// unencrypted; rtmps:// (mbedTLS) code built in but not yet device-proven, do not rely on it until proof announced; network observers may see plain-rtmp stream+key; use trusted network/private server, prefer rtmps:// only after proof. Matches release-notes wording (r20) and ROADMAP gates.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker.",
+      "dmReply": "Legal r25: PRIVACY.md RTMPS line fixed — now says rtmps code built in (mbedTLS) but not yet device-proven, plain rtmp unencrypted, prefer rtmps only after proof announced. Rest of file untouched.",
       "efficiency": 84
     },
     {
@@ -192,9 +192,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "Audit ARGB contract capture-image vs picker",
-      "say": "Verifying photo byte-order end to end.",
+      "status": "done",
+      "task": "Round 6: JNI nativeImageFrames(): Long -> mobile_android_image_frames(), 0 with no engine/preview build",
+      "say": "🔨 Done, not committed. jni-bridge.cpp: Java_..._nativeImageFrames after nativeStopImage, mirrors nativeCameraFrames (full build returns accessor, preview returns 0; no nativeIsImageActive existed to keep). EngineBridge.kt: external fun nativeImageFrames(): Long. assembleDebug --offline BUILD SUCCESSFUL; nm libobsphone.so T Java_..._nativeImageFrames + T mobile_android_image_frames. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -285,7 +285,7 @@
     },
     {
       "name": "Device QA Engineer",
-      "face": "🧾",
+      "face": "🔬",
       "status": "done",
       "task": "Create docs/RETEST-LOG.md: append-only dated evidence table seeded with 2026-12-15 owner v0.4.0 results, local emulator preview PASS, RTMPS host-half PASS + how-to-send-evidence mini-guide (INSTRUCTIONS filenames)",
       "say": "Created docs/RETEST-LOG.md only (not committed): rows 1-3 owner v0.4.0 screen share PASS / camera FAIL / record FAIL, row 4 local emulator preview PASS (explicitly not GitHub CI green), row 5 RTMPS host-half PASS (explicitly not tablet/device). No evidence filenames invented for seeded owner rows.",
@@ -310,9 +310,9 @@
     {
       "name": "Visual Designer",
       "face": "🖌️",
-      "status": "done",
-      "task": "Launch asset specs only (no images generated, nothing committed) — report /tmp/opencode/swarm-visual.md. (1) GitHub release screenshots from MARKETING §8 shot-table: 6 core landscape native-res PNGs (01 live-preview hero, 02 pattern-first, 03 allow-camera, 04 REC-timer@5s, 05 gallery-playback, 06 go-live) + 2 conditional (07 screen-share, 08 rotation, publish only if filmed passing); exact filenames, must-be-legible elements, verbatim captions placed in release body under each image (never burned in, keeps frames Play-reusable), alt texts, Gate A/B dependencies, shot-1 no-resolution-claim honesty note per ISSUES #2. (2) App icon — one concept 'Viewfinder + REC dot': charcoal #1A1A1C field (app surface), white #FFFFFF corner brackets, single red #E81123 dot, no text/no OBS logo (trademark), green deliberately excluded; readability gated at 48/24/16px; production geometry for Play 512x512 full-bleed (no baked rounding/shadow) + adaptive 108dp/66dp safe zone + legacy mipmaps; flagged: repo currently has NO icon (no res/, no manifest android:icon) and PLAYSTORE.md §5 wrongly says 1024x1024. (3) Play feature graphic spec ready for store prep, verified vs Play Console Help fetched 2026-12-15: 1024x500 JPEG/24-bit PNG no alpha, full-bleed charcoal gradient, content inside central safe rect x170-854/y60-440, screenshot focal centre-right no device frame, text block = app name + one value line (<=64px/36px type), banned words incl. 'Free' in-graphic, no RTMPS claim until Gate C, alt text drafted; adjacent screenshot/icon/short-description specs noted.",
-      "say": "🖌️ Visual specs done: 6 core + 2 conditional release screenshots with filenames/captions/gates, one no-purple icon concept (white viewfinder + red REC dot on app charcoal), and a locked 1024x500 Play feature-graphic layout — ready for UI/Marketing to execute after the §8 film.",
+      "status": "working",
+      "task": "App icon SVG master (viewfinder + red dot)",
+      "say": "Drawing your app icon vector.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🖌️ Visual Designer: I have written down exactly which tablet photos to take for the release page (the green camera one first, then pattern, allow button, recording timer, playback and go-live — each with its caption), what the new app icon should look like (a white camera frame with one red recording dot on dark grey, readable even tiny), and the size and layout rules for the Play Store banner when that day comes. Nothing is drawn or posted yet — Marketing shoots the photos on the tablet first, then UI draws the icon from my notes.",
@@ -322,9 +322,9 @@
     {
       "name": "Community Manager",
       "face": "💬",
-      "status": "working",
-      "task": "Tester feedback intake log template",
-      "say": "Preparing the feedback log format.",
+      "status": "done",
+      "task": "First-tester welcome pack drafted (nothing posted/committed): 3-message sequence (exact-filename install logic for stable-vs-test APK page, 15-min Tasks 1-8 script, whole-screen chip-screenshot reporting with key covered), FAQ (free/GPL, no Play Store yet, no iPhone build/date, streaming privacy split app-collects-nothing vs plain rtmp unencrypted + RTMPS proof pending), thank-you/feedback-loop note. Full paste-ready pack with sources in /tmp/opencode/swarm-community.md.",
+      "say": "💬 Community Manager: welcome pack ready in swarm-community.md — owner fills [name/role/exact APK filename+link] (coordinator must name test-vs-stable file, page carries both), Msg2 covers 15-min test + Camera-chip screenshot, FAQ keeps honest limits (free/GPL, no Play/iPhone yet, rtmp unencrypted, RTMPS built-in but device proof pending — do not claim private locked streaming yet).",
       "wants": "Wants: owner/coordinator to verify exact APK link live + fill brackets before Msg 1; confirm RTMPS Tasks 9-10 only when test server ready.",
       "blessings": 0,
       "dmReply": "💬 Community Manager here — first-tester pack is drafted and ready for you to send (nothing posted): Msg 1 welcomes + names the exact APK file/link to download (the release page has both stable and test files, so the coordinator fills in the one verified file + your role before sending), Msg 2 gives the 15-minute test (open/allow/camera chip/Record/Go live private-only/screen share/rotation/look) and asks for a whole-screen screenshot with the tiny text under the bottom-left Camera box copied word-for-word and any stream key covered, Msg 3 thanks them and explains the loop (log as issue -> fix in next test build that installs over the top -> retest only that step, no promised date). FAQ in plain words: yes free/open-source (GPL-2.0-or-later, no accounts/trackers, independent not official OBS); not on Play Store yet (GitHub APK install, signing not done, no date); no iPhone build/date (Android-first, iOS paused/unbuilt, needs Mac + legal check); streaming — app collects nothing and never saves your stream key, but plain rtmp:// is unencrypted so use private/home servers only, and locked rtmps:// is built in but its on-phone proof is still pending so don't rely on it publicly yet. Files: /tmp/opencode/swarm-community.md + this json.",
@@ -1219,6 +1219,27 @@
       "text": "🔨 Android Builder here — latest ready.",
       "reply": "🔨 Android Builder: the app can now ask the native photo source how many pictures it has actually shown (zero when nothing is running), so the screen can confirm a photo really appeared instead of guessing.",
       "ts": "2026-12-15T10:24:23.308782+00:00"
+    },
+    {
+      "id": "dm-54",
+      "agent": "Visual Designer 🖌️",
+      "text": "🖌️ Visual Designer here — latest ready.",
+      "reply": "🖌️ Visual Designer: I have written down exactly which tablet photos to take for the release page (the green camera one first, then pattern, allow button, recording timer, playback and go-live — each with its caption), what the new app icon should look like (a white camera frame with one red recording dot on dark grey, readable even tiny), and the size and layout rules for the Play Store banner when that day comes. Nothing is drawn or posted yet — Marketing shoots the photos on the tablet first, then UI draws the icon from my notes.",
+      "ts": "2026-12-15T10:24:58.046827+00:00"
+    },
+    {
+      "id": "dm-55",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — latest ready.",
+      "reply": "Hi — your people department is now official: I lead it, with a talent scout, a performance checker, and a skills coach under me. I can ask for new helpers and propose removals, but nobody leaves without your approval. Two small label fixes are listed for the board.",
+      "ts": "2026-12-15T10:24:58.046863+00:00"
+    },
+    {
+      "id": "dm-56",
+      "agent": "Talent Scout 🎯",
+      "text": "🎯 Talent Scout here — latest ready.",
+      "reply": "🎯 Talent Scout here — I've drafted the next three hires for the Manager to approve: a clip-video builder for Track 2, a Play Store release helper so the Coordinator stops doing every release step alone, and a background-streaming specialist for keeping you live with the app closed. A support/community helper waits until real users arrive, since Marketing already covers launch posts. Nothing for you to do right now.",
+      "ts": "2026-12-15T10:24:58.046881+00:00"
     }
   ],
   "next": [
@@ -1372,7 +1393,8 @@
         "Marketing 📣",
         "Community Manager 💬",
         "Repo Scout 🔎",
-        "Explainer 🗣️"
+        "Explainer 🗣️",
+        "Explorer 🔍"
       ]
     }
   ]
