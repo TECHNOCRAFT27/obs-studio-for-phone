@@ -4,7 +4,8 @@
 <!--
   SHIP-DAY STATUS.JSON CHECKLIST (Coordinator)
   When v0.4.1 ships, update status.json (dashboard re-renders live on its 3s poll; no dashboard.html edit needed):
-    [ ] latestRelease {version, url, fixed[]}  -> new tag/version, release-page URL, what's-fixed list
+    [ ] latestRelease {version, url, fixed[], testApkUrl?, stableApkUrl?, relinkZipUrl?}  -> new tag/version, release-page URL, what's-fixed list
+        (asset links derived from url tag + releases[] stable version when the optional *Url fields are absent)
         (drives: header version badge, Latest-version KPI tile, release card version + Download button + fixed list)
     [ ] releases[] append entry {v, commits, note}  -> growth chart bar + timeline entry (totals count up from last entry)
     [ ] progress %  -> overall bar + pnum + Overall-progress KPI tile
@@ -289,6 +290,14 @@
     transition:transform .15s ease,filter .15s ease}
   .dlBtn:hover{filter:brightness(1.08);color:#fff}
   .dlBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8F0A16}
+  .dlBtn.installOne{font-size:23px;padding:18px 34px}
+  .oldFiles{margin-top:14px}
+  .oldFiles>summary{cursor:pointer;color:var(--muted);font-weight:700;padding:6px 2px}
+  .oldFiles>summary:hover{color:var(--text)}
+  .oldFileLink{font-weight:700}
+  .oneAction .taskMain{font-size:23px;font-weight:700;line-height:1.35}
+  .oneAction .ok-ico{font-size:18px}
+  .undoBtn{margin-top:10px}
   .fixGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
   .issue{display:flex;gap:11px;padding:10px 12px;margin-bottom:8px;background:var(--panel2);border-radius:14px}
   .issue:last-child{border-bottom:none}
@@ -411,7 +420,7 @@
 <main>
   <!-- KPI snapshot -->
   <div class="kpiStrip" aria-label="Project snapshot">
-    <div class="kpi hot"><span class="kLabel">Overall progress</span><span class="kpiNum" id="kpiProgress">74%</span><span class="kSub">measured on real tablet + host checks</span></div>
+    <div class="kpi hot"><span class="kLabel">Overall progress</span><span class="kpiNum" id="kpiProgress">74%</span><span class="kSub">phone test + computer checks</span></div>
     <div class="kpi warn"><span class="kLabel">Working now</span><span class="kpiNum" id="kpiWorking">–</span><span class="kSub">agents active right now</span></div>
     <div class="kpi"><span class="kLabel">Team size</span><span class="kpiNum" id="kpiAgents">19</span><span class="kSub">active agents · retired in table below</span></div>
     <div class="kpi"><span class="kLabel">Latest version</span><span class="kpiNum" id="kpiVersion">v0.4.0</span><span class="kSub">newest release on GitHub</span></div>
@@ -426,13 +435,13 @@
     <div class="clusterGrid">
       <section class="card s12" id="card-tasks">
         <h2><span class="ico" aria-hidden="true">👉</span> Do this now <span class="taskCount" id="taskCount">0/10 done</span></h2>
-        <p class="hint">Tick as you go.</p>
+        <p class="hint" title="Tick as you go. Full steps show one by one here; rest your finger or mouse on the text for the full steps.">One thing at a time.</p>
         <div class="scrollList"><ul class="check" id="yourTasks"></ul></div>
         <p class="small" style="margin-top:10px"><a href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md" target="_blank" rel="noopener">🗣️ Hard word? Plain Words glossary</a></p>
       </section>
       <section class="card s12" id="card-dm">
-        <h2><span class="ico" aria-hidden="true">💬</span> Messages — chat with the team</h2>
-        <p class="hint">Pick a person. Questions live here too.</p>
+        <h2 title="Messages — chat with the team"><span class="ico" aria-hidden="true">💬</span> Messages</h2>
+        <p class="hint" title="Pick a person. Questions live here too.">Pick a person. Type below.</p>
         <div class="dmWrap">
           <div class="dmAgents" id="dmAgents"></div>
           <div class="dmMain">
@@ -448,7 +457,7 @@
       </section>
       <section class="card s12" id="card-try">
         <h2><span class="ico" aria-hidden="true">⬇️</span> Try it in 3 steps</h2>
-        <p class="hint">First use, start to finish.</p>
+        <p class="hint" title="First use, start to finish.">New? Start here.</p>
         <div class="trySteps">
           <div class="tryStep"><span class="stepNo">1</span><p>Download with the red button in <b>Release</b> below.</p></div>
           <div class="tryStep"><span class="stepNo">2</span><p>Install <b>OBS Phone</b>. Allow camera &amp; microphone.</p></div>
@@ -481,7 +490,7 @@
       </section>
       <section class="card s12" id="card-agents">
         <h2><span class="ico" aria-hidden="true">🧑‍🤝‍🧑</span> See who is doing what</h2>
-        <p class="hint">Who's on what, live.</p>
+        <p class="hint" title="Who's on what, live.">Who does what now.</p>
         <div class="tableWrap">
           <table class="agents">
             <thead><tr><th>Agent</th><th>Job</th><th>Status</th><th>What they do next</th></tr></thead>
@@ -492,12 +501,12 @@
       </section>
       <section class="card s12" id="card-efficiency">
         <h2><span class="ico" aria-hidden="true">📊</span> Agent efficiency <span class="effAvg" id="effAvg">—</span></h2>
-        <p class="hint">Work score per agent (0–100), best first. Team average at right.</p>
+        <p class="hint" title="Work score per agent (0–100), best first. Team average at right.">Scores, best first.</p>
         <div id="effList"><div class="small">Loading efficiency…</div></div>
       </section>
       <section class="card s12" id="card-org">
         <h2><span class="ico" aria-hidden="true">🏢</span> Company structure</h2>
-        <p class="hint">Who reports to whom — dots are live status from the agent board.</p>
+        <p class="hint" title="Who reports to whom — dots are live status from the agent board.">Who is the boss.</p>
         <div class="orgGrid" id="orgTree"><div class="small">Loading structure…</div></div>
       </section>
     </div>
@@ -525,7 +534,7 @@
       </section>
       <section class="card s7" id="card-timeline">
         <h2><span class="ico" aria-hidden="true">🕐</span> See every release</h2>
-        <p class="hint">Scores + releases.</p>
+        <p class="hint" title="Scores + releases.">All past versions.</p>
         <div id="tracker"></div>
         <div class="scrollTl"><ol class="tl" id="timeline"></ol></div>
       </section>
@@ -537,12 +546,12 @@
       </section>
       <section class="card s12" id="card-activity">
         <h2><span class="ico" aria-hidden="true">🕒</span> Recent activity</h2>
-        <p class="hint">Latest team actions, newest first.</p>
+        <p class="hint" title="Latest team actions, newest first.">Newest first.</p>
         <div class="actList" id="activity"><div class="small">Loading activity…</div></div>
       </section>
       <section class="card s12" id="card-what">
         <h2><span class="ico" aria-hidden="true">📺</span> What this app does</h2>
-        <p class="hint">Your phone or tablet becomes a small live studio.</p>
+        <p class="hint" title="Your phone or tablet becomes a small live studio.">A phone live studio.</p>
         <div class="flow">
           <div class="box"><b>📷 Camera</b><span>your face / the room</span></div>
           <div class="box"><b>🖥️ Screen</b><span>everything on your screen</span></div>
@@ -555,7 +564,7 @@
         </div>
       </section>
       <section class="card s12" id="card-graph">
-        <h2><span class="ico" aria-hidden="true">🕸️</span> Team brain — tap a dot</h2>
+        <h2 title="Team brain — tap a dot"><span class="ico" aria-hidden="true">🕸️</span> Team brain</h2>
         <p class="hint">Tap a dot.</p>
         <div id="graphBox"></div>
         <p class="small graphDetail" id="graphDetail" aria-live="polite">Tap a dot to see what it connects to.</p>
@@ -571,9 +580,15 @@
     </div>
     <div class="clusterGrid">
       <section class="card heroRelease s7" id="card-release">
-        <h2><span class="ico" aria-hidden="true">🚀</span> Test the new app — download it</h2>
-        <p class="hint">Version <b id="releaseVersion">v0.4.0</b>. One tap gets the newest app.</p>
-        <div><a class="dlBtn" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0" target="_blank" rel="noopener">⬇️ Download v0.4.0</a></div>
+        <h2><span class="ico" aria-hidden="true">🚀</span> Pick a file here</h2>
+        <p class="hint" title="Version v0.4.0. One tap gets the newest app.">Newest app is <b id="releaseVersion">v0.4.0</b>.</p>
+        <div><a class="dlBtn installOne" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/download/v0.4.1/obs-phone-v0.4.1-test.apk" target="_blank" rel="noopener" title="obs-phone-v0.4.1-test.apk">New test app</a></div>
+        <p class="small" style="margin-top:8px">Use this one now. It has the new fixes.</p>
+        <details class="oldFiles">
+          <summary>Old files — ignore for now</summary>
+          <p style="margin-top:10px"><a class="oldFileLink" id="releaseStable" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/download/v0.4.0/obs-phone-0.4.0.apk" target="_blank" rel="noopener" title="obs-phone-0.4.0.apk">Old safe app</a><br><span class="small">Use this if the new app breaks. It is the old safe one.</span></p>
+          <p><a class="oldFileLink" id="releaseRelink" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/download/v0.4.0/relink-v0.4.0-arm64-v8a.zip" target="_blank" rel="noopener" title="relink-v0.4.0-arm64-v8a.zip">Not an app — do not tap</a><br><span class="small">This is not the app. Do not put it on your tablet.</span></p>
+        </details>
         <h3>What's fixed</h3>
         <ul class="check mini fixGrid" id="releaseFixed">
           <li><span class="ok-ico">✓</span> Streaming connects (INTERNET permission)</li>
@@ -581,14 +596,7 @@
           <li><span class="ok-ico">✓</span> Record/LIVE timers on screen</li>
           <li><span class="ok-ico">✓</span> Secure-streaming code built in (testing now)</li>
         </ul>
-        <h3>What to test</h3>
-        <ul class="check mini">
-          <li>1. Open the app. Allow camera &amp; mic.</li>
-          <li>2. See your camera? Turn the tablet.</li>
-          <li>3. Record 10 seconds. Play it back.</li>
-          <li>4. Turn the tablet while recording.</li>
-        </ul>
-        <p class="small" style="margin-top:8px">Older test versions are in the GitHub release list.</p>
+        <p class="small" style="margin-top:8px">Test steps are in <b>Do this now</b>, above.</p>
       </section>
       <section class="card s5" id="card-issues">
         <h2><span class="ico" aria-hidden="true">⚠️</span> Problems we know about</h2>
@@ -766,9 +774,34 @@ function renderBadges(data){
 /* latest release card: live from status.json latestRelease {version,url,fixed[]}, embedded v0.4.0 fallback */
 const FALLBACK_LATEST_RELEASE={"version": "v0.4.0", "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0", "fixed": ["Streaming connects (INTERNET permission)", "No more black preview on camera failure", "Record/LIVE timers on screen", "Secure-streaming code built in (testing now)"]};
 let lastLatestSig="";
-function renderLatestRelease(latest){
+/* asset links (R5): primary = test APK direct download; derived from the release-page tag +
+   releases[] last (stable) version when latestRelease carries no *Url overrides. Test naming
+   obs-phone-<ver>-test.apk, stable obs-phone-<ver w/o v>.apk (docs/INSTRUCTIONS.md, docs/GITHUB.md). */
+function releaseAssetUrls(rel,releases){
+  const ver=""+((rel&&rel.version)||""), url=""+((rel&&rel.url)||"");
+  /* releases[] order varies (newest-first in current status.json), so stable = the "stable release" note entry */
+  const _rels=Array.isArray(releases)?releases:[];
+  const _stableE=_rels.find(r=>r&&/stable/i.test(""+(r.note||""))) || _rels.filter(r=>r&&!/rc|test|alpha|beta/i.test(""+r.v)).find(r=>(""+r.v)!==ver);
+  const stableVer=_stableE?(""+_stableE.v):"";
+  const m=url.match(/^(.*?\/releases\/)tag\/([^/?#]+)/);
+  const out={stableVer,testApk:"",stableApk:"",relink:"",testName:""};
+  const pick=(v)=>(typeof v==="string"&&/^https?:\/\//.test(v))?v:"";
+  out.testApk=pick(rel.testApkUrl||rel.apkUrl||rel.apk||rel.assetUrl);
+  out.stableApk=pick(rel.stableApkUrl);
+  out.relink=pick(rel.relinkZipUrl);
+  if(m&&ver&&(stableVer||/test/i.test(ver))){
+    const isTest=/test/i.test(ver)||(stableVer&&ver!==stableVer);
+    if(!out.testApk) out.testApk=m[1]+"download/"+m[2]+"/obs-phone-"+(isTest?ver:ver.replace(/^v/i,""))+(isTest?"-test.apk":".apk");
+    if(!out.stableApk&&stableVer) out.stableApk=m[1]+"download/"+stableVer+"/obs-phone-"+stableVer.replace(/^v/i,"")+".apk";
+    if(!out.relink&&stableVer) out.relink=m[1]+"download/"+stableVer+"/relink-"+stableVer+"-arm64-v8a.zip";
+  }
+  if(out.testApk) out.testName=out.testApk.split("/").pop();
+  return out;
+}
+function renderLatestRelease(latest,releases){
   const rel=(latest&&typeof latest==="object"&&latest.version)?latest:FALLBACK_LATEST_RELEASE;
-  const sig=JSON.stringify(rel);
+  const _assets=releaseAssetUrls(rel,releases);
+  const sig=JSON.stringify([rel,_assets.stableVer]);
   if(sig===lastLatestSig) return;
   lastLatestSig=sig;
   const vEl=document.getElementById("releaseVersion"); if(vEl) vEl.textContent=rel.version;
@@ -776,9 +809,15 @@ function renderLatestRelease(latest){
   const vbEl=document.getElementById("versionBadge"); if(vbEl) vbEl.textContent="Version "+String(rel.version).replace(/^v/i,"");
   const btn=document.getElementById("releaseDownload");
   if(btn){
-    if(rel.url&&/^https?:\/\//.test(rel.url)) btn.href=rel.url;
-    btn.textContent="⬇️ Download "+rel.version;
+    /* label stays the static Explainer text ("New test app"); only the target + file-name title update */
+    if(_assets.testApk) btn.href=_assets.testApk;
+    else if(rel.url&&/^https?:\/\//.test(rel.url)) btn.href=rel.url;
+    if(_assets.testName) btn.title=_assets.testName;
   }
+  const stEl=document.getElementById("releaseStable");
+  if(stEl&&_assets.stableApk){ stEl.href=_assets.stableApk; stEl.title=_assets.stableApk.split("/").pop(); }
+  const rlEl=document.getElementById("releaseRelink");
+  if(rlEl&&_assets.relink){ rlEl.href=_assets.relink; rlEl.title=_assets.relink.split("/").pop(); }
   const list=document.getElementById("releaseFixed");
   if(list&&Array.isArray(rel.fixed)&&rel.fixed.length){
     list.innerHTML="";
@@ -878,21 +917,60 @@ function updateTaskCount(){
   const done=YOUR_TASKS.filter(([n])=>taskChecks[n]).length;
   el.textContent=done+"/"+YOUR_TASKS.length+" done";
 }
-YOUR_TASKS.forEach(([n,t,tell])=>{
-  const li=document.createElement("li"); li.className="taskItem"+(taskChecks[n]?" done":"");
+/* ONE action at a time (owner simplify R5): only the first unchecked task shows, in plain
+   words at huge size. Task 1 lines are the Explainer texts copied as-is; the full original
+   text stays in the checkbox aria-label + li title. Tick -> next one appears. */
+const ONE_PLAIN={
+  "1":"Put the new test app on your tablet.<br>Open the app. Tap Test.<br>Paste the text here.",
+  "2":"Tap Allow for camera and mic.",
+  "3":"Check the camera box. Tap Restart camera.",
+  "4":"Record for 10 seconds. Play it back.",
+  "5":"Go live for 1 minute. Private server only.",
+  "6":"Share your screen. Switch apps. Switch back.",
+  "7":"Turn it 4 ways. Check the picture stays up.",
+  "8":"Use it for 1 minute. Screenshot the whole screen.",
+  "9":"Padlock live test. Ask me first.",
+  "10":"Kill-stream test. Ask me first."
+};
+function undoLastTick(){
+  for(let i=YOUR_TASKS.length-1;i>=0;i--){
+    const n=YOUR_TASKS[i][0];
+    if(taskChecks[n]){ delete taskChecks[n]; saveTaskChecks(); updateTaskCount(); renderOneTask(); const nb=yt.querySelector(".taskChk"); if(nb) nb.focus({preventScroll:true}); return; }
+  }
+}
+function renderOneTask(){
+  yt.innerHTML="";
+  const entry=YOUR_TASKS.find(([n])=>!taskChecks[n]);
+  const mkUndo=()=>{
+    if(!YOUR_TASKS.some(([n])=>taskChecks[n])) return null;
+    const ub=document.createElement("button"); ub.type="button"; ub.className="forumBtn qCloseBtn undoBtn"; ub.textContent="Undo last tick";
+    ub.addEventListener("click",undoLastTick); return ub;
+  };
+  if(!entry){
+    const li=document.createElement("li"); li.className="taskItem done oneAction";
+    const body=document.createElement("span"); body.className="taskBody";
+    body.innerHTML=`<span class="ok-ico">✓</span> <span class="taskMain">All done ✓</span><div class="small">Nothing else to do. Thank you!</div>`;
+    const ub=mkUndo(); if(ub) body.appendChild(ub);
+    li.appendChild(body); yt.appendChild(li); return;
+  }
+  const [n,t,tell]=entry;
+  const li=document.createElement("li"); li.className="taskItem oneAction";
+  li.title=t+" 👉 Tell me: "+(tell||t);
   const cb=document.createElement("input"); cb.type="checkbox"; cb.className="taskChk"; cb.dataset.task=n;
-  cb.checked=!!taskChecks[n]; cb.setAttribute("aria-label","Done: "+t);
+  cb.checked=false; cb.setAttribute("aria-label","Done: "+t);
   cb.addEventListener("change",()=>{
     if(cb.checked) taskChecks[n]=true; else delete taskChecks[n];
-    li.classList.toggle("done",cb.checked);
-    saveTaskChecks(); updateTaskCount();
+    saveTaskChecks(); updateTaskCount(); renderOneTask();
+    if(cb.checked){ const nb=yt.querySelector(".taskChk"); if(nb) nb.focus({preventScroll:true}); }
   });
   const body=document.createElement("span"); body.className="taskBody";
-  body.innerHTML=`<span class="ok-ico">${n}.</span> <span class="taskMain">${t}</span><div class="small taskTell">👉 Tell me: ${tell||t}</div>`;
+  body.innerHTML=`<span class="ok-ico">${n}.</span> <span class="taskMain">${ONE_PLAIN[n]||t}</span>`;
+  const ub=mkUndo(); if(ub) body.appendChild(ub);
   li.appendChild(cb); li.appendChild(body);
-  li.addEventListener("click",e=>{ if(e.target!==cb){ cb.checked=!cb.checked; cb.dispatchEvent(new Event("change")); } });
+  li.addEventListener("click",e=>{ if(e.target!==cb&&e.target!==ub){ cb.checked=!cb.checked; cb.dispatchEvent(new Event("change")); } });
   yt.appendChild(li);
-});
+}
+renderOneTask();
 updateTaskCount();
 
 /* ---- questions for the owner: live from status.json, simple fallback offline ---- */
@@ -958,6 +1036,27 @@ const FALLBACK_QUESTIONS = [
     "from": "Planner 📐",
     "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
     "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
+    "answer": ""
+  },
+  {
+    "id": "q-device",
+    "from": "Manager 🧭",
+    "text": "Can you test camera and Clip today or tomorrow?",
+    "note": "This one thing unblocks camera + clip tests.",
+    "answer": ""
+  },
+  {
+    "id": "q-title",
+    "from": "Play Store Owner 🛒",
+    "text": "Pick store name: 1 Phone Live & Record. 2 Stream & Record — Phone. 3 OBS Phone.",
+    "note": "Choice 3 is our name. The app is not official OBS.",
+    "answer": ""
+  },
+  {
+    "id": "q6-fu",
+    "from": "Marketing 📣",
+    "text": "Can we film a short video after your tests pass?",
+    "note": "Only after your tablet tests pass. No reply = later.",
     "answer": ""
   }
 ];
@@ -1505,7 +1604,7 @@ function renderGraph(data){
 
 /* ---- DM chat: inbox from status.json grouped by agent, embedded welcome fallback offline ---- */
 const FALLBACK_INBOX=[
-  {id:"dm-0",agent:"Coordinator 🧭",text:"Welcome! Pick an agent on the left (DM list) or type below — your message lands here instantly.",reply:""}
+  {id:"dm-0",agent:"Coordinator 🧭",text:"Hi, I am Coordinator. The new test app is ready. Please put it on your tablet.",reply:""}
 ];
 const dmDrafts={};
 const dmLocalSent=[];
@@ -1675,7 +1774,7 @@ function renderDM(data,live){
     if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me",""));
   });
   if(!myQs.length&&!mine.length&&!dmLocalSent.some(m=>m.agent===dmSelected)){
-    thread.appendChild(dmBubble("No messages yet — type below to say hello 👋","them",""));
+    thread.appendChild(dmBubble("Hi, I am "+selAgent.name+". No messages yet. Please type below.","them",""));
   }
   inp.value=dmDrafts[dmSelected]||"";
   inp.placeholder="Message "+dmSelected+"…";
@@ -1860,7 +1959,7 @@ function renderAgents(data){
   renderEfficiency(live);
   renderOrg(data,live);
   renderReleases(data&&data.releases);
-  renderLatestRelease(data&&data.latestRelease);
+  renderLatestRelease(data&&data.latestRelease, data&&data.releases);
   renderBadges(data);
   renderDM(data,live);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;

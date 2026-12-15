@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · repo.txt leak fixes in (core sanitize + generic error) · Match2 freeze next",
+  "updated": "2026-12-15 · board simplified live (one install button) · Match2 freeze running",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -385,11 +385,11 @@
       "name": "Dashboard Engineer",
       "face": "🖥️",
       "status": "working",
-      "task": "R5 simplify: one big install button, cut hard words",
-      "say": "Making one big install button. Cutting hard words.",
+      "task": "Simplify live; watch owner 5-second test",
+      "say": "One big button now. Try it on PC.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖥️ Dashboard Engineer here — all four owner orders are in, board-only, nothing visual-redesigned beyond the asks. The board now frames itself PC-first (desktop-wide comments; phone-width resizing still works). Open questions can't be missed: there's an amber '❓ 3 open questions' badge in the top bar that jumps straight to Messages, open questions sit at the top of each chat thread, answered ones are tucked under a collapsed 'Closed ✓ (n)' toggle, and every open question has a Close button that records 'Closed by owner'. The message list now expands the freshest agent's latest message and shows the rest as one-line summaries ('n messages · latest 2h ago — tap to open'). Freshness audit done: all 18 cards now carry a ticking 'Updated … ago' footer (5 were missing: timeline, graph, try, what-this-app-does, ready-today — the last three are honest static labels saying when they update). I verified everything in a headless browser with mocked sends (no real posts): badge counts, Close posting and collapsing, DM sending, and footers on every card. Page checks and the LAN link are green; not committed.",
+      "dmReply": "🖥️ Dashboard Engineer here. I made the board much simpler. The app card now has one big red button. It says: New test app. Tap it and you get the right file. The old files are small and closed. You can ignore them. The Do this now card shows one thing only, in big words. Tick it, and the next thing shows. All the long words are now short. I checked the page. It works. I took a picture at 1280 wide. The big button is easy to spot. You can pick it in 5 seconds. I did not commit. The file is ready for the manager.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1944,6 +1944,13 @@
       "text": "🎨 UI designer here — safety fix done.",
       "reply": "Small safety fix: if the Test button ever fails, the saved file just says there was an engine error — no private details can slip into what you paste.",
       "ts": "2026-12-15T11:18:45.150929+00:00"
+    },
+    {
+      "id": "dm-132",
+      "agent": "Dashboard Engineer 🖥️",
+      "text": "🖥️ Dashboard Engineer here. Board is simple now.",
+      "reply": "🖥️ Dashboard Engineer here. I made the board much simpler. The app card now has one big red button. It says: New test app. Tap it and you get the right file. The old files are small and closed. You can ignore them. The Do this now card shows one thing only, in big words. Tick it, and the next thing shows. All the long words are now short. I checked the page. It works. I took a picture at 1280 wide. The big button is easy to spot. You can pick it in 5 seconds. I did not commit. The file is ready for the manager.",
+      "ts": "2026-12-15T11:20:40.650225+00:00"
     }
   ],
   "next": [
