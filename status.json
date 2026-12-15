@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · release card source-driven · RTMPS device test pending q-trust",
+  "updated": "2026-12-15 · consistency sweep clean · badges going live next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 13: Latest-release card now renders from status.json latestRelease {version,url,fixed[]} via renderLatestRelease() in the 3s poll (change-signature guard, http-only URL check), embedded v0.4.0 fallback preserved in HTML+JS; drag/forum/graph/chart untouched",
-      "say": "Done ✅ The download card now fills itself from the live data — new version, new link, new fixed list appear on their own.",
+      "task": "Round 14 consistency sweep: verified agents 15/15, questions 9/9 (incl q-trust/q-hr-1/q-hr-2), plannerThink and graph already exact; fixed mismatches — RELEASES notes + fallback latestRelease + ISSUES list (now 5) synced verbatim to status.json, progress count 68%->74% and pnum now follows live progress, stale 'release final v0.4.0' line and rc.2 apk filename replaced. Layout/logic otherwise untouched.",
+      "say": "Done ✅ Everything on the page now matches the live data: 15 agents, 9 questions, 74% progress, version 0.4.0.",
       "blessings": 5
     },
     {

@@ -259,13 +259,13 @@
   <section class="card" id="card-release" style="border:2px solid var(--green)">
     <h2>🚀 Test the new app — download it</h2>
     <p class="hint">Version <b id="releaseVersion">v0.4.0</b>. One tap gets the newest app.</p>
-    <a class="dlBtn" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
+    <a class="dlBtn" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
     <h3>What's fixed</h3>
     <ul class="check mini" id="releaseFixed">
-      <li><span class="ok-ico">✓</span> Big “Allow camera &amp; mic” button. It pulses.</li>
-      <li><span class="ok-ico">✓</span> Record shows a timer. Live shows a timer.</li>
-      <li><span class="ok-ico">✓</span> Black-screen fixes are in.</li>
-      <li><span class="ok-ico">✓</span> Green Camera box means: the camera started. Tell us if the picture stays black.</li>
+      <li><span class="ok-ico">✓</span> Streaming connects (INTERNET permission)</li>
+      <li><span class="ok-ico">✓</span> No more black preview on camera failure</li>
+      <li><span class="ok-ico">✓</span> Record/LIVE timers on screen</li>
+      <li><span class="ok-ico">✓</span> Secure-streaming code built in (testing now)</li>
     </ul>
     <h3>What to test</h3>
     <ul class="check mini">
@@ -355,7 +355,7 @@
 
   <section class="card" id="card-try">
     <h2>⬇️ Try it in 3 steps</h2>
-    <p style="margin:0 0 8px">1. Download <code>obs-phone-0.4.0-rc.2.apk</code>.</p>
+    <p style="margin:0 0 8px">1. Download the app with the red button at the top of this page.</p>
     <p style="margin:0 0 8px">2. Install it. Open <b>OBS Phone</b>. Allow camera and microphone.</p>
     <p style="margin:0">3. Green <b>Camera</b> box = camera works. Red <b>Record</b> and <b>Go live</b> buttons show a timer while they run.</p>
     <p class="small" style="margin-top:12px">Simple guide: <code>docs/PROJECT.md</code> · Settings help: <code>docs/CONFIG.md</code> · This page works offline too.</p>
@@ -402,18 +402,20 @@ const TODAY = [
 ];
 
 const ISSUES = [
-  ["p0","Black screen on tablet","Fixes are in. Please retest. Turn the tablet both ways."],
-  ["p1","Last check on a real phone is still pending","We need one full run on your tablet: camera, record, play it back, go live."],
-  ["info","iPhone app is paused","It needs a Mac. The code is saved and waiting."],
+  ["p0","Black preview on tablet","Fixes are in test build rc.3 (release candidate = near-final test build): correct camera sizes (YUV = picture format), preview shows the test pattern (coloured bars) until real pictures arrive, problems show on the Camera label, and Restart (tap to try again) recovers it. Please test: turn the tablet upright and sideways (portrait + landscape)."],
+  ["info","Missing INTERNET permission — FIXED","Live streaming could never connect in rc.1/rc.2 (earlier test builds). Fixed in rc.3 (newest test build). The missing piece was internet permission (permission = your allow/deny choice for the app)."],
+  ["info","16 KB alignment — FIXED","All parts now follow the Play Store size rule (16 KB alignment = required spacing inside the app file, checked as 0x4000). Play Store = Google's app shop. This rule is required there."],
+  ["p1","Unencrypted streaming (security)","Plain live streaming (RTMP) sends your picture and secret stream key (key = secret password for your live channel) where anyone could read them (unencrypted = no padlock). Fine for home-network testing (LAN = home network). Public streaming needs the locked version (RTMPS = padlocked live stream, planned next). The server box is labelled “unencrypted” so you can see it."],
+  ["info","Emulator blocked by network","This computer cannot download the fake test phone (emulator = test phone on this computer). Tests continue with checks on this computer (host tests = checks here) + your tablet."],
 ];
 
 const RELEASES = [
   {v:"v0.1.0", commits:1, note:"study & plan"},
-  {v:"v0.2.0", commits:2, note:"first test picture"},
+  {v:"v0.2.0", commits:2, note:"skeleton + test picture"},
   {v:"v0.3.0", commits:5, note:"first installable app"},
   {v:"v0.3.5", commits:10, note:"works on a real tablet"},
   {v:"v0.4.0-rc.1", commits:19, note:"camera, record, stream"},
-  {v:"v0.4.0-rc.2", commits:22, note:"new look + crash fix"},
+  {v:"v0.4.0-rc.2", commits:22, note:"new UI + crash fix"},
   {v:"v0.4.0", commits:25, note:"stable release 🎉"},
 ];
 
@@ -421,7 +423,7 @@ const NEXT = [
   "Fix the black screen, then send you a new test version.",
   "You: install it, tap Restart camera, send a screenshot of the Camera box.",
   "Full test: record 30 seconds and play it back. Go live for 5 minutes.",
-  "Release the final v0.4.0 when the tests pass.",
+  "v0.4.0 is out. Next: fix what your retest finds.",
   "Mac day: build the iPhone app and test it on a real iPhone.",
   "Store prep: app pictures, privacy page, and signing papers so the store accepts the app.",
 ];
@@ -477,7 +479,7 @@ ISSUES.forEach(([sev,title,text])=>{
 });
 
 /* latest release card: live from status.json latestRelease {version,url,fixed[]}, embedded v0.4.0 fallback */
-const FALLBACK_LATEST_RELEASE={version:"v0.4.0",url:"https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest",fixed:["Big “Allow camera & mic” button. It pulses.","Record shows a timer. Live shows a timer.","Black-screen fixes are in.","Green Camera box means: the camera started. Tell us if the picture stays black."]};
+const FALLBACK_LATEST_RELEASE={"version": "v0.4.0", "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0", "fixed": ["Streaming connects (INTERNET permission)", "No more black preview on camera failure", "Record/LIVE timers on screen", "Secure-streaming code built in (testing now)"]};
 let lastLatestSig="";
 function renderLatestRelease(latest){
   const rel=(latest&&typeof latest==="object"&&latest.version)?latest:FALLBACK_LATEST_RELEASE;
@@ -1111,7 +1113,10 @@ function renderAgents(data){
   if(up) up.textContent=data&&data.updated
     ? "Updated: "+data.updated+" · Checks: "+(data.tests||"-")+" · "+(data.ci||"")
     : "Saved copy — open the live page for fresh news.";
-  if(data&&data.progress!=null){ const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%"; }
+  if(data&&data.progress!=null){
+    const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%";
+    const pn=document.getElementById("pnum"); if(pn&&pn.textContent!==data.progress+"%") pn.textContent=data.progress+"%";
+  }
 }
 let liveStatus=null;
 fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{});
@@ -1203,7 +1208,7 @@ function countUp(elm,target,suffix){
 })();
 
 // animate overall progress (bar grows, number counts up)
-const PCT=68;
+const PCT=74;
 requestAnimationFrame(()=>{ setTimeout(()=>{
   document.getElementById("pfill").style.width=PCT+"%";
   countUp(document.getElementById("pnum"),PCT,"%");
