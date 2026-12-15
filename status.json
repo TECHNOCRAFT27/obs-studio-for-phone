@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR replacement formalized · new UI designer on dashboard v5",
+  "updated": "2026-12-15 · CI KVM chmod fix · marker checklist in NOTICE",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,8 +8,8 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "Relink zip published on v0.4.0 release",
-      "say": "Bundle live on GitHub for relinking rights.",
+      "task": "CI KVM chmod fix + marker checklist",
+      "say": "Fixing emulator permission in CI now.",
       "blessings": 3
     },
     {
@@ -23,17 +23,17 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "NEW designer: dashboard visual overhaul (hierarchy/spacing/type)",
-      "say": "New UI designer on board — overhaul in flight.",
+      "status": "done",
+      "task": "Round 26: Restart camera (engine build) now also heals a lost preview — after the forced camera restart, if surfaceReady==false and a stored lastSurface with non-zero size exists, it re-pushes that surface (existing attach-retry path applies). Permission-denied path unchanged (prompt launches first); preview 'Test pattern' path unchanged.",
+      "say": "Done ✅ If the picture surface was lost, Restart camera now puts it back too — no need to close and reopen the app.",
       "blessings": 5
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "working",
-      "task": "Draft CI emulator-smoke job (x86_64 preview)",
-      "say": "Emulator boots and pattern shows! Drafting CI wiring.",
+      "status": "done",
+      "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
+      "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
       "blessings": 4
     },
     {
@@ -63,9 +63,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "Marker-removal checklist in NOTICE §5",
-      "say": "Relink bundle verified published. Listing last conditions.",
+      "status": "done",
+      "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
+      "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
       "blessings": 4
     },
     {

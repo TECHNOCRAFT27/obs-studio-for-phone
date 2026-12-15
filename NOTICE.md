@@ -261,9 +261,8 @@ FFmpeg libraries are linked statically from
    4,460,214 shipped; libavcodec 3,481,598 vs 3,482,166; libavformat
    2,421,162 vs 2,421,410; libswresample 569,154 vs 569,306; libswscale
    6,662,624 vs 6,662,888. ⚠️ PLACEHOLDER marker stays — remaining
-   conditions: (1) [Coordinator] publish the relink zip with the release
-   (checklist below; archives are still a local untracked prefix,
-   `CMakeLists.txt:212`); (2) [Tester] TODO 6 AAB re-check. Exact
+   condition: [Tester] TODO 6 AAB re-check only (relink zip published
+   ✅ round 18, digest-verified; checklist below). Exact
    in-app line pointing to the
    assets (use verbatim):
    `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`
@@ -290,13 +289,37 @@ FFmpeg libraries are linked statically from
      at least the 3-year offer period above.
    - In-app pointer: keep the verbatim line above unchanged (`assets/licenses/FFMPEG-NOTICE.txt`
      already ships — TODO 4); the GitHub release notes link the zip.
-   Status: **not done** — publish the zip with the release (parity
-   rebuild ✅ done, round 15); ⚠️ PLACEHOLDER marker stays until the
-   zip is published + TODO 6 passes.
+   Status: ✅ **DONE** — zip published on GitHub Release v0.4.0 and
+   digest-verified by Legal round 18 (sha256 `c89a5de2…`); ⚠️ PLACEHOLDER
+   marker stays until TODO 6 passes.
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
    Preconditions: TODO 5 parity rebuild ✅ done (round 15) and relink
-   zip published with the release. Only then delete this ⚠️ PLACEHOLDER marker.
+   zip published ✅ (round 18). Only then delete this ⚠️ PLACEHOLDER marker.
+
+**Marker removal checklist** (Legal round 19 — remove the ⚠️ only when
+every box is ticked; marker stays in place until then):
+
+- [x] Parity rebuild DONE — script output = shipped archives (round 15;
+  Coordinator executed, Legal verified sizes).
+- [x] Relink zip published + verified — GitHub asset digest matches
+  local zip `c89a5de2…` (round 18; Coordinator published, Legal
+  re-downloaded and verified).
+- [ ] **Tester TODO 6 PASS (only open item)** [Tester]: release AAB
+  licences screen shows LGPL-2.1 + FFmpeg texts; version numbers here
+  match the built archives; evidence filed with the release record.
+
+Exact removal edit when all boxes pass: replace the heading line above
+in this section,
+
+> `### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER`
+
+with
+
+> `### FFmpeg — LGPL-2.1-or-later, statically linked`
+
+then delete this checklist and TODO 6's final sentence ("Only then
+delete this ⚠️ PLACEHOLDER marker"). Nothing else in §5 changes.
 
 ### librtmp — LGPL-2.1
 
