@@ -4,6 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.0"
 }
 
+// TEST-ONLY RTMPS switch, OFF by default: pass
+// -PobsRtmpsTestInsecure=true to relax certificate verification for a
+// local self-signed test server. Never enable for a shipped build.
+val obsRtmpsTestInsecureRaw = project.findProperty("obsRtmpsTestInsecure")?.toString()
+val obsRtmpsTestInsecure =
+    obsRtmpsTestInsecureRaw == "true" || obsRtmpsTestInsecureRaw == "1"
+
 android {
     namespace = "com.technocraft27.obsphone"
     compileSdk = 35
@@ -31,7 +38,8 @@ android {
                 arguments += listOf(
                     "-DOBS_MOBILE_ANDROID=ON",
                     "-DOBS_MOBILE_HOST=OFF",
-                    "-DOBS_MOBILE_TESTS=OFF"
+                    "-DOBS_MOBILE_TESTS=OFF",
+                    "-DOBS_RTMPS_TEST_INSECURE=${if (obsRtmpsTestInsecure) "ON" else "OFF"}"
                 )
             }
         }

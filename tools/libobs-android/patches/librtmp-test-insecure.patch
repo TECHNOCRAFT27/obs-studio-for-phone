@@ -1,0 +1,21 @@
+diff --git i/plugins/obs-outputs/librtmp/rtmp.c w/plugins/obs-outputs/librtmp/rtmp.c
+index 1898558..9093156 100644
+--- i/plugins/obs-outputs/librtmp/rtmp.c
++++ w/plugins/obs-outputs/librtmp/rtmp.c
+@@ -354,6 +354,16 @@ RTMP_TLS_LoadCerts(RTMP *r) {
+ #endif
+ 
+     mbedtls_ssl_conf_ca_chain(&r->RTMP_TLS_ctx->conf, chain, NULL);
++#ifdef OBS_RTMPS_TEST_INSECURE
++    /* TEST-ONLY, compiled in solely when the obsRtmpsTestInsecure build
++     * flag is set (off by default): tolerate a peer certificate whose
++     * chain does not verify, so a locally generated self-signed server
++     * can be exercised on a device. This macro must never be defined in
++     * a release build; normal builds keep mbedTLS's default requirement
++     * that the presented certificate chain verifies. */
++    mbedtls_ssl_conf_authmode(&r->RTMP_TLS_ctx->conf,
++                              MBEDTLS_SSL_VERIFY_OPTIONAL);
++#endif
+     return;
+ 
+ error:

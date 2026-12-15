@@ -45,7 +45,7 @@ if [ "${FW_SHA}" != "${FRAMEWORK_SHA}" ]; then
     echo "ERROR: framework submodule ${FW_SHA} != pinned ${FRAMEWORK_SHA}" >&2
     exit 1
 fi
-echo "verified mbedTLS @ ${PINNED_SHA:.12} framework @ ${FW_SHA:.12}"
+echo "verified mbedTLS @ ${PINNED_SHA:0:12} framework @ ${FW_SHA:0:12}"
 
 # Clean only mbedTLS outputs from the shared prefix (FFmpeg/jansson stay).
 rm -f "${PREFIX}/lib/libmbed"*.a

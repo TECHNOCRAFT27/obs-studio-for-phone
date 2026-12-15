@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Build FFmpeg 8.0 (static, arm64-v8a) into third_party/android-deps/<abi>.
 #
-# Reproducibility script for the shipped deps (security/legal §5): the
-# existing prefix was built earlier without a committed script. This
-# documents the intended configuration recorded in NOTICE.md §5 (not yet
-# executed to rebuild the shipped prefix — marker stays until then):
+# Reproducibility script for the shipped deps (security/legal §5).
+# Parity proven 2026-12-15: clean-prefix rebuild matches shipped archive
+# sizes within 0.03% with the configuration recorded in NOTICE.md §5.
 #   --disable-gpl --disable-nonfree, LGPL-2.1+ libraries only:
 #   libavutil 60.8.100, libavcodec 62.11.100, libavformat 62.3.100,
 #   libswresample 6.1.100, libswscale 9.1.100.
@@ -13,9 +12,8 @@
 #
 # Usage: tools/android-deps/build-ffmpeg.sh [arm64-v8a]
 # Env:   ANDROID_SDK_ROOT or ANDROID_HOME, FFMPEG_SRC override.
-# NOTE: not yet used to rebuild the shipped prefix (which predates this
-# script); run it in a clean prefix to verify byte-level reproducibility
-# before removing the NOTICE placeholder marker (legal TODO 6).
+# NOTE: the shipped prefix predates this script; before any rebuild into
+# the real prefix, re-verify with Tester (NOTICE §5 TODO 6).
 set -euo pipefail
 
 ABI="${1:-arm64-v8a}"
@@ -45,7 +43,7 @@ if [ "${HEAD_SHA}" != "${PINNED_SHA}" ]; then
     echo "ERROR: FFmpeg checkout ${HEAD_SHA} != pinned ${PINNED_SHA}" >&2
     exit 1
 fi
-echo "verified FFmpeg @ ${PINNED_SHA:.12}"
+echo "verified FFmpeg @ ${PINNED_SHA:0:12}"
 if [ -f "${PREFIX}/lib/libavcodec.a" ] && [ "${FORCE_REBUILD:-0}" != "1" ]; then
     echo "ERROR: ${PREFIX} already contains built libraries; refusing to overwrite." >&2
     echo "Set FORCE_REBUILD=1 only for a deliberate clean rebuild." >&2

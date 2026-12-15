@@ -11,6 +11,10 @@
 #     surface and renders the NV12 test pattern through EGL/GLES. This is what
 #     the Phase 1 device check uses before libobs-gles exists.
 
+option(OBS_RTMPS_TEST_INSECURE
+    "TEST-ONLY: relax RTMPS cert verification for local self-signed servers. OFF by default; never ship ON."
+    OFF)
+
 add_library(obsphone SHARED jni-bridge.cpp)
 
 set_target_properties(obsphone PROPERTIES
@@ -113,39 +117,59 @@ if(TARGET mobile_core)
     # dual-licensed, we elect GPL-2.0-or-later — NOTICE.md §7). The Android CA
     # store patch is applied to the pinned submodule at configure time.
     target_compile_definitions(obsphone PRIVATE CRYPTO=1 USE_MBEDTLS=1)
+    # TEST-ONLY RTMPS switch (OBS_RTMPS_TEST_INSECURE via
+    # -PobsRtmpsTestInsecure=true): defines the macro librtmp's
+    # test-insecure patch guards on. Undefined (default) otherwise, so
+    # normal builds keep verify-required behaviour.
+    if(OBS_RTMPS_TEST_INSECURE)
+        target_compile_definitions(obsphone PRIVATE OBS_RTMPS_TEST_INSECURE=1)
+        message(WARNING
+            "Android: OBS_RTMPS_TEST_INSECURE=ON — TEST-ONLY build, RTMPS "
+            "certificate verification relaxed. Do not ship this build.")
+    else()
+        message(STATUS "Android: OBS_RTMPS_TEST_INSECURE=OFF (default)")
+    endif()
     find_program(GIT_EXECUTABLE git)
     if(NOT GIT_EXECUTABLE)
-        message(FATAL_ERROR "librtmp: git is required to apply the Android CA-certs patch")
+        message(FATAL_ERROR "librtmp: git is required to apply the librtmp patches")
     endif()
-    set(_rtmp_patch "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-android-cacerts.patch")
+    # Both patches always apply (three-state: apply, already-applied, or
+    # fail loudly). The test-insecure patch is inert unless the macro
+    # above is defined, so it is safe to apply unconditionally.
+    set(_rtmp_patches
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-android-cacerts.patch"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-test-insecure.patch")
     set(_obs_submodule "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio")
-    execute_process(
-        COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --check "${_rtmp_patch}"
-        RESULT_VARIABLE _rtmp_patch_check
-        OUTPUT_QUIET ERROR_QUIET)
-    if(_rtmp_patch_check EQUAL 0)
+    foreach(_rtmp_patch IN LISTS _rtmp_patches)
+        get_filename_component(_rtmp_patch_name "${_rtmp_patch}" NAME)
         execute_process(
-            COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply "${_rtmp_patch}"
-            RESULT_VARIABLE _rtmp_patch_apply
+            COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --check "${_rtmp_patch}"
+            RESULT_VARIABLE _rtmp_patch_check
             OUTPUT_QUIET ERROR_QUIET)
-        if(NOT _rtmp_patch_apply EQUAL 0)
-            message(FATAL_ERROR "librtmp: CA-certs patch FAILED to apply (rc=${_rtmp_patch_apply})")
+        if(_rtmp_patch_check EQUAL 0)
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply "${_rtmp_patch}"
+                RESULT_VARIABLE _rtmp_patch_apply
+                OUTPUT_QUIET ERROR_QUIET)
+            if(NOT _rtmp_patch_apply EQUAL 0)
+                message(FATAL_ERROR "librtmp: ${_rtmp_patch_name} FAILED to apply (rc=${_rtmp_patch_apply})")
+            endif()
+            message(STATUS "librtmp: ${_rtmp_patch_name} applied")
+        else()
+            # Already applied? (reverse-check) — otherwise fail loudly, never silently.
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --reverse --check "${_rtmp_patch}"
+                RESULT_VARIABLE _rtmp_patch_reverse
+                OUTPUT_QUIET ERROR_QUIET)
+            if(NOT _rtmp_patch_reverse EQUAL 0)
+                message(FATAL_ERROR
+                    "librtmp: ${_rtmp_patch_name} neither applies nor is already applied. "
+                    "Check the obs-studio submodule state (expected pin f2aa9ce) and "
+                    "patch tools/libobs-android/patches/${_rtmp_patch_name}.")
+            endif()
+            message(STATUS "librtmp: ${_rtmp_patch_name} already applied")
         endif()
-        message(STATUS "librtmp: Android CA-certs patch applied")
-    else()
-        # Already applied? (reverse-check) — otherwise fail loudly, never silently.
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --reverse --check "${_rtmp_patch}"
-            RESULT_VARIABLE _rtmp_patch_reverse
-            OUTPUT_QUIET ERROR_QUIET)
-        if(NOT _rtmp_patch_reverse EQUAL 0)
-            message(FATAL_ERROR
-                "librtmp: CA-certs patch neither applies nor is already applied. "
-                "Check the obs-studio submodule state (expected pin f2aa9ce) and "
-                "patch tools/libobs-android/patches/librtmp-android-cacerts.patch.")
-        endif()
-        message(STATUS "librtmp: Android CA-certs patch already applied")
-    endif()
+    endforeach()
     foreach(_mbedtls_lib libmbedtls.a libmbedx509.a libmbedcrypto.a)
         if(NOT EXISTS "${OBS_ANDROID_DEPS_DIR}/lib/${_mbedtls_lib}")
             message(FATAL_ERROR
