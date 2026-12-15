@@ -657,7 +657,13 @@ class MainActivity : ComponentActivity() {
                         ) {
                             if (maxWidth > maxHeight) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    // Same cap+scroll as portrait: with 48dp buttons the
+                                    // side-by-side deck's intrinsic height grows; cap keeps
+                                    // the weighted preview >= ~38% instead of clipping.
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = maxHeight * 0.62f)
+                                        .verticalScroll(rememberScrollState()),
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                                     verticalAlignment = Alignment.Top,
                                 ) {
