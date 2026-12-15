@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · RTMPS host-half proven · device half pending your q-trust answer",
+  "updated": "2026-12-15 · release card source-driven · RTMPS device test pending q-trust",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 12: growth chart + timeline now render from status.json releases via renderReleases() hooked into the 3s poll, with change-signature guard so bars don't re-animate every poll; embedded fallback extended with v0.4.0 (25 commits, stable release 🎉) matching status.json's 7 releases; chart note now derived from the last release. Drag/polling/forum/graph untouched.",
-      "say": "Done ✅ The growth bars now come straight from the live data, topped by the new v0.4.0 bar. New releases will appear by themselves.",
+      "task": "Round 13: Latest-release card now renders from status.json latestRelease {version,url,fixed[]} via renderLatestRelease() in the 3s poll (change-signature guard, http-only URL check), embedded v0.4.0 fallback preserved in HTML+JS; drag/forum/graph/chart untouched",
+      "say": "Done ✅ The download card now fills itself from the live data — new version, new link, new fixed list appear on their own.",
       "blessings": 5
     },
     {

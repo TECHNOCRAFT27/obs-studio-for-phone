@@ -258,10 +258,10 @@
   </section>
   <section class="card" id="card-release" style="border:2px solid var(--green)">
     <h2>🚀 Test the new app — download it</h2>
-    <p class="hint">Version <b>v0.4.0</b>. One tap gets the newest app.</p>
-    <a class="dlBtn" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
+    <p class="hint">Version <b id="releaseVersion">v0.4.0</b>. One tap gets the newest app.</p>
+    <a class="dlBtn" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
     <h3>What's fixed</h3>
-    <ul class="check mini">
+    <ul class="check mini" id="releaseFixed">
       <li><span class="ok-ico">✓</span> Big “Allow camera &amp; mic” button. It pulses.</li>
       <li><span class="ok-ico">✓</span> Record shows a timer. Live shows a timer.</li>
       <li><span class="ok-ico">✓</span> Black-screen fixes are in.</li>
@@ -475,6 +475,32 @@ const issuesBox=document.getElementById("issues");
 ISSUES.forEach(([sev,title,text])=>{
   issuesBox.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
 });
+
+/* latest release card: live from status.json latestRelease {version,url,fixed[]}, embedded v0.4.0 fallback */
+const FALLBACK_LATEST_RELEASE={version:"v0.4.0",url:"https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest",fixed:["Big “Allow camera & mic” button. It pulses.","Record shows a timer. Live shows a timer.","Black-screen fixes are in.","Green Camera box means: the camera started. Tell us if the picture stays black."]};
+let lastLatestSig="";
+function renderLatestRelease(latest){
+  const rel=(latest&&typeof latest==="object"&&latest.version)?latest:FALLBACK_LATEST_RELEASE;
+  const sig=JSON.stringify(rel);
+  if(sig===lastLatestSig) return;
+  lastLatestSig=sig;
+  const vEl=document.getElementById("releaseVersion"); if(vEl) vEl.textContent=rel.version;
+  const btn=document.getElementById("releaseDownload");
+  if(btn){
+    if(rel.url&&/^https?:\/\//.test(rel.url)) btn.href=rel.url;
+    btn.textContent="⬇️ Download "+rel.version;
+  }
+  const list=document.getElementById("releaseFixed");
+  if(list&&Array.isArray(rel.fixed)&&rel.fixed.length){
+    list.innerHTML="";
+    rel.fixed.forEach(f=>{
+      const li=document.createElement("li");
+      const ico=document.createElement("span"); ico.className="ok-ico"; ico.textContent="✓";
+      li.appendChild(ico); li.appendChild(document.createTextNode(" "+f));
+      list.appendChild(li);
+    });
+  }
+}
 
 /* growth chart + timeline: live from status.json releases, embedded fallback, re-renders only on change */
 let lastReleasesSig="";
@@ -1057,6 +1083,7 @@ function renderAgents(data){
   renderPlanner(data,live);
   renderGraph(data);
   renderReleases(data&&data.releases);
+  renderLatestRelease(data&&data.latestRelease);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;
   tbody.innerHTML="";
   AGENTS.forEach(base=>{
