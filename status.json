@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · tablet-width fixes in · hardcoded-version hunt next",
+  "updated": "2026-12-15 · NEXT list now in status.json (6 items)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Hunt remaining hardcoded version strings",
-      "say": "Making sure no stale version text can survive.",
+      "task": "NEXT card driven by status.json next[]",
+      "say": "Next-steps card goes live-driven like the rest.",
       "blessings": 5
     },
     {
@@ -597,5 +597,13 @@
       "text": "x",
       "reply": ""
     }
+  ],
+  "next": [
+    "Fix the black screen, then send you a new test version.",
+    "You: install it, tap Restart camera, send a screenshot of the Camera box.",
+    "Full test: record 30 seconds and play it back. Go live for 5 minutes.",
+    "v0.4.0 is out. Next: fix what your retest finds.",
+    "Mac day: build the iPhone app and test it on a real iPhone.",
+    "Store prep: app pictures, privacy page, and signing papers so the store accepts the app."
   ]
 }

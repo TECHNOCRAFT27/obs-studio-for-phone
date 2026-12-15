@@ -616,10 +616,20 @@ TODAY.forEach(([kind,text])=>{
   todayList.appendChild(li);
 });
 
-const issuesBox=document.getElementById("issues");
-ISSUES.forEach(([sev,title,text])=>{
-  issuesBox.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
-});
+/* issues: live from status.json issues [{sev,title,text}], embedded ISSUES fallback offline, re-renders only on change */
+function renderIssues(list){
+  const box=document.getElementById("issues"); if(!box) return;
+  const items=(Array.isArray(list)&&list.length)
+    ? list.filter(i=>i&&i.title).map(i=>[String(i.sev||"info"),String(i.title),String(i.text||"")])
+    : ISSUES;
+  const sig=JSON.stringify(items);
+  if(sig===renderIssues._sig) return; renderIssues._sig=sig;
+  box.innerHTML="";
+  items.forEach(([sev,title,text])=>{
+    box.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
+  });
+}
+renderIssues(null);
 
 /* header badges: live from status.json tests/ci fields, green = healthy, embedded fallback in HTML */
 function renderBadges(data){
@@ -1377,6 +1387,7 @@ function renderAgents(data){
   renderOffice(live,data&&data.updated);
   renderPlanner(data,live);
   renderGraph(data);
+  renderIssues(data&&data.issues);
   renderReleases(data&&data.releases);
   renderLatestRelease(data&&data.latestRelease);
   renderBadges(data);
