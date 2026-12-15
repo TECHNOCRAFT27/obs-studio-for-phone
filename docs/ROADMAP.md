@@ -435,6 +435,9 @@ treated below as **unanswered**, defaults apply. Statuses:
 
 | Gate | Evidence | Date | Filed by |
 |---|---|---|---|
+| Gate 10 — CI | **CI churn fix landed** — docs-only changes no longer trigger full runs (paths-ignore), dependency cache decoupled, job timeouts added; Coordinator commit today | 2026-12-15 | Coordinator 🧭 |
+| Gate 10 — CI nightly | **First nightly pending** — scheduled 2026-12-16 03:23 UTC; QA Automation watching for its result | 2026-12-15 (pending 2026-12-16 03:23 UTC) | QA Automation 🧪 |
+| Dashboard (non-gate note) | **Drag decision recorded** — keep hand-rolled drag for v0.4.1, SortableJS at next touch, Gridstack only if resize needed (see decision note below) | 2026-12-15 | Planner 📐 (Scout costing) |
 | Gates 1–5 — owner retests | **Test APK refreshed on the v0.4.0 release** (watchdog + MediaStore + DM + rotation + false-LIVE fixes); owner tablet retest still pending on this build | 2026-12-15 | Coordinator 🧭 |
 | Legal/release condition — FFmpeg linked libs | **Proof filed:** avfilter is NOT shipped in the app; linked-libs evidence recorded in `NOTICE.md` §5 (Legal round 9) | 2026-12-15 | Coordinator 🧭 (Legal round 9) |
 | RTMPS legal gate (precondition for gates 6–7 Block 2 claim) | **OPEN** — licence check passed, GPL election written in `NOTICE.md` §7; trial may proceed, release conditions still owed | 2026-12-15 | Legal/Play ⚖️ |

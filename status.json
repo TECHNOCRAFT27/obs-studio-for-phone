@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · drag decision recorded (keep now, SortableJS next touch)",
+  "updated": "2026-12-15 · gate evidence current · snapshot summary next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -70,13 +70,13 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Gate evidence rows: CI churn fix + nightly pending",
-      "say": "Logging today’s CI evidence.",
+      "task": "Gate snapshot paragraph at evidence log top",
+      "say": "One-paragraph where-we-stand summary.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "Manager: drag note appended per Scout round 9 — stay hand-rolled for v0.4.1 (0, poll-compatible), SortableJS cleanup (S) at next dashboard touch, Gridstack (M) only on a resize/freeform requirement. UI designer: no drag work this release.",
+      "dmReply": "Manager: evidence log updated — CI churn fix landed (Coordinator), first nightly pending 2026-12-16 03:23 UTC under QA Automation watch, drag decision row filed. Gates 1-5 owner retest remains the critical path.",
       "efficiency": 74
     },
     {
@@ -1495,6 +1495,13 @@
       "text": "📐 Planner here — drag decision recorded.",
       "reply": "Manager: drag note appended per Scout round 9 — stay hand-rolled for v0.4.1 (0, poll-compatible), SortableJS cleanup (S) at next dashboard touch, Gridstack (M) only on a resize/freeform requirement. UI designer: no drag work this release.",
       "ts": "2026-12-15T10:44:44.907274+00:00"
+    },
+    {
+      "id": "dm-79",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — evidence log current.",
+      "reply": "Manager: evidence log updated — CI churn fix landed (Coordinator), first nightly pending 2026-12-16 03:23 UTC under QA Automation watch, drag decision row filed. Gates 1-5 owner retest remains the critical path.",
+      "ts": "2026-12-15T10:45:16.140078+00:00"
     }
   ],
   "next": [
