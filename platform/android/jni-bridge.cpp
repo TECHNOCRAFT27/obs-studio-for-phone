@@ -379,6 +379,9 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 	if (width <= 0 || height <= 0)
 		return JNI_FALSE;
 
+	uint32_t previous_width = g_width;
+	uint32_t previous_height = g_height;
+
 	g_width = (uint32_t)width;
 	g_height = (uint32_t)height;
 
@@ -389,6 +392,22 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeResizeSurface(JNIEnv *,
 		if (!g_window) {
 			set_error("no window to attach");
 			return JNI_FALSE;
+		}
+		/* Orientation swap (critic R1): EGL window geometry never changes
+		 * on resize, so a 90-degree turn black-screened forever.
+		 * Detach+reattach recreates the swapchain at the new shape. */
+		bool orientation_swapped =
+			previous_width > 0 && previous_height > 0 &&
+			((previous_width > previous_height) !=
+			 (g_width > g_height));
+		if (orientation_swapped) {
+			mobile_engine_detach_display(g_ctx);
+			if (!mobile_engine_attach_display(g_ctx, g_window,
+							  g_width, g_height)) {
+				set_error("engine display re-attach failed");
+				return JNI_FALSE;
+			}
+			return JNI_TRUE;
 		}
 		return mobile_engine_resize_display(g_ctx, g_width, g_height)
 			       ? JNI_TRUE

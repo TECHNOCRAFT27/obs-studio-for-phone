@@ -615,7 +615,9 @@ void mobile_engine_set_camera_rotation(mobile_ctx_t *ctx,
 	obs_source_update(ctx->camera_source, settings);
 	obs_data_release(settings);
 
-	update_source_label(ctx);
+	/* Rotated dims changed: resync the scene item scale, or recordings
+	 * come out stretched while the preview (which re-stretches) looks fine. */
+	refresh_display_source(ctx);
 }
 
 void mobile_engine_stop_capture(mobile_ctx_t *ctx)
