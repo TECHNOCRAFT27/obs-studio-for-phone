@@ -31,6 +31,9 @@ struct android_screen {
 	uint8_t *frame;
 	size_t y_stride;
 	bool reader_failed;
+	/* Frames handed to libobs; the preview stays on the test pattern
+	 * until the first real frame arrives (never black by design). */
+	uint64_t frames_out;
 };
 
 static struct android_screen *g_screen;
@@ -245,6 +248,7 @@ static void android_screen_tick(void *data, float seconds)
 				    out.color_range_max);
 
 	obs_source_output_video2(scr->source, &out);
+	scr->frames_out++;
 
 done:
 	if (image)
@@ -288,9 +292,19 @@ ANativeWindow *mobile_android_screen_window(void)
 		pthread_mutex_unlock(&g_screen_lock);
 		return NULL;
 	}
-	if (!g_screen->window && !g_screen->reader_failed)
+	if (!g_screen->window)
 		open_reader(g_screen, g_screen->width, g_screen->height);
 	window = g_screen->window;
 	pthread_mutex_unlock(&g_screen_lock);
 	return window;
+}
+
+uint64_t mobile_android_screen_frames(void)
+{
+	uint64_t frames;
+
+	pthread_mutex_lock(&g_screen_lock);
+	frames = g_screen ? g_screen->frames_out : 0;
+	pthread_mutex_unlock(&g_screen_lock);
+	return frames;
 }

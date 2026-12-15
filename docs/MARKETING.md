@@ -376,3 +376,189 @@ people will trust the post.
 - F-Droid Inclusion Policy (f-droid.org): FLOSS licence, tracking ban,
   build reproducibility, app-ID/trademark rules, and the 6-months
   public-development rule with its exceptions.
+
+---
+
+## 6. Round 2 update — 2026-12-15
+
+Round 2 changes the evidence, not the rules. The owner has now tested
+on a real Redmi Pad SE tablet (named in the live `v0.4.0` release
+notes), and the plain-words feedback from that device — above all
+*"I want to SEE what is capturing, with timers, like OBS"* — is now
+the strongest marketing material we have, because every fix below can
+be pointed at on screen. Everything still claimed must stay inside:
+**Android 10+, `arm64-v8a` engine builds; RTMP is unencrypted
+(`rtmp://` only); capture is foreground-only** (leaving the app stops
+it). No iOS, no Play Store listing, no `rtmps://`, no background
+capture — never imply any of these exist.
+
+### 6.1 Stories from our first real-device tester
+
+How to use: one story per post or video segment. The tester is
+anonymised (no name, no photo, no invented quote beyond the owner's
+own words above); the device model is already public in the
+`v0.4.0` release notes. Disclose "I made this" as always (§5) —
+these stories are the maker's device reports, not a pretend user's
+review. Wording is paraphrased plainly, as the tester put it.
+
+**Story 1 — "Where's my camera? The screen is black."**
+Surprise: first camera attempt gave a black preview — the worst
+possible first impression, because a black screen looks broken even
+when the cause is a camera-size mismatch. Asked for: never show
+black; show *something* honest and say what state the camera is in.
+Fixed in `v0.4.0`: the preview now stays on the test pattern until
+the first real camera frame arrives, camera sizes come from the
+`YUV_420_888` list the reader supports, failures show on the Camera
+chip/status line, and **Restart camera** recovers instead of
+sticking forever.
+*Post line: "Our tester got a black screen. Now the preview holds
+the test pattern until real frames arrive — and the chip tells you
+why."*
+
+**Story 2 — "I want to SEE what is capturing, with timers, like
+OBS."** (the owner's own words — reuse verbatim, with permission,
+in the demo video and posts)
+Asked for, in plain words: visible proof of what is live, and
+elapsed timers, exactly like desktop OBS. Fixed (`0.4.0-rc.2`,
+carried into `v0.4.0`): Camera/Screen/Pattern chips with live dots
+(green = capturing), per-source status lines, and pulsing REC/LIVE
+badges with elapsed time on screen and on the buttons while active.
+*Post line: "'I want to SEE what is capturing, with timers, like
+OBS' — so we made the chips and timers the whole point of the
+screen."*
+
+**Story 3 — "A popup stopped my recording, and the tablet was too
+big for the encoder."**
+Surprise: permission/consent dialogs could kill a recording, and
+tablet panels exceeded hardware-encoder limits, failing silently.
+Fixed in `v0.4.0`: dialogs are exempt from the background stop, the
+camera needs only the camera permission (mic optional), the surface
+is re-pushed on return, the encoder canvas is capped at
+1080p-class sizes (1920px), and failures now surface in the status
+line (`ERR: …`) instead of hiding.
+*Post line: "Real tablets break assumptions. Recording now survives
+popups, and encoder errors show on screen instead of vanishing."*
+
+**Story 4 — "Go live did nothing."**
+Surprise: streaming could never connect — the `INTERNET` permission
+was missing. Caught in review before real users hit it; fixed in
+`v0.4.0`. The stream-key field now clears after going live and the
+server field is labelled "unencrypted". Same honesty as always:
+**RTMP stays unencrypted and foreground-only** — this fix makes the
+documented feature reachable, it does not upgrade it.
+*Post line: "'Go live did nothing' was true — a missing permission.
+Fixed before launch, and the limits below are still the limits."*
+
+Video use: Stories 2 and 1 pair naturally with §6.2 shots 3 and 4
+(chip turns green, REC timer counts). Story 4 pairs with shot 6,
+with the unencrypted label left in frame — never crop it out.
+
+### 6.2 60-second demo — REVISED shot-list v2 (supersedes §2.5)
+
+Shoot on the real tablet with Android's built-in screen recorder
+plus a phone filming the tablet only where it helps (same framing
+rule as §2.5: real taps, no mock-ups, no real stream key, no real
+server address, nobody filmed without consent). Burn the caption
+text in exactly as written. The required journey is: **install from
+GitHub → permission → green Camera chip → REC timer counting →
+playback → Go live timer.**
+
+| Time | What to film | Caption text on screen |
+|---|---|---|
+| 0:00–0:08 | Tablet browser on the GitHub `v0.4.0` release; tap `obs-phone-0.4.0.apk`, allow installs, open **OBS Phone**. Freeze 1 s on the release title so `v0.4.0` is readable. | `1 · Get it free on GitHub — v0.4.0 · Android 10+, arm64` |
+| 0:08–0:16 | App opens on the test pattern, chips dark. Tap through the Android camera/mic permission dialog(s); preview swaps from test pattern to the real camera. | `2 · Grant camera + mic — the preview goes live` |
+| 0:16–0:24 | Hold on the preview: **Camera chip turns green**, status line names the live source. Point the tablet at something recognisable so the swap is obvious. | `Camera chip green = really capturing — like OBS` |
+| 0:24–0:37 | Tap **Record**. Let the REC badge and button timer count (`00:01…00:08`) while speaking a test sentence; tap Stop. Keep the app in the foreground the whole time (foreground-only is visible, not hidden). | `3 · Tap Record — the timer proves it's running` |
+| 0:37–0:46 | Gallery: open the newest MP4 in `Movies/recordings/`, play ~4 s with sound audible. | `Playback — a real file on this device` |
+| 0:46–0:56 | Back in the app (still foreground): enter a **dummy/test** RTMP server (`rtmp://` label visible) and a fake key you then blur/crop — never a real key. Tap **Go live**; let the LIVE timer count for ~4 s, then stop. | `4 · Go live — RTMP, unencrypted · foreground only` |
+| 0:56–1:00 | End card over the still-live preview with chips and timers in frame. | `Free + open source · Android 10+, arm64 · link below — limits in the description` |
+
+Description (paste-ready): limits block from the top of this file,
+install steps, "independent project, not official OBS", GitHub
+release link, and this line: "Shot-list v2 — every shot is one real
+device; the REC/LIVE timers you see are the app's own." Pin the
+disclosure comment ("I made this; bug reports on GitHub please").
+Freeze-frames from shots 3, 4 and 6 also fulfil checklist item 5
+(screenshots) — export them at full resolution before cropping.
+
+### 6.3 Weekly devlog — dashboard + announcement cadence
+
+Cadence: **once a week, same day** (suggested: Fridays, 15 minutes).
+Update `status.json`/`dashboard.html` first, then paste the template
+below into a GitHub Discussion (or the channel you already use —
+one place, linked everywhere; never the same text blasted into many
+communities at once, §5). One-week-later launch post (checklist
+item 19) is simply the first devlog, led by a §6.1 story.
+
+```markdown
+📣 OBS Studio for Phone — weekly devlog [YYYY-MM-DD] · I made this.
+
+Shipped this week:
+- [shipped: version/tag + one line]
+
+Fixed from real-device reports:
+- [fix] — reported on [device model]; see Story-style note in
+  docs/MARKETING.md §6.1 if reused publicly.
+
+Next up:
+- [next, honest status: shipped / in progress / not yet]
+
+Please test: [one specific ask — device model, Android version,
+what to tap; a screenshot of the status line helps most.]
+
+Honest limits: Android 10+, arm64 · foreground only ·
+unencrypted RTMP (rtmp:// only) · not on Play Store / iOS yet ·
+independent project, not an official OBS product.
+
+Get it: [release URL] · Source: [repo URL]
+```
+
+Rules for every devlog: name the device a fix was verified on;
+never paste a real stream key or server address; "next" items are
+labelled honestly (a paused iOS build is "paused", not "coming
+soon"); if a week ships nothing, say what was learned instead of
+going silent.
+
+### 6.4 Launch checklist — statuses updated at v0.4.0 (2026-12-15)
+
+Verified against the live GitHub release and this repo on
+2026-12-15. This supersedes the tick states in §3; §3's order and
+estimates still apply to whatever remains.
+
+- [x] 1. Release really says `v0.4.0` — live release `v0.4.0`
+      ("capture, recording, streaming + black-preview fixes") with
+      `obs-phone-0.4.0.apk` attached; notes state "Phase 2 confirmed
+      working on a Redmi Pad SE (owner-tested)".
+- [x] 2. Release notes polished — What's fixed / Also new / Install,
+      with Android 10+ arm64 and unencrypted-RTMP limits inline;
+      mirrors `CHANGELOG.md` `[0.4.0]`.
+- [x] 3. Repo topics + README line — topics present (`android`,
+      `camera`, `gles`, `libobs`, `livestream`, `mediaprojection`,
+      `obs`, `obs-studio`, `rtmp`); README keeps "independent
+      project, not an official OBS product". Caution: an `ios`
+      topic also exists — iOS is not built; never claim it.
+- [ ] 4. README GIF — not yet; §6.2 shots 2–5 are the source material.
+- [ ] 5. Screenshots — not yet on the release (APK only); export
+      freeze-frames during the v2 shoot (§6.2).
+- [ ] 6. 60-second demo — not shot; use revised shot-list v2 (§6.2).
+- [ ] 7. Video upload — pending item 6.
+- [x] 8. Announcement texts drafted (§4) — fill `[device model]` →
+      Redmi Pad SE and real URLs at posting time; recitals of
+      "tested so far on" are now honest.
+- [ ] 9–13. Read rules, ask mods, post, reply same day — unchanged,
+      still to do, in order.
+- [ ] 14–16, 20. Product Hunt draft/schedule, social post — not yet;
+      draft only after the v2 video exists (§2.4 rules unchanged).
+- [ ] 17–18. F-Droid prep/submission — not started; 6-months-public
+      rule (§2.6) still applies, count honestly from first public
+      release.
+- [ ] 19. One-week-later update — now scheduled as the first weekly
+      devlog (§6.3), led by a §6.1 story.
+
+New Round 2 ticks: real-device testing is done and public (Redmi
+Pad SE, `v0.4.0`); tester feedback themes are written up for reuse
+(§6.1); the demo journey now starts at the GitHub install and ends
+on the LIVE timer (§6.2); a weekly cadence exists so "no launch-day
+burst then silence" (§5) has a concrete alternative (§6.3).
+Success is still real device reports and fixed bugs — now with one
+device's worth of proof already in hand.

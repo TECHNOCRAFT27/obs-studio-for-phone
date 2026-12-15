@@ -92,6 +92,14 @@ class MainActivity : ComponentActivity() {
     private var recStartedAt by mutableStateOf(0L)
     private var streamStartedAt by mutableStateOf(0L)
     private var nowTick by mutableStateOf(0L)
+    // Plain-language result of the last Record / Go live tap, shown in the deck.
+    private var recordStatusLine by mutableStateOf("")
+    private var streamStatusLine by mutableStateOf("")
+    // Compose-visible copy of the CAMERA grant, so the "Allow camera & mic"
+    // button appears/disappears without a stale permission check.
+    private var cameraGranted by mutableStateOf(false)
+    // Failed surface attaches are retried a few times (see pushSurface).
+    private var attachRetries = 0
 
     private fun prefs() = getSharedPreferences("obsphone", MODE_PRIVATE)
 
@@ -118,6 +126,14 @@ class MainActivity : ComponentActivity() {
     // activity pauses for those, and onPause must not stop anything.
     private var dialogInFlight = false
 
+    /** Single launch path for the camera/mic request (button + restart camera). */
+    private fun launchCameraPermissionRequest() {
+        dialogInFlight = true
+        permissions.launch(
+            arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
+        )
+    }
+
     /**
      * One path for every surface event. A resize keeps the existing EGL surface;
      * a different Surface needs a fresh attach, and a failed attach is retried
@@ -137,6 +153,15 @@ class MainActivity : ComponentActivity() {
                 EngineBridge.nativeResizeSurface(width, height)) ||
                 EngineBridge.nativeAttachSurface(surface, width, height)
 
+            // First surface can arrive with a stale/0 size: retry the same
+            // attach a few times instead of staying black for good.
+            if (ready) {
+                attachRetries = 0
+            } else if (attachRetries < 5) {
+                attachRetries++
+                engine.postDelayed({ pushSurface(surface, width, height) }, 300L)
+            }
+
             if (ready && EngineBridge.nativeIsPreview())
                 scheduleDraws()
 
@@ -149,11 +174,15 @@ class MainActivity : ComponentActivity() {
                 if (controller != null && hasCameraPermission()) {
                     controller.start()
                     controller.refreshRotation()
-                    runOnUiThread { cameraActive = true }
+                    runOnUiThread {
+                        cameraActive = true
+                        cameraGranted = true
+                    }
                 } else if (controller != null) {
                     denied = true
                     runOnUiThread {
                         cameraActive = false
+                        cameraGranted = false
                         cameraStatusLine = "permission denied"
                     }
                 }
@@ -250,6 +279,7 @@ class MainActivity : ComponentActivity() {
     private val permissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             dialogInFlight = false
+            cameraGranted = hasCameraPermission()
             // Granting permissions is what turns the test pattern into the
             // real camera, so re-push the current surface to start capture.
             if (results.values.all { it }) {
@@ -302,11 +332,10 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { screenStatusLine = line }
         }
 
+        cameraGranted = hasCameraPermission()
+
         if (!EngineBridge.nativeIsPreview() && !hasCapturePermissions()) {
-            dialogInFlight = true
-            permissions.launch(
-                arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
-            )
+            launchCameraPermissionRequest()
         }
 
         setContent {
@@ -553,6 +582,23 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             DockHeader("Controls")
+            // No prompt may have appeared yet (e.g. it was dismissed):
+            // say so plainly and offer one tap to ask again.
+            if (!EngineBridge.nativeIsPreview() && !cameraGranted) {
+                Text(
+                    "Camera and mic are off. Tap below to turn them on.",
+                    color = Color(0xFFFFD34D),
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                )
+                ObsButton(
+                    text = "Allow camera & mic",
+                    container = ObsRed,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    launchCameraPermissionRequest()
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -566,15 +612,23 @@ class MainActivity : ComponentActivity() {
                     container = ObsBtnIdle,
                     modifier = Modifier.weight(1f),
                 ) {
-                    engine.post {
-                        if (EngineBridge.nativeIsPreview()) {
-                            EngineBridge.nativeRenderTestPattern(frame++)
-                        } else {
-                            cameraController?.start(force = true)
-                            runOnUiThread { cameraActive = true }
+                    // No CAMERA grant: ask for it instead of failing silently.
+                    if (!EngineBridge.nativeIsPreview() && !hasCameraPermission()) {
+                        launchCameraPermissionRequest()
+                    } else {
+                        engine.post {
+                            if (EngineBridge.nativeIsPreview()) {
+                                EngineBridge.nativeRenderTestPattern(frame++)
+                            } else {
+                                cameraController?.start(force = true)
+                                runOnUiThread {
+                                    cameraActive = true
+                                    cameraGranted = true
+                                }
+                            }
+                            val line = EngineBridge.nativeGlInfo()
+                            runOnUiThread { status = line }
                         }
-                        val line = EngineBridge.nativeGlInfo()
-                        runOnUiThread { status = line }
                     }
                 }
                 if (!EngineBridge.nativeIsPreview()) {
@@ -626,21 +680,31 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.weight(1f),
                     ) {
                         engine.post {
-                            val nowRecording = if (recording) {
+                            val wasRecording = recording
+                            if (wasRecording) {
                                 EngineBridge.nativeStopRecording()
-                                false
                             } else {
                                 EngineBridge.nativeStartRecording(
                                     newRecordingFile().absolutePath,
                                 )
                             }
+                            // The engine is the truth after the tap.
+                            val nowRecording = EngineBridge.nativeIsRecording()
+                            val recLine = when {
+                                nowRecording && !wasRecording ->
+                                    "Recording… saved to Movies/recordings"
+                                !nowRecording && wasRecording ->
+                                    "Recording stopped — saved to Movies/recordings"
+                                else -> "Recording failed — see status ERR line"
+                            }
                             val line = EngineBridge.nativeGlInfo()
                             runOnUiThread {
                                 recording = nowRecording
-                                recStartedAt = if (nowRecording) {
-                                    SystemClock.elapsedRealtime()
-                                } else {
-                                    0L
+                                recordStatusLine = recLine
+                                recStartedAt = when {
+                                    !nowRecording -> 0L
+                                    wasRecording -> recStartedAt
+                                    else -> SystemClock.elapsedRealtime()
                                 }
                                 nowTick = recStartedAt
                                 status = line
@@ -657,22 +721,30 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.weight(1f),
                     ) {
                         engine.post {
-                            val nowStreaming = if (streaming) {
+                            val wasStreaming = streaming
+                            if (wasStreaming) {
                                 EngineBridge.nativeStopStreaming()
-                                false
                             } else {
                                 EngineBridge.nativeStartStreaming(
                                     serverUrl,
                                     streamKey,
                                 )
                             }
+                            // The engine is the truth after the tap.
+                            val nowStreaming = EngineBridge.nativeIsStreaming()
+                            val liveLine = when {
+                                nowStreaming && !wasStreaming -> "You are live — streaming now"
+                                !nowStreaming && wasStreaming -> "Live stopped"
+                                else -> "Go live failed — see status ERR line"
+                            }
                             val line = EngineBridge.nativeGlInfo()
                             runOnUiThread {
                                 streaming = nowStreaming
-                                streamStartedAt = if (nowStreaming) {
-                                    SystemClock.elapsedRealtime()
-                                } else {
-                                    0L
+                                streamStatusLine = liveLine
+                                streamStartedAt = when {
+                                    !nowStreaming -> 0L
+                                    wasStreaming -> streamStartedAt
+                                    else -> SystemClock.elapsedRealtime()
                                 }
                                 nowTick = streamStartedAt
                                 // Key now lives only in the native service;
@@ -682,6 +754,32 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
+                if (recordStatusLine.isNotBlank()) {
+                    Text(
+                        recordStatusLine,
+                        color = if (recordStatusLine.contains("failed")) {
+                            Color(0xFFFF7A82)
+                        } else {
+                            Color(0xFF9BD8A7)
+                        },
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (streamStatusLine.isNotBlank()) {
+                    Text(
+                        streamStatusLine,
+                        color = if (streamStatusLine.contains("failed")) {
+                            Color(0xFFFF7A82)
+                        } else {
+                            Color(0xFF9BD8A7)
+                        },
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -777,6 +875,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        cameraGranted = hasCameraPermission()
         // Dialogs (permission/consent) may not re-fire surfaceChanged;
         // re-push so a stopped camera restarts on return.
         val surface = lastSurface

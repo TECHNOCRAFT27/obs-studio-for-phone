@@ -370,6 +370,9 @@ static void render_engine_display(void *param, uint32_t cx, uint32_t cy)
 	if (source == ctx->camera_source && ctx->fake_source &&
 	    mobile_android_camera_frames() == 0)
 		source = ctx->fake_source;
+	if (source == ctx->screen_source && ctx->fake_source &&
+	    mobile_android_screen_frames() == 0)
+		source = ctx->fake_source;
 #endif
 
 	/* The source was created at the size of the surface it was first

@@ -36,6 +36,9 @@ uint64_t mobile_android_camera_frames(void);
  * returned window in a Surface for its VirtualDisplay. */
 ANativeWindow *mobile_android_screen_window(void);
 
+/* Screen frames handed to libobs; 0 = nothing captured yet. */
+uint64_t mobile_android_screen_frames(void);
+
 #ifdef __cplusplus
 }
 #endif

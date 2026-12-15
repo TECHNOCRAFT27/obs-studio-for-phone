@@ -137,3 +137,91 @@ GitHub searches performed: `libobs ios` → only this project's own repo (`TECHN
 3. **P3:** port Moblin ABR *algorithms* (MIT, safe) into our statistics/output layer; keep libobs RTMP output lifecycle as the transport truth.
 4. **P4:** add an is16kbready-style ELF check + skyhigh report to CI immediately.
 5. **P6:** single max ring buffer + per-save offsets (replay-buffer-pro UX), with obs-studio-style saved events.
+
+---
+
+# ROUND 2 (2026-12-15) — five targeted hunts
+
+Date: 2026-12-15 · Scope: new candidates only (none repeat Round 1 repos). Method: `gh` repo/code search (unauthenticated GitHub REST search rate-limited mid-hunt; authenticated `gh` used), shallow sparse clones in `/tmp/opencode/scout2/` for source verification, license files read at HEAD. Nothing copied into the project, nothing built, nothing committed. Pain points extend Round 1 with **P8 = audio level meter + A/V sync offset compensation**.
+
+**Round-2 summary map:**
+
+| Hunt | Best new source(s) | Verdict |
+|---|---|---|
+| 1. Replay buffer / ring MP4 segments | PKRReaperr/replay-buffer-android (Android segment ring); SRS DVR + MediaMTX recorder (segment rotation/cleanup) | PKR ideas-only (no license); SRS/MediaMTX MIT-safe logic ports |
+| 2. RTMPS/TLS + mbedTLS | **OBS in-tree librtmp already has the mbedTLS path (local finding)**; HaishinKit.kt platform-TLS; gear-lib librtmpc (same lineage) | OBS in-tree = build-config only; HaishinKit BSD-3 safe; gear-lib ideas-only (per-file LGPL/GPL provenance) |
+| 3. Camera watchdog / frame-starvation | android-ip-camera `startCameraWatchdog` (2 s tick, 20 s restart cooldown) | MIT-safe to borrow pattern |
+| 4. Background/FGS camera+mic (Android 14/15) | android-ip-camera `ForegroundServiceTypes` (permission-gated FGS types) | MIT-safe |
+| 5. Audio meter + A/V sync offset | android-ip-camera `SoundDetection.rmsPercent`; Media3 `FrameworkMuxer` per-track PTS offset; HaishinKit `MediaLink` sync modes | MIT / Apache-2.0 / BSD-3 safe |
+
+**Negative finding (hunt 1):** code searches for `"ring buffer" MediaMuxer` and `"circular buffer" MediaMuxer` returned **0 hits** — there is no mature standalone Android ring-buffer-muxer library to borrow. Working Android replay designs found are (a) short **file segments + concat-on-save** (R2.1) and (b) server-style segment rotation/cleanup logic ported to a phone muxer (R2.2/R2.3). `OlegKrymskyi/ffmpeg-continuous-buffer` (★1, no license file) is the ffmpeg-segment-muxer variant of the same idea; ideas only, weaker than R2.1–R2.3, not counted below.
+
+## R2.1 replay-buffer-android — `PKRReaperr/replay-buffer-android` (hunt 1, direct Android mechanism)
+- **URL:** https://github.com/PKRReaperr/replay-buffer-android · ★0 · pushed 2026-05-14 · Kotlin (CameraX + Media3)
+- **LICENSE (verified):** **no license file at repo root** (root listing checked in clone) → ❌ **IDEAS ONLY, DO NOT USE code** (all rights reserved; legal agent to confirm nothing changes this).
+- **What:** Android camera replay app: CameraX `Recorder` writes rolling **5 s MP4 file segments** to `cacheDir/replay_segments`; a `LinkedList<RecordedSegment>` holds at most **300 s** (`ReplayBufferController.kt`: `segmentDurationMs = 5_000L`, `maxBufferedDurationMs = 300_000L`); `trimBufferedSegments()` deletes oldest files past the cap; save closes the current segment and exports the newest matching segments via **Media3 Transformer** concat to `Movies/ReplayBuffer`.
+- **Helps (P6):** the exact phone-shaped design the desktop ring buffer can't copy: bounded segment files on disk (RAM-free), segment-granular save latency (README admits clips are coarse to the 5 s boundary), and Transformer concat as the export step. Our variant should segment at keyframe boundaries (≤2 s) and keep the trim-by-total-duration + delete-oldest discipline.
+- **Caution:** 4 commits, author states the project was never compiled ("expect Android Studio to be the first real compile check") — mechanism/design reference only, expect bugs.
+
+## R2.2 SRS — `ossrs/srs` (hunts 1+2, server-side segmenting + RTMPS)
+- **URL:** https://github.com/ossrs/srs · ★29,500 · very active (releases into Dec 2026) · C++
+- **LICENSE (verified file):** `LICENSE` first lines = MIT ©2013-2026 The SRS Authors (+ README note that some third-party libraries carry their own licenses) → ✅ **SAFE TO BORROW logic/code with MIT notice** (check per-library licenses for bundled deps).
+- **What:** production RTMP/WebRTC/HLS media server. Two verified mechanisms:
+  - **DVR segmenter (P6):** `trunk/src/app/srs_app_dvr.cpp` — `SrsDvrSegmenter` writes per-segment FLV/MP4 (`generate_path()` enforces `.flv`/`.mp4` suffix), `on_update_duration()` accumulates fragment timestamps for rotation decisions; separate FLV/MP4 segmenter subclasses.
+  - **RTMPS transport (P3, server side):** `trunk/src/app/srs_app_rtmp_conn.cpp:146` `SrsRtmpsTransport`, `:165-175` handshake loads cert/key (`get_rtmps_ssl_cert/key`) into `SrsSslConnection` before RTMP handshake.
+- **Helps:** battle-tested segment-rotation/file-naming/cleanup logic to port into a C++ phone-side segment writer behind libobs recording output; RTMPS handshake ordering (TLS first, then RTMP C0/C1) as the reference for our client-side tests. Server code itself doesn't run on the phone — borrow the segmenter state machine, not the server.
+
+## R2.3 MediaMTX — `bluenviron/mediamtx` (hunts 1+2, fMP4 segments + RTMPS)
+- **URL:** https://github.com/bluenviron/mediamtx · ★20,900 · active · Go
+- **LICENSE (verified file):** `LICENSE` = MIT ©2019 aler9 → ✅ **SAFE TO BORROW** (MIT notice; algorithms port to C++).
+- **What:** media server/proxy with recording to fMP4/MPEG-TS. Verified mechanisms:
+  - **Segment rotation by DTS (P6):** `internal/recorder/format_fmp4_track.go:137` rotates when `(nextDTS - currentSegment.startDTS) >= segmentDuration`; config in `internal/conf/path.go:331-333` (`recordPartDuration` default 1 s, `recordSegmentDuration` default 3600 s at `:472-474`), validation that `recordDeleteAfter >= recordSegmentDuration` (`:1000`); retention sweep in `internal/recordcleaner/cleaner.go:86`.
+  - **RTMPS (P3):** `internal/conf/conf.go:382-384,533` — dedicated `rtmpsAddress` default `:1936` with server key/cert.
+- **Helps:** cleanest small reference for segment-boundary arithmetic (rotate on DTS delta, not wall-clock — keyframe-safe) and retention invariants to enforce in our replay segment store. Go syntax doesn't transfer; the rotation/cleanup algorithms do.
+
+## R2.4 OBS in-tree mbedTLS RTMPS path — already in our submodule (hunt 2, headline finding)
+- **Where (local, verified in this checkout):** `third_party/obs-studio/plugins/obs-outputs/CMakeLists.txt:3` `find_package(MbedTLS 3...<4 REQUIRED)`, `:64` `target_compile_definitions(... USE_MBEDTLS CRYPTO)`; `plugins/obs-outputs/librtmp/rtmp.c:718` `rtmps` → port 443, `:949-957` `mbedtls_ssl_set_hostname`, `:971` `mbedtls_ssl_get_verify_result`, `:356` CA-chain setup with an explicit warning when no root CAs are loaded.
+- **Verdict:** ✅ **SAFE — already GPL in-tree upstream code; no new dependency decision.** The Android RTMPS task is a **build task, not a client rewrite**: cross-compile mbedTLS 3.x for arm64 (16 KB-aligned, P4), link it into the obs-outputs Android build with `USE_MBEDTLS`+`CRYPTO`, and supply a CA bundle path the Android build can actually ship (the `:356` warning is the trap — librtmp silently degrades if the chain is empty). Validate against an `rtmps://` ingest (SRS/MediaMTX R2.2/R2.3 make good local test servers).
+
+## R2.5 gear-lib — `gozfree/gear-lib` (hunt 2, librtmp fork with mbedTLS + reconnect)
+- **URL:** https://github.com/gozfree/gear-lib · ★3,200 · C (embedded/IoT, POSIX; ships `Android.mk`)
+- **LICENSE (verified, conflicting):** repo root `LICENSE.MIT` = MIT ©2014-2020 Zhifeng Gong, **but** `gear-lib/librtmpc/rtmp_sys.h` carries the original librtmp header (**LGPL-2.1-or-later**, Howard Chu) and `gear-lib/libmp4/README.md` states the MP4 parser comes from **vlc-2.2.6 (GPL)** → ⚠️ **IDEAS ONLY until legal verifies per-file provenance. Do not paste code.** (Our in-tree OBS librtmp, R2.4, is the same lineage with clean provenance — prefer it.)
+- **What/mechanisms (verified):** `librtmpc` is a librtmp fork whose TLS backend is selectable as mbedTLS: `rtmp_sys.h:85-132` defines `tls_ctx` (entropy/ctr_drbg/ssl_config/session/cacert) under `USE_MBEDTLS`, `MBEDTLS_SSL_VERIFY_REQUIRED`, and a `TLS_client` macro; `dh.h`/`handshake.h` similarly abstract DH/HMAC over mbedTLS (`mbedtls_dhm_*`, `mbedtls_md_hmac_*`); `rtmp.c:1288` `RTMP_ReconnectStream` is the inherited librtmp reconnect entry. Also relevant to hunt 1 as design references only: `libringbuffer` (ring buffer lib) and `libmp4` (muxer/parser).
+- **Helps (P3):** confirms the mbedTLS-backend shape for a librtmp fork and shows the `Android.mk` integration pattern — but R2.4 supersedes it for us.
+
+## R2.6 HaishinKit.kt — `HaishinKit/HaishinKit.kt` (hunts 2+5, Android RTMPS + sync)
+- **URL:** https://github.com/HaishinKit/HaishinKit.kt · ★216 · active · Kotlin. Swift sibling: https://github.com/HaishinKit/HaishinKit.swift · ★3,100.
+- **LICENSE (verified file):** `LICENSE.md` = **BSD 3-Clause**, ©2016 shogo4405 → ✅ **SAFE TO BORROW** (BSD-3 notice; note README: bundled `rtc` module's libdatachannel is MPL-2.0 — keep that module out or license separately).
+- **What/mechanisms (verified in source):**
+  - **RTMPS via platform TLS (P3):** `rtmp/.../RtmpSocket.kt:63` `connect(..., isSecure)`, `:92` delegates to transport; `haishinkit/.../net/NetSocketImpl.kt:244` layers `SSLSocketFactory.createSocket(candidate, host, port, true)`, `:252` `secure.startHandshake()` *before* RTMP handshake bytes. Publishing the socket before blocking setup so close can interrupt it (`:241` comment) is a nice cancellation pattern to mirror in our output-stop path.
+  - **A/V timestamp hygiene (P8):** `media/MediaRecorderMuxer.kt:80` drops audio samples with `presentationTimeUs == 0` (encoder-warmup guard) before `MediaMuxer.writeSampleData`; `media/MediaLink.kt:82-88` sync-mode switch (`SYNC_MODE_AUDIO` master-clock vs `SYNC_MODE_CLOCK`) for playback-side sync.
+- **Helps:** second, independent RTMPS client reference (platform TLS instead of mbedTLS) — useful for cross-checking handshake/close semantics against R2.4; the pts==0 drop is a one-line guard our MediaCodec muxing path should adopt.
+
+## R2.7 android-ip-camera — `DigitallyRefined/android-ip-camera` (hunts 3+4+5, watchdog + FGS + RMS meter)
+- **URL:** https://github.com/DigitallyRefined/android-ip-camera · ★599 · 101 forks · active · Kotlin (CameraX)
+- **LICENSE (verified file):** `LICENSE` = **MIT**, ©2025 DigitallyRefined → ✅ **SAFE TO BORROW** (MIT notice). Large app (351 commits); take individual files/patterns, not the app.
+- **What:** phone-as-IP-camera (MJPEG/H264/RTSP + on-device recording) that must survive 24/7 background operation — exactly our service-lifecycle problem. Verified mechanisms:
+  - **Camera watchdog (P1/hunt 3):** `StreamingService.kt:2326` `startCameraWatchdog()` ticks every `CAMERA_WATCHDOG_INTERVAL_MS = 2_000` (`:475`), checks `cameraDelivering` via `CameraXCapture.lastFrameAtMs` (`helpers/CameraXCapture.kt:95`, updated per analysis frame at `:254`), restarts the session through the normal camera path on stall, with `CAMERA_WATCHDOG_RESTART_COOLDOWN_MS = 20_000` (`:477`) so a dead HAL can't spin a restart loop. Companion: `helpers/CameraXFallback.kt` (Camera2-bind failure → fallback) and `helpers/ProcessPauseCheck.kt` (elapsedRealtime-vs-uptime tick-gap detector distinguishing deep-sleep from awake-stall — a cheap way to log "the OS froze us" vs "the HAL froze").
+  - **Foreground-service types done right (P5/hunt 4):** `helpers/ForegroundServiceTypes.kt` `forPermissions(camera, microphone, location)` builds the FGS type mask **only from runtime permissions actually held** — its doc comment records the Android 14 failure mode (claiming `microphone` type without `RECORD_AUDIO` rejects the whole `startForeground()` call and silently loses camera access in background). `StreamingService.kt:780-888` shows the API-29/30+ `startForeground` ladder and a foreground-retry once the app is visible; README documents the Android 14+ rule that camera/mic FGS cannot be (re)started from background after boot/update, hence the notification-then-tap resume flow. This is the most battle-tested (599★, F-Droid) Android 14/15 FGS-camera reference found this round.
+  - **Audio level (P8):** `helpers/SoundDetection.kt:60` `rmsPercent(pcm16, length)` computes RMS % over PCM16 with an adaptive noise floor (`:105` rise/fall-alpha tracker) — a ready-made level-meter math core for our audio meter (peak/RMS + slow-floor ballistics), if not the UI.
+- **Helps:** P1 (watchdog state machine: last-frame timestamp + 2 s check + 20 s restart cooldown + fallback backend), P5 (permission-gated FGS types; boot/update resume UX), P8 (RMS meter core). Our capture is libobs-hosted, so port the *policy* (timestamps, cooldowns, type-mask construction) into the Android service layer, not the CameraX code.
+
+## R2.8 AndroidX Media (Media3) — `androidx/media` (hunts 5+1, AV sync offset + segment concat)
+- **URL:** https://github.com/androidx/media · ★3,100 · 1,100 forks · Apache-2.0 (verified `LICENSE`)
+- **LICENSE (verified file):** `LICENSE` = **Apache License 2.0** → ✅ **SAFE TO BORROW** (Apache notice + change marking).
+- **What/mechanisms (verified in source):**
+  - **Per-track A/V sync offset (P8):** `libraries/transformer/.../FrameworkMuxer.java:199` stores `trackIdToPresentationTimeOffsetUs = -firstPresentationTimeUs` per track; `:204-206` adds that offset to every sample's PTS; `:221` asserts adjusted PTS ≥ 0. I.e. normalize each encoder track to its own first sample so audio/video clocks that started at different `presentationTimeUs` bases align at t=0 in the muxer. This is the canonical compensation to mirror in our MediaCodec→muxer/RTMP timestamp path (audio `AudioRecord` timestamps vs video surface timestamps).
+  - **Segment concat/export (P6):** Media3 `Transformer` is the concat engine R2.1 uses for replay export (`EditedMediaItemSequence`); usable from our Android layer for save-export without writing a custom MP4 joiner.
+- **Helps:** P8 offset arithmetic (copy the *formula*, implement in C++ where our muxing lives) and P6 export path (call Transformer from Kotlin service code).
+
+## R2.9 Action-Replay — `AmrDevEG/Action-Replay` (hunt 1, product-shape reference only)
+- **URL:** https://github.com/AmrDevEG/Action-Replay · ★0 · 2 commits · **repo contains only `README.MD` — no source code**
+- **LICENSE:** none (README-only repo) → ❌ **IDEAS ONLY** (and there is literally no code to borrow).
+- **What:** product spec for a screen-replay app: circular buffer, CFR output, synced internal+mic audio, **floating edge trigger + Quick Settings tiles** to save the last moments without leaving the current app.
+- **Helps (P6 UX only):** save-trigger surfaces worth stealing for our replay button: QS tile and edge-handle save actions while streaming/recording continues. All technical claims (CFR, sync) are unverified marketing text — no mechanism was source-confirmed here.
+
+## Round-2 recommended order of attack (feeds parent session)
+1. **P3 RTMPS (unblocked):** execute R2.4 — build mbedTLS 3.x arm64 + enable `USE_MBEDTLS CRYPTO` in obs-outputs; ship CA bundle; test vs SRS/MediaMTX RTMPS (R2.2/R2.3) locally. Cross-check close/handshake semantics against HaishinKit.kt (R2.6, BSD-3 safe).
+2. **P1+P5 service hardening:** port android-ip-camera's watchdog policy (R2.7: last-frame ts + 2 s tick + 20 s cooldown + fallback) and permission-gated FGS type mask into our Android service — MIT, safe.
+3. **P6 replay:** implement R2.1's file-segment ring in the libobs recording path (segment ≤2 s at keyframes, 5-min cap, trim-oldest), using MediaMTX/SRS rotation+retention rules (R2.2/R2.3, MIT) and Media3 Transformer only for the Kotlin-side export/concat (R2.8). Do not adopt R2.1/R2.9 code (no license).
+4. **P8 audio/sync:** adopt Media3's per-track `-firstPts` offset in our muxing timestamps (R2.8), add the pts==0 audio drop (R2.6), and reuse `rmsPercent` ballistics for the level meter (R2.7) — all safe-license.
