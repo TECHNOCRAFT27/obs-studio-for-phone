@@ -64,7 +64,8 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
   camera/mic permission, a button opens the tablet's app settings
   instead of leaving a dead end.
 - Locked streaming (`rtmps://`) code is built in with the padlocked
-  connection; device proof is tracked in docs/ROADMAP.md gates.
+  connection; on-device good/bad-certificate proof is still pending
+  (tracked in docs/ROADMAP.md gates) — not yet claimed as supported.
 
 ### Changed
 

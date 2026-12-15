@@ -1475,3 +1475,80 @@ An adb logcat -d capture attached helps too if you're comfortable (remove any st
 Project status dashboard (dashboard.html in the repo — open it locally): https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/dashboard.html
 Owner testing instructions (the exact Tell-me format above): https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md
 ```
+
+---
+
+## 15. Round 11 — 2026-12-15 — First-touch replies (ship moment)
+
+For the first hours/days after `v0.4.1` ships (§11 Day 0–3).
+Short, honest, no new claims beyond §10/§12. An RTMPS sentence
+appears only where §10 Block 2 was the shipped variant (Gate C
+passed, §9.1) — otherwise never add one.
+
+### Reply 1 — GitHub release: replying to the first tester
+
+**Gate:** chosen §10 release is live (§11 steps 8–9) and this is
+a reply to a real first tester comment — never a drafted
+testimonial. Works whether the report is praise or a bug.
+
+```text
+Thank you for being first to report back on v0.4.1 — whether it
+just worked or hit a snag, your report is genuinely useful. If
+you have 30 seconds, this format helps the next person most:
+device + Android version: … · Camera chip: green/grey + text I
+saw: … · size shown: yes/no (…) · after Restart camera: back
+yes/no · buttons tapped in order + portrait/landscape: … ·
+status/ERR line: … (whole-screen screenshot attached is perfect
+— cover any stream key first). I'll log anything broken as an
+issue and update this thread when there's a fix to test — no
+ETA promised, just plotted honestly. Thank you!
+```
+
+### Reply 2 — Forum: bump / elevator reply
+
+**Gate:** §11 steps 11–13 (rules/mods ok, 3-day wait elapsed,
+§10 Block 3 as shipped). Keep the rotation clause only if the
+shipped Block 3 includes it (Gate B passed). Add the optional
+RTMPS sentence only if Block 2 shipped.
+
+```text
+Bumping my own thread with news (I made this): OBS Studio for
+Phone v0.4.1 is out — the free, open-source Android app built on
+libobs that records MP4 and streams live from a phone/tablet, no
+PC needed. This update adds a permission button that actually
+re-asks, pattern-first preview with honest green/session-live
+chips, counting REC/LIVE timers with a plain started/saved/
+failed status line, and a verified full-turn rotation fix.
+Honest limits unchanged: Android 10+, arm64; foreground only;
+streaming is plain rtmp:// — unencrypted (home/LAN/trusted
+servers). No Play Store/iOS yet, independent, not official OBS.
+Release (with 3-step install + screenshot walkthrough):
+[release URL] — device reports welcome (model + Android version
++ whole-screen screenshot help most). Thank you!
+```
+
+Optional sentence — add **only if Block 2 shipped** (insert
+before "Release (with…"):
+
+```text
+Update since the OP: encrypted rtmps:// is now a claimed,
+device-proven feature (60s LIVE + playback checked; bad
+certificate refused, never live unlocked) — plain rtmp://
+remains unencrypted.
+```
+
+### Reply 3 — "When iPhone?"
+
+**Gate:** none beyond the release being live. Same honest answer
+as §12 Reply 2, in first-touch length: no build, no date.
+
+```text
+Thanks for asking — honest answer: no iPhone version today, and
+I can't promise a date. There's no iOS build or App Store release
+yet (iOS is paused; the sources in the repo aren't a usable app
+and there's no Mac/Apple tooling here), so "Android-first" is the
+true status. If you have any Android 10+ arm64 phone/tablet, a
+test report on the GitHub release would really help — and I'll
+only announce iOS plainly if/when a real build exists to test.
+Thank you!
+```

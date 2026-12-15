@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · numbering drift found — renumber pass assigned both sides",
+  "updated": "2026-12-15 · v0.4.1 claims legal PASS · changelog caveat mirrored",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -18,9 +18,9 @@
     {
       "name": "Explorer",
       "face": "🔍",
-      "status": "waiting",
-      "task": "Asked Manager (renumber pass assigned to UI+Instructions)",
-      "say": "Numbering audit done. Fixes assigned.",
+      "status": "done",
+      "task": "Numbering audit: dashboard vs INSTRUCTIONS vs ISSUES",
+      "say": "One truth: Tasks 1-10; dashboard off-by-one from step 6, no Task 10.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -53,8 +53,8 @@
       "name": "Critic",
       "face": "🧐",
       "status": "done",
-      "task": "Round-5 rotation code-risk audit: SurfaceView resize/recreate, canvas/scene staleness, GLES swapchain geometry, camera/screen rotation paths",
-      "say": "R1 P0 black-screen risk: same-Surface rotation only calls obs_display_resize; EGL window surface never recreated and ANativeWindow_setBuffersGeometry is never called anywhere — driver-dependent permanent black possible, fix by reattach on orientation swap. R3 P1: canvas frozen at first surface and set_camera_rotation never resyncs scene scale, so post-rotation recordings are anamorphic while preview looks fine. R2 P1: lastSurface never cleared on destroy, stale re-push on resume. Sound: detach pointer guards, screen zero-frame gate, screen-share recreate order. Owner 360 watch list in report. Details: /tmp/opencode/swarm-review5.md",
+      "task": "Round-6 audit of F2 image core wiring (0d2d61b) + F1 builder: priority, gate, replace path, shutdown, host path",
+      "say": "Wiring mostly correct: display priority screen>camera>image>fake (mobile-context.c:353-357), gate mirrors camera/screen with sound latest-instance singleton + F1 counter resets, replace path nulls+refreshes before release (no dangling), shutdown placement correct, host returns false cleanly. Two P1s: label precedence puts image before camera (mobile-context.c:242-251) so status lies when both live; same-size early-return in start_image ignores path (no img_path stored) so picking a second same-size image silently keeps the first. dmReply included in report. Details: /tmp/opencode/swarm-review6.md",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -83,9 +83,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
-      "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
+      "status": "working",
+      "task": "Marker-removal edit prep (one-line heading)",
+      "say": "Preparing the exact final paperwork edit for AAB day.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -93,12 +93,13 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "done",
-      "task": "Round 10: appended §14 to docs/MARKETING.md only (+41 lines) — paste-ready fenced pinned-first-comment draft in owner voice + gated note (post only at release publication right after chosen §10 Block 1/2 ships; if Block 2/Gate C, swap streaming line before pasting). Contents: what it is (free/GPL libobs Android app, camera/screen/mic, MP4 Record, RTMP Go live, key never saved, independent not official OBS), install in exactly 3 steps, limits (Android 10+ arm64, unencrypted rtmp://, foreground-only, iPhone paused/no iOS build, no Play Store), bug-report format with chip-detail evidence (device/Android, whole screenshot top line/ON PREVIEW/bottom chips with key covered, Camera chip green/grey+text/size shown/Restart back, buttons in order, orientation, ERR line, expected-vs-saw, optional adb logcat with secrets removed), and full main-branch links to dashboard.html (noted as local file) and docs/INSTRUCTIONS.md (targets verified to exist). Nothing committed/posted.",
-      "say": "📣 Round 10 done: §14 in MARKETING.md — gated, paste-ready pinned release comment (owner voice: what/install-3-steps/limits/chip-detail bug format + dashboard & INSTRUCTIONS links).",
+      "status": "working",
+      "task": "First-tester DM welcome sequence",
+      "say": "Writing the 3-message welcome for new testers.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your demo film clips later"
+      "wants": "Wants: your demo film clips later",
+      "dmReply": "Thanks for testing v0.4.1 first — whether it just worked or hit a snag, a quick device + Android version, the Camera chip text you saw (green/grey, size shown yes/no, back after Restart camera yes/no), buttons tapped + orientation, and a whole-screen screenshot (stream key covered) would help the next tester most. I'll log anything broken and update you when there's a fix to try — thank you!"
     },
     {
       "name": "Repo Scout",
@@ -115,42 +116,42 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 11: DM reply audit + dmReply standing rule + Explainer hire #3 recorded",
-      "say": "Audit done in /tmp/opencode/swarm-hr11.md: only gap = Advisor dm-3 ‘what is RTMPS’ unanswered; 0/16 snippets had dmReply — HR now models it. Explainer = hire #3, success = owner understands without asking twice.",
+      "task": "Round 12: HR-BOARD.md promotion/relegation table + SKILLS.md matrix created",
+      "say": "Boards written: docs/HR-BOARD.md (20 people, ⭐ ladder + triggers) and docs/SKILLS.md (learn-next from GitHub thresholds + Scout borrowables). Not committed.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — I checked every message thread: only one still waits for an answer (Advisor, about locked streaming). From today every agent must add a one-line reply for you in their report, and I model it first."
+      "dmReply": "Hi — your people board and skills plan are ready: every helper now has a star score, a clear way to earn the next star, and one new skill to practise in their next job."
     },
     {
       "name": "Project Manager",
       "face": "📋",
       "status": "done",
-      "task": "Round 2: duty roster for all 19 agents (swarm-pm2.md)",
-      "say": "Every agent now has a current duty + trigger-based next duty. Flagged idle with triggers already met: GitHub reporter (verify first full CI run), Critic (audit Builder spike + gate rotation test on R1/R3), Instructions (retest script v2). Camera Specialist 🎥 is the one new hire still unspawned — first job: fix the camera-start failure using the tiny text under your Camera box.",
+      "task": "Round 3: roster v2 — bench ends, all 19 assigned (swarm-pm3.md)",
+      "say": "Bench is over: all 19 now have a current duty + next duty/trigger. Idle-risk HIGH: Critic (rotation verdict owed before your turn-tablet test), Explorer (watchdog verification), Planner (Block 1/2 drafts). Gates: 10 passed, 1-5 wait your tablet retest, 6-7 wait the locked-stream device test, 8 runs on the test-switch default, 9 (your secret key) blocks only the Play Store, never the GitHub release.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: evidence rows from retests",
-      "dmReply": "📋 Project Manager: Today I gave all 19 helpers their next job so nobody sits idle: the camera expert 🎥 is being hired to chase the camera-start problem, the tester will run the locked-streaming good/bad padlock tests, and three helpers whose turn had already come (checks, rotation review, test instructions) got their jobs today. What I need from you is just one thing: a 15-minute retest on your tablet with the new test app — screenshots and the little 'Tell me' lines, especially the tiny text under the Camera box if the camera fails. Locked-streaming taps (tasks 9-10) only when the Coordinator says the test server is ready. Full list: /tmp/opencode/swarm-pm2.md"
+      "dmReply": "📋 Project Manager: The bench is closed — all 19 helpers now have a named job today, including the new camera expert who already found and fixed a likely reason your camera picture stayed black. What I need from you, in this order: first, one 15-minute retest sitting on the refreshed test app (permission pop-up, camera picture and green chip, record-and-play, screen share — screenshots plus the little Tell-me lines, especially the tiny text under the Camera box). Then, only when the Coordinator tells you the test server is ready: the locked-streaming taps — 60 seconds on the good padlock address, then the bad one that must be refused. Your secret signing key is yours alone and only blocks the Play Store, not this release. Detail: /tmp/opencode/swarm-pm3.md"
     },
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "Swap 6/7 back + fix mapping note",
-      "say": "Aligning script order with tasks.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 21: Explorer numbering fixes (swap 6/7, map, Task 10 in star script)",
+      "say": "Script 6/7 swapped to Tasks order, numbering map corrected (dashboard 9b = Task 9), Task 10 added to star script.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: ready when you are — install obs-phone-v0.4.1-test.apk over the top, follow the 🧭 One sitting retest script at the top of INSTRUCTIONS.md (~15 min, in order) and send each Tell-me line; if camera still fails, screenshot the first bottom-left Camera box and copy its tiny line word-for-word, naming files like camera-chip-20261215-1430.png."
+      "dmReply": "✍️ Instructions: tidied the step numbering so the short script, the detailed card, and the dashboard all line up — screen-share is step 6 and turning the tablet is step 7 everywhere now, the dashboard RTMPS entry (9b) is Task 9 here, and the kill-the-stream test (Task 10, gated) is now in the main retest card too."
     },
     {
       "name": "GitHub reporter",
       "face": "🐙",
-      "status": "working",
-      "task": "Watch first Option A CI run + annotate",
-      "say": "Checking the full-engine CI run.",
+      "status": "done",
+      "task": "Watch list added (docs/GITHUB.md)",
+      "say": "Watch list + weekly template added; CI green-preview, v0.4.0 2 downloads, no issues/PRs",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -159,19 +160,19 @@
       "name": "Advisor",
       "face": "🧭",
       "status": "done",
-      "task": "Reply to owner DM dm-3: what is RTMPS",
-      "say": "Answered owner's RTMPS question in plain words in swarm-advisor-dm.md / dmReply for Coordinator to paste into dm-3.",
+      "task": "Round 3: bench-activation addendum (10 idle agents tasked, duplication flags)",
+      "say": "Bench addendum filed: one ship-gate duty per idle agent, GitHub/RelEng + Advisor/Coordinator/Planner flagged as duplication candidates under a 2-round evidence bar.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "🧭 Advisor: RTMPS is the padlocked version of our “Go live” live streaming: your video and your secret stream key (the password-like code word for your channel) travel locked, so nobody passing by on the same Wi-Fi can read or steal them. We are adding it because the app today only uses the unlocked version, which is okay at home but not safe for public streaming. For testing, we will use a test-only switch so only test builds trust our test server’s self-made certificate (its ID card), while the normal app still refuses fake certificates. What you need to do is approve that test switch, and when we are ready tap Go live to our test address for 60 seconds and then to the bad-certificate address, so we can prove locked streaming works and fakes are refused."
+      "dmReply": "🧭 Advisor: You are right — too many of us were waiting instead of working, so I have named one concrete job for each idle teammate, all tied to proving the next release on your tablet. I also flagged where two roles do the same job, with a fair evidence bar before anyone is replaced. From now on every agent must answer your messages personally in plain words, and HR will chase anyone who does not."
     },
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "F2 core wiring review support (image gate)",
-      "say": "Photo source wired into preview priority.",
+      "status": "done",
+      "task": "Round 4 F1: reset android_image frames_out on settings reload/(re)open + export mobile_android_image_frames() singleton-pattern accessor (latest instance) for core gate",
+      "say": "🔨 Done, not committed. capture-image.c: frames_out=0 in apply_settings reload branch and on file (re)open in load_frame_once; g_image latest-instance pointer set in create/cleared in destroy (g_image_lock before instance lock); mobile_android_image_frames() added. android-camera.h: decl + most-recent-instance doc + picker file contract. assembleDebug --offline BUILD SUCCESSFUL; nm: T mobile_android_image_frames, D android_image_info. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -191,11 +192,12 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 20 (dashboard.html only, +3/-3, not yet saved on GitHub): applied swarm-ui-audit3 item 4 — .dmThread scroll-behavior:smooth -> auto (DM restores/bottom-jumps now instant, no glide fighting touch momentum; html smooth kept elsewhere); DM focus restores use focus({preventScroll:true}) x2 (question textarea + dmInput) so focus never overrides the autoscroll decision. Grip keyboard focus intentionally untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (96036 bytes).",
-      "say": "Done ✅ DM thread restores are instant now and focus restores can't yank the scroll position. Momentum scrolling during polls should feel clean.",
+      "task": "Round 21 (dashboard.html only, +48/-3, uncommitted): per-card 'Updated <relTime>' footer on all 11 major cards (Tasks/DM/Office/Agent table/Planner/Journey/Chart/Release/Issues/Next/Activity) via setCardFoot/renderCardFoots with best-available source per card (DM=max inbox.ts/questions answeredAt, Office=max agents.updatedAt, Activity=activity[0].ts, others=status.updated date; fallback 'Updated today'); spans carry data-rel-ts+prefix so the 30s ticker refreshes them without repainting cards (dataset guard skips unchanged). Activity rows now show agent chip (activity[].agent emoji+name) when present; FALLBACK_ACTIVITY regenerated from current status.json (10 items with agent tags). Drag/poll/forum intact. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (101312 bytes).",
+      "say": "Done ✅ Every main card now tells you when it last changed, and activity rows show who did it. Times keep refreshing on their own every 30 seconds.",
       "wants": "",
       "blessings": 5,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "dmReply": "Every section now shows when it was last updated at the bottom, and the Recent activity list shows which agent did each thing."
     },
     {
       "name": "Explainer",
@@ -869,6 +871,13 @@
       "text": "🔍 Numbering audit done — dashboard steps drifted from instructions.",
       "reply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS.",
       "ts": "2026-12-15T10:05:28.211127+00:00"
+    },
+    {
+      "id": "dm-20",
+      "agent": "Marketing 📣",
+      "text": "📣 Marketing here — first-tester replies ready for launch day.",
+      "reply": "Thanks for testing v0.4.1 first — whether it just worked or hit a snag, a quick device + Android version, the Camera chip text you saw (green/grey, size shown yes/no, back after Restart camera yes/no), buttons tapped + orientation, and a whole-screen screenshot (stream key covered) would help the next tester most. I'll log anything broken and update you when there's a fix to try — thank you!",
+      "ts": "2026-12-15T10:06:01.152248+00:00"
     }
   ],
   "next": [
