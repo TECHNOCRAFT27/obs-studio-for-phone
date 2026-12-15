@@ -32,7 +32,8 @@ device only when — and exactly where — you press "Go live".**
   foreground service. Screen content is captured only during a
   session you started.
 - **Recording writes MP4 files only to your device**
-  (`Movies/recordings/`). Recordings never leave the device unless
+  (`Movies/OBS Phone/`, visible in Gallery/Photos via MediaStore).
+  Recordings never leave the device unless
   you share or upload them yourself with other apps.
 
 ## What leaves your device
@@ -67,7 +68,7 @@ the app; app backup is disabled in the manifest):
 | Video bitrate preset (1.5 / 2.5 / 5 Mbps) | Yes, on-device | |
 | Codec choice (H.264 / HEVC) | Yes, on-device | |
 | **Stream key** | **Never stored** | Held in memory only, in a masked field, for the current session. You must re-enter it each time — this is deliberate. |
-| Recordings | Yes, your files | MP4s in `Movies/recordings/`; deleting the app does not by itself guarantee erasure — check your files |
+| Recordings | Yes, your files | MP4s in `Movies/OBS Phone/` (Gallery-visible via MediaStore); deleting the app does not by itself guarantee erasure — check your files |
 
 ## What the developer collects
 
@@ -111,7 +112,7 @@ its own foreground-service declarations and an update to this policy.
 - Clear the server URL/bitrate/codec preferences by clearing the
   app's storage (Settings → Apps → OBS Phone → Storage), or by
   uninstalling the app.
-- Delete recordings from your `Movies/recordings/` folder.
+- Delete recordings from your `Movies/OBS Phone/` folder (Gallery).
 
 ## Children, changes, and contact
 

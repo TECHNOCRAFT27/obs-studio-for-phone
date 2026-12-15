@@ -50,6 +50,7 @@ if(TARGET mobile_core)
         capture-camera.c
         capture-screen.c
         capture-image.c
+        capture-video.c
         audio-mic.c
         encoder-mediacodec.c
         rtmp-service.c

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI create/boot steps restored · nightly tonight is first proof",
+  "updated": "2026-12-15 · video source wired · perf O4 GPU-rotate spike assigned",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -95,12 +95,12 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "PRIVACY recordings-path fix (Movies/OBS Phone)",
-      "say": "Fixing the stale recordings path in privacy text.",
+      "task": "Listing drafts claims check vs evidence",
+      "say": "Checking store words match proof.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r27: final Data Safety answers appended as PLAYSTORE §10 (collect=No, encryption=No until RTMPS proof, key never persisted). One PRIVACY fix flagged for separate round: recordings path Movies/recordings vs shipped Movies/OBS Phone.",
+      "dmReply": "Legal r28: PRIVACY.md recordings path fixed everywhere to Movies/OBS Phone (Gallery via MediaStore), matching shipped 0.4.1. No other stale paths found; rest intact.",
       "efficiency": 85
     },
     {
@@ -239,9 +239,9 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "done",
-      "task": "Round 5 review (read-only): Builder's android_image source vs camera-path rules — frame-gate interplay, bad-file behavior, thread/lock discipline, timestamps",
-      "say": "Source core is solid and camera-consistent: per-instance mutex held across obs_source_output_video2 (capture-image.c:212,231) mirroring capture-camera.c, fresh os_gettime_ns per tick (:224 = camera :457), CS709/NV12 params identical, bad file logs once per settings change and never crashes tick (:98-144), registration properly __ANDROID__-guarded (core/module-registry.c:47-51). MUST fix before UI picker wiring: F1 frames_out never resets on settings invalidation (:80-85, vs camera reset capture-camera.c:163) and no frames accessor exists (android-camera.h:42-45 info only; core gate core/mobile-context.c:370-375 reads singleton counters) — export mobile_android_image_frames(source) + reset counter, else stale >0 lifts the future gate on a bad file = permanent black. F2 core must add image_source field/priority in refresh_display_source (:345-347), frames==0 gate mirroring :370-375, label branch (:233-249), stop/replace/shutdown discipline, and decide preview-vs-scene divergence (sync_scene_to_display :327 puts ungated source on canvas; bad file outputs nothing :214-215). F3 picker contract: file must exist at exact even w*h NV12 size before start/update (no retry until settings change :104-105). Minor: one-time file IO under lock on video thread (:212-213), unchecked tick data, fps stored-but-unused. Details: /tmp/opencode/swarm-camera5.md",
+      "status": "working",
+      "task": "GPU async-rotation spike (perf O4b)",
+      "say": "Trying GPU rotation to save CPU.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
@@ -264,8 +264,8 @@
       "name": "QA Automation",
       "face": "🤖",
       "status": "working",
-      "task": "Watch tonight’s first nightly emulator run",
-      "say": "First real nightly proof tonight 03:23 UTC.",
+      "task": "Verify O1 yuv fast-path (ctest -R yuv)",
+      "say": "Re-running speed test checks.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🤖 QA Automation watch update: the new automatic nightly fake-phone check is now installed on GitHub and GitHub accepted it without errors. Honest catch: with updates landing every minute right now, each automatic check gets cancelled by the next update before it even starts — so I still don't have the first clean pass to show you. The nightly run (3:23am UTC, protected from those cancellations) will be the first real test, and on this computer the same sequence already passes. Nothing needed from you; I'll report the moment that first full run completes.",
@@ -540,6 +540,14 @@
       "from": "Planner 📐",
       "text": "Padlock-trust pick (number please): 1 = install test certificate on tablet, 2 = app pinning, 3 = test-only switch (recommended, release stays strict).",
       "note": "Default if silent: option 3.",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q-title",
+      "from": "Play Store Owner 🛒",
+      "text": "Pick a store title: 1 Phone Live & Record · 2 Stream & Record — Phone · 3 OBS Phone (with not-official disclaimer).",
+      "note": "Default if silent: 1 (safest, no trademark risk).",
       "answer": "",
       "askedAt": "2026-12-15"
     }
@@ -1332,6 +1340,27 @@
       "text": "🤖 QA Automation here — latest ready.",
       "reply": "🤖 QA Automation watch update: the new automatic nightly fake-phone check is now installed on GitHub and GitHub accepted it without errors. Honest catch: with updates landing every minute right now, each automatic check gets cancelled by the next update before it even starts — so I still don't have the first clean pass to show you. The nightly run (3:23am UTC, protected from those cancellations) will be the first real test, and on this computer the same sequence already passes. Nothing needed from you; I'll report the moment that first full run completes.",
       "ts": "2026-12-15T10:28:29.339147+00:00"
+    },
+    {
+      "id": "dm-62",
+      "agent": "Video Media Engineer 🎬",
+      "text": "Video Media Engineer here — latest ready.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
+      "ts": "2026-12-15T10:29:03.859075+00:00"
+    },
+    {
+      "id": "dm-63",
+      "agent": "Play Store Release Owner 🛒",
+      "text": "Play Store Release Owner here — latest ready.",
+      "reply": "🛒 Play Store helper: I've drafted the shop words — a short line and a fuller description saying what the app does (camera, screen, recording, going live) and its honest limits (Android 10+, only while the app is open, plain live streaming is not locked, and it's an independent project, not official OBS). The locked-streaming promise is kept separate and can only be used if the padlock test on your tablet passes completely. Nothing has been sent to the shop.",
+      "ts": "2026-12-15T10:29:03.859124+00:00"
+    },
+    {
+      "id": "dm-64",
+      "agent": "Legal/Play ⚖️",
+      "text": "Legal/Play here — latest ready.",
+      "reply": "Legal r28: PRIVACY.md recordings path fixed everywhere to Movies/OBS Phone (Gallery via MediaStore), matching shipped 0.4.1. No other stale paths found; rest intact.",
+      "ts": "2026-12-15T10:31:31.275326+00:00"
     }
   ],
   "next": [
