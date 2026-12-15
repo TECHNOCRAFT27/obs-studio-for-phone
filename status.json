@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · releases now source-driven in status.json",
+  "updated": "2026-12-15 · chart source-driven · latestRelease wired",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 11: re-synced ALL embedded fallbacks from current status.json by construction (structure/ids unchanged) — 15 agents exact (faces/statuses/blessings, incl. HR, Project Manager, Instructions, GitHub reporter, Advisor; Tester now done), 9 questions exact incl. new q-trust with Planner's simplified texts, plannerThink verbatim, 22-node/22-edge graph verbatim. RELEASES chart kept as-is: it is dashboard-local history with no status.json source field.",
-      "say": "Done ✅ The saved copy now matches the live page again — all 15 team members, the new locked-streaming question, and Planner's latest words.",
+      "task": "Round 12: growth chart + timeline now render from status.json releases via renderReleases() hooked into the 3s poll, with change-signature guard so bars don't re-animate every poll; embedded fallback extended with v0.4.0 (25 commits, stable release 🎉) matching status.json's 7 releases; chart note now derived from the last release. Drag/polling/forum/graph untouched.",
+      "say": "Done ✅ The growth bars now come straight from the live data, topped by the new v0.4.0 bar. New releases will appear by themselves.",
       "blessings": 5
     },
     {
@@ -565,5 +565,15 @@
       "commits": 25,
       "note": "stable release 🎉"
     }
-  ]
+  ],
+  "latestRelease": {
+    "version": "v0.4.0",
+    "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0",
+    "fixed": [
+      "Streaming connects (INTERNET permission)",
+      "No more black preview on camera failure",
+      "Record/LIVE timers on screen",
+      "Secure-streaming code built in (testing now)"
+    ]
+  }
 }

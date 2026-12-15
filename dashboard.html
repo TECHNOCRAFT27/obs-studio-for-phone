@@ -414,6 +414,7 @@ const RELEASES = [
   {v:"v0.3.5", commits:10, note:"works on a real tablet"},
   {v:"v0.4.0-rc.1", commits:19, note:"camera, record, stream"},
   {v:"v0.4.0-rc.2", commits:22, note:"new look + crash fix"},
+  {v:"v0.4.0", commits:25, note:"stable release 🎉"},
 ];
 
 const NEXT = [
@@ -475,15 +476,41 @@ ISSUES.forEach(([sev,title,text])=>{
   issuesBox.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
 });
 
-const chart=document.getElementById("chart");
-const maxC=Math.max(...RELEASES.map(r=>r.commits));
-RELEASES.forEach((r,i)=>{
-  const h=Math.round(r.commits/maxC*130);
-  const last=i===RELEASES.length-1;
-  const col=el(`<div class="col"><div class="val">0</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`);
-  chart.appendChild(col);
-  setTimeout(()=>countUp(col.querySelector(".val"),r.commits,""),150+i*80);
-});
+/* growth chart + timeline: live from status.json releases, embedded fallback, re-renders only on change */
+let lastReleasesSig="";
+function renderReleases(list){
+  const rels=(Array.isArray(list)&&list.length)?list:RELEASES;
+  const sig=JSON.stringify(rels);
+  if(sig===lastReleasesSig) return;
+  lastReleasesSig=sig;
+  const chart=document.getElementById("chart");
+  if(chart){
+    chart.innerHTML="";
+    const maxC=Math.max(...rels.map(r=>r.commits||0));
+    rels.forEach((r,i)=>{
+      const h=Math.round((r.commits||0)/maxC*130);
+      const last=i===rels.length-1;
+      const col=el(`<div class="col"><div class="val">0</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`);
+      chart.appendChild(col);
+      setTimeout(()=>countUp(col.querySelector(".val"),r.commits||0,""),150+i*80);
+    });
+  }
+  const noteEl=document.getElementById("chartNote");
+  if(noteEl){
+    const lastRel=rels[rels.length-1];
+    noteEl.textContent=(lastRel?lastRel.commits:0)+" saved versions in total. Newest: "+(lastRel?lastRel.v:"-")+". Every release is saved on GitHub, so nothing is lost.";
+  }
+  const tl=document.getElementById("timeline");
+  if(tl){
+    tl.innerHTML="";
+    rels.forEach(r=>{
+      const li=document.createElement("li");
+      li.innerHTML=`<span class="dotMark">✓</span><b>${r.v}</b> — ${r.note} <span class="small">(${r.commits} saved versions)</span>`;
+      tl.appendChild(li);
+    });
+  }
+}
+renderReleases(RELEASES);
 /* timeline + tracker (tracker rows count up, fills animate via CSS) */
 const trackerBox=document.getElementById("tracker");
 if(trackerBox){
@@ -493,16 +520,7 @@ if(trackerBox){
     trackerBox.appendChild(row);
     setTimeout(()=>countUp(row.querySelector(".trackPct"),p.pct||0,"%"),250);
   });
-  const tl=document.getElementById("timeline");
-  RELEASES.forEach(r=>{
-    const li=document.createElement("li");
-    li.innerHTML=`<span class="dotMark">✓</span><b>${r.v}</b> — ${r.note} <span class="small">(${r.commits} saved versions)</span>`;
-    tl.appendChild(li);
-  });
 }
-
-document.getElementById("chartNote").textContent =
-  "22 saved versions in total. Newest: v0.4.0-rc.2. Every release is saved on GitHub, so nothing is lost.";
 
 const nextBox=document.getElementById("nextSteps");
 NEXT.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; nextBox.appendChild(li); });
@@ -1038,6 +1056,7 @@ function renderAgents(data){
   renderOffice(live,data&&data.updated);
   renderPlanner(data,live);
   renderGraph(data);
+  renderReleases(data&&data.releases);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;
   tbody.innerHTML="";
   AGENTS.forEach(base=>{
