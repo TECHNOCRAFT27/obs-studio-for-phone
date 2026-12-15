@@ -1355,14 +1355,16 @@ function renderDM(data,live){
     }catch(e){}
   }
 }
+let dmSending=false;
 async function sendDM(){
   const inp=document.getElementById("dmInput");
   const btn=document.getElementById("dmSend");
   const doneEl=document.getElementById("dmDone");
   const failEl=document.getElementById("dmFail");
-  if(!inp) return;
+  if(!inp||dmSending) return;
   const text=inp.value.trim(); if(!text) return;
   const agent=dmSelected;
+  dmSending=true;
   if(btn){ btn.disabled=true; btn.textContent="Sending…"; }
   try{
     const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent:dmSelectedFace+" "+agent,text})});
@@ -1378,6 +1380,7 @@ async function sendDM(){
     if(failEl) failEl.hidden=false;
     if(doneEl) doneEl.hidden=true;
   }finally{
+    dmSending=false;
     if(btn){ btn.disabled=false; btn.textContent="Send"; }
   }
 }

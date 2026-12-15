@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import threading
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,7 +46,8 @@ class Handler(SimpleHTTPRequestHandler):
                     data = json.load(f)
                 inbox = data.setdefault("inbox", [])
                 entry = {"id": f"dm-{len(inbox) + 1}", "agent": agent,
-                         "text": text, "reply": ""}
+                         "text": text, "reply": "",
+                         "ts": datetime.now(timezone.utc).isoformat()}
                 inbox.append(entry)
                 with open(STATUS, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
@@ -76,6 +78,7 @@ class Handler(SimpleHTTPRequestHandler):
             for q in data.get("questions", []):
                 if str(q.get("id")) == qid:
                     q["answer"] = answer
+                    q["answeredAt"] = datetime.now(timezone.utc).isoformat()
                     hit = True
                     break
             if not hit:

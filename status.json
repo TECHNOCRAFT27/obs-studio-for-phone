@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · landscape clip risk fixed · forum audit next",
+  "updated": "2026-12-15 · owner answers filed (RTMPS ✓ signing ✓ trust ok) · follow-ups asked",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -10,7 +10,8 @@
       "status": "working",
       "task": "CI KVM chmod fix + marker checklist",
       "say": "Fixing emulator permission in CI now.",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Explorer",
@@ -18,7 +19,8 @@
       "status": "done",
       "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
       "say": "Watchdog spec ready to build; big live size already in working tree.",
-      "blessings": 4
+      "blessings": 4,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "UI designer",
@@ -26,7 +28,8 @@
       "status": "working",
       "task": "Forum fetch error-handling audit",
       "say": "Checking send failures can never eat your typed answer.",
-      "blessings": 5
+      "blessings": 5,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Tester",
@@ -34,7 +37,8 @@
       "status": "done",
       "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
       "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
-      "blessings": 4
+      "blessings": 4,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Critic",
@@ -42,7 +46,8 @@
       "status": "done",
       "task": "Round-5 rotation code-risk audit: SurfaceView resize/recreate, canvas/scene staleness, GLES swapchain geometry, camera/screen rotation paths",
       "say": "R1 P0 black-screen risk: same-Surface rotation only calls obs_display_resize; EGL window surface never recreated and ANativeWindow_setBuffersGeometry is never called anywhere — driver-dependent permanent black possible, fix by reattach on orientation swap. R3 P1: canvas frozen at first surface and set_camera_rotation never resyncs scene scale, so post-rotation recordings are anamorphic while preview looks fine. R2 P1: lastSurface never cleared on destroy, stale re-push on resume. Sound: detach pointer guards, screen zero-frame gate, screen-share recreate order. Owner 360 watch list in report. Details: /tmp/opencode/swarm-review5.md",
-      "blessings": 4
+      "blessings": 4,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Planner",
@@ -50,7 +55,8 @@
       "status": "done",
       "task": "ROADMAP Block1/2 criteria: Block2 iff gates1-4+device good/bad+legal all PASS",
       "say": "Block criteria written: proof decides, Coordinator calls it.",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Security",
@@ -58,7 +64,8 @@
       "status": "done",
       "task": "Round 6: item 2.2 canary sweep over own-code tree + exact owner-step device scripts for round-4 items 1.2-1.6/1.8/1.9",
       "say": "Item 2.2 host half CLEAN: acceptance grep exit 1 (zero hits) — no log/print of key, URL-with-key, or playpath (word absent) in own code; every key-touching site is pass-through only (MainActivity/JNI/mobile-context/rtmp-service/iOS), fixed-string logs only. Wrote /tmp/opencode/swarm-security6.md with copy-paste device scripts: Script A bad-cert taps + logcat greps proving 1.2 (CA loaded, 0 error lines), 1.3 (Cert verify failed), 1.4 (no successful/publish), 1.5 (no plain retry), 1.6 (Connecting count==1 in 60s), 1.9 (no 'no SSL/TLS support'); Script B good-cert recovery for 1.8 + device-half canary counts==0; evidence bundle + invalidating-mistake list. Nothing run on device today, repo untouched.",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Legal/Play",
@@ -66,7 +73,8 @@
       "status": "done",
       "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
       "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
-      "blessings": 4
+      "blessings": 4,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Marketing",
@@ -74,7 +82,8 @@
       "status": "done",
       "task": "Round 10: appended §14 to docs/MARKETING.md only (+41 lines) — paste-ready fenced pinned-first-comment draft in owner voice + gated note (post only at release publication right after chosen §10 Block 1/2 ships; if Block 2/Gate C, swap streaming line before pasting). Contents: what it is (free/GPL libobs Android app, camera/screen/mic, MP4 Record, RTMP Go live, key never saved, independent not official OBS), install in exactly 3 steps, limits (Android 10+ arm64, unencrypted rtmp://, foreground-only, iPhone paused/no iOS build, no Play Store), bug-report format with chip-detail evidence (device/Android, whole screenshot top line/ON PREVIEW/bottom chips with key covered, Camera chip green/grey+text/size shown/Restart back, buttons in order, orientation, ERR line, expected-vs-saw, optional adb logcat with secrets removed), and full main-branch links to dashboard.html (noted as local file) and docs/INSTRUCTIONS.md (targets verified to exist). Nothing committed/posted.",
       "say": "📣 Round 10 done: §14 in MARKETING.md — gated, paste-ready pinned release comment (owner voice: what/install-3-steps/limits/chip-detail bug format + dashboard & INSTRUCTIONS links).",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Repo Scout",
@@ -82,7 +91,8 @@
       "status": "done",
       "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
       "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
-      "blessings": 4
+      "blessings": 4,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "HR",
@@ -90,7 +100,8 @@
       "status": "done",
       "task": "UI designer REPLACED (owner-approved) — brief for better-skilled replacement written",
       "say": "🎨 UI designer REPLACED effective now per owner order; old session gets no more work. New brief + fair record: /tmp/opencode/swarm-hr2.md — dashboard overhaul first, keep all wiring, owner must say 'looks professional' on tablet.",
-      "blessings": 0
+      "blessings": 0,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Project Manager",
@@ -98,7 +109,8 @@
       "status": "done",
       "task": "Execution tracker live",
       "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but uncommitted + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
-      "blessings": 0
+      "blessings": 0,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Instructions",
@@ -106,7 +118,8 @@
       "status": "done",
       "task": "docs/INSTRUCTIONS.md round 15: one-sitting retest script",
       "say": "Compact 10-step dependency-ordered retest script added near top (9-10 gated).",
-      "blessings": 2
+      "blessings": 2,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "GitHub reporter",
@@ -114,7 +127,8 @@
       "status": "done",
       "task": "Watch list added (docs/GITHUB.md)",
       "say": "Watch list + weekly template added; CI green-preview, v0.4.0 2 downloads, no issues/PRs",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     },
     {
       "name": "Advisor",
@@ -122,7 +136,8 @@
       "status": "done",
       "task": "Round 2: one-page v0.4.1 ship order (planner assignment)",
       "say": "Ship order: RTMPS+CI verified done → build test APK → owner retest ISSUES #1-#5 with q2/q-trust in parallel → RTMPS good/bad smoke → fix loop → bump 0.4.1, tag, release.",
-      "blessings": 3
+      "blessings": 3,
+      "updatedAt": "2026-12-15"
     }
   ],
   "issues": [
@@ -158,56 +173,72 @@
       "from": "Planner 📐",
       "text": "Do this now: approve locked streaming (RTMPS = padlocked live stream) for the next release, v0.4.1? The licence check is already open (allowed to proceed).",
       "note": "Reply: yes, no, or later.",
-      "answer": "alloweed"
+      "answer": "alloweed",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q2",
       "from": "Security 🔐",
       "text": "Do this now: approve making your own secret signing key? Signing = sealing the app so stores trust it. Today's seal is the public test seal (debug key = test key anyone can copy) — anyone could fake an update. Guide: docs/SIGNING.md.",
       "note": "Needed before the Play Store (Google's app shop). The key stays only with you.",
-      "answer": "sure"
+      "answer": "sure",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q3",
       "from": "Tester 🧪",
       "text": "Do this now: approve using your tablet checks as the main device test? The fake test phone download (emulator = test phone on this computer) keeps stalling on this network.",
       "note": "Your taps on the real tablet are the real pass/fail gate (final check).",
-      "answer": "yes ,"
+      "answer": "yes ,",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q4",
       "from": "HR 🧑‍💼",
       "text": "Rewards board (praise list): top marks so far go to UI designer + Scout (search agent). Praise or warn anyone?",
       "note": "Type your answer in the box. HR (people manager) records it.",
-      "answer": "go"
+      "answer": "go",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q5",
       "from": "Coordinator 🧭",
       "text": "Decide: when should background streaming happen? (Background = stream or record while the app is closed.) After locked streaming in v0.5.0, or sooner?",
       "note": "Default (if you say nothing): after locked streaming.",
-      "answer": "make it simpler"
+      "answer": "make it simpler",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q6",
       "from": "Marketing 📣",
       "text": "Do this now: film the first public demo — a 30-second clip of the REC timer counting (REC = recording) on your tablet? Steps (script) are in docs/MARKETING.md.",
       "note": "Good for GitHub (project page) and forums (discussion boards).",
-      "answer": "currently app development"
+      "answer": "currently app development",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q-hr-1",
       "from": "HR 🧑‍💼",
       "text": "Keep all 9 core agents (main helpers)? Only coach (help improve) the flagged ones: Planner, UI, Tester, Marketing, Scout. Top praise: Critic and Legal, 5 stars.",
       "note": "Reply: keep all 9 — or name who to replace and why.",
-      "answer": "yes"
+      "answer": "yes",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q-hr-2",
       "from": "HR 🧑‍💼",
       "text": "Do this now: approve hiring 1 Android builder/fixer (Android = this app's phone system) for the locked-streaming trial? (Trial = first test build.) iPhone help still waits until a Mac exists.",
       "note": "Reply: yes, hire builder — or not yet.",
-      "answer": "sure"
+      "answer": "sure",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q-trust",
@@ -215,14 +246,50 @@
       "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
       "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
       "chase": "2026-12-15 chase (Planner 📐, per Advisor ship-order): q-trust is THE blocker for the device RTMPS test (locked-stream test on your tablet). Default if unanswered by v0.4.1 build time = option 3 test-only switch (release stays strict = release apps refuse unknown padlocks). Please answer ❓ q-trust.",
-      "answer": "ok"
+      "answer": "ok",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
     },
     {
       "id": "q-plan-1",
       "from": "Planner 📐",
       "text": "When camera permission is permanently denied, Android bans re-asking. Add an 'Open Settings' button so the user can allow it manually?",
       "note": "Default if unanswered: yes, add it — fixes the silent dead-end.",
-      "answer": "good idea"
+      "answer": "good idea",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15"
+    },
+    {
+      "id": "q1-fu",
+      "from": "Coordinator 🧭",
+      "text": "RTMPS approved ✓ When the test servers are ready (Tester is preparing), OK to run the good/bad certificate test with your tablet?",
+      "note": "Default: we run it when servers are live on this PC.",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q2-fu",
+      "from": "Security 🔐",
+      "text": "Signing: create your private key now (5 min, guide in docs/SIGNING.md) or wait until Play Store prep?",
+      "note": "Default: wait until Play prep; key stays only with you.",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q5-fu",
+      "from": "Planner 📐",
+      "text": "You said background streaming should be simpler — keep it for after RTMPS (v0.5.0) with the simplest version (record/stream only while a notification shows)?",
+      "note": "Default: yes, simplest version later.",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q6-fu",
+      "from": "Marketing 📣",
+      "text": "Demo film: after v0.4.1 passes your tablet tests, OK to film the 30-second REC-timer clip then?",
+      "note": "Default: yes, film after fixes proven.",
+      "answer": "",
+      "askedAt": "2026-12-15"
     }
   ],
   "orders": [
@@ -589,13 +656,15 @@
       "id": "dm-0",
       "agent": "Coordinator 🧭",
       "text": "Welcome! Pick an agent on the left (DM list) or type below — your message lands here instantly.",
-      "reply": "Welcome! Pick an agent on the left and type below — I relay answers into this thread. Tablet stuck? Send the small text under the Camera box."
+      "reply": "Welcome! Pick an agent on the left and type below — I relay answers into this thread. Tablet stuck? Send the small text under the Camera box.",
+      "ts": "2026-12-15T00:00:00+05:30"
     },
     {
       "id": "dm-2",
       "agent": "🧭 Coordinator",
       "text": "x",
-      "reply": ""
+      "reply": "",
+      "ts": "2026-12-15T00:00:00+05:30"
     }
   ],
   "next": [
@@ -605,5 +674,47 @@
     "v0.4.0 is out. Next: fix what your retest finds.",
     "Mac day: build the iPhone app and test it on a real iPhone.",
     "Store prep: app pictures, privacy page, and signing papers so the store accepts the app."
+  ],
+  "activity": [
+    {
+      "ts": "2026-12-15T14:53:29+05:30",
+      "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)"
+    },
+    {
+      "ts": "2026-12-15T14:52:33+05:30",
+      "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck"
+    },
+    {
+      "ts": "2026-12-15T14:50:30+05:30",
+      "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)"
+    },
+    {
+      "ts": "2026-12-15T14:47:48+05:30",
+      "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder"
+    },
+    {
+      "ts": "2026-12-15T14:47:10+05:30",
+      "text": "docs(dashboard): ship-day status.json checklist comment at top of head"
+    },
+    {
+      "ts": "2026-12-15T14:46:41+05:30",
+      "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]"
+    },
+    {
+      "ts": "2026-12-15T14:46:12+05:30",
+      "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json"
+    },
+    {
+      "ts": "2026-12-15T14:45:14+05:30",
+      "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes"
+    },
+    {
+      "ts": "2026-12-15T14:44:09+05:30",
+      "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid"
+    },
+    {
+      "ts": "2026-12-15T14:42:21+05:30",
+      "text": "fix(ci): chmod /dev/kvm after udev (emulator step) + NOTICE marker checklist"
+    }
   ]
 }
