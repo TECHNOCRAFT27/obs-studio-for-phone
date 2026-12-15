@@ -3,7 +3,10 @@ package com.technocraft27.obsphone
 import android.Manifest
 import android.content.ContentValues
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.pm.PackageManager
+import android.widget.Toast
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Bundle
@@ -499,6 +502,64 @@ class MainActivity : ComponentActivity() {
                 }
             }.start()
         }
+
+    // Test button: collect native diagnostics on the engine thread, fill the
+    // Permissions placeholder from existing helpers, save repo.txt + copy to clipboard.
+    private fun runTestDiagnostics() {
+        engine.post {
+            var text: String
+            var note: String
+            try {
+                val permText = buildString {
+                    appendLine("Permissions:")
+                    appendLine("camera: " + if (hasCameraPermission()) "granted" else "denied")
+                    appendLine(
+                        "microphone: " + if (
+                            ContextCompat.checkSelfPermission(
+                                this@MainActivity, Manifest.permission.RECORD_AUDIO,
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) "granted" else "denied",
+                    )
+                    appendLine("record: unknown")
+                    appendLine("screen notifications: unknown")
+                }.trimEnd()
+                text = EngineBridge.collectDiag()
+                    .replace("Permissions: <filled by UI next round>", permText)
+                note = getString(R.string.status_test_copied)
+            } catch (e: Exception) {
+                text = buildString {
+                    appendLine("=== OBS Studio for Phone diagnostics — paste this whole block into chat ===")
+                    appendLine("error: ${e.message ?: "unknown"}")
+                    appendLine("=== end diagnostics ===")
+                }
+                note = getString(
+                    R.string.status_test_error_format,
+                    e.message ?: getString(R.string.common_unknown),
+                )
+            }
+            val dir = getExternalFilesDir(null) ?: cacheDir
+            var saved = false
+            try {
+                File(dir, "repo.txt").writeText(text)
+                saved = true
+            } catch (_: Exception) {
+                try {
+                    File(cacheDir, "repo.txt").writeText(text)
+                    saved = true
+                } catch (_: Exception) {
+                }
+            }
+            if (!saved) note = getString(R.string.status_test_write_failed)
+            runOnUiThread {
+                if (saved) {
+                    val clipboard = getSystemService(ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("repo.txt", text))
+                }
+                Toast.makeText(this@MainActivity, note, Toast.LENGTH_LONG).show()
+                status = note
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1034,6 +1095,15 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
+
+            ObsButton(
+                text = stringResource(R.string.button_test),
+                container = ObsBtnIdle,
+                modifier = Modifier.fillMaxWidth(),
+                a11yDescription = stringResource(R.string.a11y_test_button),
+            ) {
+                runTestDiagnostics()
             }
 
             if (!EngineBridge.nativeIsPreview()) {

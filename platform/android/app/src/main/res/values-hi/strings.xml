@@ -42,6 +42,13 @@
     <string name="a11y_stop_video_clip">वीडियो क्लिप रोकें</string>
     <string name="chip_clip">क्लिप</string>
 
+    <!-- Test diagnostics button -->
+    <string name="button_test">परीक्षण</string>
+    <string name="a11y_test_button">परीक्षण चलाएं और परिणाम कॉपी करें</string>
+    <string name="status_test_copied">परीक्षण परिणाम कॉपी हो गए — चैट में चिपकाएं</string>
+    <string name="status_test_error_format">परीक्षण त्रुटि: %1$s</string>
+    <string name="status_test_write_failed">परीक्षण परिणाम सहेजे नहीं जा सके</string>
+
     <!-- Recording destinations (inserted into *_saved_format strings) -->
     <string name="recording_dest_gallery">गैलरी &gt; OBS Phone</string>
     <string name="recording_dest_movies">फ़िल्में/रिकॉर्डिंग</string>

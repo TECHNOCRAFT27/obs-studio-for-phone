@@ -46,6 +46,13 @@
     <string name="a11y_stop_video_clip">Stop video clip</string>
     <string name="chip_clip">Clip</string>
 
+    <!-- Test diagnostics button -->
+    <string name="button_test">Test</string>
+    <string name="a11y_test_button">Run diagnostics test and copy results</string>
+    <string name="status_test_copied">Test results copied — paste into chat</string>
+    <string name="status_test_error_format">Test failed: %1$s</string>
+    <string name="status_test_write_failed">could not save test results</string>
+
     <!-- Recording destinations (inserted into *_saved_format strings) -->
     <string name="recording_dest_gallery">Gallery &gt; OBS Phone</string>
     <string name="recording_dest_movies">Movies/recordings</string>
