@@ -1348,3 +1348,89 @@ first) — but the screenshot + chip text above is enough to start.
 I'll log this as a GitHub issue and update the thread when there's
 a fix to test. Thank you!
 ```
+
+---
+
+## 13. Round 9 — 2026-12-15 — Release-page screenshot captions + alt texts
+
+Exact paste-under-image text for the GitHub release page, one pair
+per §8 shot (1–6 below = §8 shots 1–6). Upload each screenshot to
+the release, replace `[image URL]`, and paste the block verbatim
+under its image. Keep screenshots whole-screen and uncropped
+(top line, ON PREVIEW tag, bottom Camera/Screen/Pattern labels —
+§8 intro), so every alt text matches what is actually visible.
+
+**Owner filming needed: YES for all six** — every shot must come
+from the owner's real device in the exact §8 screen state; none
+may be mocked, staged, or taken from another build. Shot 3
+follows the corrected truth in §9 (size shows in the "opening…"
+line, then is replaced by "camera live" once green), which
+supersedes §8 shot 3's "green + size legible while live" wording.
+
+### Shot 1 — 2s pattern
+
+Owner filming: **yes** — fresh open, hold the test pattern a full
+2s, export the 2s still (§8 shot 1).
+
+```text
+![OBS Phone showing the full-screen colour-bar test pattern on open, capture chips not yet live]([image URL])
+*Open: test pattern first — never black by design.*
+```
+
+### Shot 2 — Allow tap
+
+Owner filming: **yes** — permission off first (Settings → Apps →
+OBS Phone, §8 shot 2), still of the yellow message + red button
+held before the tap.
+
+```text
+![Yellow permission message with a red Allow camera & mic button in OBS Phone]([image URL])
+*Denied or never asked? Allow camera & mic re-asks — no dead end.*
+```
+
+### Shot 3 — Green chip + size
+
+Owner filming: **yes** — two frames to the devs: the "opening…"
+line with the size (e.g. `1280x720`) and the green "camera live"
+still for release (§8 shot 3, §9 corrected truth). Publish the
+green still with this alt text.
+
+```text
+![Real camera preview with the Camera chip green and its label reading camera live; the capture size was shown in the opening line just before]([image URL])
+*Green = camera session live (size shows in the opening line, then reads “camera live”).*
+```
+
+### Shot 4 — REC timer
+
+Owner filming: **yes** — still exported as the REC timer reaches
+~5s, status line and Stop visible (§8 shot 4).
+
+```text
+![Red REC timer counting on screen with the Recording status line and Stop button visible]([image URL])
+*Tap Record — the timer counts while it saves to Movies/recordings.*
+```
+
+### Shot 5 — Gallery playback
+
+Owner filming: **yes** — newest MP4 from Stop → Gallery, playing
+with picture and sound checked on the device (§8 shot 5). A still
+proves the file opens; the sound check is the owner's filmed
+word, so no sound claim is made in the alt text.
+
+```text
+![The saved MP4 playing back in the phone Gallery]([image URL])
+*Stop, then play it back — a real file saved on this device.*
+```
+
+### Shot 6 — Screen share (conditional)
+
+Owner filming: **yes, and publish only if it passes on camera**
+(§8 shot 6): consent → **Start now** → preview actually follows
+the tablet's own screen, tag visible. If the pattern is still
+showing under a screen-share tag, do not publish this shot —
+send it to the devs privately as bug evidence instead.
+
+```text
+![Preview following the tablet's own screen after Share screen consent, with the ON PREVIEW screen-share tag visible]([image URL])
+*Share screen: consent first, then your screen on the preview.*
+```
