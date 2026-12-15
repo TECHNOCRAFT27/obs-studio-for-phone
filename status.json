@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · fresh default build verified (APEX strings present) · Track 1 build next",
+  "updated": "2026-12-15 · marker-removal draft ready · day-3 bump gated",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -74,9 +74,9 @@
     {
       "name": "Security",
       "face": "🔐",
-      "status": "working",
-      "task": "Re-verify fresh default build (apex + authmode)",
-      "say": "Re-checking the rebuilt binary now.",
+      "status": "done",
+      "task": "Round 7: verify RTMPS test-switch default-OFF in current test/debug APKs via strings/objdump, confirm no key material in log paths",
+      "say": "PASS (narrow), evidence in /tmp/opencode/swarm-security7.md. Current dist test APK == debug APK (sha dc9f36db..., replaced mid-audit 15:37): arm64 libobsphone.so has exactly ONE mbedtls_ssl_conf_authmode callsite with w1=2 (VERIFY_REQUIRED, TLS_client macro); RTMP_TLS_LoadCerts disasm shows parse_path->ca_chain->epilogue, ZERO authmode calls (VERIFY_OPTIONAL compiled out, as default OFF requires; symbol exists in mbedtls lib as expected). Source default OFF verified (CMake option OFF, Gradle opt-in only). No key material: CANARY count 0; playpath format strings present but double-gated by RTMP_LOGWARNING. CAVEATS: (A) stale ON-configured .cxx cache in build tree — clean before release; (B) current .so built WITHOUT cacerts patch (/etc/ssl/certs Linux branch only) — RTMPS will fail CA load on Android, rebuild clean+reverify; (C) only arm64 is full-engine.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: q2 signing decision (you said sure ✓)"
@@ -84,9 +84,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 22: draft exact marker-removal commit (message, 4 verbatim edits, checklist line) for Coordinator to apply after Tester TODO6 PASS",
-      "say": "Drafted in /tmp/opencode/swarm-legal22.md (NOTICE untouched): commit message 'docs(legal): remove FFmpeg NOTICE §5 placeholder marker' with TODO6-PASS body; Edit1 heading 181 swap dropping '⚠️ PLACEHOLDER'; Edit2 TODO6 [ ]->[x] DONE stamp + drop final sentence; Edit3 delete checklist block lines300-322 verbatim (full block quoted); Edit4 fix two stale marker sentences (~263, ~293). Release checklist line checked off: marker-checklist 'Tester TODO 6 PASS (only open item)' item, persistent form = §5 TODO6 ticked DONE. Includes ready dmReply. Apply only after Tester TODO6 PASS on record.",
+      "status": "working",
+      "task": "Relink zip versioning rule into NOTICE §5",
+      "say": "Naming future relink bundles by release.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -94,9 +94,9 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "done",
-      "task": "Round 13: appended §17 to docs/MARKETING.md only (+56 lines) — Day-3 forum bump, gated on Day-0 forum post live + community bump rules/mods ok + at least one real reply/tester report + one true new-info item. Variant A (new-info-forward, short fenced post): references the real report (tester named only with OK) and one since-launch fix clause with truthful choice (fixed in build/commit only if shipped, else logged-issue clause), honest limits (Android 10+ arm64, foreground-only, unencrypted rtmp:// unless Block 2/Gate C shipped), thread+release links, one specific Camera-chip ask. Variant B (no-engagement close-out): polite one-time close when no replies/new info — no replies needed, no further bumps until a real update, limits+links retained, no nagging. No invented fix/replies/stats. Nothing committed/posted.",
-      "say": "📣 Round 13 done: §17 in MARKETING.md — gated Day-3 bump (real fix only) + no-engagement close-out variant, no invented engagement.",
+      "status": "working",
+      "task": "Launch-day execution sequence (§18)",
+      "say": "Writing the exact ship-hour order.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
@@ -173,9 +173,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "ARGB→NV12 conversion + start-image JNI",
-      "say": "Building photo conversion (swscale).",
+      "status": "done",
+      "task": "Round 4 F1: reset android_image frames_out on settings reload/(re)open + export mobile_android_image_frames() singleton-pattern accessor (latest instance) for core gate",
+      "say": "🔨 Done, not committed. capture-image.c: frames_out=0 in apply_settings reload branch and on file (re)open in load_frame_once; g_image latest-instance pointer set in create/cleared in destroy (g_image_lock before instance lock); mobile_android_image_frames() added. android-camera.h: decl + most-recent-instance doc + picker file contract. assembleDebug --offline BUILD SUCCESSFUL; nm: T mobile_android_image_frames, D android_image_info. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -195,12 +195,12 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 21 (dashboard.html only, +48/-3, uncommitted): per-card 'Updated <relTime>' footer on all 11 major cards (Tasks/DM/Office/Agent table/Planner/Journey/Chart/Release/Issues/Next/Activity) via setCardFoot/renderCardFoots with best-available source per card (DM=max inbox.ts/questions answeredAt, Office=max agents.updatedAt, Activity=activity[0].ts, others=status.updated date; fallback 'Updated today'); spans carry data-rel-ts+prefix so the 30s ticker refreshes them without repainting cards (dataset guard skips unchanged). Activity rows now show agent chip (activity[].agent emoji+name) when present; FALLBACK_ACTIVITY regenerated from current status.json (10 items with agent tags). Drag/poll/forum intact. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (101312 bytes).",
-      "say": "Done ✅ Every main card now tells you when it last changed, and activity rows show who did it. Times keep refreshing on their own every 30 seconds.",
+      "task": "Round 22 READ-ONLY final QA (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-qa.md. Per-card PASS at 1280+380 except 2 fix-needed: (1) P1 DM pinned card: full say/task up to 1360ch (Camera Specialist) / 866ch (Security) makes sticky pin ~230px at 1280 and >430px (taller than 262px thread) at 380, hiding messages — fix: cap .pinSay/.pinTask max-height+overflow auto. (2) P2 graph at 380: svg scales to 320px -> 4px tap targets/5px labels — fix: min-width 640px + overflow-x auto pan ≤760. Also noted: status has both 'UI designer' and 'UI designer (new)' (20 agents, board renders both faithfully). Drag/poll-flicker/ticker all PASS. LAN HTTP 200 (103025 bytes), status.json parses.",
+      "say": "QA sign-off done ✅ All cards pass at tablet and phone widths except two: very long agent reports overflow their DM pinned card, and the graph gets too small on phones. Fixes specced in swarm-ui-qa.md.",
       "wants": "",
       "blessings": 5,
       "updatedAt": "2026-12-15",
-      "dmReply": "Every section now shows when it was last updated at the bottom, and the Recent activity list shows which agent did each thing."
+      "dmReply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix."
     },
     {
       "name": "Explainer",
@@ -930,6 +930,13 @@
       "text": "📐 Planner here — latest report in thread.",
       "reply": "For UI designer: Track 1 picker is yours — PickVisualMedia (no permission), then Builder converts via in-tree swscale to NV12 android_image source; Coordinator core F1/F2 already wired. Legal checklist applies before borrowing ObsStorageHost (GPL SPDX). Done-when now includes logo surviving app reopen.",
       "ts": "2026-12-15T10:08:49.640339+00:00"
+    },
+    {
+      "id": "dm-28",
+      "agent": "Marketing 📣",
+      "text": "📣 Marketing here — latest ready.",
+      "reply": "Bumping with one real update since launch (thread: [thread URL]) — since posting, [tester/device with their OK] reported [the real issue in one line]; that's now [fixed in BUILD/COMMIT — retest welcome / logged as issue #…]. Unchanged limits: Android 10+, arm64, foreground only, rtmp:// unencrypted to your own server, no Play Store/iOS yet, independent not official OBS. Release: [release URL] — a Camera-chip report (green/grey + exact text) from an untested device helps most. Thank you!",
+      "ts": "2026-12-15T10:09:08.773588+00:00"
     }
   ],
   "next": [

@@ -1624,3 +1624,59 @@ thanks again either way. Full script + status for reference:
 https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md
 — talk soon!
 ```
+
+---
+
+## 17. Round 13 — 2026-12-15 — Day-3 forum bump (gated)
+
+**Gate for Variant A:** the Day-0 forum post is live, the
+community's bump rules/mods allow it (§11 step 11), at least one
+**real** reply/tester report exists to reference, and the bracketed
+fix line can be filled with something true. No invented fix, no
+invented replies, downloads or praise. Naming a tester/device
+only with their OK — otherwise just "a tester". If there is no
+real new information by Day 3, do not bump for noise: use
+Variant B once, then stop.
+
+### Variant A — bump with new info (one real fix/improvement)
+
+Fill the bracket with the single truest update since launch —
+choose one clause and delete the other: `fixed in [build/commit
+– retest welcome]` only if actually shipped, or `logged as issue
+[#…] with a fix being worked on` if not. Add an RTMPS sentence
+only if §10 Block 2 shipped (Gate C) — otherwise the
+unencrypted-`rtmp://` limit below stands.
+
+```text
+Bumping with one real update since launch (I made this — thread
+here: [thread URL]). Since posting, [tester name/device, with
+their OK] reported [the real issue, in one line]; that's now
+[fixed in BUILD/COMMIT — retest welcome / logged as issue #…]
+— thank you to everyone who replied, the reports with device
+model + whole-screen screenshots are what's shaping v0.4.1.
+Everything else is unchanged: free/open-source libobs Android
+app (Android 10+, arm64, foreground only, rtmp:// unencrypted to
+your own server, no Play Store/iOS yet, independent not official
+OBS). Release: [release URL]. One specific ask: if you try it
+on a phone/tablet model I haven't tested, the Camera-chip line
+(green/grey + exact text) helps most. Thank you!
+```
+
+### Variant B — no-engagement close-out (no nagging)
+
+**Use when:** Day 3 arrives with no real replies or no true new
+info. Post once, politely close, and do not bump again until
+there is a real update (shipped fix, next release, or test
+build). Silence is not chased.
+
+```text
+Closing the loop politely (I made this; thread: [thread URL]) —
+no replies needed at all. Since posting there's no new fix to
+report yet, so I won't keep bumping this thread. The project
+(GitHub release: [release URL]) will get a new post only when
+there's a real update — a shipped fix from tester reports, or a
+new release. Limits for anyone finding this later: Android 10+,
+arm64; foreground only; rtmp:// unencrypted (your own server);
+no Play Store/iOS yet; independent, not an official OBS product.
+Thanks for reading, and to the mods for the space.
+```
