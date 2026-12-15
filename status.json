@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · round36 screenshots PASS · a11y fixes in · video gaps in · batch push next",
+  "updated": "2026-12-15 · CI/CD watch PASS: docs-skip 9/9, cache HIT, boot 36s · nightly tonight",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -407,12 +407,12 @@
     {
       "name": "CI/CD Engineer",
       "face": "⚙️",
-      "status": "done",
-      "task": "Round 2 (round-1 report landed as swarm-cicd2.md, superseding stale swarm-cicd.md at aae9bcd): pipeline reliability audit of all 4 jobs in .github/workflows/ci.yml at HEAD 77d2e5e with live gh evidence — last 60 push runs 2 success/29 failure/28 cancelled; only successes 49517098867+49517178580 pre-date aedc15a concurrency; 16 consecutive cancellations 10:21-10:41Z; emulator boot proven 31-33s when not cancelled. Ranked P0 cancellation churn (paths-ignore docs + emulator nightly-only/split lanes), P1 emulator AVD_HOME hoist + boot caps 300/180s + artifact glob fix, P2 decouple cache keys from ci.yml hash (:94,:216), P3 audit-step per-assertion labels (observed exit74 in 49519835228), P4 timeouts host15/toolchain10/apk25/emulator20, P5 host libobs silent-skip drift gate, P6 toolchain env scrub, P7 golden-frame retention. Exact YAML + gains in report; nothing committed.",
-      "say": "🔧 CI/CD round 2 landed (/tmp/opencode/swarm-cicd2.md): pipeline can go green (2 full successes proven) but rapid pushes + cancel-in-progress kill signal — 28/60 cancelled, emulator boot is 31s when it survives. Top fixes: docs-only paths-ignore + nightly-only emulator, hoisted AVD_HOME, cache keys decoupled from ci.yml hash, labelled APK audit, job timeouts. Round-1 P0 emulator-deleted is already fixed by d29fdaa.",
+      "status": "working",
+      "task": "Tonight 03:23Z nightly: first scheduled verdict watch",
+      "say": "Watching tonight’s first nightly run.",
       "wants": "nothing yet",
       "blessings": 0,
-      "dmReply": "Hi! I re-audited the automatic build checks (all four jobs) against the live run history. Good news first: the virtual-phone check can pass again — when a run is allowed to finish it boots in about half a minute and goes fully green, and the desktop/Android builds have no failures of their own. The real problem now is volume: changes are landing every minute or two, each new one cancels the run before it, and documentation-only changes trigger the full ~4-minute pipeline too — in the last 60 runs only 2 finished successfully, mostly because the rest were cancelled, not because anything broke. My ranked fixes for the Coordinator: stop docs-only changes triggering full checks and let the phone check run mainly on the nightly run; give the virtual phone one fixed home instead of per-step setup and a shorter boot wait (it normally boots in 30 seconds); stop the build caches expiring whenever the pipeline file itself is edited (that forced a ~1-minute library rebuild this morning); label each APK audit check so a failure says which one failed (one did fail silently today); and put time limits on the two jobs that have none. No files were changed in this audit — the exact edits with expected savings are in my report. Could you confirm once a nightly run shows all four checks green? Thank you!",
+      "dmReply": "Good news — your quick fixes are working. Changes that only touch documents or the status page no longer start the automatic checks at all: nine such changes landed after the fix and none of them created a run, whereas before the fix every one did (and got cancelled). The first real code change after the fix then ran the full pipeline to a complete pass — all four checks green, including the virtual phone, which booted (first try, 36 seconds); the Android build was also faster (about 1m40s instead of 3m20s) because the saved building blocks were reused instead of rebuilt. Two honest leftovers: back-to-back code changes can still cancel each other (that is what killed the fix commit’s own run), and the nightly full check has not had its first run yet — that is tonight at 03:23 UTC (08:53 your time), and I will report its result with the exact commands to check it. Nothing was changed by me in this watch — just checking and reporting. Thank you!",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1572,6 +1572,13 @@
       "text": "🎨 UI designer here — tablet screenshots checked, AI-tells fixed.",
       "reply": "I looked at the dashboard on tablet and phone screens and fixed the bits that still felt robotic: the green 'passed' badge no longer looks like an error, cards stop popping in one-by-one, and all the tappable bits are properly big for a finger.",
       "ts": "2026-12-15T10:52:19.672906+00:00"
+    },
+    {
+      "id": "dm-90",
+      "agent": "CI/CD Engineer ⚙️",
+      "text": "⚙️ CI/CD Engineer here — churn fixes proven live.",
+      "reply": "Good news — your quick fixes are working. Changes that only touch documents or the status page no longer start the automatic checks at all: nine such changes landed after the fix and none of them created a run, whereas before the fix every one did (and got cancelled). The first real code change after the fix then ran the full pipeline to a complete pass — all four checks green, including the virtual phone, which booted (first try, 36 seconds); the Android build was also faster (about 1m40s instead of 3m20s) because the saved building blocks were reused instead of rebuilt. Two honest leftovers: back-to-back code changes can still cancel each other (that is what killed the fix commit’s own run), and the nightly full check has not had its first run yet — that is tonight at 03:23 UTC (08:53 your time), and I will report its result with the exact commands to check it. Nothing was changed by me in this watch — just checking and reporting. Thank you!",
+      "ts": "2026-12-15T10:54:27.364239+00:00"
     }
   ],
   "next": [
