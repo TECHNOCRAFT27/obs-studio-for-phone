@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · planner round-8 assignments dispatched to all agents",
+  "updated": "2026-12-15 · GitHub CI annotated preview-only · watch list next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -112,8 +112,8 @@
       "name": "GitHub reporter",
       "face": "🐙",
       "status": "working",
-      "task": "Annotate GITHUB.md: CI = preview-only caveat",
-      "say": "Labelling CI honestly on the GitHub page.",
+      "task": "Watch list + alert thresholds in GITHUB.md",
+      "say": "CI labelled preview-only honestly. Setting up watch thresholds.",
       "blessings": 3
     },
     {

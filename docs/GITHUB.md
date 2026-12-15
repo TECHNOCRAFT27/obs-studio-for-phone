@@ -9,6 +9,19 @@ Repo: https://github.com/TECHNOCRAFT27/obs-studio-for-phone
 
 Checked: 2026-12-15 (UTC). Short version: **CI is green. Latest release is v0.4.0. No open issues. No open pull requests.**
 
+> ⚠️ **IMPORTANT — Green CI right now means PREVIEW-only, not the full app.**
+> Simple words: CI passes, but its Android build does **not** include the real FFmpeg/jansson parts. So the full OBS engine is **not tested** by CI.
+> Checked in `.github/workflows/ci.yml`: the Android job only builds mbedTLS (lines 74–76). There is no step to build FFmpeg or jansson. The audit step (lines 84–104, “Option B guard”) says: if there is no `libobs.so` in the APK, just warn — `preview-only build (no FFmpeg/jansson deps in CI) — full engine NOT exercised` (line 103).
+> So: green = preview build works. It does **not** prove the full engine works. This stays true **until CI Option A lands** (real FFmpeg/jansson deps in CI — see `docs/ROADMAP.md` CI decision, Option A).
+
+**Round 2 refresh — latest runs (`gh run list -L 3`, checked 2026-12-15 ~08:39 UTC):**
+
+- **In progress** — `docs(planner): next assignments for all agents (round 8)` — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499478392 (android toolchain wiring passed; other jobs still running when checked)
+- **In progress** — `feat(dashboard): version badge driven by latestRelease.version` — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499306513 (host build and tests passed; android toolchain wiring passed; android APK build still running)
+- **Passed** — `feat(dashboard): header Tests/CI badges driven by status.json` — all 3 jobs passed — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499220511
+
+**Release downloads (re-checked, unchanged):** v0.4.0 — `obs-phone-0.4.0.apk` **2 downloads**; v0.4.0-rc.2 — 1 download; v0.4.0-rc.1 — 2 downloads. Still no open issues or pull requests.
+
 ### Repo basics
 
 - Link: https://github.com/TECHNOCRAFT27/obs-studio-for-phone
@@ -100,6 +113,6 @@ So code on `main` has moved after v0.4.0 was published (runs at 06:31, 07:10, 07
 
 ### Needs owner / coordinator action?
 
-- **Red CI? No.** Latest 5 runs are all green.
+- **Red CI? No — but green is preview-only** (see warning at top; full engine not exercised until CI Option A lands). Latest completed run above passed all jobs; 2 newer runs were still in progress when checked.
 - **Open issues/PRs waiting? No.** None open.
 - **New release needed? Not urgent, but owner may want one.** `main` is ahead of v0.4.0 by today's later commits. If those changes should be installable by people, cut a new release (or a new rc) when ready. Nothing is broken, so this is a timing choice, not a fix-it-now problem.
