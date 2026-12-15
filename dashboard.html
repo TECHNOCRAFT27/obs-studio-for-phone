@@ -223,7 +223,7 @@
     <h1>OBS Phone — Project Dashboard</h1>
     <div class="sub">Turn your phone into a live studio. Plain words. Updated <span id="today"></span>.</div>
   </div>
-  <span class="badge rc">Version 0.4.0</span>
+  <span class="badge rc" id="versionBadge">Version 0.4.0</span>
   <span class="badge ok" id="testsBadge">Checks: 13 of 13 passed</span>
   <span class="badge ok" id="ciBadge">Auto-checks on GitHub: all green</span>
 </header>
@@ -508,6 +508,7 @@ function renderLatestRelease(latest){
   if(sig===lastLatestSig) return;
   lastLatestSig=sig;
   const vEl=document.getElementById("releaseVersion"); if(vEl) vEl.textContent=rel.version;
+  const vbEl=document.getElementById("versionBadge"); if(vbEl) vbEl.textContent="Version "+String(rel.version).replace(/^v/i,"");
   const btn=document.getElementById("releaseDownload");
   if(btn){
     if(rel.url&&/^https?:\/\//.test(rel.url)) btn.href=rel.url;

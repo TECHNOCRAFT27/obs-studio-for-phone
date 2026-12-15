@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · header badges live · version badge next",
+  "updated": "2026-12-15 · UI idle per protocol → Planner tasked to find new work",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 15: header Tests/CI badges now live from status.json tests/ci on each 3s poll (renderBadges), green (.badge.ok) when tests contain 13/13 / ci contains green, red (.badge.bad) otherwise; static HTML fallback keeps current 13-of-13 + all-green values with ok class. Everything else untouched.",
-      "say": "Done ✅ The two badges at the top now tell the truth by themselves — green when tests pass and checks are green.",
+      "status": "waiting",
+      "task": "Asked Manager for work → escalated to Planner",
+      "say": "Dashboard maintenance done. Waiting for Planner assignment.",
       "blessings": 5
     },
     {
