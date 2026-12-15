@@ -10,6 +10,10 @@
 
 #if defined(__ANDROID__)
 #include "android-camera.h"
+/* capture-video.c's latest-instance frames accessor. It is not declared
+ * in android-camera.h yet (that header is another owner's file); this
+ * local declaration matches its definition exactly. */
+extern uint64_t mobile_android_video_frames(void);
 #endif
 
 #define MOBILE_VERSION "0.4.1"
@@ -29,6 +33,7 @@ struct mobile_ctx {
 	obs_source_t *camera_source;
 	obs_source_t *screen_source;
 	obs_source_t *image_source;
+	obs_source_t *video_source;
 	obs_source_t *mic_source;
 	/* Main-canvas scene holding display_source, so recording/streaming
 	 * encode the picture the preview shows. */
@@ -58,6 +63,8 @@ struct mobile_ctx {
 	uint32_t img_fps;
 	char *img_path;
 	char *img_mode;
+	char *vid_path;
+	bool vid_loop;
 	uint32_t scr_height;
 	uint32_t scr_fps;
 	uint32_t fake_width;
@@ -257,6 +264,11 @@ static void update_source_label(mobile_ctx_t *ctx)
 		w = ctx->img_width;
 		h = ctx->img_height;
 		fps = ctx->img_fps;
+	} else if (ctx->video_source) {
+		/* Size comes from the file probe, not from settings. */
+		what = "video";
+		w = obs_source_get_width(ctx->video_source);
+		h = obs_source_get_height(ctx->video_source);
 	}
 
 	snprintf(ctx->source_label, sizeof(ctx->source_label),
@@ -350,12 +362,13 @@ static void sync_scene_to_display(mobile_ctx_t *ctx)
 	}
 }
 
-/* Display priority: screen share > camera > test pattern. */
+/* Display priority: screen > camera > image > video > test pattern. */
 static void refresh_display_source(mobile_ctx_t *ctx)
 {
 	ctx->display_source = ctx->screen_source ? ctx->screen_source
 				    : ctx->camera_source ? ctx->camera_source
 				    : ctx->image_source  ? ctx->image_source
+				    : ctx->video_source  ? ctx->video_source
 							 : ctx->fake_source;
 	update_source_label(ctx);
 	sync_scene_to_display(ctx);
@@ -387,6 +400,9 @@ static void render_engine_display(void *param, uint32_t cx, uint32_t cy)
 		source = ctx->fake_source;
 	if (source == ctx->image_source && ctx->fake_source &&
 	    mobile_android_image_frames() == 0)
+		source = ctx->fake_source;
+	if (source == ctx->video_source && ctx->fake_source &&
+	    mobile_android_video_frames() == 0)
 		source = ctx->fake_source;
 #endif
 
@@ -779,7 +795,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 	size_t i;
 	bool registered = false;
 
-	if (!ctx || !path || !path[0] || width < 16 || height < 16)
+	if (!ctx || !path || !path[0] || width < 16 || height < 16 ||
+	    width > 4096 || height > 4096)
 		return false;
 	if (!mode || !mode[0])
 		mode = "nv12";
@@ -861,6 +878,82 @@ void mobile_engine_stop_image(mobile_ctx_t *ctx)
 bool mobile_engine_image_active(const mobile_ctx_t *ctx)
 {
 	return ctx && ctx->image_source;
+}
+
+bool mobile_engine_start_video(mobile_ctx_t *ctx, const char *path, bool loop)
+{
+	obs_data_t *settings;
+	obs_source_t *source;
+	const char *type_id;
+	size_t i;
+	bool registered = false;
+
+	if (!ctx || !path || !path[0])
+		return false;
+	for (i = 0; obs_enum_source_types(i, &type_id); i++) {
+		if (type_id && strcmp(type_id, "android_video") == 0)
+			registered = true;
+	}
+	if (!registered)
+		return false;
+
+	if (ctx->video_source && ctx->vid_path &&
+	    strcmp(ctx->vid_path, path) == 0 && ctx->vid_loop == loop) {
+		refresh_display_source(ctx);
+		return true;
+	}
+	if (ctx->video_source) {
+		obs_source_t *old = ctx->video_source;
+
+		ctx->video_source = NULL;
+		free(ctx->vid_path);
+		ctx->vid_path = NULL;
+		ctx->vid_loop = false;
+		refresh_display_source(ctx);
+		obs_source_release(old);
+	}
+
+	settings = obs_data_create();
+	obs_data_set_string(settings, "path", path);
+	obs_data_set_bool(settings, "loop", loop);
+	/* fps unset: 0 = the file's own frame rate. */
+	source = obs_source_create("android_video", "video", settings, NULL);
+	obs_data_release(settings);
+	if (!source) {
+		blog(LOG_ERROR, "mobile: failed to create video source");
+		update_source_label(ctx);
+		return false;
+	}
+
+	ctx->video_source = source;
+	free(ctx->vid_path);
+	ctx->vid_path = strdup(path);
+	ctx->vid_loop = loop;
+	refresh_display_source(ctx);
+	return true;
+}
+
+void mobile_engine_stop_video(mobile_ctx_t *ctx)
+{
+	obs_source_t *old;
+
+	if (!ctx || !ctx->video_source)
+		return;
+	old = ctx->video_source;
+	ctx->video_source = NULL;
+	free(ctx->vid_path);
+	ctx->vid_path = NULL;
+	ctx->vid_loop = false;
+	if (!ctx->fake_source)
+		create_fake_source(ctx, ctx->fake_width ? ctx->fake_width : 640,
+				   ctx->fake_height ? ctx->fake_height : 360);
+	refresh_display_source(ctx);
+	obs_source_release(old);
+}
+
+bool mobile_engine_video_active(const mobile_ctx_t *ctx)
+{
+	return ctx && ctx->video_source;
 }
 
 const char *mobile_engine_source_label(mobile_ctx_t *ctx)
@@ -1211,6 +1304,7 @@ void mobile_shutdown(mobile_ctx_t *ctx)
 	mobile_engine_detach_display(ctx);
 	mobile_engine_stop_screen(ctx);
 	mobile_engine_stop_image(ctx);
+	mobile_engine_stop_video(ctx);
 	mobile_engine_stop_capture(ctx);
 
 	if (ctx->scene) {
@@ -1241,6 +1335,7 @@ void mobile_shutdown(mobile_ctx_t *ctx)
 	}
 
 	obs_shutdown();
+	free(ctx->vid_path);
 	free(ctx->img_path);
 	free(ctx->graphics_module);
 	free(ctx->data_path);

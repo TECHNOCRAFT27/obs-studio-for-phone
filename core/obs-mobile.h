@@ -123,6 +123,12 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 			       const char *mode);
 void mobile_engine_stop_image(mobile_ctx_t *ctx);
 bool mobile_engine_image_active(const mobile_ctx_t *ctx);
+/* Video-file source (Track 1), below image in priority. `path` is a real
+ * filesystem path (picker copies content:// picks first); `loop` restarts
+ * playback at EOF. Size/fps come from the file itself. */
+bool mobile_engine_start_video(mobile_ctx_t *ctx, const char *path, bool loop);
+void mobile_engine_stop_video(mobile_ctx_t *ctx);
+bool mobile_engine_video_active(const mobile_ctx_t *ctx);
 /* ANativeWindow* of the screen reader on Android, NULL elsewhere. */
 void *mobile_engine_screen_window(mobile_ctx_t *ctx);
 /* ANativeWindow* of the camera reader on Android, NULL elsewhere or when no

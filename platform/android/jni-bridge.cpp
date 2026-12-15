@@ -834,6 +834,49 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopImage(JNIEnv *, jobject)
 #endif
 }
 
+JNIEXPORT jboolean JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStartVideo(JNIEnv *env,
+							      jobject,
+							      jstring path,
+							      jboolean loop)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+	const char *path_utf = env->GetStringUTFChars(path, nullptr);
+	bool ok;
+
+	if (!g_ctx || !path_utf) {
+		if (path_utf)
+			env->ReleaseStringUTFChars(path, path_utf);
+		return JNI_FALSE;
+	}
+
+	ok = mobile_engine_start_video(g_ctx, path_utf, loop == JNI_TRUE);
+	env->ReleaseStringUTFChars(path, path_utf);
+	if (ok)
+		clear_error();
+	else
+		set_error("video source create failed");
+	return ok ? JNI_TRUE : JNI_FALSE;
+#else
+	(void)env;
+	(void)path;
+	(void)loop;
+	return JNI_FALSE;
+#endif
+}
+
+JNIEXPORT void JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeStopVideo(JNIEnv *, jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	std::lock_guard<std::mutex> lock(g_lock);
+
+	if (g_ctx)
+		mobile_engine_stop_video(g_ctx);
+#endif
+}
+
 /* Frames handed to libobs by the still-image source so far; 0 = no
  * image source live, none output yet, or the preview-build answer. */
 JNIEXPORT jlong JNICALL

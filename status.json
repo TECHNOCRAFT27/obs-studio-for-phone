@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Dashboard dept formed · F-Droid pivot · GPU rotation in",
+  "updated": "2026-12-15 · F-Droid pivot adopted · video JNI in · dashboard perf fixed",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -239,9 +239,9 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "working",
-      "task": "GPU-rotation spike landed; awaiting device QA",
-      "say": "GPU rotation in test build. Your 360° test decides.",
+      "status": "done",
+      "task": "Round 6: Perf O4(b) timeboxed spike in capture-camera.c only — obs_source_set_async_rotation GPU rotate, skip CPU rotate in drain while async set, clear on rotation==0, fallback intact",
+      "say": "Implemented in capture-camera.c only (uncommitted, +~45/-3 incl comments). Verified API first: obs.h:1453 obs_source_set_async_rotation(source, long) takes DEGREES not millidegrees (rotate_async_video obs-source.c switches 90/180/270 + RAD(); setter :3683 is plain field store, null-guarded, safe from create). Added async_rotation field + apply_async_rotation() helper called in create (after rotation snapshot) and in update rotation-change branch (passes 0 to clear when rotation returns to 0, re-applies reverted value on alloc failure). Drain CPU-rotate condition now also requires async_rotation != rotation; while equal, sensor frame outputs as-is and frames_out still increments; get_width/height swapped dims unchanged (correct: get_base_width prefers info.get_width, rotation applied at draw for preview+scene/record). rot_frame allocation kept deliberately. Sign risk documented at helper: passes CW rotation directly like win-dshow metadata caller; if device QA shows counter-rotation negate the single cast. Revert: no-op the helper/deletes calls -> async_rotation stays 0 -> CPU path unchanged. assembleDebug --offline BUILD SUCCESSFUL. Needs device QA per perf3 spike criteria (upright preview+recorded file at 0/90/180/270, texel alignment, rotate-while-recording) before keeping.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
@@ -333,7 +333,7 @@
       "updatedAt": "2026-12-15"
     },
     {
-      "name": "Play Store Release Owner",
+      "name": "F-Droid Release Owner",
       "face": "🛒",
       "status": "working",
       "task": "PIVOT: F-Droid submission prep (Play paused)",
@@ -377,6 +377,30 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Dashboard Engineer",
+      "face": "🖥️",
+      "status": "working",
+      "task": "Lazy-graph + poll-fingerprint verification",
+      "say": "Verifying dashboard stays smooth on tablet.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "🖥️ Dashboard Engineer here — I sped up the live board without changing how it looks or behaves. Most cards already skipped re-rendering when nothing changed; the leftovers were the header badges, the footer timestamps, a few counters at the bottom of the agent board, and a 30-second clock-label refresh that rewrote all 99 time labels. Now the whole 3-second check first compares the incoming data as text: if nothing changed, nothing is re-drawn at all (before: full parse of the ~104KB status file plus ~13 small writes every poll; after: zero writes). The connection graph also no longer rebuilds while it's off-screen — it waits until you scroll near it. Checked: page parses clean, script syntax OK, live LAN link returns 200, and a headless browser load shows the graph and agent rows with no errors. Nothing committed — the file is ready for your review, manager.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Play Store Release Owner",
+      "face": "🛒",
+      "status": "done",
+      "task": "Round 4 PIVOT prep-only (nothing forked/submitted/committed): rewrote prep checklist for F-Droid in /tmp/opencode/swarm-fdroid.md, from official docs fetched 2026-12-15 (Build_Metadata_Reference, Submitting Quick Start, Inclusion Policy, Signing Process, Reproducible Builds). (1) Draft metadata/com.technocraft27.obsphone.yml: Categories [Multimedia, verify vs fdroiddata config], License GPL-2.0-or-later (SPDX), SourceCode/IssueTracker GitHub repo, RepoType git + Repo .git, AutoUpdateMode 'Version v%v', UpdateCheckMode Tags, CurrentVersion 0.4.1/11, Builds entry with FULL commit hash of v0.4.1 (565ed934...), subdir platform/android, submodules true, ndk 27.2.12479018, prebuild running pinned tools/android-deps/build-{ffmpeg,jansson,mbedtls}.sh arm64-v8a, gradle yes (-> assembleRelease); canonical texts upstream in fastlane short (<80)/full (≤4000)/icon/screenshots/changelogs (yml Summary/Description fields are override-only, docs say don't use). Reproducible builds NOT required for inclusion (best practice/new apps; traps listed: VCS info, -ffile-prefix-map, --build-id=none, .comment section, apksigner>=35 caveat, exact toolchain pins). (2) Signing VERIFIED: F-Droid builds from source and signs with its own key (auto-managed per-app keys; 24-48h publish delay = their human keystore step) — NO owner keystore needed for F-Droid; only the optional reproducible/upstream-signed path (Binaries + AllowedAPKSigningKeys) would need one; signature differs from GitHub/Play builds (source-switch = reinstall). Readiness: pinned dep scripts OK, anti-feature scan expected clean (no ads/tracking/GMS, FFmpeg LGPL-only, mbedTLS GPL-elected, user-configured server so no TetheredNet/NonFreeNet), non-free assets none found (licence texts, GPL submodule effects, code-generated pattern). Gaps: G1 no Gradle wrapper; G2 native deps untracked local builds — fresh clone falls back to preview-only unless prebuild rebuilds them (network in buildserver untested); G3 ABI scope (arm64 real / x86_64 8-byte stubs / armeabi-v7a no prefix — recommend prebuild-patched arm64-only build); G4 no fastlane/icon/screenshots/changelogs yet; G5 Inclusion 6-month-public-development rule vs git history starting 2026-12-10 — deferral risk, own-repo fallback; G6 application-ID domain advisement. (3) Exact steps: upstream fastlane+tags prep [owner/dev] -> wrapper/deps clean-clone proof [dev] -> compliance check [dev] -> fork fdroiddata, branch, write yml [dev] -> fdroid rewritemeta/lint + docker fdroid build or fork CI green, engine-not-preview verified [dev] -> commit 'New App: com.technocraft27.obsphone', push, MR + answer reviewers [dev] -> reviewer scan/build/merge [F-Droid] -> auto build+sign+publish ~24-48h [buildserver] -> verify listing + tablet install, warn signature change [owner]. Play Store parked as deferred parallel path (rounds 1-3 prep reusable; still needs owner upload key when resumed). Decisions for owner/manager: D1 ABI scope, D2 F-Droid-signed (default) vs reproducible upstream-signed, D3 accept 6-month-rule risk vs own repo first.",
+      "say": "🛒 Pivot done, nothing submitted: shop is now F-Droid (the free-software shop). Good news — F-Droid builds from our public source and signs the app itself, so you do NOT need to make that secret seal for this path. Honest gaps before we can ask them in: our video-building parts must be rebuilt by their builders (or the app arrives as a hollow preview), the builder version is not pinned yet, the shop pictures/icon do not exist yet, and their 6-months-of-public-work rule may make them wait.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "🛒 Play Store helper: shop changed — we're now preparing for F-Droid, the free-software shop, instead of Google Play for now. Their team builds the app from our public source and signs it themselves, so you don't need to create or protect a secret seal for this path. Before we can ask them to include it, the app's building parts must rebuild cleanly on their system (otherwise it would arrive as an empty preview), the shop icon and photos still need making, and their 'six months of public work' rule might mean they ask us to wait a while. Nothing has been sent anywhere.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1389,6 +1413,20 @@
       "text": "🎥 GPU rotation spike in — test build next.",
       "reply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
       "ts": "2026-12-15T10:37:03.659460+00:00"
+    },
+    {
+      "id": "dm-69",
+      "agent": "F-Droid Release Owner 🛒",
+      "text": "F-Droid Release Owner here — latest ready.",
+      "reply": "🛒 Play Store helper: shop changed — we're now preparing for F-Droid, the free-software shop, instead of Google Play for now. Their team builds the app from our public source and signs it themselves, so you don't need to create or protect a secret seal for this path. Before we can ask them to include it, the app's building parts must rebuild cleanly on their system (otherwise it would arrive as an empty preview), the shop icon and photos still need making, and their 'six months of public work' rule might mean they ask us to wait a while. Nothing has been sent anywhere.",
+      "ts": "2026-12-15T10:39:43.209372+00:00"
+    },
+    {
+      "id": "dm-70",
+      "agent": "Dashboard Engineer 🖥️",
+      "text": "Dashboard Engineer here — latest ready.",
+      "reply": "🖥️ Dashboard Engineer here — I sped up the live board without changing how it looks or behaves. Most cards already skipped re-rendering when nothing changed; the leftovers were the header badges, the footer timestamps, a few counters at the bottom of the agent board, and a 30-second clock-label refresh that rewrote all 99 time labels. Now the whole 3-second check first compares the incoming data as text: if nothing changed, nothing is re-drawn at all (before: full parse of the ~104KB status file plus ~13 small writes every poll; after: zero writes). The connection graph also no longer rebuilds while it's off-screen — it waits until you scroll near it. Checked: page parses clean, script syntax OK, live LAN link returns 200, and a headless browser load shows the graph and agent rows with no errors. Nothing committed — the file is ready for your review, manager.",
+      "ts": "2026-12-15T10:39:43.209419+00:00"
     }
   ],
   "next": [

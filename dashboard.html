@@ -307,6 +307,21 @@
   .actChip{flex:0 0 auto;font-size:11px;font-weight:700;background:var(--panel3);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
   .cardFoot{margin-top:auto;padding-top:10px}
   .cardFoot span{font-size:12px;color:var(--faint)}
+  .effAvg{margin-left:auto;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--green-tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .effRow{display:flex;align-items:center;gap:12px;margin:7px 0}
+  .effName{flex:0 0 190px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .effRow .pbar{flex:1;min-width:0}
+  .effPct{font-weight:800;font-size:15px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  .orgGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .orgDept{background:#0d1015;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+  .orgDept.ownerDept{border-color:#6b5410;background:#171307}
+  .orgDeptName{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .orgHead{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;background:var(--panel3);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;margin-bottom:10px}
+  .orgHead .orgRole{margin-left:auto;font-size:11px;font-weight:700;color:var(--amber-tx);text-transform:uppercase;letter-spacing:.06em}
+  .orgMembers{display:flex;flex-wrap:wrap;gap:6px}
+  .orgChip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;font-size:12.5px;font-weight:600}
+  .orgChip .dot{margin-right:0}
+  .orgEmpty{color:var(--faint);font-size:12.5px}
   .tsLine{margin-top:3px;font-size:12px;color:var(--faint)}
   .dmAgentTxt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;text-align:left}
   .dmTaskPrev{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -321,6 +336,7 @@
   @media (max-width:1080px){
     .s4,.s5,.s6,.s7,.s8{grid-column:span 6}
     .phaseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .orgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .clusterSub{display:none}
     /* 800px portrait audit fixes */
     .kpiStrip{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -339,12 +355,13 @@
     main{padding:14px 12px 10px;gap:22px}
     .s4,.s5,.s6,.s7,.s8{grid-column:1/-1}
     .kpiStrip{grid-template-columns:repeat(2,1fr)}
-    .phaseGrid,.trySteps,.fixGrid,.actList{grid-template-columns:1fr}
+    .phaseGrid,.trySteps,.fixGrid,.actList,.orgGrid{grid-template-columns:1fr}
     #card-tasks ul.check{grid-template-columns:1fr}
     .dmWrap{grid-template-columns:1fr}
     .dmAgents{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:0 0 6px}
     .dmAgent{flex:0 0 auto;max-width:230px}
     .graphSvg{min-width:560px}
+    .effName{flex-basis:118px}
     .pinHead{flex-wrap:wrap;row-gap:2px}
     .pinHead .tsLine{white-space:normal}
     .pinTask,.pinSay,.pinWants{overflow-wrap:anywhere}
@@ -451,6 +468,16 @@
           </table>
         </div>
         <p class="small" id="agentUpdated" style="margin-top:10px"></p>
+      </section>
+      <section class="card s12" id="card-efficiency">
+        <h2><span class="ico">📊</span> Agent efficiency <span class="effAvg" id="effAvg">—</span></h2>
+        <p class="hint">Work score per agent (0–100), best first. Team average at right.</p>
+        <div id="effList"><div class="small">Loading efficiency…</div></div>
+      </section>
+      <section class="card s12" id="card-org">
+        <h2><span class="ico">🏢</span> Company structure</h2>
+        <p class="hint">Who reports to whom — dots are live status from the agent board.</p>
+        <div class="orgGrid" id="orgTree"><div class="small">Loading structure…</div></div>
       </section>
     </div>
   </section>
@@ -695,6 +722,8 @@ renderIssues(null);
 /* header badges: live from status.json tests/ci fields, green = healthy, embedded fallback in HTML */
 function renderBadges(data){
   if(!data) return;
+  const _bsig=JSON.stringify([data.tests,data.ci]);
+  if(_bsig===renderBadges._sig) return; renderBadges._sig=_bsig;
   const tb=document.getElementById("testsBadge");
   if(tb&&typeof data.tests==="string"&&data.tests.trim()){
     const t=data.tests.trim();
@@ -1026,6 +1055,8 @@ function renderCardFoots(data){
   const agentTs=latestTsOf(((data&&data.agents)||[]).map(a=>a&&a.updatedAt));
   const dmTs=latestTsOf([].concat(((data&&data.inbox)||[]).map(e=>e&&e.ts), ((data&&data.questions)||[]).map(q=>q&&(q.answeredAt||q.askedAt))));
   const actTs=(data&&Array.isArray(data.activity)&&data.activity.length)?(data.activity[0]&&data.activity[0].ts||""):"";
+  const _fsig=JSON.stringify([sd,agentTs,dmTs,actTs]);
+  if(_fsig===renderCardFoots._sig) return; renderCardFoots._sig=_fsig;
   setCardFoot("card-tasks","foot-tasks",sd);
   setCardFoot("card-dm","foot-dm",dmTs);
   setCardFoot("card-office","foot-office",agentTs);
@@ -1037,6 +1068,8 @@ function renderCardFoots(data){
   setCardFoot("card-issues","foot-issues",sd);
   setCardFoot("card-next","foot-next",sd);
   setCardFoot("card-activity","foot-activity",actTs);
+  setCardFoot("card-efficiency","foot-efficiency",sd);
+  setCardFoot("card-org","foot-org",sd);
 }
 
 function renderActivity(data){
@@ -1069,7 +1102,7 @@ function renderOffice(live,updated){
     ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent",status:a.status||"",bubble:a.say||a.task||"",updatedAt:a.updatedAt||""}))
     : AGENTS.map(a=>({face:a.face,name:a.name,status:a.status,bubble:a.job,updatedAt:""}));
   const _osig=JSON.stringify(list);
-  if(_osig===renderOffice._sig){ const _up0=document.getElementById("officeUpdated"); if(_up0) _up0.textContent=updated2Text(updated); return; }
+  if(_osig===renderOffice._sig){ const _up0=document.getElementById("officeUpdated"); if(_up0&&_up0.textContent!==updated2Text(updated)) _up0.textContent=updated2Text(updated); return; }
   renderOffice._sig=_osig;
   box.innerHTML="";
   list.forEach(a=>{
@@ -1343,12 +1376,33 @@ function graphColor(type){
   if(t==="owner") return "#7bd88f";
   return "#2fa84f";
 }
+/* lazy graph: first render is synchronous; a changed graph while far offscreen is deferred until scrolled near */
+let graphPending=null, graphObs=null;
+function graphOffscreen(box){
+  try{
+    const r=box.getBoundingClientRect(), h=window.innerHeight||0;
+    return r.bottom<-200||r.top>h+200;
+  }catch(e){ return false; }
+}
+function queueGraph(data,box){
+  if(typeof IntersectionObserver==="undefined") return false;
+  graphPending=data;
+  if(!graphObs){
+    graphObs=new IntersectionObserver(es=>{
+      es.forEach(en=>{ if(en.isIntersecting&&graphPending){ const d=graphPending; graphPending=null; renderGraph(d); } });
+    },{rootMargin:"200px"});
+    graphObs.observe(box);
+  }
+  return true;
+}
 function renderGraph(data){
   const box=document.getElementById("graphBox"); if(!box) return;
   const detail=document.getElementById("graphDetail");
   let g=(data&&data.graph&&Array.isArray(data.graph.nodes)&&data.graph.nodes.length)?data.graph:FALLBACK_GRAPH;
   const _gsig=JSON.stringify(g);
-  if(_gsig===renderGraph._sig) return; renderGraph._sig=_gsig;
+  if(_gsig===renderGraph._sig) return;
+  if(renderGraph._sig&&graphOffscreen(box)&&queueGraph(data,box)) return;
+  renderGraph._sig=_gsig;
   const nodes=g.nodes.map((n,i)=>({
     id:""+(n.id||("n"+i)), label:""+(n.label||n.id||("Node "+(i+1))), type:""+(n.type||"node")
   }));
@@ -1609,6 +1663,85 @@ function findLiveAgent(base,live){
     return first && ln.split(" ").indexOf(first)>=0;
   })||null;
 }
+/* ---- agent efficiency: live from status.json agents[].efficiency (0-100); missing = "—";
+   embedded fallback (from AGENTS blessings) only when NO live agent carries the field ---- */
+const EFF_FALLBACK={};
+AGENTS.forEach(a=>{ if(a.status!=="retired") EFF_FALLBACK[a.name]=55+(a.blessings||0)*9; });
+function renderEfficiency(live){
+  const box=document.getElementById("effList"); if(!box) return;
+  const pool=(live&&live.length)?live:AGENTS;
+  const anyEff=pool.some(a=>typeof a.efficiency==="number"&&isFinite(a.efficiency));
+  const rows=pool.map(a=>{
+    let eff=null;
+    if(a.status!=="retired"){
+      if(typeof a.efficiency==="number"&&isFinite(a.efficiency)) eff=Math.max(0,Math.min(100,Math.round(a.efficiency)));
+      else if(!anyEff) eff=(EFF_FALLBACK[a.name]!=null?EFF_FALLBACK[a.name]:60);
+    }
+    return {face:a.face||"🙂",name:a.name||"Agent",eff};
+  }).sort((x,y)=>(((y.eff==null?-1:y.eff)-(x.eff==null?-1:x.eff))||x.name.localeCompare(y.name)));
+  const sig=JSON.stringify(rows);
+  if(sig===renderEfficiency._sig) return; renderEfficiency._sig=sig;
+  const vals=rows.filter(r=>r.eff!=null).map(r=>r.eff);
+  const avg=vals.length?Math.round(vals.reduce((s,v)=>s+v,0)/vals.length):null;
+  const avgEl=document.getElementById("effAvg"); if(avgEl) avgEl.textContent=avg==null?"—":avg+"%";
+  box.innerHTML="";
+  rows.forEach(r=>{
+    const row=document.createElement("div"); row.className="effRow";
+    const nm=document.createElement("span"); nm.className="effName"; nm.textContent=r.face+" "+r.name; nm.title=r.name;
+    const bar=document.createElement("span"); bar.className="pbar";
+    const fill=document.createElement("i"); fill.style.width="0%"; bar.appendChild(fill);
+    const pct=document.createElement("span"); pct.className="effPct"; pct.textContent=r.eff==null?"—":r.eff+"%";
+    row.appendChild(nm); row.appendChild(bar); row.appendChild(pct); box.appendChild(row);
+    requestAnimationFrame(()=>{ fill.style.width=(r.eff==null?0:r.eff)+"%"; });
+  });
+}
+/* ---- company structure: live from status.json org [{dept,head,members[]}], embedded fallback, sig-guarded ---- */
+const FALLBACK_ORG = [{"dept": "👑 Owner", "head": "You 🙋", "members": []}, {"dept": "Office", "head": "Coordinator 🧭", "members": ["Project Manager 📋", "Advisor 🗺️", "Instructions ✍️", "GitHub reporter 🐙"]}, {"dept": "HR Department", "head": "HR 🧑‍💼", "members": ["Talent Scout 🎯", "Performance Auditor 📊", "Skills Coach 🎓"]}, {"dept": "Engineering", "head": "Android Builder 🔨", "members": ["Camera Specialist 🎥", "Media Engineer 🖼️", "Video Media Engineer 🎞️"]}, {"dept": "Quality", "head": "Release Engineer 🚀", "members": ["Tester 🧪", "QA Automation 🤖", "Device QA 🔬", "Critic 🧐", "Security 🔐", "Performance Engineer 📈", "CI/CD Engineer ⚙️"]}, {"dept": "Design", "head": "UI designer 🎨", "members": ["Visual Designer 🖌️", "Accessibility Engineer ♿", "Localization Engineer 🌍"]}, {"dept": "Product & Trust", "head": "Planner 📐", "members": ["Legal/Play ⚖️", "Marketing 📣", "Community Manager 💬", "Repo Scout 🔎", "Explainer 🗣️"]}];
+function orgAgentFor(label,pool){
+  const base=(""+(label||"")).trim();
+  if(!base) return null;
+  return findLiveAgent({name:base},pool||[]);
+}
+function orgDot(agent){
+  if(!agent) return null;
+  const st=(agent.status==="ok")?"done":agent.status;
+  const cls=st==="working"?"work":st==="done"?"ok":st==="blocked"?"bad":"todo";
+  const sp=document.createElement("span"); sp.className="dot "+cls;
+  sp.title=st==="working"?"Working":st==="done"?"Done":st==="blocked"?"Blocked":st==="retired"?"Retired":"Waiting";
+  return sp;
+}
+function renderOrg(data,live){
+  const box=document.getElementById("orgTree"); if(!box) return;
+  const org=(data&&Array.isArray(data.org)&&data.org.length)?data.org:FALLBACK_ORG;
+  const pool=(live&&live.length)?live:AGENTS;
+  const sig=JSON.stringify([org,pool.map(a=>[a&&a.name,a&&a.face,a&&a.status])]);
+  if(sig===renderOrg._sig) return; renderOrg._sig=sig;
+  box.innerHTML="";
+  org.forEach((dept,di)=>{
+    const isOwner=/owner/i.test(""+(dept&&dept.dept||""))&&di===0;
+    const card=document.createElement("div"); card.className="orgDept"+(isOwner?" ownerDept":"");
+    const dn=document.createElement("div"); dn.className="orgDeptName"; dn.textContent=(""+(dept&&dept.dept||"Dept")).trim(); card.appendChild(dn);
+    const head=document.createElement("div"); head.className="orgHead";
+    const headAgent=orgAgentFor(dept&&dept.head,pool);
+    const hd=orgDot(headAgent); if(hd) head.appendChild(hd);
+    const hn=document.createElement("span"); hn.textContent=(""+(dept&&dept.head||"")).trim(); head.appendChild(hn);
+    const role=document.createElement("span"); role.className="orgRole"; role.textContent=isOwner?"Owner":"Head"; head.appendChild(role);
+    card.appendChild(head);
+    const memWrap=document.createElement("div"); memWrap.className="orgMembers";
+    const members=(dept&&Array.isArray(dept.members))?dept.members:[];
+    if(members.length) members.forEach(m=>{
+      const chip=document.createElement("span"); chip.className="orgChip";
+      const ag=orgAgentFor(m,pool);
+      const md=orgDot(ag); if(md) chip.appendChild(md);
+      const tx=document.createElement("span"); tx.textContent=(""+m).trim(); chip.appendChild(tx);
+      memWrap.appendChild(chip);
+    });
+    else { const e=document.createElement("span"); e.className="orgEmpty"; e.textContent=isOwner?"👑 you — everyone reports up to here":"—"; memWrap.appendChild(e); }
+    card.appendChild(memWrap);
+    box.appendChild(card);
+  });
+  if(!box.children.length) box.innerHTML='<div class="small">No structure yet.</div>';
+}
 function renderAgents(data){
   renderActivity(data);
   renderCardFoots(data);
@@ -1618,6 +1751,8 @@ function renderAgents(data){
   renderGraph(data);
   renderIssues(data&&data.issues);
   renderNext(data&&data.next);
+  renderEfficiency(live);
+  renderOrg(data,live);
   renderReleases(data&&data.releases);
   renderLatestRelease(data&&data.latestRelease);
   renderBadges(data);
@@ -1663,25 +1798,38 @@ function renderAgents(data){
   });
   }
   const up=document.getElementById("agentUpdated");
-  if(up) up.textContent=data&&data.updated
+  if(up){ const _ut=data&&data.updated
     ? "Updated: "+data.updated+" · Checks: "+(data.tests||"-")+" · "+(data.ci||"")
     : "Saved copy — open the live page for fresh news.";
+    if(up.textContent!==_ut) up.textContent=_ut; }
   if(data&&data.progress!=null){
-    const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%";
+    const pf=document.getElementById("pfill"); if(pf&&pf.style.width!==data.progress+"%") pf.style.width=data.progress+"%";
     const pn=document.getElementById("pnum"); if(pn&&pn.textContent!==data.progress+"%") pn.textContent=data.progress+"%";
-    const kp=document.getElementById("kpiProgress"); if(kp) kp.textContent=data.progress+"%";
+    const kp=document.getElementById("kpiProgress"); if(kp&&kp.textContent!==data.progress+"%") kp.textContent=data.progress+"%";
   }
   const _pool=(live&&live.length)?live:AGENTS;
-  const _kw=document.getElementById("kpiWorking"); if(_kw) _kw.textContent=String(_pool.filter(a=>a.status==="working").length);
-  const _ka=document.getElementById("kpiAgents"); if(_ka) _ka.textContent=String(_pool.filter(a=>a.status!=="retired").length);
+  const _kw=document.getElementById("kpiWorking"); if(_kw){ const _kwt=String(_pool.filter(a=>a.status==="working").length); if(_kw.textContent!==_kwt) _kw.textContent=_kwt; }
+  const _ka=document.getElementById("kpiAgents"); if(_ka){ const _kat=String(_pool.filter(a=>a.status!=="retired").length); if(_ka.textContent!==_kat) _ka.textContent=_kat; }
 }
 let liveStatus=null;
-fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{});
-setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{}); },3000);
+let lastStatusText="";
+function pollStatus(){
+  fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{
+    /* whole-poll fingerprint: identical bytes = identical DOM, skip parse + every card render (0 DOM writes).
+       Local edits (DM select/send, forum POST) still render via their own direct renderDM calls. */
+    if(!t||t===lastStatusText) return;
+    let j=null; try{ j=JSON.parse(t); }catch(e){ return; }
+    lastStatusText=t;
+    if(j){ liveStatus=j; renderAgents(j); }
+  }).catch(()=>{});
+}
+pollStatus();
+setInterval(pollStatus,3000);
 /* relative-time ticker: refresh ONLY [data-rel-ts] labels every 30s — no layout/scroll/sig-guard impact */
 setInterval(()=>{
   document.querySelectorAll("[data-rel-ts]").forEach(el=>{
-    el.textContent=(el.dataset.relPrefix||"")+relTime(el.dataset.relTs||"");
+    const _rt=(el.dataset.relPrefix||"")+relTime(el.dataset.relTs||"");
+    if(el.textContent!==_rt) el.textContent=_rt;
   });
 },30000);
 // initial render from embedded fallback if fetch has not landed yet

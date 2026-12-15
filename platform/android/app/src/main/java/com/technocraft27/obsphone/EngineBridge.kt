@@ -85,6 +85,15 @@ object EngineBridge {
     /** Frames the native image source has handed to libobs so far (0 = none yet / no engine). */
     external fun nativeImageFrames(): Long
 
+    /**
+     * Starts the video-file source from a real filesystem [path] (copy
+     * picker picks first). [loop] restarts playback at EOF; size and
+     * frame rate come from the file.
+     */
+    external fun nativeStartVideo(path: String, loop: Boolean): Boolean
+
+    external fun nativeStopVideo()
+
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()
 
