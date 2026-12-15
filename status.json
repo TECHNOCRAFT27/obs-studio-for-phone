@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · camera-evidence instructions ready for owner",
+  "updated": "2026-12-15 · comment-reply templates saved · captions prep next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -72,8 +72,8 @@
       "name": "Marketing",
       "face": "📣",
       "status": "working",
-      "task": "Launch-day reply templates",
-      "say": "Launch checklist ready. Writing comment-reply templates.",
+      "task": "Release-page screenshot captions prep",
+      "say": "Writing exact captions for your demo screenshots.",
       "blessings": 3
     },
     {

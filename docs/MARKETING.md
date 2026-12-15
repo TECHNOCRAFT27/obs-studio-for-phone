@@ -1247,3 +1247,104 @@ around a failed gate.
     tag, #5 if Gate B failed, Gate C if pending) has a dated
     next test in `docs/ISSUES.md`. **Paste source:** — none
     (§7.2/§8.1 follow-through).
+
+---
+
+## 12. Round 8 — 2026-12-15 — Launch-week comment replies
+
+Paste-ready replies for the §11 launch week (Day 0–7). Reply the
+same day (§5, §11 steps 10/14), keep every limit in the reply that
+the question touches, and never promise a fix date or a feature
+date. On your own launch thread the "I made this" disclosure is
+already in the post; anywhere else, lead with it (§5). **Never
+ask for a stream key** — if a screenshot might show one, tell the
+person to cover it first.
+
+### Reply 1 — "It works!" / install help
+
+**Use when:** someone confirms it runs, or is stuck installing.
+Gate: none — install facts only, from §10 Blocks 1–2.
+
+```text
+Thank you for trying it — really glad it works for you! If install
+stalls for anyone else: download the APK from the release
+[release URL], allow installs when Android asks, open OBS Phone,
+grant camera/mic (the red Allow camera & mic button re-asks if you
+denied it) — a green Camera chip means the session is live, and
+Record saves MP4s to Movies/. Android 10+, arm64, foreground only.
+Stuck anyway? Tell me your device model + Android version and I'll
+help — a whole-screen screenshot is perfect.
+```
+
+### Reply 2 — "iPhone when?"
+
+**Use when:** someone asks for iOS. Gate: none. Honest answer
+only — no iOS build exists today, so no date is promised.
+
+```text
+Short answer: I can't give you an honest date yet. There's no
+iPhone/iOS build today and nothing on the App Store — this is
+Android-first (Android 10+, arm64), and the iOS sources in the
+repo aren't built into a usable app yet (no Mac/Apple tooling
+available), so I'd rather say "not yet" than promise a month and
+miss it. If you also have an Android phone/tablet, I'd love a
+test report there — and bug reports/followers on GitHub keep the
+Android build getting better meanwhile. Thank you for asking!
+```
+
+### Reply 3 — "Is streaming secure / RTMPS?"
+
+**Unlocks ONLY when:** §10 Block 2 shipped (Gate C passed in
+full, §9.1). If Block 1 shipped, do not use this template — use
+the one-line fallback under it instead.
+
+```text
+Yes — for rtmps:// addresses, in this release. The connection is
+TLS-encrypted and the server certificate is verified (mbedTLS),
+and that was proven on a real tablet: 60 seconds LIVE, playback
+checked, and a bad-certificate server was refused loudly — it
+never went live unlocked. Two limits: plain rtmp:// still works
+and is unencrypted, so prefer rtmps:// with a certificate your
+device trusts (self-signed certs are refused unless their CA is
+trusted); and capture is foreground-only. Please never share
+your stream key in screenshots or comments.
+```
+
+Fallback line (Block 1 shipped — paste this instead):
+
+```text
+Not a claimed feature yet: encrypted rtmps:// code is built in,
+but we won't announce it until it passes the on-device smoke
+test (60s good-server LIVE + playback, bad certificate refused).
+For now plain rtmp:// only — unencrypted, foreground-only, home/
+LAN/trusted servers. I'll post plainly here if that changes.
+```
+
+### Reply 4 — Bug report: chip detail + logcat ask
+
+**Use when:** someone reports something broken. Format follows
+`docs/INSTRUCTIONS.md`: copy-the-line, fill-the-blanks, against a
+whole-screen screenshot (top line, ON PREVIEW tag, bottom
+Camera/Screen/Pattern labels). Logcat is a bonus, never a barrier.
+
+```text
+Thank you — sorry it misbehaved, and sorry for the questions, this
+detail is what lets me actually fix it. Please copy/fill this in
+(across two short replies is fine):
+
+Device + Android version: …
+Whole-screen screenshot attached (not cropped — top line, ON
+PREVIEW tag, bottom Camera/Screen/Pattern labels; cover any
+stream key first): …
+Camera chip: green/grey + text I saw: … · size shown: yes/no (…)
+· after Restart camera: back yes/no
+Buttons tapped, in order: … · portrait or landscape: …
+Status/ERR line text: …
+I expected: … — I saw: …
+
+If you're comfortable with it, an adb logcat -d capture attached
+helps too (please remove any stream key/server address from it
+first) — but the screenshot + chip text above is enough to start.
+I'll log this as a GitHub issue and update the thread when there's
+a fix to test. Thank you!
+```
