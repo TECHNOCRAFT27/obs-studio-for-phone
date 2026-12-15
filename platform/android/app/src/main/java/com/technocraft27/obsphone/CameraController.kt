@@ -51,10 +51,16 @@ class CameraController(
     // frame counts as a stall (a covered lens that makes the HAL pause
     // counts as a stall too — expected; the chip then says failed instead
     // of a fake live). A stall fail-stops and forces one restart, at most
-    // MAX_STALL_RESTARTS times, then the camera stays stopped.
+    // MAX_STALL_RESTARTS times per stall episode, then the camera stays
+    // stopped. An episode ends once frames advance on
+    // SUSTAINED_PROGRESS_TICKS consecutive checks (see checkStall): a run
+    // that recovered and stayed healthy earns a fresh restart budget,
+    // while a no-frames stall loop (H2) never advances, so its cap still
+    // bites and stops the loop.
     private var watchdogGen = -1
     private var lastFrames = 0L
     private var stallTicks = 0
+    private var progressTicks = 0
     private var stallRestarts = 0
     private val watchdogTick = object : Runnable {
         override fun run() = checkStall()
@@ -65,6 +71,7 @@ class CameraController(
         watchdogGen = gen
         lastFrames = EngineBridge.nativeCameraFrames()
         stallTicks = 0
+        progressTicks = 0
         engine.removeCallbacks(watchdogTick)
         engine.postDelayed(watchdogTick, WATCHDOG_PERIOD_MS)
     }
@@ -77,10 +84,17 @@ class CameraController(
     private fun checkStall() {
         if (!started || watchdogGen != generation) return
         val frames = EngineBridge.nativeCameraFrames()
-        if (frames > lastFrames) {
+        // !=, not >: a reader reopen resets the native counter to 0
+        // (capture-camera.c open_reader), and "changed inc. reset to 0"
+        // is the spec (ISSUES.md) — with > a reset would look like a
+        // stall until the new count climbs past the old baseline.
+        if (frames != lastFrames) {
             lastFrames = frames
             stallTicks = 0
+            if (++progressTicks >= SUSTAINED_PROGRESS_TICKS)
+                stallRestarts = 0
         } else {
+            progressTicks = 0
             stallTicks++
             if (stallTicks >= STALL_TICKS) {
                 onStall()
@@ -353,5 +367,6 @@ class CameraController(
         const val WATCHDOG_PERIOD_MS = 1000L
         const val STALL_TICKS = 5
         const val MAX_STALL_RESTARTS = 3
+        const val SUSTAINED_PROGRESS_TICKS = 2
     }
 }

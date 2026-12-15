@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · camera D2 bug assigned to Specialist · watchdog interplay verified",
+  "updated": "2026-12-15 · D2 restart-counter fixed · D3/D4 next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -208,8 +208,8 @@
       "name": "Camera Specialist",
       "face": "🎥",
       "status": "working",
-      "task": "Fix D2: reset stallRestarts on sustained progress",
-      "say": "Fixing the restart counter so recovery never dies.",
+      "task": "D3/D4 minor camera items (if trivial)",
+      "say": "Checking the two minor leftovers.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: Camera picture still black and no green light? I found why the camera part alone can fail even though screen share works. The camera reader (the part that catches camera pictures) was tried with only one setting, and if our tablet said no to that setting, the retry button in the code could never actually retry — the size was remembered as zero, so it gave up forever. I fixed both: it now tries a second allowed setting if the first is refused, and the retry now remembers the real picture size. I also added clearer notes in the log so the next test tells us exactly where it stops. The app builds cleanly. Please test again: tap Restart camera (or reopen the app), wait a few seconds, and tell us exactly what the Camera label under the picture says — for example “camera surface unavailable”, “camera live 1280x720@30”, or “camera failed: stalled”. That one line tells us if the fix worked or where it still stops.",
@@ -809,6 +809,13 @@
       "text": "🎥 Specialist round 2: watchdog verified; one restart-counter bug left.",
       "reply": "🎥 Camera Specialist: checked the new camera fix against the stall watchdog — they work together correctly; if the picture still stalls, the Camera label will say “camera failed: stalled (no frames)” and the log line to look for is “no image after … ticks” — please send us that label wording plus any log lines containing “android_camera”.",
       "ts": "2026-12-15T09:55:14.412364+00:00"
+    },
+    {
+      "id": "dm-12",
+      "agent": "Camera Specialist 🎥",
+      "text": "🎥 Restart-counter bug fixed — recovery budget now refills when healthy.",
+      "reply": "🎥 Camera Specialist: fixed the camera stall watchdog so it no longer permanently gives up after three stalls spread over the whole time the app is open — once the camera is running healthily again it gets a fresh set of automatic restarts, while a camera that produces no picture at all still stops after three tries so it does not loop forever. No test needed from you for this one beyond the usual record/rotation checks.",
+      "ts": "2026-12-15T09:57:19.921455+00:00"
     }
   ],
   "next": [
