@@ -33,6 +33,50 @@ the owner never asked for. Work always flows through the Manager.
 Flow, in one line: agent → Manager → (work or Planner) → (work or
 Owner ❓) → back to Manager → assigned agent.
 
+## Phase working groups (2026-12-15) — owner order: work per phase
+
+In simple words: instead of one mixed list, the team works in
+four phase groups at once, each with its own goal, finish line
+(exit gate), named roster (from `status.json` org/agents), and
+current blocker. A phase is done only when its exit gate is filed
+as evidence (see gate-evidence log).
+
+### Phase 1 — Device Proof (camera / clip / RTMPS on your tablet)
+
+| Field | Detail |
+|---|---|
+| Goal | Prove on your real tablet: camera, recording, rotation, screen share, picker/clip, and locked streaming (gates 1–5 + RTMPS good/bad) |
+| Exit gate | Evidence-log rows for gates 1–5 PASS + device RTMPS good (60 s playback) and bad (refused, never LIVE) PASS, filed with exact filenames |
+| Roster | Device QA Engineer 🔬 · Tester 🧪 · QA Automation 🤖 · Camera Specialist 🎥 · Video Media Engineer 🎞️ · Critic 🧐 |
+| Blocker now | **Owner tablet session** — retests #1–#5 on the v0.4.1-test build, then device RTMPS runs |
+
+### Phase 2 — F-Droid Ship (metadata + submission)
+
+| Field | Detail |
+|---|---|
+| Goal | Get the app accepted by the free-software F-Droid store: listing file, submission, rebuildable-from-source proof |
+| Exit gate | Gate 9 evidence: clean-source rebuild with matching fingerprint, metadata draft filed, `fdroiddata` submission sent |
+| Roster | F-Droid Release Owner 📦 · Release Engineer 🚀 · Legal/Play ⚖️ · CI/CD Engineer ⚙️ · Android Builder 🔨 |
+| Blocker now | **Nightly first proof** (2026-12-16 03:23 UTC) + remaining dependency build scripts (engine/FFmpeg/jansson) |
+
+### Phase 3 — Dashboard (exists, PC-first now)
+
+| Field | Detail |
+|---|---|
+| Goal | Keep the dashboard working well on a computer; card dragging stays simple until the next touch (SortableJS swap, see drag decision) |
+| Exit gate | Next-touch SortableJS swap retested (mouse + touch + keyboard + saved order survives live refresh), or hand-rolled formally kept |
+| Roster | Dashboard Engineer 🖥️ · UI designer 🎨 · Accessibility Engineer ♿ · Explainer 🗣️ |
+| Blocker now | None blocking — waits for the next dashboard touch (no v0.4.1 rebuild) |
+
+### Phase 4 — Polish + Assets (icon / banner / screenshots)
+
+| Field | Detail |
+|---|---|
+| Goal | Final look: app icon, banner, store/release screenshots, and polished release wording |
+| Exit gate | Asset pack filed (icon + banner + screenshots incl. pattern-first and REC-timer shots) and Owner-approved |
+| Roster | Visual Designer 🖌️ · Marketing 📣 · Community Manager 💬 · Explainer 🗣️ · Localization Engineer 🌍 |
+| Blocker now | **Picker/device test** — final screenshots need the test build on your tablet (icon/banner work can proceed now) |
+
 ## Where we are today — 2026-12-15
 
 Version **0.4.0** is out (the app can show the camera/screen, record a

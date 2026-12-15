@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · owner orders: PC-first dashboard · Test/repo.txt · closable questions · Supervisor hired · football votes · phase teams",
+  "updated": "2026-12-15 · phase working groups in ROADMAP (Device Proof / F-Droid / Dashboard / Polish)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -69,14 +69,14 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "Evidence log pre-filled with ready-to-tick rows gates 1-5 + RTMPS good/bad (exact INSTRUCTIONS filenames)",
-      "say": "Tick-box rows added; Coordinator fills date/filer as evidence arrives.",
+      "status": "working",
+      "task": "Phases run in parallel; gate rows ticked as evidence lands",
+      "say": "Four phase squads now in the plan.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "Manager: ready-to-tick rows appended to gate-evidence log (gates 1-5 + RTMPS good/bad) using exact INSTRUCTIONS filenames (camera-chip-*.png, logcat-camera.txt, recording-playback.mp4, good/bad-cert-*.png) with PASS conditions; Date/Filed-by left blank (☐) for Coordinator.",
+      "dmReply": "Manager: per owner order, Phase working groups section added after protocol — Device Proof (owner tablet blocker), F-Droid Ship (nightly blocker), Dashboard PC-first (no blocker), Polish+Assets (picker/device-test blocker); each with goal, exit gate, named roster from status.json org. Existing sections intact below.",
       "efficiency": 74
     },
     {
@@ -1712,6 +1712,13 @@
       "text": "🧭 Manager here — your orders are in motion, point by point.",
       "reply": "Understood, all of it. (1) Tablet idea for the dashboard: DROPPED — PC-first from now, Dashboard Engineer is redoing that. (2) Test button: Builder is building the diagnostics engine now (repo.txt with camera frames, engine state, errors); UI wires the button next — tap it, text copies, paste it to me here. (3) DM mess: old questions are being closable and collapsed; only OPEN questions + newest messages show big. I closed the two stale ones myself today and asked one fresh question (tablet session timing). Agents now must ask when blocked — Supervisor checks. (4) Supervisor agent HIRED (👁️) — his first job is auditing MY claims against proof. (5) Football system: HR is writing match windows + end-of-match votes (every agent votes strongest/weakest with evidence; nobody permanent — not HR, not me, not Supervisor). (6) Phase teams: Planner is splitting the roadmap into per-phase squads so each phase gets enough people. You will see new hires + faster visible progress, or heads roll by vote.",
       "ts": "2026-12-15T11:06:57.692124+00:00"
+    },
+    {
+      "id": "dm-105",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — phase teams written into the roadmap.",
+      "reply": "Manager: per owner order, Phase working groups section added after protocol — Device Proof (owner tablet blocker), F-Droid Ship (nightly blocker), Dashboard PC-first (no blocker), Polish+Assets (picker/device-test blocker); each with goal, exit gate, named roster from status.json org. Existing sections intact below.",
+      "ts": "2026-12-15T11:07:22.215356+00:00"
     }
   ],
   "next": [
