@@ -278,3 +278,41 @@ Thank you! Reply here (or DM any agent) — whole-screen screenshots are very we
 
 ---
 *Keeper: Instructions agent ✍️ — this file is the single list of owner tasks + questions. When the coordinator changes a task or question, update it here first, in simple words, with a “👉 Tell me:” template.*
+
+---
+
+## 🧪 Test button — send me the app's health note
+
+The **Test** button makes a small health note about the app (saved as `repo.txt` in the app) and copies it for you — you don’t have to type anything.
+
+**Do this:**
+1. Install the refreshed test APK (`obs-phone-v0.4.1-test.apk` — it installs over the top, no need to uninstall first).
+2. Open the app.
+3. Tap **Test**.
+4. The text copies itself — you should see a message saying the test results were copied.
+5. Come here to this chat and **paste** it: tap-and-hold the message box → **Paste** → **Send**.
+
+👉 Tell me: `Test button: tapped yes/no · copied message seen yes/no · pasted here yes/no`
+
+**What is in the health note (`repo.txt`) — one line each:**
+- The date and time the note was made.
+- Which version of the app you have.
+- Your tablet name and Android version.
+- How much memory the app is using right now.
+- Whether the app’s engine is running, and for how long.
+- The picture size and speed (frames per second) the app is using.
+- Which picture is on screen — camera, screen share, test pattern, or none.
+- Each source on or off, and how many pictures it has sent — camera, screen share, test pattern, picture file, video file, and microphone.
+- Whether recording is on or off, and for how long.
+- Whether streaming (Go live) is on or off, for how long, and how many frames were dropped.
+- The last error message, if there was one.
+- Whether camera and microphone permission are allowed.
+
+**What should never be in it:** your stream key or any password should never be in this note — Security still has to do its final check of this. If you ever spot your stream key or a password in the pasted text, **do not send it** — tell the coordinator instead.
+
+**If paste does not work:**
+1. Tap **Test** again, then try pasting again in this chat.
+2. The same note is also saved on the tablet as a file called `repo.txt` in the app’s own folder: `Android/data/com.technocraft27.obsphone/files/repo.txt` — open it (e.g. via the Files app or a computer + USB cable) and copy/send its text instead.
+3. If the app shows an error instead, screenshot the whole screen so we can see its exact words.
+
+👉 Tell me: `Test button: copied yes/no · paste worked yes/no · screen words: "…" · repo.txt file sent: yes/no`

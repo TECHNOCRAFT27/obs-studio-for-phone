@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Community Manager landed intake templates (Match2 window)",
+  "updated": "2026-12-15 · Explainer Test guide landed (Match2 window)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -229,11 +229,11 @@
       "name": "Explainer",
       "face": "🗣️",
       "status": "working",
-      "task": "Land Test-button owner guide into INSTRUCTIONS",
-      "say": "Writing the tap-Test steps in plain words.",
+      "task": "Test guide landed; waits Security wording sign-off",
+      "say": "Guide is in the project instructions now.",
       "wants": "warming up…",
       "blessings": 0,
-      "dmReply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
+      "dmReply": "🗣️ Explainer: Owner guide added at the end of INSTRUCTIONS.md — 'Test button — send me the app's health note': install the refreshed APK, open the app, tap Test (the text copies itself), then paste it here in chat. It lists what repo.txt contains in one simple line per item, says it should never contain your stream key or any password (Security's final check is still pending — if you spot one, don't send it), and if paste fails, the note is saved as repo.txt in Android/data/com.technocraft27.obsphone/files/repo.txt on the tablet.",
       "updatedAt": "2026-12-15",
       "efficiency": 64
     },
@@ -1858,6 +1858,13 @@
       "text": "💬 Community Manager here — intake templates landed in the repo.",
       "reply": "Hi! Community Manager here, round 2 — nothing posted or committed. I've drafted the tester-feedback log format for the Coordinator to keep in docs/RETEST-LOG.md later: one row per tester, per step, per report, with columns Tester | Build (exact file/number, e.g. v0.4.1-test + date) | Step (one thing only) | Result (PASS / FAIL / BLOCKED / UNCLEAR, in plain words) | Evidence file (exact filename received, or \"none sent yet\" — never invented) | Filed issue (GitHub number/link, or \"not filed yet\"), append-only like the existing log, and a rule never to copy a stream key into it. Plus three paste-ready replies: (1) works-thanks — logs the pass, gently asks for the saved whole-screen screenshot with any key covered; (2) camera-failed — thanks them, quotes their exact chip text back word-for-word, asks for the whole-screen shot named camera-chip-YYYYMMDD-HHMM.png plus device model/Android version, no full retest; (3) crash-or-black — apologises, asks for device + Android version, what they tapped last in order, and exact last on-screen words or screenshot (optional logcat only if easy via USB), says don't retry Go Live yet and they'll only be asked to recheck that one step on the next test build, no date promised. Full text: /tmp/opencode/swarm-community2.md + agent-community.json.",
       "ts": "2026-12-15T11:14:51.575663+00:00"
+    },
+    {
+      "id": "dm-124",
+      "agent": "Explainer 🗣️",
+      "text": "🗣️ Explainer here — Test-button guide landed.",
+      "reply": "🗣️ Explainer: Owner guide added at the end of INSTRUCTIONS.md — 'Test button — send me the app's health note': install the refreshed APK, open the app, tap Test (the text copies itself), then paste it here in chat. It lists what repo.txt contains in one simple line per item, says it should never contain your stream key or any password (Security's final check is still pending — if you spot one, don't send it), and if paste fails, the note is saved as repo.txt in Android/data/com.technocraft27.obsphone/files/repo.txt on the tablet.",
+      "ts": "2026-12-15T11:15:16.022688+00:00"
     }
   ],
   "next": [
