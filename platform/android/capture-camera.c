@@ -152,6 +152,15 @@ static bool open_reader(struct android_camera *cam, uint32_t width,
 	 * null, Kotlin reports "camera surface unavailable"). */
 	cam->width = width;
 	cam->height = height;
+	/* Reset the frame counter up front, not only on success below: a
+	 * FAILED reopen of a previously live reader must not keep the old
+	 * count, or the core first-frame gate (frames_out == 0 -> pattern)
+	 * stays lifted on a dead source. The old reader is already closed
+	 * above, so no frames can arrive during the attempt; the lock is
+	 * held by callers, so the watchdog cannot observe a mid-attempt
+	 * value either. (Its != test treats the reset as progress, then
+	 * stall-ticks normally if nothing arrives.) */
+	cam->frames_out = 0;
 
 	for (i = 0; i < sizeof(usages) / sizeof(usages[0]); i++) {
 		cam->reader = NULL;
@@ -189,7 +198,6 @@ static bool open_reader(struct android_camera *cam, uint32_t width,
 	cam->height = height;
 	cam->y_stride = width;
 	cam->uv_stride = width;
-	cam->frames_out = 0;
 	bfree(cam->frame);
 	cam->frame = bzalloc(cam->y_stride * (height + height / 2));
 	if (!cam->frame || !alloc_rot_frame(cam)) {
@@ -373,8 +381,21 @@ void mobile_android_camera_drain(void)
 
 	if (AImage_getWidth(image, &width) != AMEDIA_OK ||
 	    AImage_getHeight(image, &height) != AMEDIA_OK ||
-	    width <= 0 || height <= 0)
+	    width <= 0 || height <= 0) {
+		/* Was silent: images arriving with unreadable dims stalled
+		 * the watchdog with no android_camera line at all. Same
+		 * rate limit as the mismatch/plane drops below. */
+		if (cam->drops_logged < 3) {
+			cam->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_camera: image size query failed"
+			     " (reader %ux%u, frames_out=%llu)"
+			     " — dropping frame",
+			     cam->width, cam->height,
+			     (unsigned long long)cam->frames_out);
+		}
 		goto done;
+	}
 
 	if ((uint32_t)width != cam->width || (uint32_t)height != cam->height) {
 		/* The session was reconfigured behind our back. Do not rebuild the
