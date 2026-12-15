@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · test build marked refreshed in instructions",
+  "updated": "2026-12-15 · image review F1/F2 filed · builder on F1",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -167,9 +167,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 3 Track 1 quick try-out build: android_image still-image obs source (raw .nv12 file, async NV12, loads once, error-once/no-crash on bad file), registered under __ANDROID__",
-      "say": "🔨 Done, not committed. New platform/android/capture-image.c (per-instance mutex, path/width/height/fps, tight-stride NV12 output via obs_source_output_video2 every tick, os_gettime_ns; missing/short file logs once, outputs nothing); decl in android-camera.h; obs_register_source in core/module-registry.c Android branch; capture-image.c added in CMakeLists obsphone sources. assembleDebug --offline BUILD SUCCESSFUL. nm arm64 libobsphone.so: 'D android_image_info' + strings 'android_image' (also in APK arm64). Note armeabi/x86 remain preview-only by existing design (no camera/screen/registry there either). Submodule reverted clean.",
+      "status": "working",
+      "task": "F1: image frames reset + accessor",
+      "say": "Fixing photo-source frame counter next.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -208,12 +208,12 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "working",
-      "task": "Review Track-1 image source frame path",
-      "say": "Checking the photo source follows camera rules.",
+      "status": "waiting",
+      "task": "Asked Manager for work (image review done)",
+      "say": "Photo source needs F1+F2 before picker.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🎥 Camera Specialist: Camera picture still black and no green light? I found why the camera part alone can fail even though screen share works. The camera reader (the part that catches camera pictures) was tried with only one setting, and if our tablet said no to that setting, the retry button in the code could never actually retry — the size was remembered as zero, so it gave up forever. I fixed both: it now tries a second allowed setting if the first is refused, and the retry now remembers the real picture size. I also added clearer notes in the log so the next test tells us exactly where it stops. The app builds cleanly. Please test again: tap Restart camera (or reopen the app), wait a few seconds, and tell us exactly what the Camera label under the picture says — for example “camera surface unavailable”, “camera live 1280x720@30”, or “camera failed: stalled”. That one line tells us if the fix worked or where it still stops.",
+      "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
       "updatedAt": "2026-12-15"
     }
   ],
@@ -838,6 +838,13 @@
       "text": "✍️ Instructions round 2 — test build refreshed, install over the top.",
       "reply": "✍️ Instructions: the test app file (obs-phone-v0.4.1-test.apk) was refreshed today, 2026-12-15, with the camera watchdog/retry fixes, the rotation fix, and Gallery recordings — please install that refreshed file over the top when retesting; the stable v0.4.0 file has not changed.",
       "ts": "2026-12-15T10:00:30.991848+00:00"
+    },
+    {
+      "id": "dm-16",
+      "agent": "Camera Specialist 🎥",
+      "text": "🎥 Photo-source review done — two must-fixes before picker UI.",
+      "reply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
+      "ts": "2026-12-15T10:00:47.633462+00:00"
     }
   ],
   "next": [
