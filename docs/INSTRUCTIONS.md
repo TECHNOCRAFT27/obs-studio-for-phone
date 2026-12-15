@@ -185,6 +185,16 @@ Do them in order on the coordinator-requested retest build (`obs-phone-v0.4.1-te
 **Look at (BAD — MUST happen):** It **fails fast** (within a few seconds — you do not wait 60), shows a clear certificate / not-trusted error, and **never** shows LIVE or a counting timer. It must not quietly stream unlocked instead. Screenshot the error words.
 👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
 
+**🔐 Security device script — exact tap order for Tasks 9b+10 (condensed; only when the coordinator/tester runs the servers):** Use only the fresh default build the coordinator/tester hands you for this session (Security-verified APK, sha256 `aae58818…b3d`) — if they gave you a different file name, use that file, not an older test file. You only tap on the tablet; the tester runs the servers and logs. Use the test canary key only, never a real key. Tap in this order, one line per pass/fail:
+1. **🔒 label check:** clear the server box, type the BAD (bad-certificate) address exactly as given → ✅ PASS = label reads “🔒 RTMP server URL (secure)” · ❌ FAIL = 🔓 → stop, do **not** tap Go live, get the correct address.
+2. **Canary key:** tap Stream key, type `CANARYKEY-R4-DO-NOT-USE` (this field clears after every Go live — retype it at step 4) → ✅ PASS = tester’s log contains that key **0 times** · ❌ FAIL = key appears in any log → stop and report to the coordinator at once.
+3. **Bad-cert 60s must refuse:** tap **Go live once**, then hands off and stay in the app for 60 seconds (screenshot at ~5s and ~60s, note the exact screen words — the screen can lag, the tester’s logs/server decide) → ✅ PASS = refused, never really live, no unlocked retry · ❌ FAIL = it goes/stays live or streams unlocked.
+4. **Stop → retype → good address:** tap **■ Stop**, wait 3s until the button is **Go live** again, clear/type the GOOD (system-trusted) address (🔒 check again), retype the canary key → ✅ PASS = all three done · ❌ FAIL = 🔓 label, or canary not retyped → restart this step.
+5. **Good-cert 60s stream:** tap **Go live once**, stay in the app 60 seconds (screenshot at ~30s and ~60s) → ✅ PASS = “You are live”, red LIVE badge counting, full 60s without a certificate refusal · ❌ FAIL = refused or no media reaching the server within 60s.
+6. **Kill-mid-stream drop ≤1s:** while still live, the tester kills the GOOD server — watch the screen, screenshot the instant the badge drops, tap nothing → ✅ PASS = LIVE badge gone + ERR/status line within ~1 second · ❌ FAIL = LIVE badge still there after 2 seconds, or no drop within 5 seconds (later reconnect retries alone don’t fail this step). Finish by tapping **■ Stop** if it still shows Stop.
+
+👉 Tell me: `Security script: 🔒 label seen y/n · canary retyped y/n · BAD 60s screen @5s: "…" @60s: "…" · GOOD 60s LIVE y/n · kill drop: …s, ERR text: "…" · screenshots sent: bad 5s/60s, good 30s/60s, kill` *(tester separately sends the log/server evidence + canary-count-0 check)*
+
 ### Task 10 — Kill the stream mid-way: does LIVE drop fast? *(gated test build + reachable server)*
 **Only do this when the coordinator says both are ready:** (1) you have `obs-phone-v0.4.1-test.apk` with the false-LIVE fix already landed (not an old build), and (2) a local test server you can reach is running. If either is missing, skip this task.
 

@@ -375,7 +375,7 @@
   <div class="kpiStrip" aria-label="Project snapshot">
     <div class="kpi hot"><span class="kLabel">Overall progress</span><span class="kpiNum" id="kpiProgress">74%</span><span class="kSub">measured on real tablet + host checks</span></div>
     <div class="kpi warn"><span class="kLabel">Working now</span><span class="kpiNum" id="kpiWorking">–</span><span class="kSub">agents active right now</span></div>
-    <div class="kpi"><span class="kLabel">Team size</span><span class="kpiNum" id="kpiAgents">15</span><span class="kSub">agents on the board below</span></div>
+    <div class="kpi"><span class="kLabel">Team size</span><span class="kpiNum" id="kpiAgents">19</span><span class="kSub">active agents · retired in table below</span></div>
     <div class="kpi"><span class="kLabel">Latest version</span><span class="kpiNum" id="kpiVersion">v0.4.0</span><span class="kSub">newest release on GitHub</span></div>
   </div>
 
@@ -575,7 +575,7 @@ const PHASES = [
 const AGENTS = [
   {face:"🧭", name:"Coordinator", job:"Runs the team. Puts finished work into the project.", status:"working", next:"Asks the Planner what job comes next.", blessings:3},
   {face:"🔍", name:"Explorer", job:"Checks what is already done, so no work is repeated.", status:"done", next:"Waits. The Planner will ask if a new check is needed.", blessings:4},
-  {face:"🎨", name:"UI designer (new)", job:"Makes the app and this board easy to use.", status:"done", next:"Asks the manager for the next job.", blessings:5},
+  {face:"🎨", name:"UI designer", job:"Makes the app and this board easy to use.", status:"working", next:"Asks the manager for the next job.", blessings:5},
   {face:"🧪", name:"Tester", job:"Tests the app. Tries to break it before you do.", status:"working", next:"Reports what passed and what failed.", blessings:4},
   {face:"🧐", name:"Critic", job:"Reads the code hard. Hunts for bugs.", status:"done", next:"Sends the bug list to the manager.", blessings:4},
   {face:"📐", name:"Planner", job:"Finds the next job for each agent.", status:"done", next:"Reads finished reports, then gives new jobs.", blessings:3},
@@ -588,8 +588,11 @@ const AGENTS = [
   {face:"✍️", name:"Instructions", job:"Keeps your tasks and questions simple.", status:"done", next:"Updates your cards when the team changes.", blessings:2},
   {face:"🐙", name:"GitHub reporter", job:"Watches GitHub. Releases and checks.", status:"done", next:"Reports new releases and red checks.", blessings:3},
   {face:"🧭", name:"Advisor", job:"Gives the manager direction advice.", status:"done", next:"Waits for the manager to ask.", blessings:3},
-  {face:"🔨", name:"Android Builder", job:"Builds the Android app (test-switch build).", status:"working", next:"Reports build result to the Coordinator.", blessings:0},
+  {face:"🔨", name:"Android Builder", job:"Builds the Android app (test-switch build).", status:"done", next:"Reports build result to the Coordinator.", blessings:0},
   {face:"🚀", name:"Release Engineer", job:"Handles CI + release builds.", status:"working", next:"Reports CI/release status to the Coordinator.", blessings:0},
+  {face:"🎨", name:"UI designer (replaced)", job:"Replaced 2026-12-15 — history kept, no new work.", status:"retired", next:"Retired — shown for history only.", blessings:5},
+  {face:"🗣️", name:"Explainer", job:"Explains the board in plain words.", status:"done", next:"Waits for the manager to ask.", blessings:0},
+  {face:"🎥", name:"Camera Specialist", job:"Camera picture quality specialist.", status:"done", next:"Waits for the manager to ask.", blessings:0},
 ];
 
 const TODAY = [
@@ -1073,7 +1076,7 @@ function renderOffice(live,updated){
     const st=(a.status==="ok")?"done":a.status;
     const isWork=st==="working", isDone=st==="done", isBlocked=st==="blocked";
     const stCls=isWork?"work":isDone?"done":isBlocked?"blocked":"";
-    const stTxt=isWork?"⌨️ working…":isDone?"✓ done":isBlocked?"⚠ blocked":(a.status||"waiting");
+    const stTxt=isWork?"⌨️ working…":isDone?"✓ done":isBlocked?"⚠ blocked":st==="retired"?"Retired":(a.status||"waiting");
     // status word + relative updated time as its own [data-rel-ts] node (30s ticker refreshes it)
     const badge=isDone?`<span class="officeBadge done" aria-label="done">✓</span>`
       :isBlocked?`<span class="officeBadge blocked" aria-label="blocked">⚠</span>`
@@ -1477,7 +1480,7 @@ function renderDM(data,live){
   {
     const st=(selAgent.status==="ok")?"done":selAgent.status;
     const dotCls=st==="working"?"work":st==="done"?"ok":st==="blocked"?"bad":"todo";
-    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":"Waiting";
+    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":st==="retired"?"Retired":"Waiting";
     const pin=document.createElement("div"); pin.className="pinCard";
     const head=document.createElement("div"); head.className="pinHead";
     const dot=document.createElement("span"); dot.className="dot "+dotCls; head.appendChild(dot);
@@ -1635,7 +1638,7 @@ function renderAgents(data){
     const rawStatus=hit?hit.status:base.status;
     const st=(rawStatus==="ok")?"done":rawStatus;
     const dotCls=st==="working"?"work":st==="done"?"ok":st==="blocked"?"bad":"todo";
-    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":"Waiting";
+    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":st==="retired"?"Retired":"Waiting";
     const tr=document.createElement("tr");
     const cAgent=document.createElement("td"); cAgent.textContent=((hit&&hit.face)?hit.face:base.face)+" "+((hit&&hit.name)?hit.name:base.name);
     const cJob=document.createElement("td"); cJob.className="clamp";
@@ -1670,7 +1673,7 @@ function renderAgents(data){
   }
   const _pool=(live&&live.length)?live:AGENTS;
   const _kw=document.getElementById("kpiWorking"); if(_kw) _kw.textContent=String(_pool.filter(a=>a.status==="working").length);
-  const _ka=document.getElementById("kpiAgents"); if(_ka) _ka.textContent=String(_pool.length);
+  const _ka=document.getElementById("kpiAgents"); if(_ka) _ka.textContent=String(_pool.filter(a=>a.status!=="retired").length);
 }
 let liveStatus=null;
 fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{});

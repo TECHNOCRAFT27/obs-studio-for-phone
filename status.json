@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dedup verified · Advisor face fixed · DM compliance sweep next",
+  "updated": "2026-12-15 · roster dedup synced in dashboard fallback · device script in instructions",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -30,13 +30,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Roster dedup sync in dashboard fallbacks",
-      "say": "Syncing the team list (19 working + 1 retired).",
+      "task": "Sync Advisor face fallback to 🗺️",
+      "say": "One-line roster polish.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Fixed both spots from the final check: long agent reports scroll within their little card at the top of the chat, and the team-brain graph can be swiped sideways on your phone so the dots stay big enough to tap."
+      "dmReply": "Roster cleaned up: I'm now just 'UI designer', my predecessor shows as a retired history line in the table (stars kept), and the team-size number counts the 19 active people."
     },
     {
       "name": "Tester",
@@ -90,14 +90,14 @@
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal round 23: relink-zip versioning rule now in NOTICE §5 TODO5 (one frozen zip per tag, validity from that tag's publication date, old bundles stay). Marker/checklist untouched — Tester TODO6 still gates removal."
+      "dmReply": "Legal r24: v0.4.0 page risk is the unexplained v0.4.1-test APK on the stable release (downloaded once already) + no licence/source line in body. Paste-ready body lines are in swarm-legal24.md; from next ship test APKs go on prereleases only. Clarity fix, no blocker."
     },
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "Launch-day monitoring checklist (§19)",
-      "say": "Writing hour-by-hour launch watch steps.",
+      "status": "done",
+      "task": "Round 14: appended §18 to docs/MARKETING.md only (+67 lines, verified at EOF after §17) — Day 0 hour-by-hour execution sequence in manager order: 07:00 gates verified (A/B pass-fail recorded, C decides variant; A fail stops day) -> 08:00 Coordinator tags/publishes v0.4.1 (tag+verified APK, Block-2 legal/pin checks if C passed) -> 09:00 owner films §8 shots 1-6 on release build if not already (fail = no paste) -> 10:00 lock Block 1 vs Block 2 decision -> 11:00 paste chosen §10 block (+§13 screenshot blocks, Gate D links) -> 12:00 verify live page verbatim + pin §14 comment -> 13:00 DM welcome to volunteered tester (§16 DM1) -> afternoon monitor first comments with §12 replies (Reply 3 RTMPS only if Block 2, else fallback) -> 18:00 close-out into §11 Day 1-7. Every step: who, gate condition, exact paste source. Honest limits retained throughout (Android 10+ arm64, foreground-only, unencrypted RTMP unless Gate C/Block 2, independent not official). Nothing committed/posted.",
+      "say": "📣 Round 14 done: §18 in MARKETING.md — Day 0 sequence 07:00 gates → 08:00 publish → 09:00 film → 11:00 paste Block 1/2 → pin §14 → tester DM → §12-monitored replies, each step who/gate/paste-source.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
@@ -118,9 +118,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "working",
-      "task": "DM-reply compliance sweep (all agents)",
-      "say": "Auditing who replied to you and who didn’t.",
+      "status": "done",
+      "task": "Round 14: verify roster dedup (19+1) — status landed, UI fallback sync pending",
+      "say": "Verified in /tmp/opencode/swarm-hr14.md: status.json dedup ✅ (19+1, retired ⭐5 kept). ⏳ Pending UI sync: dashboard fallback still says ‘UI designer (new)’, no retired label yet, Advisor face still 🧭 not 🗺️.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -141,13 +141,13 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 21: Explorer numbering fixes (swap 6/7, map, Task 10 in star script)",
-      "say": "Script 6/7 swapped to Tasks order, numbering map corrected (dashboard 9b = Task 9), Task 10 added to star script.",
+      "status": "working",
+      "task": "Evidence filenames for bad/good screenshots",
+      "say": "Naming convention for test proof files.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: tidied the step numbering so the short script, the detailed card, and the dashboard all line up — screen-share is step 6 and turning the tablet is step 7 everywhere now, the dashboard RTMPS entry (9b) is Task 9 here, and the kill-the-stream test (Task 10, gated) is now in the main retest card too."
+      "dmReply": "✍️ Instructions: for the locked-streaming security test we added the exact tap order — check the padlock label first, use only the test canary key, bad padlock must refuse for a full minute, Stop and retype the key, good padlock must stream a full minute, then the server is killed and LIVE should drop within about a second; please follow it exactly and send the screenshots listed."
     },
     {
       "name": "GitHub reporter",
@@ -175,12 +175,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "done",
-      "task": "Round 4 F1: reset android_image frames_out on settings reload/(re)open + export mobile_android_image_frames() singleton-pattern accessor (latest instance) for core gate",
-      "say": "🔨 Done, not committed. capture-image.c: frames_out=0 in apply_settings reload branch and on file (re)open in load_frame_once; g_image latest-instance pointer set in create/cleared in destroy (g_image_lock before instance lock); mobile_android_image_frames() added. android-camera.h: decl + most-recent-instance doc + picker file contract. assembleDebug --offline BUILD SUCCESSFUL; nm: T mobile_android_image_frames, D android_image_info. Submodule reverted clean.",
+      "task": "Round 5 Track 1 native: android_image input_mode argb (ARGB8888->NV12 via swscale) + core mode param + JNI nativeStartImage/nativeStopImage + EngineBridge + static swscale link",
+      "say": "🔨 Done. capture-image.c: input_mode nv12(default)/argb, argb reads w*h*4, one-shot sws_getContext(ARGB->NV12,SWS_BILINEAR)+sws_scale to tight NV12, short/bad file logs once, F1 resets intact, properties list added. Core (per task s2): mobile_engine_start_image(...,const char *mode) header+impl, settings input_mode, img_mode stored/compared/freed. JNI nativeStartImage(path,w,h,fps,mode)/nativeStopImage in jni-bridge.cpp; EngineBridge externals. CMake: libswscale.a+libavutil.a into obsphone. Verified: assembleDebug --offline BUILD SUCCESSFUL and -PobsRtmpsTestInsecure=true BUILD SUCCESSFUL; nm libobsphone.so T sws_getContext/sws_scale (statically resolved). Note: I did not commit, but manager session committed including these files as 560d74a at 15:41 during builds; submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: F1 done — the still-picture source now resets its frame counter whenever a new picture file is loaded, and exposes it the same way the camera/screen counters do, so the core safety gate (Coordinator's next step) can tell a loaded picture from a missing one. Build passes."
+      "dmReply": "🔨 Android Builder: the picture source can now take a normal phone-style ARGB picture file and convert it internally, the same start/stop controls exist in the app bridge as for camera/screen, and both build flavours pass with the converter built in."
     },
     {
       "name": "Release Engineer",
@@ -959,6 +959,20 @@
       "text": "🧑‍💼 HR here — roster verified 19+1, Advisor face fixed.",
       "reply": "Hi — the team list is fixed on the live board (19 helpers + 1 retired, old designer's stars kept). One last tidy-up is still in flight so the offline board matches — I will confirm when it lands.",
       "ts": "2026-12-15T10:12:23.050669+00:00"
+    },
+    {
+      "id": "dm-32",
+      "agent": "Instructions ✍️",
+      "text": "✍️ Instructions here — latest done.",
+      "reply": "✍️ Instructions: for the locked-streaming security test we added the exact tap order — check the padlock label first, use only the test canary key, bad padlock must refuse for a full minute, Stop and retype the key, good padlock must stream a full minute, then the server is killed and LIVE should drop within about a second; please follow it exactly and send the screenshots listed.",
+      "ts": "2026-12-15T10:12:38.984057+00:00"
+    },
+    {
+      "id": "dm-33",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — latest done.",
+      "reply": "Roster cleaned up: I'm now just 'UI designer', my predecessor shows as a retired history line in the table (stars kept), and the team-size number counts the 19 active people.",
+      "ts": "2026-12-15T10:12:38.984157+00:00"
     }
   ],
   "next": [
