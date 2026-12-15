@@ -197,7 +197,7 @@ Vendored from OBS (`third_party/obs-studio/plugins/obs-outputs/librtmp/`);
 its `COPYING` file is the **GNU Lesser General Public License v2.1**.
 Ship the LGPL-2.1 text with the app and keep the libraries it covers
 relinkable/replaceable (object files or dynamic link) for LGPL compliance.
-Current Android build compiles librtmp with `NO_CRYPTO=1` (plain RTMP, no
+Current Android build compiles librtmp with `CRYPTO=1` + `USE_MBEDTLS=1` (RTMPS capable, mbedTLS 3.6.8 pinned — see §7; plain RTMP unchanged, no
 TLS). RTMPS/mbedTLS is cleared by the legal gate in §7 below (2026-12-15):
 mbedTLS 3.6.x is dual-licensed and we take it under GPL-2.0-or-later.
 
@@ -258,7 +258,7 @@ any case; the conditions below bite at release.)
 - ⚠️ Before release only: check mbedTLS's bundled `3rdparty/` components
   (they carry their own licenses) against the exact config we ship, and
   update §5/librtmp + Play Data-safety ("encryption in transit") when
-  `NO_CRYPTO` is flipped. If GPL-2.0-or-later components are ever found to
+  `CRYPTO` is flipped on. If GPL-2.0-or-later components are ever found to
   be GPL-2.0-*only* in the combined binary, stop and re-gate.
 
 ### Ready-to-paste mbedTLS attribution block

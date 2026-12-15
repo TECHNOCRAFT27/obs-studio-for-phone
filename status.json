@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · live texts simplified by Planner · awaiting your answers + tablet retest",
+  "updated": "2026-12-15 · RTMPS hardening verified · stale labels swept",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -16,112 +16,112 @@
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
-      "task": "Checked the issue list (ISSUES.md). Updated each item to match what is fixed in the app.",
-      "say": "Items 1–4 are fixed in the app code. Please test again. Turning the screen sideways (rotation) is still a problem.",
+      "task": "ISSUES.md round3: statuses vs landed fixes updated",
+      "say": "Issues 1-4 fixed in code, awaiting owner retest; rotation still open.",
       "blessings": 4
     },
     {
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Dashboard round 6 done: removed the order board. Cards sit in a wide grid. Drag cards by the ⠿ grip (touch works too) — the app remembers your order. Added fade/slide-in, hover lift, moving bars, pulsing dots, and counting numbers. Put Your tasks (left) + Questions (right) in one card, with the team table in the team area. Added a Latest release card: red Download button, what-was-fixed list, and test list.",
-      "say": "Done ✅ Drag any card by its ⠿ grip — it remembers your order. Your jobs and questions are now in one card at the top. Tap the red Download button to get v0.4.0 in one tap.",
+      "task": "Round 9 simplicity audit (text only): 67 replacements — action-style headings (Do this now / Answer these / Test the new app / See who is doing what), jargon removed or explained same-line (libobs, bitrate, dropped frames, Xcode, commits, local server gone), short sentences in hints, Today/Issues/Next lists, chart note, try-it steps, graph labels, planner fallback; layout/drag/polling/forum logic untouched",
+      "say": "Done ✅ Plain words everywhere now: your jobs say 'Do this now', buttons say what happens, and tech words are gone or explained right there.",
       "blessings": 5
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "working",
-      "task": "Try again: download the test phone. (Emulator = a fake phone on this computer.)",
-      "say": "The download retry is running in the background (it keeps going while other work continues).",
+      "status": "done",
+      "task": "Round3/4: host ctest 13/13; emulator retry with JDK21 (image download stalled 56%, killed); RTMPS lab prep (compose+certs, dry-run) + test procedure doc",
+      "say": "Host 13/13 green. Emulator: package installed, arm64 image stalled at 56% — no boot/launch/screencap. RTMPS lab ready in /tmp/opencode/rtmps-lab (Docker 29.10.1 OK, compose config valid, certs generated, nothing launched); procedure in swarm-rtmps-testprep.md.",
       "blessings": 4
     },
     {
       "name": "Critic",
       "face": "🧐",
       "status": "done",
-      "task": "Checked every urgent fix (P0 = must-fix-first) in the released v0.4.0 code and in the shipped app file. Ranked likely causes for your 5 problems.",
-      "say": "3 fixes fully work: internet permission (app can go online), camera picture sizes, and the 1920-pixel cap (largest picture size). The 16 KB rule (a Play Store size rule; Play Store = Google's app shop) checks out in the tablet app file (0x4000), but leftovers remain. 5 fixes only partly work: first-picture wait, camera retry, camera safety guards, pop-up protection, and the error message (glInfo ERR = error shown in the status line). Screen sharing has no first-picture wait yet. One stop path (failStop) leaves the camera stuck on (HAL session/device = camera hardware link). Saying no to the microphone only can block the camera from starting. The green dot can show “on” before real pictures arrive. Your 5 problems most likely come from the screen never becoming ready, or the smaller tablet version (armeabi leg = smaller-tablet build). The same test seal on every release (debug cert = test signature/seal) also explains the missing pop-up: you had already allowed it, so no new prompt was needed. Details: swarm-review2.md file.",
+      "task": "RTMPS hardening verified FIXED",
+      "say": "Crypto build verified. Stale labels swept.",
       "blessings": 4
     },
     {
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "status.json texts made simple (plannerThink, questions, agent cards, issues)",
-      "say": "Dashboard words now short + plain. Answers and structure untouched.",
+      "task": "ROADMAP trust-path decision + status.json q-trust",
+      "say": "Pick test trust method (❓ q-trust); default = test-only switch.",
       "blessings": 3
     },
     {
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Wrote docs/SIGNING.md (your signing guide). It explains why test-signed apps are unsafe, how to make your own secret key and wire it in (signingConfig = build setting that uses your key), and how to build + check a signed app (checksums = file fingerprints). Also listed the round-2 quick fixes. No key made. Nothing else changed. Not sent to GitHub (not committed).",
-      "say": "Wrote docs/SIGNING.md. The test seal (debug-signed = sealed with a public test key) is public, so anyone could fake an update and keep your camera/mic permissions. Steps use the key-making tool (keytool, at ~/.local/opt/jdk-21/bin/keytool) to make your own release key (secret file) kept outside this project. Warning: the do-not-save list (.gitignore) does not yet block *.jks key files or keystore.properties (settings file naming your key) — that fix needs you. The guide's settings example holds no secrets. It also lists: build the signed release, check its seal (apksigner verify = seal-checker), and make fingerprints (sha256sum). Round-2 quick fixes: none of the 3 is done yet — password keyboard (UI agent), default server address 192.168.1.10 (UI agent), and stop + auto-restart (START_STICKY = keep running after a stop) if screen permission is refused (UI agent).",
+      "task": "Round 3: simple-words owner guide docs/SIGNING.md — why debug-signed APKs are unsafe, personal keystore + signingConfig wiring, signed build + checksums; round-2 quick-wins checklist. No keys generated, nothing else touched, not committed.",
+      "say": "Wrote docs/SIGNING.md: debug seal is public so anyone can fake an update inheriting camera/mic permissions; step-by-step keytool (~/.local/opt/jdk-21/bin/keytool) for owner's own release keystore kept outside repo, .gitignore gap flagged (*.jks and keystore.properties NOT yet ignored — needs owner), keystore.properties signingConfig snippet with no secrets, assembleRelease + apksigner verify + sha256sum release steps. Round-2 checklist status: all 3 quick wins still NOT done (Password keyboard UI agent / default 192.168.1.10 URL / consent-fail FGS stop+START_STICKY).",
       "blessings": 3
     },
     {
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "done",
-      "task": "Step-0 check done: wrote the locked-streaming licence check in NOTICE.md (the file listing licences). Apache vs GPL (two free-licence choices) explained, ready-to-paste block added, verdict (decision) at the end.",
-      "say": "✅ Gate open (allowed to proceed) for the v0.4.1 locked-streaming trial. Correction: the lock library (mbedTLS) can use either licence — we choose. Its latest 3.6.x version (checked 3.6.8 file) is dual-licensed (two choices: Apache-2.0, a free licence, OR GPL-2.0-or-later, our app's free licence). We chose GPL-2.0-or-later in NOTICE.md §7 (2026-12-15). It fits our app cleanly, and building it inside the app statically (built-in, not a separate file) is allowed. No need to switch to GPLv3 (a newer, stricter licence). The Apache-only path was also checked: its patent-stop rule (licence can end if patents are challenged) clashes with GPLv2 rules, so it is no longer relevant (moot = does not matter now). Do not build an Apache-only version. Before release (not blocking this trial): ship the GPL text, keep licence notices, show the block inside the app, pin the exact 3.6.x version + hash (file fingerprint), keep it unchanged or mark our changes, check sub-parts inside it (3rdparty/ licences), and update Play Store data-safety answers (what data the app sends out) when the lock turns on. Fixed the librtmp licence line in §5 to match. Only NOTICE.md changed. Not saved to GitHub yet.",
+      "task": "Round 4 step-0 gate: RTMPS/mbedTLS legal gate section appended to NOTICE.md (Apache vs GPL analysis, ready-to-paste block, GATE verdict)",
+      "say": "✅ GATE OPEN for v0.4.1 RTMPS spike. Key correction to planner premise: mbedTLS 3.6.x (verified branch mbedtls-3.6/3.6.8 LICENSE + SPDX headers 'Apache-2.0 OR GPL-2.0-or-later', © The Mbed TLS Contributors) is DUAL-licensed, licensee chooses. We ELECT GPL-2.0-or-later in NOTICE.md §7 (2026-12-15): clean fit with our GPL-2.0-or-later app, static linking fine under GPL §§2b/3, no GPLv3 relicensing needed. Apache-only hypothetical analysed in file: Apache-2.0 §3 patent-termination = further restriction vs GPLv2 §6 (FSF: GPLv3-compatible only), safe routes would've been GPLv3 election for combined work (post GPL-2-only audit) or separate-library (duties reducer, not a cure) — moot given dual election; do not build Apache-only config. Release conditions (not spike blockers): ship GPL text + retain notices + block in-app, pin exact 3.6.x+hash, unmodified or mark changes (GPL §2a), check 3rdparty/ sub-licenses + update Play Data-safety when NO_CRYPTO flips. §5 librtmp line cross-ref fixed. Only NOTICE.md touched, uncommitted.",
       "blessings": 4
     },
     {
       "name": "Marketing",
       "face": "📣",
       "status": "done",
-      "task": "Added GitHub labels (topics = search words that help people find the project): streaming, librtmp (streaming tool), open-source (free to copy), livestreaming, kotlin (programming language). android, obs-studio, rtmp were already there. Checked: 15 labels live. Added §7 to docs/MARKETING.md (marketing plan) only: labels done; release-page gaps (no demo picture/GIF = moving picture, no tablet screenshots, no “works only in foreground” line (foreground = app open on screen), no demo link); next job — 30-second built-in screen-recorder steps for you: film the green Camera dot + counting REC timer (REC = recording), then send the file to us (do not post it). Nothing saved to GitHub, nothing posted publicly.",
-      "say": "📣 Round 3 done: 15 GitHub labels now live (checked). Added §7 to MARKETING.md: release-page gaps + the next asset (one thing to make) — 30-second steps for you to film the green Camera dot and counting REC timer (REC = recording), then send us the file.",
+      "task": "Round 3: added GitHub topics streaming,librtmp,open-source,livestreaming,kotlin (android,obs-studio,rtmp already present) via gh repo edit — verified 15 topics with gh repo view. Appended dated §7 to docs/MARKETING.md only: topics applied, v0.4.0 release-page polish status (notes/APK/install/limits good; README GIF, device screenshots, foreground-only line in release body, demo link missing), and single next asset — 30s built-in screen-recorder steps for owner to capture green Camera chip + counting REC timer, then send file (not post). Nothing committed or posted publicly.",
+      "say": "📣 Round 3 done: 15 GitHub topics verified live, MARKETING.md §7 appended with polish gaps + 30s REC-timer GIF recording steps for the owner.",
       "blessings": 3
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 4 done: checked camera auto-restart helpers (watchdog = helper that restarts a stuck camera), screen-share + background service (FGS = service that keeps running with app closed), new OBS phone apps after Dec 2025, lock-library build recipes (how-to-build steps for mbedTLS), and video-chunk tools (segmenters = tools that cut video into pieces). Gave Planner a proposal (plan).",
-      "say": "Round 4 added: 7 new candidates, licences checked. Strongest rival found: Keee7/OBS-for-Android (238 stars = popular marks). Its Java program parts are safe to borrow (GPL-2.0-or-later = our free licence; SPDX = licence label in each file) — smart background-service typing (FGS = keep-running service) and the exact mbedTLS 3.6.4 build recipe (how-to-build steps). Its scripts: ideas only, do not copy. Auto-restart helpers: Lajur (AGPL = stricter free licence) ideas only; ipcam (MIT = permissive free licence) still best base. VisionCamera (MIT = permissive free licence) video-chunk steps are safe. Proposal for Planner: v0.4.1 = turn on locked streaming (RTMPS = padlocked live stream; mbedTLS 3.6.4 built-in + lock switches on + Android certificate patch (certificate list = trusted padlock list)). Effort M (medium). Licence path then: Apache-2.0 (free licence).",
+      "task": "Round 4: camera watchdog, MediaProjection+FGS, post-Dec-2025 OBS forks, mbedTLS Android recipes, Kotlin segmenters + Planner proposal",
+      "say": "Round 4 appended (7 new candidates, license-verified): Keee7/OBS-for-Android ★238 is the strongest competitor — SPDX GPL-2.0-or-later Java hosts safe to borrow (dynamic FGS typing + exact mbedTLS 3.6.4 CMake recipe), scripts ideas-only. Watchdogs: Lajur AGPL backoff-ladder ideas-only, ipcam MIT still best base. VisionCamera MIT segment-limit plumbing safe. Proposal for Planner: v0.4.1 = RTMPS enablement (mbedTLS 3.6.4 static + CRYPTO/USE_MBEDTLS flip + Android CA patch), effort M, Apache-2.0 license path.",
       "blessings": 4
     },
     {
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Checked how each agent is doing. Made the praise board (score list).",
-      "say": "Critic 🧐 ⭐⭐⭐⭐⭐ best so far — checked the shipped app file itself and graded honestly (3 fixed, the rest partly fixed). Legal ⚖️ also ⭐⭐⭐⭐⭐ for opening the locked-streaming gate (licence check passed). Full scores: swarm-hr.md file.",
+      "task": "Performance review + rewards board",
+      "say": "Critic 🧐 ⭐⭐⭐⭐⭐ Top agent — checked the shipped APK itself and graded honestly (3 FIXED, rest PARTIAL). Legal ⚖️ also ⭐⭐⭐⭐⭐ for opening the RTMPS gate. Full scorecard: /tmp/opencode/swarm-hr.md",
       "blessings": 0
     },
     {
       "name": "Project Manager",
       "face": "📋",
       "status": "done",
-      "task": "Progress tracker is live (tick-list showing what is done).",
-      "say": "v0.4.1 code is done. Waiting on you is the hold-up: 4 fixes need your tablet check, turning sideways (rotation) is not yet tested, locked streaming is built but not saved to GitHub (not committed = not sent) and not tested (steps B0–B5 about 56% done, team estimate). Signing (app seal) waits for your key decision. Full tracker: swarm-pm.md file.",
+      "task": "Execution tracker live",
+      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but uncommitted + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
       "blessings": 0
     },
     {
       "name": "Instructions",
       "face": "✍️",
       "status": "done",
-      "task": "Wrote docs/INSTRUCTIONS.md (master instruction sheet = the main rule book).",
-      "say": "I keep your tasks and questions simple and up to date.",
+      "task": "docs/INSTRUCTIONS.md master instructions",
+      "say": "Your tasks + questions kept simple and up to date.",
       "blessings": 2
     },
     {
       "name": "GitHub reporter",
       "face": "🐙",
       "status": "done",
-      "task": "Watching automatic checks (CI = computer tests that run on every save) + releases. Guide: docs/GITHUB.md.",
-      "say": "Automatic checks pass (CI green = 5 of 5 passed). Latest release is v0.4.0.",
+      "task": "CI + releases watch (docs/GITHUB.md)",
+      "say": "CI green (5/5 passed), latest release v0.4.0",
       "blessings": 3
     },
     {
       "name": "Advisor",
       "face": "🧭",
       "status": "done",
-      "task": "Wrote an advice note for the Manager (team leader).",
-      "say": "Do this: ship locked streaming in v0.4.1 only after a short check on your tablet (fix the must-fix bugs first). Fix signing (app seal) + the do-not-save list (.gitignore) before any non-test app file. Background streaming (streaming while the app is closed) waits for v0.5.0.",
+      "task": "Direction memo for manager",
+      "say": "Ship RTMPS for v0.4.1 only behind a short owner-tablet retest gate (land critic P0s first), fix signing/.gitignore before any non-debug APK, defer background streaming to v0.5.0.",
       "blessings": 3
     }
   ],

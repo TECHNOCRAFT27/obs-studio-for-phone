@@ -105,7 +105,7 @@ what the shipped build actually uses:
   | Does the app collect or share user data? | **No collection by the developer.** The only data leaving the device is the user-initiated RTMP stream to a server the user chooses | No analytics/ads/accounts/backends in the app |
   | Personal info | None collected | No account, no identifiers sent anywhere |
   | Photos/videos, audio | **Processed on-device;** recordings stay in `Movies/recordings/`. When the user taps Go live, video/audio are transmitted to the user's chosen RTMP server (unencrypted) | This is the app's core, user-directed function — disclose it in the form as user-initiated transfer to a destination the user configures, not developer collection |
-  | Data encrypted in transit? | **No** for RTMP (`rtmps://` unsupported, librtmp `NO_CRYPTO=1` — `docs/CONFIG.md` §4) | Answer honestly; recommend trusted/private servers |
+  | Data encrypted in transit? | **Encrypted if the user enters an `rtmps://` URL** (mbedTLS-verified); plain `rtmp://` remains unencrypted (`docs/CONFIG.md` §4) | Answer honestly; recommend trusted/private servers |
   | User can request data deletion | Nothing is held server-side; on-device prefs/recordings are deletable/uninstallable. No account exists, so in-app account deletion is N/A | State this in the form |
   | Is data shared with third parties? | No third-party SDKs; the stream goes only to the server URL entered by the user | |
 

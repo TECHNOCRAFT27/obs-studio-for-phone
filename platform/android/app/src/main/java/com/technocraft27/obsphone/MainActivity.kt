@@ -844,7 +844,7 @@ class MainActivity : ComponentActivity() {
                     serverUrl = it
                     prefs().edit().putString("server_url", it).apply()
                 },
-                label = { Text("RTMP server URL (unencrypted)") },
+                label = { Text("RTMP / RTMPS server URL") },
                 singleLine = true,
                 colors = obsFieldColors(),
                 modifier = Modifier.fillMaxWidth(),

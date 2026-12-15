@@ -36,8 +36,8 @@ target_compile_options(obsphone PRIVATE -Wall -Wextra)
 
 if(TARGET mobile_core)
     # OBS's obs-outputs plugin sources from the pinned checkout: standalone
-    # MP4/FLV muxers plus the RTMP output on vendored librtmp (plain RTMP
-    # only; no CRYPTO define, so no mbedTLS dependency). Registered by
+    # MP4/FLV muxers plus the RTMP output on vendored librtmp (CRYPTO +
+    # USE_MBEDTLS: RTMP and RTMPS; see the defines below). Registered by
     # core/module-registry.c instead of obs_module_load.
     set(OBS_OUTPUTS_DIR
         "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio/plugins/obs-outputs")

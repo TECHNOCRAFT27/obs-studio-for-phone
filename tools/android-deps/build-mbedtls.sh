@@ -35,6 +35,11 @@ if [ "${HEAD_SHA}" != "${PINNED_SHA}" ]; then
     exit 1
 fi
 git -C "${SRC}" submodule update --init --depth 1 >/dev/null 2>&1 || true
+if [ -n "$(git -C "${SRC}" status --porcelain)" ]; then
+    echo "ERROR: mbedTLS checkout has uncommitted changes — refusing to build unverified code." >&2
+    echo "Use a clean clone (unset MBEDTLS_SRC or reset the tree)." >&2
+    exit 1
+fi
 FW_SHA="$(git -C "${SRC}/framework" rev-parse HEAD 2>/dev/null || echo none)"
 if [ "${FW_SHA}" != "${FRAMEWORK_SHA}" ]; then
     echo "ERROR: framework submodule ${FW_SHA} != pinned ${FRAMEWORK_SHA}" >&2
