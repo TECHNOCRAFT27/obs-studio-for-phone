@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · forum caret/duplicate-send fixes live",
+  "updated": "2026-12-15 · CI audit proven · RTMPS server smoke running",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -31,9 +31,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round3/4: host ctest 13/13; emulator retry with JDK21 (image download stalled 56%, killed); RTMPS lab prep (compose+certs, dry-run) + test procedure doc",
-      "say": "Host 13/13 green. Emulator: package installed, arm64 image stalled at 56% — no boot/launch/screencap. RTMPS lab ready in /tmp/opencode/rtmps-lab (Docker 29.10.1 OK, compose config valid, certs generated, nothing launched); procedure in swarm-rtmps-testprep.md.",
+      "status": "working",
+      "task": "RTMPS server smoke (Docker TLS handshakes)",
+      "say": "CI audit proven both ways. Now proving test servers speak TLS.",
       "blessings": 4
     },
     {
