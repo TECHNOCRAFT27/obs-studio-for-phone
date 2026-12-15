@@ -18,7 +18,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OBS Phone — Project Dashboard</title>
 <style>
-  /* ============ design system v5 (tablet-landscape first, ~1280px) ============ */
+  /* ============ design system v5 (PC-first desktop wide, 1280px+; narrow windows still responsive) ============ */
     :root{
     --bg:#201C19; --well:#171310; --card:#2B2622; --card2:#342E29;
     --panel:#2B2622; --panel2:#342E29; --panel3:#3A332B;
@@ -312,6 +312,13 @@
   textarea.forumInput{resize:vertical;min-height:46px;line-height:1.4}
   .qBlock .forumBtn{align-self:flex-start}
   .dmQBadge{margin-left:auto;background:var(--amber-t);color:var(--amber-tx);font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;flex:0 0 auto}
+  .badge.qBadge{background:var(--amber-t);color:var(--amber-tx);border-color:var(--amber);text-decoration:none}
+  #qHeaderBadge[hidden]{display:none}
+  .qClosed{margin:2px 0 16px;max-width:94%}
+  .qClosed>summary{cursor:pointer;color:var(--muted);font-weight:700;padding:6px 2px}
+  .qClosed>summary:hover{color:var(--text)}
+  .qCloseBtn{background:var(--panel3);color:var(--text);border:1px solid var(--line2);box-shadow:none;flex:0 0 auto}
+  .qBlock .forumRow{flex-wrap:wrap}
   .dmQBadge~.dmUnread{margin-left:6px}
   .actList{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:8px}
   .actRow{display:flex;gap:12px;padding:8px 2px;font-size:13.5px;align-items:baseline}
@@ -345,7 +352,7 @@
   .pinSay{margin-top:4px;font-size:14px;color:var(--muted);line-height:1.45;max-height:84px;overflow-y:auto}
   .pinWants{margin-top:6px;font-size:14px;color:var(--amber-tx);background:var(--amber-t);border-radius:8px;padding:6px 9px;line-height:1.4}
 
-  /* responsive: tablet portrait / narrow */
+  /* responsive: narrow / smaller windows (desktop-wide design target above) */
   @media (max-width:1080px){
     .s4,.s5,.s6,.s7,.s8{grid-column:span 6}
     .phaseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -394,6 +401,7 @@
   </div>
   <div class="headBadges">
     <span class="badge live"><span class="liveDot"></span>Live · every 3s</span>
+    <a class="badge qBadge" id="qHeaderBadge" href="#card-dm" aria-label="Open questions — jump to messages" hidden>❓ <span id="qHeaderCount">0</span> open questions</a>
     <span class="badge rc" id="versionBadge">Version 0.4.0</span>
     <span class="badge ok" id="testsBadge">Checks: 13 of 13 passed</span>
     <span class="badge ok" id="ciBadge">Auto-checks on GitHub: all green</span>
@@ -1010,19 +1018,24 @@ function agentForQuestion(from,agents){
   return hit||agents.find(a=>normName(a.name)==="coordinator")||agents[0];
 }
 /* inline answer form inside a DM question bubble: POST /api/answer, draft+failure handling as before */
-function wireQuestionForm(it,inp,btn,done,fail){
-  async function sendAnswer(){
-    const answer=inp.value.trim(); if(!answer||forumSending[it.id]) return;
+function wireQuestionForm(it,inp,btn,done,fail,closeBtn){
+  async function sendAnswer(fixed){
+    const answer=(fixed!==undefined)?fixed:inp.value.trim(); if(!answer||forumSending[it.id]) return;
     forumSending[it.id]=true; delete forumFailed[it.id];
     btn.disabled=true; btn.textContent="Sending…"; inp.disabled=true;
+    if(closeBtn){ closeBtn.disabled=true; closeBtn.textContent="Closing…"; }
     try{
       const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
       if(!r.ok) throw new Error("bad status "+r.status);
       forumSent[it.id]=answer; delete forumDrafts[it.id];
       delete forumSending[it.id];
       inp.value=""; dmForceBottom=true;
-      if(inp.isConnected){
+      if(inp.isConnected&&fixed!==undefined){
+        /* Close: re-render now so the question drops into Closed ✓ and the header badge drops */
+        renderDM(dmLastData,dmLastLive);
+      } else if(inp.isConnected){
         done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
+        if(closeBtn){ closeBtn.disabled=true; closeBtn.textContent="Closed ✓"; }
       } else {
         /* a 3s poll rebuilt this thread mid-POST: re-render so the saved answer shows now */
         renderDM(dmLastData,dmLastLive);
@@ -1032,13 +1045,15 @@ function wireQuestionForm(it,inp,btn,done,fail){
       forumFailed[it.id]=true;
       if(inp.isConnected){
         btn.disabled=false; btn.textContent="Send answer"; inp.disabled=false; done.hidden=true; fail.hidden=false;
+        if(closeBtn){ closeBtn.disabled=false; closeBtn.textContent="Close"; }
       } else {
         /* detached by a poll: re-render restores draft + offline note */
         renderDM(dmLastData,dmLastLive);
       }
     }
   }
-  btn.addEventListener("click",sendAnswer);
+  btn.addEventListener("click",()=>sendAnswer());
+  if(closeBtn) closeBtn.addEventListener("click",()=>sendAnswer("Closed by owner"));
   inp.addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); sendAnswer(); } });
 }
 
@@ -1063,6 +1078,17 @@ function setCardFoot(cardId,footId,ts){
   el.dataset.relTs=v; el.dataset.relPrefix="Updated ";
   el.textContent="Updated "+relTime(v);
 }
+/* static cards: honest "updates when…" label instead of a fake ticking timestamp (no data-rel-ts) */
+function setStaticFoot(cardId,footId,text){
+  const card=document.getElementById(cardId); if(!card) return;
+  let el=document.getElementById(footId);
+  if(!el){
+    const wrap=document.createElement("div"); wrap.className="cardFoot";
+    el=document.createElement("span"); el.id=footId;
+    wrap.appendChild(el); card.appendChild(wrap);
+  }
+  if(el.textContent!==text) el.textContent=text;
+}
 function renderCardFoots(data){
   const m=(""+((data&&data.updated)||"")).match(/^\d{4}-\d{2}-\d{2}/);
   const sd=m?m[0]:"";
@@ -1084,6 +1110,11 @@ function renderCardFoots(data){
   setCardFoot("card-activity","foot-activity",actTs);
   setCardFoot("card-efficiency","foot-efficiency",sd);
   setCardFoot("card-org","foot-org",sd);
+  setCardFoot("card-timeline","foot-timeline",sd);
+  setCardFoot("card-graph","foot-graph",sd);
+  setStaticFoot("card-try","foot-try","Static guide — updates when a new test version ships.");
+  setStaticFoot("card-what","foot-what","Static explainer — updates when the app description changes.");
+  setStaticFoot("card-today","foot-today","Static list — updates when what works today changes.");
 }
 
 function renderActivity(data){
@@ -1516,8 +1547,35 @@ function renderDM(data,live){
   const qActiveEl=(qa&&qa.classList&&qa.classList.contains("forumInput"))?qa:null;
   const qSelInfo=qActiveEl?{id:qActiveEl.dataset.qid,s:qActiveEl.selectionStart,e:qActiveEl.selectionEnd}:null;
   const allQs=questionItems(data);
+  /* header ❓ badge: total open questions as a jump-link to the DM card (allQs already merges forumSent) */
+  const _qOpenTotal=allQs.filter(q=>!q.answer).length;
+  const _qhb=document.getElementById("qHeaderBadge");
+  if(_qhb){
+    const _qhc=document.getElementById("qHeaderCount");
+    if(_qhc&&_qhc.textContent!==""+_qOpenTotal) _qhc.textContent=""+_qOpenTotal;
+    if(_qhb.hidden!==(_qOpenTotal===0)) _qhb.hidden=(_qOpenTotal===0);
+  }
+  /* DM list stats: per-agent counts + latest ts/text; most-recent agent's latest message expanded, others collapsed rows */
+  const _dmStats=agents.map(a=>{
+    const mineA=inboxForAgent(entries,a.face,a.name);
+    const qsA=allQs.filter(q=>agentForQuestion(q.from,agents)===a);
+    const lastE=mineA[mineA.length-1]||null;
+    const lastQ=qsA[qsA.length-1]||null;
+    const eTs=lastE?Date.parse(lastE.ts||""):NaN;
+    const qTs=lastQ?Date.parse(lastQ.answeredAt||lastQ.askedAt||""):NaN;
+    let lastText="";
+    if(lastQ&&(!lastE||isNaN(eTs)||(!isNaN(qTs)&&qTs>eTs))) lastText="❓ "+lastQ.text;
+    else if(lastE) lastText=((""+(lastE.reply||"")).trim()||(""+(lastE.text||"")).trim());
+    return {
+      n: mineA.length+qsA.length+dmLocalSent.filter(m=>m.agent===a.name).length,
+      latestTs: latestTsOf([].concat(mineA.map(e=>e&&e.ts), qsA.map(q=>q&&(q.answeredAt||q.askedAt)), [a.updatedAt])),
+      lastText
+    };
+  });
+  let _dmExpanded=-1,_dmBestT=0;
+  _dmStats.forEach((s,i)=>{ const t=Date.parse(s.latestTs||""); if(!isNaN(t)&&t>_dmBestT){ _dmBestT=t; _dmExpanded=i; } });
   agentsBox.innerHTML="";
-  agents.forEach(a=>{
+  agents.forEach((a,ai)=>{
     const b=document.createElement("button"); b.type="button";
     b.className="dmAgent"+(a.name===dmSelected?" sel":"");
     const av=document.createElement("span"); av.className="dmAvatar"; av.textContent=a.face; av.setAttribute("aria-hidden","true"); setDept(av,a.name,data&&data.org); b.appendChild(av);
@@ -1525,6 +1583,14 @@ function renderDM(data,live){
     const sp=document.createElement("span"); sp.textContent=a.name; tw.appendChild(sp);
     const prev=shortSay(a.task||a.say||"");
     if(prev){ const pv=document.createElement("span"); pv.className="dmTaskPrev"; pv.textContent=prev; tw.appendChild(pv); }
+    const _st=_dmStats[ai];
+    if(_st&&ai===_dmExpanded&&_st.lastText){
+      const lv=document.createElement("span"); lv.className="dmTaskPrev"; lv.textContent="💬 "+shortSay(_st.lastText); tw.appendChild(lv);
+    } else if(_st&&_st.n>0){
+      const sm=document.createElement("span"); sm.className="dmTaskPrev";
+      sm.textContent=_st.n+" message"+(_st.n===1?"":"s")+" · latest "+relTime(_st.latestTs)+" — tap to open";
+      tw.appendChild(sm);
+    }
     b.appendChild(tw);
     const un=inboxForAgent(entries,a.face,a.name).some(e=>e&&!(""+(e.reply||"")).trim()&&(""+(e.text||"")).trim());
     if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; d.setAttribute("aria-hidden","true"); b.appendChild(d); const sr=document.createElement("span"); sr.className="sr-only"; sr.textContent="(new message waiting)"; b.appendChild(sr); }
@@ -1562,8 +1628,8 @@ function renderDM(data,live){
     if(selAgent.wants){ const wn=document.createElement("div"); wn.className="pinWants"; wn.textContent="🙋 "+(/^\s*wants:/i.test(selAgent.wants)?selAgent.wants.trim():("Wants: "+selAgent.wants.trim())); pin.appendChild(wn); }
     thread.appendChild(pin);
   }
-  /* merged questions: each opens this agent's thread; answer inline, or ✓ bubble once answered */
-  myQs.forEach(it=>{
+  /* questions: OPEN prominently first (answer form + Close), ANSWERED/CLOSED collapsed under Closed ✓ (n), closed by default */
+  function qBlockEl(it){
     const block=document.createElement("div"); block.className="qBlock";
     block.appendChild(dmBubble("❓ "+it.text,"them",it.askedAt));
     if(it.note){ const n=document.createElement("div"); n.className="small qNote"; n.textContent=it.note; block.appendChild(n); }
@@ -1578,15 +1644,26 @@ function renderDM(data,live){
       inp2.value=forumDrafts[it.id]||"";
       inp2.addEventListener("input",()=>{ forumDrafts[it.id]=inp2.value; });
       const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
+      const closeBtn=document.createElement("button"); closeBtn.type="button"; closeBtn.className="forumBtn qCloseBtn"; closeBtn.textContent="Close";
+      closeBtn.setAttribute("aria-label","Close question from "+it.from+" without answering");
       const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="✓ Saved — thanks!";
       const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=!forumFailed[it.id]; fail.textContent="⚠ server offline — answer in chat instead";
-      if(forumSending[it.id]){ inp2.disabled=true; btn.disabled=true; btn.textContent="Sending…"; }
-      wireQuestionForm(it,inp2,btn,done,fail);
-      row.appendChild(inp2); row.appendChild(btn);
+      if(forumSending[it.id]){ inp2.disabled=true; btn.disabled=true; btn.textContent="Sending…"; closeBtn.disabled=true; closeBtn.textContent="Closing…"; }
+      wireQuestionForm(it,inp2,btn,done,fail,closeBtn);
+      row.appendChild(inp2); row.appendChild(btn); row.appendChild(closeBtn);
       block.appendChild(row); block.appendChild(done); block.appendChild(fail);
     }
-    thread.appendChild(block);
-  });
+    return block;
+  }
+  const _openQs=myQs.filter(it=>!it.answer&&!forumSent[it.id]);
+  const _closedQs=myQs.filter(it=>it.answer||forumSent[it.id]);
+  _openQs.forEach(it=>thread.appendChild(qBlockEl(it)));
+  if(_closedQs.length){
+    const det=document.createElement("details"); det.className="qClosed";
+    const sum=document.createElement("summary"); sum.textContent="Closed ✓ ("+_closedQs.length+")"; det.appendChild(sum);
+    _closedQs.forEach(it=>det.appendChild(qBlockEl(it)));
+    thread.appendChild(det);
+  }
   mine.forEach(e=>{
     const txt=(""+(e.text||"")).trim(), rep=(""+(e.reply||"")).trim();
     if(rep&&txt){ thread.appendChild(dmBubble(txt,"me",e.ts)); thread.appendChild(dmBubble(rep,"them",e.ts)); }

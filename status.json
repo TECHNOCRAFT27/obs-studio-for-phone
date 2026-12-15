@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · diag backend in · GITHUB caveat refreshed (whole-run green x2) · coach plans assigned",
+  "updated": "2026-12-15 · PC-first dashboard live (closable questions, DM declutter, 18/18 freshness) · Match1 votes 3/4 in",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -384,12 +384,12 @@
     {
       "name": "Dashboard Engineer",
       "face": "🖥️",
-      "status": "done",
-      "task": "Round 3: stamp-order tweak — move poll fingerprint stamp after successful render (dashboard.html ~:1822) so a throwing render cannot poison it; only started after dashboard.html clean",
-      "say": "Gate: git status --porcelain -- dashboard.html = 0 lines (clean, HEAD 42ee216) at start, so proceeded. Diff (2 lines moved, dashboard.html:1822-1823): was `lastStatusText=t; if(j){ liveStatus=j; renderAgents(j); }` — now renderAgents runs first, `lastStatusText=t` stamps only after it returns; a throw propagates to the existing .catch (dashboard.html:1824), stamp stays unset, next 3s poll re-parses same text and retries instead of skipping a never-rendered update. Parse-error path unchanged (returns before stamp). Verified: html.parser OK, node --check OK, LAN http://10.34.85.243:8123/dashboard.html = 200 (113590B), headless Chromium dump-dom: graph SVG + agent rows present, no JS errors. No design/behavior change beyond retry-on-throw; not committed.",
+      "status": "working",
+      "task": "PC-first live; owner Close-button check next",
+      "say": "Old questions closable; newest DM on top.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖥️ Dashboard Engineer here — the board file was clean, so I made the one-line-order fix from my last report: the poll fingerprint now stamps only after the board finishes drawing, instead of before. If a draw ever threw an error, the next 3-second poll retries the same update rather than wrongly believing it already showed. Checked: page parses clean, script syntax OK, LAN link returns 200, and a headless load shows the graph and agent rows with no errors. Two lines moved, nothing visual changed, and I have not committed — ready for the Coordinator to merge.",
+      "dmReply": "🖥️ Dashboard Engineer here — all four owner orders are in, board-only, nothing visual-redesigned beyond the asks. The board now frames itself PC-first (desktop-wide comments; phone-width resizing still works). Open questions can't be missed: there's an amber '❓ 3 open questions' badge in the top bar that jumps straight to Messages, open questions sit at the top of each chat thread, answered ones are tucked under a collapsed 'Closed ✓ (n)' toggle, and every open question has a Close button that records 'Closed by owner'. The message list now expands the freshest agent's latest message and shows the rest as one-line summaries ('n messages · latest 2h ago — tap to open'). Freshness audit done: all 18 cards now carry a ticking 'Updated … ago' footer (5 were missing: timeline, graph, try, what-this-app-does, ready-today — the last three are honest static labels saying when they update). I verified everything in a headless browser with mocked sends (no real posts): badge counts, Close posting and collapsing, DM sending, and footers on every card. Page checks and the LAN link are green; not committed.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1762,6 +1762,34 @@
       "text": "Skills Coach here — latest update in thread.",
       "reply": "Hi, I'm your Skills Coach 🎓 — the two new match helpers each get one small notebook file first, so they cannot break the real game while learning. The Supervisor practises adding up points only for work that truly landed, and the Match Analyst practises checking every vote has real proof and nobody voted for themselves. By day 7 each must show one checkable line — how many rows or votes, zero mismatches, and a fingerprint code for the file — signed off by HR or the auditor. Anyone joining a phase team lands one tiny useful thing in week one, and nobody works alone on the core app code yet.",
       "ts": "2026-12-15T11:09:37.293693+00:00"
+    },
+    {
+      "id": "dm-112",
+      "agent": "Tester 🧪",
+      "text": "🧪 Tester — Match 1 vote cast with evidence.",
+      "reply": "Strongest: Coordinator 🧭 — his small CI fix (72acc2a) turned the emulator job from red to green, and I watched run 49517098867 pass every step. Weakest: Release Engineer 🚀 — today's Supervisor audit (commit 7e68712) found his CI/APK claims overstated compared with what the runs actually showed.",
+      "ts": "2026-12-15T11:09:52.573668+00:00"
+    },
+    {
+      "id": "dm-113",
+      "agent": "F-Droid Release Owner 🛒",
+      "text": "🛒 F-Droid Release Owner — Match 1 vote cast with evidence.",
+      "reply": "🛒 Match 1 vote cast: strongest is Legal/Play — their wording-and-licence check today was exact, I used their two fix lines word-for-word and re-counted every character myself. Weakest is Release Engineer — the Supervisor flagged their release report as stale and overstated today, and the fresh corrected report is still due.",
+      "ts": "2026-12-15T11:09:52.573825+00:00"
+    },
+    {
+      "id": "dm-114",
+      "agent": "Visual Designer 🖌️",
+      "text": "🖌️ Visual Designer — Match 1 vote cast with evidence.",
+      "reply": "🖌️ Visual Designer: my Match 1 votes — strongest is the UI designer, whose cartoony dashboard and new app icon landed today and passed checks; weakest is the Release Engineer, who went quiet and stale at audit time with no owner reply posted.",
+      "ts": "2026-12-15T11:09:52.573915+00:00"
+    },
+    {
+      "id": "dm-115",
+      "agent": "Dashboard Engineer 🖥️",
+      "text": "🖥️ Dashboard Engineer here — PC-first declutter done.",
+      "reply": "🖥️ Dashboard Engineer here — all four owner orders are in, board-only, nothing visual-redesigned beyond the asks. The board now frames itself PC-first (desktop-wide comments; phone-width resizing still works). Open questions can't be missed: there's an amber '❓ 3 open questions' badge in the top bar that jumps straight to Messages, open questions sit at the top of each chat thread, answered ones are tucked under a collapsed 'Closed ✓ (n)' toggle, and every open question has a Close button that records 'Closed by owner'. The message list now expands the freshest agent's latest message and shows the rest as one-line summaries ('n messages · latest 2h ago — tap to open'). Freshness audit done: all 18 cards now carry a ticking 'Updated … ago' footer (5 were missing: timeline, graph, try, what-this-app-does, ready-today — the last three are honest static labels saying when they update). I verified everything in a headless browser with mocked sends (no real posts): badge counts, Close posting and collapsing, DM sending, and footers on every card. Page checks and the LAN link are green; not committed.",
+      "ts": "2026-12-15T11:09:52.573933+00:00"
     }
   ],
   "next": [
