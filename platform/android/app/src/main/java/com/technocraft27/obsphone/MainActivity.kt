@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -50,8 +51,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,6 +103,12 @@ class MainActivity : ComponentActivity() {
     private var cameraGranted by mutableStateOf(false)
     // Failed surface attaches are retried a few times (see pushSurface).
     private var attachRetries = 0
+    // Set on the UI thread before a toggle is posted to the engine thread,
+    // cleared when its result lands back on the UI thread. A rapid second
+    // tap is ignored instead of queueing a second toggle that reads the
+    // still-stale recording/streaming state.
+    private var recordToggleInFlight = false
+    private var streamToggleInFlight = false
 
     private fun prefs() = getSharedPreferences("obsphone", MODE_PRIVATE)
 
@@ -128,10 +137,14 @@ class MainActivity : ComponentActivity() {
 
     /** Single launch path for the camera/mic request (button + restart camera). */
     private fun launchCameraPermissionRequest() {
-        dialogInFlight = true
-        permissions.launch(
-            arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
-        )
+        try {
+            dialogInFlight = true
+            permissions.launch(
+                arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
+            )
+        } catch (_: Exception) {
+            dialogInFlight = false
+        }
     }
 
     /**
@@ -174,10 +187,9 @@ class MainActivity : ComponentActivity() {
                 if (controller != null && hasCameraPermission()) {
                     controller.start()
                     controller.refreshRotation()
-                    runOnUiThread {
-                        cameraActive = true
-                        cameraGranted = true
-                    }
+                    // Not "active" yet: the green chip waits for the
+                    // controller's "camera live" (session configured) line.
+                    runOnUiThread { cameraGranted = true }
                 } else if (controller != null) {
                     denied = true
                     runOnUiThread {
@@ -280,9 +292,10 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             dialogInFlight = false
             cameraGranted = hasCameraPermission()
-            // Granting permissions is what turns the test pattern into the
-            // real camera, so re-push the current surface to start capture.
-            if (results.values.all { it }) {
+            // CAMERA granted is enough to start capture (mic is best-effort
+            // and must not block the picture), so re-push the current
+            // surface to turn the test pattern into the real camera.
+            if (results[Manifest.permission.CAMERA] == true) {
                 val surface = lastSurface
                 if (surface != null && lastWidth > 0 && lastHeight > 0) {
                     pushSurface(surface, lastWidth, lastHeight)
@@ -321,10 +334,14 @@ class MainActivity : ComponentActivity() {
         cameraController = CameraController(this, engine) { line ->
             runOnUiThread {
                 cameraStatusLine = line
-                if (line.contains("error") || line.contains("failed") ||
-                    line.contains("denied") || line.contains("unavailable")
-                ) {
-                    cameraActive = false
+                // Green chip honesty: active only once the session is
+                // actually configured ("camera live"), off on any failure.
+                when {
+                    line == "camera live" -> cameraActive = true
+                    line.contains("failed") || line.contains("denied") ||
+                        line.contains("error") || line.contains("disconnected") ||
+                        line.contains("unavailable") || line.contains("no preview") ->
+                        cameraActive = false
                 }
             }
         }
@@ -591,10 +608,21 @@ class MainActivity : ComponentActivity() {
                     fontSize = 12.sp,
                     maxLines = 2,
                 )
+                // Subtle pulse, only while this button is on screen.
+                val pulseTransition = rememberInfiniteTransition(label = "allow-camera-pulse")
+                val pulseAlpha by pulseTransition.animateFloat(
+                    initialValue = 0.72f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 700),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "allow-camera-alpha",
+                )
                 ObsButton(
                     text = "Allow camera & mic",
                     container = ObsRed,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().alpha(pulseAlpha),
                 ) {
                     launchCameraPermissionRequest()
                 }
@@ -621,10 +649,9 @@ class MainActivity : ComponentActivity() {
                                 EngineBridge.nativeRenderTestPattern(frame++)
                             } else {
                                 cameraController?.start(force = true)
-                                runOnUiThread {
-                                    cameraActive = true
-                                    cameraGranted = true
-                                }
+                                // Green waits for "camera live" from the
+                                // controller callback, not this start attempt.
+                                runOnUiThread { cameraGranted = true }
                             }
                             val line = EngineBridge.nativeGlInfo()
                             runOnUiThread { status = line }
@@ -657,8 +684,12 @@ class MainActivity : ComponentActivity() {
                             val consentIntent =
                                 manager?.createScreenCaptureIntent()
                             if (consentIntent != null) {
-                                dialogInFlight = true
-                                screenConsent.launch(consentIntent)
+                                try {
+                                    dialogInFlight = true
+                                    screenConsent.launch(consentIntent)
+                                } catch (_: Exception) {
+                                    dialogInFlight = false
+                                }
                             }
                         }
                     }
@@ -679,35 +710,43 @@ class MainActivity : ComponentActivity() {
                         container = if (recording) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
                     ) {
-                        engine.post {
-                            val wasRecording = recording
-                            if (wasRecording) {
-                                EngineBridge.nativeStopRecording()
-                            } else {
-                                EngineBridge.nativeStartRecording(
-                                    newRecordingFile().absolutePath,
-                                )
-                            }
-                            // The engine is the truth after the tap.
-                            val nowRecording = EngineBridge.nativeIsRecording()
-                            val recLine = when {
-                                nowRecording && !wasRecording ->
-                                    "Recording… saved to Movies/recordings"
-                                !nowRecording && wasRecording ->
-                                    "Recording stopped — saved to Movies/recordings"
-                                else -> "Recording failed — see status ERR line"
-                            }
-                            val line = EngineBridge.nativeGlInfo()
-                            runOnUiThread {
-                                recording = nowRecording
-                                recordStatusLine = recLine
-                                recStartedAt = when {
-                                    !nowRecording -> 0L
-                                    wasRecording -> recStartedAt
-                                    else -> SystemClock.elapsedRealtime()
+                        // Ignore rapid repeat taps until this toggle lands:
+                        // its engine job would otherwise read stale state.
+                        if (!recordToggleInFlight) {
+                            recordToggleInFlight = true
+                            engine.post {
+                                val wasRecording = recording
+                                if (wasRecording) {
+                                    EngineBridge.nativeStopRecording()
+                                } else {
+                                    EngineBridge.nativeStartRecording(
+                                        newRecordingFile().absolutePath,
+                                    )
                                 }
-                                nowTick = recStartedAt
-                                status = line
+                                // The engine is the truth after the tap: a
+                                // failed start leaves recording=false, so the
+                                // button never shows a running state.
+                                val nowRecording = EngineBridge.nativeIsRecording()
+                                val recLine = when {
+                                    nowRecording && !wasRecording ->
+                                        "Recording… saved to Movies/recordings"
+                                    !nowRecording && wasRecording ->
+                                        "Recording stopped — saved to Movies/recordings"
+                                    else -> "Recording failed — see status ERR line"
+                                }
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    recording = nowRecording
+                                    recordToggleInFlight = false
+                                    recordStatusLine = recLine
+                                    recStartedAt = when {
+                                        !nowRecording -> 0L
+                                        wasRecording -> recStartedAt
+                                        else -> SystemClock.elapsedRealtime()
+                                    }
+                                    nowTick = recStartedAt
+                                    status = line
+                                }
                             }
                         }
                     }
@@ -720,37 +759,42 @@ class MainActivity : ComponentActivity() {
                         container = if (streaming) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
                     ) {
-                        engine.post {
-                            val wasStreaming = streaming
-                            if (wasStreaming) {
-                                EngineBridge.nativeStopStreaming()
-                            } else {
-                                EngineBridge.nativeStartStreaming(
-                                    serverUrl,
-                                    streamKey,
-                                )
-                            }
-                            // The engine is the truth after the tap.
-                            val nowStreaming = EngineBridge.nativeIsStreaming()
-                            val liveLine = when {
-                                nowStreaming && !wasStreaming -> "You are live — streaming now"
-                                !nowStreaming && wasStreaming -> "Live stopped"
-                                else -> "Go live failed — see status ERR line"
-                            }
-                            val line = EngineBridge.nativeGlInfo()
-                            runOnUiThread {
-                                streaming = nowStreaming
-                                streamStatusLine = liveLine
-                                streamStartedAt = when {
-                                    !nowStreaming -> 0L
-                                    wasStreaming -> streamStartedAt
-                                    else -> SystemClock.elapsedRealtime()
+                        // Same in-flight guard as Record: ignore rapid taps.
+                        if (!streamToggleInFlight) {
+                            streamToggleInFlight = true
+                            engine.post {
+                                val wasStreaming = streaming
+                                if (wasStreaming) {
+                                    EngineBridge.nativeStopStreaming()
+                                } else {
+                                    EngineBridge.nativeStartStreaming(
+                                        serverUrl,
+                                        streamKey,
+                                    )
                                 }
-                                nowTick = streamStartedAt
-                                // Key now lives only in the native service;
-                                // clear the field so it is not left on screen.
-                                if (nowStreaming) streamKey = ""
-                                status = line
+                                // The engine is the truth after the tap.
+                                val nowStreaming = EngineBridge.nativeIsStreaming()
+                                val liveLine = when {
+                                    nowStreaming && !wasStreaming -> "You are live — streaming now"
+                                    !nowStreaming && wasStreaming -> "Live stopped"
+                                    else -> "Go live failed — see status ERR line"
+                                }
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    streaming = nowStreaming
+                                    streamToggleInFlight = false
+                                    streamStatusLine = liveLine
+                                    streamStartedAt = when {
+                                        !nowStreaming -> 0L
+                                        wasStreaming -> streamStartedAt
+                                        else -> SystemClock.elapsedRealtime()
+                                    }
+                                    nowTick = streamStartedAt
+                                    // Key now lives only in the native service;
+                                    // clear the field so it is not left on screen.
+                                    if (nowStreaming) streamKey = ""
+                                    status = line
+                                }
                             }
                         }
                     }
@@ -811,6 +855,7 @@ class MainActivity : ComponentActivity() {
                 label = { Text("Stream key") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = obsFieldColors(),
                 modifier = Modifier.fillMaxWidth(),
             )

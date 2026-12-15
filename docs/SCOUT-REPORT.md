@@ -262,3 +262,84 @@ This supersedes the R2.4 framing in one respect: **our Android build never runs 
 
 ## Done-when test
 Local RTMPS server (no external ingest needed): run SRS or MediaMTX in Docker with a cert for e.g. `192.168.x.x`/`localhost` (SRS: `rtmps` listener + ssl cert/key config; MediaMTX: `rtmpsAddress: :1936` + `rtmpServerCert/Key` — Round 2 R2.2/R2.3), **or** nginx-rtmp (`tiagoformiga/nginx-rtmp`): `rtmp { server { listen 1936 ssl; ssl_certificate …; application live { live on; } } }`. Point our custom RTMP service at `rtmps://<host>:1936/live` + key, stream 60 s from a physical device. **Pass =** (1) obs logcat shows no `TLS_Connect failed` / `Cert verify failed` (`rtmp.c:971,993`) and no `no SSL/TLS support`; (2) server receives decodable H.264+AAC (ffprobe the recording); (3) plain `rtmp://` still connects (regression); (4) 16 KB checker passes on the new `libobsphone.so`; (5) size delta recorded. Negative control worth 2 minutes: self-signed server cert → expect the detailed `Cert verify failed` log (proves `VERIFY_REQUIRED` is actually enforcing, R2.6-style).
+
+---
+
+# ROUND 4 (2026-12-15) — watchdog/FGS/OBS-forks/mbedTLS-recipes/segmenters
+
+Method: `gh` code+repo search (incl. updated-sorted `libobs` search and identifier searches such as `android_mediacodec_h264`, which surfaced R4.1 — repo-name search alone missed it), shallow sparse clones in `/tmp/opencode/scout2/`, license files read at HEAD. Nothing built/run, nothing copied, nothing committed. All candidates below are **new** (not in Rounds 1–3).
+
+**Negative findings first:**
+- **(a) Camera watchdog:** no safe-license watchdog library exists beyond Round 2's android-ip-camera (MIT) — every new `CameraWatchdog` found is AGPL/GPL-3 or unlicensed (R4.4/R4.5). Best available *idea* upgrade over R2.7: Lajur's exponential stall-backoff ladder (clean-room only).
+- **(d) mbedTLS-Android recipes:** dedicated `mbedtls android` repos are stale (`jxfengzi/mbedtls-android` ★8 MIT 2016; `wududu123/mbedtls_android` ★0 GPL-3 2024). The living recipe is inside R4.1's `deps-android/` (flags are build facts; scripts themselves ideas-only, see below).
+- **(e) Kotlin/Java replay segmenters:** searches for `segmentRecorder`, loop-recording segment rotation returned no standalone library. The composable pieces remain: PKR's segment loop (R2.1, ideas-only) + VisionCamera's limit plumbing (R4.7, MIT-safe).
+- **(c) Post-Dec-2025 OBS mobile forks:** updated-sorted `libobs` search surfaces only this project, kuromi04 (R1 §5), and derlis189 (R4.6) by name; Keee7 (R4.1, ★238) was found via the `android_mediacodec_h264` identifier — the strongest competitor found in any round.
+
+## R4.1 Keee7/OBS-for-Android — full libobs Android port (c, also best (b)+(d) source)
+- **URL:** https://github.com/Keee7/OBS-for-Android · ★238 · pushed 2026-12-14 (very active) · C++/Java/Kotlin + shell deps system
+- **LICENSE (verified):** root `LICENSE` = GPLv2 text; **sampled Java host files carry `SPDX-License-Identifier: GPL-2.0-or-later`** (`ObsForegroundService.java:1`, `ObsCameraHost.java:1` — checked in clone) → ✅ **SAFE TO BORROW those files** (keep SPDX headers; project is GPL-2.0-or-later). Conservative split: `deps-android/*.sh` sampled headers showed **no SPDX/license header** → ⚠️ **ideas-only / reimplement the script** (the CMake flags themselves are uncopyrightable build facts; write our own script with them).
+- **What:** wrapper repo around a pinned `obs-studio/` checkout: `deps-android/{versions,defs,build,fetch}.sh` cross-build system (ffmpeg 8.0.3, x264/x265, srt, curl…), Java hosts under `obs-studio/frontend/cmake/android/java/com/obsproject/studio/` (`ObsCameraHost`, `ObsAudioHost`, `ObsCodecCapabilities`, `ObsForegroundService`, `ObsProjectionHost`…), `IMPLEMENTATION_ANDROID.md` port notes.
+- **Helps:**
+  - **(b) FGS typing, best-in-class:** `ObsForegroundService.java` header documents the Android 14 rules from device testing: base type `specialUse` (no dataSync 6 h cap; needs manifest `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), `mediaProjection` bit added **only while projecting** (computed from `projectionActive()`, explicitly *not* token presence), camera/microphone bits only when that source is active **and** permission granted (`:129-140`). Critical documented trap: minting a MediaProjection token requires a mediaProjection-type FGS — `specialUse` alone throws `SecurityException` inside `getMediaProjection()` despite earlier notes to the contrary. Also: 5 s `startForeground` grace handling, retype-on-token-loss.
+  - **(d) mbedTLS Android recipe (exact):** `deps-android/versions.sh:34` pins `mbedtls 3.6.4` (tarball URL pattern `:64`); `defs.sh:328-334` `build_mbedtls()` = `_run_cmake` (NDK toolchain/env from `_common_env`, `:78+`) with `-DENABLE_TESTING=OFF -DENABLE_PROGRAMS=OFF -DGEN_FILES=OFF -DMBEDTLS_FATAL_WARNINGS=OFF`, static `-fPIC` into the deps prefix; consumption proven by curl (`-DCURL_USE_MBEDTLS=ON`, `defs.sh:143-147`) and SRT (`-DUSE_ENCLIB=mbedtls`, `:233`). This de-risks Round 3's spike steps 2–3: same version, same flags, in a shipping OBS Android build.
+  - **(c)** reference architecture for any future "full frontend on Android" question; `ObsCodecCapabilities.java` is a second opinion vs NexusIRL's `EncoderCapabilities.kt` (R1 §4).
+- **Caution:** README/IMPLEMENTATION claims not independently verified beyond file existence; it's a frontend-complete port (Qt) whereas ours is engine+service — borrow hosts/recipes, not the frontend.
+
+## R4.2 ai-app-lab — `volcengine/ai-app-lab` (b, FGS mediaProjection demo)
+- **URL:** https://github.com/volcengine/ai-app-lab · ★2,459 · pushed 2026-11-23 · Kotlin
+- **LICENSE (verified file):** root `APACHE_LICENSE` = **Apache License 2.0** (first lines read in clone; repo also carries `ARK_LICENSE.md` for a sub-area — legal spot-check if borrowing beyond the screenshot service) → ✅ **SAFE TO BORROW** the FGS pattern (Apache notice).
+- **What/mechanism (verified):** `demohouse/pocket_pal/.../screenshot/ScreenshotForegroundService.kt:27-31` — permission-conditional type mask: `MEDIA_PROJECTION|MICROPHONE|MEDIA_PLAYBACK` when `RECORD_AUDIO` granted, else drops the microphone bit, else type-less. Same lesson as R2.7 but in a minimal, copyable 30-line service — good pocket reference for our `rtmp-service` lifecycle.
+- **Helps (P5):** smallest safe-license example of Android 14+ conditional FGS typing for screen capture; pairs with R4.1's fuller state machine.
+
+## R4.3 assists — `ven-coder/assists` (b, targetSdk 36 project_media)
+- **URL:** https://github.com/ven-coder/assists · ★1,003 · pushed 2026-12-13 · Kotlin
+- **LICENSE (verified file):** `LICENSE` = **GPL-3.0** (head read in clone) → ⚠️ **IDEAS ONLY** (GPL-3 file in our GPL-2.0-or-later tree: clean-room reimplement; legal to confirm).
+- **What/mechanism (verified):** `assists-mp/.../mp/MPService.kt:34-46,70-77` — accessibility/screen-capture framework; comments document **targetSdk 36 (Android 15/16) dynamic `android:project_media` permission**: the mediaProjection FGS may only start after user consent grants it; service checks `MPManager.getMediaProjection() != null` first and `stopSelf()`s instead of crashing when unauthorized, then `ServiceCompat.startForeground(..., FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)`.
+- **Helps (P5):** the one forward-looking fact no other candidate states — plan our targetSdk bump around `project_media` consent gating (start service *after* projection grant, self-stop otherwise).
+
+## R4.4 Lajur — `malikabdl/Lajur` (a, watchdog backoff ladder)
+- **URL:** https://github.com/malikabdl/Lajur · ★20 · pushed 2026-12-15 · Kotlin (dashcam/ADAS, Android automotive vendor camera)
+- **LICENSE (verified file):** `LICENSE` = **GNU AGPL-3.0** → ❌ **IDEAS ONLY — clean-room reimplement, do not copy** (AGPL copyleft is incompatible with our distribution as-is; legal to confirm).
+- **What/mechanism (verified, `camera/CameraWatchdog.kt`, pure logic, no allocation):** stall detector for the exact failure "HAL reports STREAMING but sends zero-size frames forever after replug/power-cycle, no disconnect event": `onFrame()` resets; `shouldRestart()` fires when no frame for `limitMs() = stallMs << failures` capped at `maxStallMs` — **8 s → 16 s → 32 s → 60 s** exponential ladder (vs ipcam's fixed 20 s cooldown, R2.7); `restarts` counter and `reset()` on non-streaming states.
+- **Helps (P1):** the backoff ladder is the one watchdog idea worth stealing clean-room: a HAL that stalls repeatedly gets progressively longer restart intervals instead of a restart loop, while first-stall recovery stays fast (8 s). Implement from this description, not the file.
+
+## R4.5 Watchdog also-rans (a) — PrivacyPal / Audacia / disc-golf-eye
+- **PrivacyPal** — https://github.com/Kavin-Venkatesh/PrivacyPal · ★0 · `LICENSE` = **GPL-3.0** (verified) → ⚠️ **IDEAS ONLY.** `service/WatchdogService.kt`: `specialUse` FGS whose stated purpose is keeping the process un-frozen so mic/camera **availability callbacks actually deliver** (cached-app freeze misses them) — a useful one-liner rationale for our own keep-alive service, nothing more.
+- **Audacia (OrionBelt)** — https://github.com/saulp132/Audacia · ★0 · **no license file at root** (verified via `ls-tree`) → ❌ ideas only. `resilience/CameraWatchdog.kt`: minimal 3.5 s frame-gap `OK/LOST` state machine for an ESP32 stream; trivially reimplementable from the description, no borrow value beyond confirming the pattern's ubiquity.
+- **disc-golf-eye** — https://github.com/Nicofisi/disc-golf-eye · ★0 · **no license file** → ❌ ideas only. `CameraWatchdog.kt` is really device-health alerting (10 s check, 60 s per-alert cooldown, battery/temp/storage thresholds) — UX pattern for our "camera dead" surface, not a restart mechanism.
+- **Verdict (a):** keep R2.7 (android-ip-camera, MIT) as the watchdog base; add R4.4's backoff ladder clean-room; ignore the rest.
+
+## R4.6 Obs-Studio---Android- — `derlis189/Obs-Studio---Android-` (c, claim-heavy fork)
+- **URL:** https://github.com/derlis189/Obs-Studio---Android- · ★16 · pushed 2026-12-10 · Java/Kotlin/Flutter + Qt
+- **LICENSE (verified file):** `COPYING` = GPLv2 text; sampled `egm-regression.cpp` carries SPDX GPL-2.0-or-later, but sampled app files (`build.gradle.kts`, manifests) show **no license headers** → ⚠️ **IDEAS ONLY until legal clears provenance** (see red flag).
+- **What:** self-described "experimental ARM64 port": unmodified upstream checkout + patches applied to a copy, Flutter UI by default / Qt 6.9.3 frontend alternative, enormous README feature list (NDI, WebRTC, VTuber, PTZ…) — **none of it scout-verified beyond file existence** (`android/.../port/{CameraController,CameraGroup,CaptureService}.java`). Latest commit subject: "Fix background camera recovery, P0-P2 stability, and optional NDI packaging."
+- **Red flag:** contains `CameraPairRegression.java` — the identical filename to kuromi04's test (R1 §5). Treat as a probable derivative of the already-covered fork lineage: **do not borrow any file until legal reviews lineage**; value today is only as a feature-checklist/backlog-gap diff and proof that "background camera recovery" is an actively-worked problem in this fork family.
+
+## R4.7 VisionCamera — `margelo/react-native-vision-camera` (e, segment-limit plumbing)
+- **URL:** https://github.com/margelo/react-native-vision-camera · ★9,691 · pushed 2026-12-14 · Kotlin/Swift (React Native)
+- **LICENSE (verified file):** `LICENSE` = **MIT** ©2025 Marc Rousavy → ✅ **SAFE TO BORROW patterns/code** (MIT notice; the RN/NitroJS stack itself is irrelevant to us).
+- **What/mechanism (verified):** production CameraX recorder wrapper: `HybridVideoOutput.kt:168-175` sets `Recorder.setDurationLimitMillis()` / `setFileSizeLimit()` from settings; `HybridVideoRecorder.kt:77-87` maps `VideoRecordEvent.Finalize` reasons (`ERROR_DURATION_LIMIT_REACHED`, `ERROR_FILE_SIZE_LIMIT_REACHED`, `ERROR_SOURCE_INACTIVE`, …) to a typed `RecordingFinishedReason` delivered with the file path.
+- **Helps (P6):** the missing production-grade half of R2.1's segment loop: use CameraX duration/file-size limits as the segment-boundary trigger and consume the typed finish-reason (incl. source-inactive = camera died mid-segment, which our watchdog R2.7/R4.4 must handle) to roll to the next segment. Borrow the reason taxonomy + limit plumbing; the roll/trim/export loop stays ours (R2.1 design, clean-room).
+
+---
+
+# Proposal for Planner — adopt for v0.4.1: enable RTMPS (mbedTLS 3.6.4 + in-tree librtmp)
+
+*Copy-ready ROADMAP entry. Picked from all rounds (R2.4 + Round-3 spike plan, hardened by R4.1's proven recipe) over the runner-up (R2.7 watchdog/FGS hardening, queued v0.4.2) because RTMPS unblocks the encrypted-streaming claim (Play data-safety, store listing) and has the smallest, best-evidenced diff of any candidate.*
+
+**Title:** v0.4.1 — RTMPS: build mbedTLS 3.6.4 (arm64 static) and enable `CRYPTO+USE_MBEDTLS` in vendored librtmp, with Android CA-store patch.
+
+**Why:** today any `rtmps://` URL dies at `rtmp.c:998` ("no SSL/TLS support") because our build defines `NO_CRYPTO=1`. Upstream librtmp already implements the full mbedTLS client (TLS 1.2+, `VERIFY_REQUIRED`, hostname check, port 443) — this is a build + one-patch task, no client rewrite.
+
+**Exact steps:**
+1. **Legal gate (before merge):** confirm mbedTLS 3.6.4 Apache-2.0 inclusion posture (ship `LICENSE`/`NOTICE` in `third_party/android-deps` provenance + app third-party notices; retain librtmp LGPL notices) — owner: legal agent.
+2. **Fetch + pin:** download `mbedtls-3.6.4.tar.bz2` from `https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.4/` (URL pattern per R4.1 `versions.sh:64`); record sha256 in deps provenance note; scratch build dir only.
+3. **Cross-build arm64 static:** NDK toolchain CMake, `ANDROID_ABI=arm64-v8a`, same `ANDROID_PLATFORM` as libobs-android builds, flags proven by R4.1 `build_mbedtls()` (`defs.sh:328-334`): `-DENABLE_TESTING=OFF -DENABLE_PROGRAMS=OFF -DGEN_FILES=OFF -DMBEDTLS_FATAL_WARNINGS=OFF`, static + `-fPIC`. Install `libmbedtls.a libmbedx509.a libmbedcrypto.a` + `include/mbedtls/` into `third_party/android-deps/arm64-v8a/{lib,include}`; add our own `tools/` deps build script (reimplement, don't copy R4.1's headerless scripts).
+4. **CMake flip** (`platform/android/CMakeLists.txt`, behind default-OFF `OBS_PHONE_RTMPS` for the spike): replace `NO_CRYPTO=1` (`:110`) with `CRYPTO=1 USE_MBEDTLS=1` (both mandatory — `rtmp.h:28`/`rtmp.c:48` otherwise falls back to OpenSSL); link the three `.a`s after jansson (`:103`). No `rtmp-service.c` change (any `rtmps://` URL already flows through).
+5. **CA patch (only code change):** add `#elif defined(__ANDROID__)` branch before `__linux__` in `RTMP_TLS_LoadCerts` (`rtmp.c:296-368`): `mbedtls_x509_crt_parse_path(chain, "/system/etc/security/cacerts")`, fallback `getenv("OBS_RTMP_CA_FILE")` → `mbedtls_x509_crt_parse_file`. (Without this, Android takes the `/etc/ssl/certs/` branch, fails, and `VERIFY_REQUIRED` rejects every cert.)
+6. **Done-when test:** Docker SRS or MediaMTX RTMPS (`:1936`, Round-2 R2.2/R2.3) with a cert chained to a CA in the device system store (or `OBS_RTMP_CA_FILE`); stream 60 s H.264+AAC from a physical device via `rtmps://…:1936/live`. Pass = no `TLS_Connect failed`/`Cert verify failed` in logcat, server-side ffprobe decodes the recording, plain `rtmp://` regression OK, negative control (self-signed cert) produces the detailed `Cert verify failed` log (`rtmp.c:971`), 16 KB checker passes (static into existing `libobsphone.so`, `max-page-size=16384` already set `:106`), size delta recorded (expect +0.5–0.9 MB).
+7. **Flip default ON** after step 6 passes; x86_64 deps parity as follow-up task.
+
+**Effort:** M (fetch/build S, CMake S, CA patch S–M, device test S; legal gate is elapsed-time, not dev effort).
+**License path:** mbedTLS 3.6.4 = Apache-2.0 (include license/NOTICE, mark provenance); librtmp = already-in-tree GPL/LGPL posture unchanged (legal confirms, step 1); R4.1 used as reference only — no code copied from its unheadered shell scripts, flags reimplemented in our own build script.
+**Risks:** system CA-store variance across OEMs (mitigated by env-file fallback, verify on Pixel + Samsung); mbedTLS 3.6 vs OBS `3...<4` requirement (pinned, R4.1-proven).
