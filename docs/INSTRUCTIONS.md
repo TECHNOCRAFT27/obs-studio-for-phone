@@ -36,6 +36,19 @@ Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” li
 
 ---
 
+## 📷 Camera failed? Send me this evidence (30 seconds)
+
+Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no picture) · screen share works ✓ · record timer/file not seen. To find why the camera alone fails, do this once (30 seconds) and copy the words **exactly** — do not reword them:
+
+1. Open the app, tap **Allow camera & mic** if shown, wait 5 seconds. Screenshot the whole tablet screen.
+2. **Small text under the Camera box:** at the bottom of the screen, find the **Camera** box (next to Screen/Pattern). Copy the tiny line of text directly underneath the word “Camera” word-for-word (it usually starts with “camera …”). If there is no tiny line, write `blank`.
+3. **Top status-bar text:** at the very top, under the words “OBS Phone …”, copy that small line of text word-for-word too.
+4. **Optional, only if a computer + USB cable are handy:** plug the tablet into the computer, open the app and tap **Restart camera**, wait 5 seconds, then on the computer run `adb logcat -d > camera-failed-logcat.txt` and send that file. Skip this if USB/adb is not available — the two lines above + screenshot are enough.
+
+👉 Tell me: `Camera failed evidence: under-Camera-box text: "…" · top status-bar text: "…" · screenshot attached: yes · portrait/landscape: … · logcat file: sent/not available`
+
+---
+
 ## 1. Current tasks (your tablet retests)
 
 Do them in order on the newest build. Short answers are fine — use the templates exactly.

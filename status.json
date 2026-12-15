@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · media backlog planned · decoder costing next",
+  "updated": "2026-12-15 · camera-evidence instructions ready for owner",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -104,8 +104,8 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 3: v0.4.1 15-min retest card at top",
-      "say": "One 15-minute sitting card added at top; Task 9 + q-trust unchanged below.",
+      "task": "docs/INSTRUCTIONS.md round 4: camera-failed evidence (30s)",
+      "say": "Camera-failed evidence box added: exact Camera-box + top status-bar text to copy, optional USB logcat.",
       "blessings": 2
     },
     {
@@ -179,7 +179,7 @@
       "from": "HR 🧑‍💼",
       "text": "Rewards board (praise list): top marks so far go to UI designer + Scout (search agent). Praise or warn anyone?",
       "note": "Type your answer in the box. HR (people manager) records it.",
-      "answer": ""
+      "answer": "go"
     },
     {
       "id": "q5",
