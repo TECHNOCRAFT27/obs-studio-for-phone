@@ -504,3 +504,27 @@ Scope: reusable dashboard/UI assets for the team (scratch clones only in `/tmp/o
 - **ComposioHQ/awesome-claude-skills** (★81,676, no license detected) — discovery index only, ideas-only.
 
 **Round-8 recommendation for the dashboard:** keep single-file; borrow R8.3's inline-SVG chart/table code (MIT), add R8.1 Gridstack *only if* draggable cards become a requirement (else R8.2 SortableJS for list reorder), and tokenize colors/type with R8.5+R8.6 (Open Props + Radix, both MIT) for the cartoon/pastel look. If the team later writes a `dashboard-design` skill, model it on R8.7's ui-design-brain (MIT) shape.
+
+---
+
+# ROUND 11 (2026-12-15) — human-made dashboard references (owner request: not AI-looking)
+
+Fetch log (honest): ✅ fetched drupal.org Gin project + settings docs, developer.android.com Material 3 page, anthropics/skills `frontend-design` + `theme-factory` SKILL.md files. ❌ Fiverr fetches blocked (**403** twice, incl. browser UA) and `websearch` failed (**HTTP 402**) — so **no Fiverr-sourced rules below** (gap noted, nothing invented). ❌ m3.material.io fetches returned empty (JS app) — Material rules traced to the fetched developer.android.com M3 page instead. ⚠️ drupal.org/showcase fetched but is placeholder-grade (same GovCMS card repeated) — no rules taken from it. **Ideas-only round: no code copied from any source** (Gin is a GPL-2.0 Drupal theme; Material/Android docs are guidance facts).
+
+## What the sources actually show
+1. **Drupal Gin admin theme** — https://www.drupal.org/project/gin (156,356 sites; from a Claro/Drupal Design System designer): dark mode, **user-settable accent color AND separate focus color**, layout-density setting, minimal toolbar, user-overridable settings. Settings docs: https://www.drupal.org/docs/contributed-themes/gin-admin-theme/specific-settings-within-gin
+2. **Material 3 (via Android docs)** — https://developer.android.com/develop/ui/compose/designsystems/material3 : color/typography/shape subsystems; tonal elevation (surface-variant steps) over shadow-only elevation in dark themes; type scale grouped display/headline/title/body/label × L/M/S (bodyLarge 16/24, titleLarge 22/28…) with explicit advice that products need only a reduced set (~5 styles); shape scale 4/8/12/16/24 dp; **NavigationRail for small-to-medium tablets in landscape**; strict on-color pairing for contrast (primary-container on tertiary = the shown ❌ example).
+3. **frontend-design skill** — https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md (per-skill `LICENSE.txt` = **Apache-2.0**, verified — repo root has no license, so this file is ✅ safe-to-adapt): ground identity in the subject's world/vernacular; 1–2 type families with a deliberate scale; <80-char lines; avoid AI tells (gradient numbers-hero default, all-caps labels, single-word italic/accent headlines, numbered markers unless a real sequence, scattered fade/hover motion); motion should answer user actions.
+4. **theme-factory skill** — https://github.com/anthropics/skills/blob/main/skills/theme-factory/SKILL.md (per-skill Apache-2.0): a theme = one cohesive hex palette + one complementary header/body font pairing, applied consistently (pattern for our token set, cf. R8.5/R8.6).
+
+## 10 do/don't rules for OUR dashboard (warm charcoal · emoji avatars · drag cards · tablet-first)
+1. **DO keep an accent *system*, not a single acid accent** — near-black + one neon accent is a named AI tell; our per-cluster accent bars (red/blue/teal/green) are the human fix. [frontend-design SKILL.md]
+2. **DO separate focus color from accent color** — Gin ships both as settings; keep our `--blue` focus-visible distinct from cluster accents, never reuse accent for focus. [drupal.org Gin settings docs]
+3. **DO default to comfortable density with ≥48 dp targets** (Gin layout-density setting; our tablet-first cards already do this — don't densify to squeeze more cards). [Gin project page]
+4. **DON'T use all-caps eyebrows / single-word italic accents as decoration** — limit eyebrow labels to true section names. [frontend-design "Avoid these default typographic treatments"]
+5. **DO adopt a reduced type scale** (~5 styles: headline/title/body/label + one display size, body 16/24 line-height) instead of ad-hoc font sizes. [developer.android.com M3 type table + "five sizes chosen" guidance]
+6. **DO tonal elevation on charcoal** — differentiate card tiers with surface-variant background steps, shadows secondary (M3 dark-theme rule). [developer.android.com M3 Elevation]
+7. **DO pair on-colors**: text/icons on an accent container use that accent's `on-` color (contrast pairing is a correctness rule, not taste). [developer.android.com M3 Color accessibility]
+8. **DO keep the tablet-landscape rail/cluster pattern** — side-oriented navigation/clusters over bottom bars at ~1280 px. [developer.android.com M3 NavigationRail guidance]
+9. **DON'T scatter entrance/hover motion** — our per-card `cardIn` nth-child stagger + hover lift is the flagged generic tell; keep motion only where it answers an action (drag lift, poll-update flash). [frontend-design motion rule]
+10. **DO lean into the subject-grounded identity** — the team-office metaphor + emoji avatars *are* the distinctive system (derive from the subject's vernacular); keep emoji avatars token-consistent (one size/baseline) and resist adding a generic gradient "big number" hero. [frontend-design "Ground your designs in the subject matter"]

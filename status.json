@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · cartoony dashboard + app icon + a11y/Hindi in · HR: GitHub team cleared, speed watch on",
+  "updated": "2026-12-15 · scout R11: Drupal Gin + Material3 rules filed (Fiverr blocked, retry queued)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -119,13 +119,13 @@
       "name": "Repo Scout",
       "face": "🔎",
       "status": "working",
-      "task": "Web references: Drupal/Fiverr/Google-Material dashboard patterns",
-      "say": "Collecting human-made dashboard examples.",
+      "task": "Fiverr retry via browser tool (blocked 403 direct)",
+      "say": "Retrying Fiverr through the browser.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
       "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
-      "dmReply": "Round 10 done: decode precedent inventory appended with per-file licenses + capture-video.c gap list (crop/HDR/rotation/NV21). NEXT FOR MANAGER: Video Media Engineer closes the 6 gaps, then wires the 3 registration steps already listed in capture-video.c header.",
+      "dmReply": "Round 11 done in plain words: I studied real human-made dashboards (Drupal Gin theme, Google Material guidance, two design skill files) and wrote 10 simple do/don't rules for our board, each linked to its source. Fiverr would not load for me (blocked) and web search was down, so I did not invent anything from there. NEXT FOR MANAGER: UI designer applies the 10 rules — biggest wins are tonal card tiers instead of shadows, focus color separate from accents, and dropping the staggered entrance animation.",
       "efficiency": 68
     },
     {
@@ -1544,6 +1544,13 @@
       "text": "🖌️ Visual Designer here — latest update in thread.",
       "reply": "🖌️ Visual Designer: the store banner now has an exact building recipe — where every piece goes down to the pixel, the exact eleven words, and which photo sits on the right (the green live-camera one, with the recording-timer photo as backup). I also fixed a sizing mistake from my earlier notes so the words actually fit. For the other store, F-Droid, there is no banner space at all, so it just uses our icon and the same six photos. Nobody builds it until the real tablet photos are filmed.",
       "ts": "2026-12-15T10:47:24.118578+00:00"
+    },
+    {
+      "id": "dm-86",
+      "agent": "Repo Scout 🔎",
+      "text": "🔎 Scout here — real dashboard examples studied.",
+      "reply": "Round 11 done in plain words: I studied real human-made dashboards (Drupal Gin theme, Google Material guidance, two design skill files) and wrote 10 simple do/don't rules for our board, each linked to its source. Fiverr would not load for me (blocked) and web search was down, so I did not invent anything from there. NEXT FOR MANAGER: UI designer applies the 10 rules — biggest wins are tonal card tiers instead of shadows, focus color separate from accents, and dropping the staggered entrance animation.",
+      "ts": "2026-12-15T10:49:28.400500+00:00"
     }
   ],
   "next": [
