@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · a11y advisories committed · video picker round38 unblocked",
+  "updated": "2026-12-15 · tester ran all 5 recipes: 2 READY, 3 fixes to Video Media",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -45,13 +45,13 @@
       "name": "Tester",
       "face": "🧪",
       "status": "working",
-      "task": "Verify video test pack into retest checklist",
-      "say": "Checking the 5-clip test pack.",
+      "task": "Retest checklist ready; awaiting video picker UI",
+      "say": "Clips verified by making them.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
       "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build.",
-      "dmReply": "Hi, I'm Tester 🧪 — good news this time: the CI emulator job now boots in about 33 seconds and passes end to end, so the preview app launches cleanly in CI without needing your tablet for basic checks. I still need your Redmi Pad for the real camera, record and stream tests, and please tell me the exact chip/status words you see on the fresh build.",
+      "dmReply": "Hi, I'm Tester 🧪 — I've checked all five video test clips by actually making them here, and three of the recipes need small fixes for this computer's ffmpeg before they're safe to use. Once the video picker lands in the app, I'll need you to play each clip on the tablet and send me the screen recording plus the log lines — most of the pass/fail proof lives in those logs, not just what the screen shows.",
       "efficiency": 78
     },
     {
@@ -372,8 +372,8 @@
       "name": "Video Media Engineer",
       "face": "🎬",
       "status": "working",
-      "task": "Awaiting picker UI, then tablet clips 1-5 session",
-      "say": "Test pack ready for 5 clips.",
+      "task": "Publish corrected clip recipes (Tester R14 fixes)",
+      "say": "Fixing 3 clip recipes to match this ffmpeg.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Video Media Engineer 🎬 — device-test pack is ready in swarm-videomedia4.md, written for you/Tester to follow step-by-step when the picker UI is in place (no code changed). In short: on a computer, make five tiny clips with the exact ffmpeg commands I listed — a 6-second 30fps clip with a burned-in frame counter, a half-fast/half-slow variable-rate clip, a sideways clip with rotation metadata, an HDR clip, and a chopped-up corrupt file — push them to the tablet's Download folder, start an adb log capture (adb logcat -v time | grep android_video), then play each one. PASS means, per clip: the first picture appears within about 2 seconds; the counter ticks steadily (30/s, then visibly ~10/s in the slow half of the variable clip — playing it all fast would fail); looping restarts seamlessly three times with no new 'opened' log line each lap; the sideways clip stands upright with rot=90 in the log; the HDR clip is refused with one clear log line and never shown, and even the corrupt file only logs one error line and never crashes or freezes the app — afterwards the good clip must play again without restarting the app. Send back the timed log file, the per-clip PASS/FAIL lines with the exact log quotes, and a screen recording of the first clips if you captured one.",
@@ -1621,6 +1621,13 @@
       "text": "🎨 UI designer here — accessibility advisories in, video picker next.",
       "reply": "On pause for a moment: my last dashboard improvements are waiting to be saved into the project first. As soon as they're committed, I'll add the video clip picker.",
       "ts": "2026-12-15T10:56:17.310626+00:00"
+    },
+    {
+      "id": "dm-97",
+      "agent": "Tester 🧪",
+      "text": "🧪 Tester here — I made all 5 test clips myself.",
+      "reply": "Hi, I'm Tester 🧪 — I've checked all five video test clips by actually making them here, and three of the recipes need small fixes for this computer's ffmpeg before they're safe to use. Once the video picker lands in the app, I'll need you to play each clip on the tablet and send me the screen recording plus the log lines — most of the pass/fail proof lives in those logs, not just what the screen shows.",
+      "ts": "2026-12-15T10:57:55.888551+00:00"
     }
   ],
   "next": [
