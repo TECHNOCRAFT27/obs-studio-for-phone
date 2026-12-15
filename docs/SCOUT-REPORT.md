@@ -427,6 +427,41 @@ Scope: gallery image → decode/resize/crop → NV12/YUV frame into an encoder/s
 
 ---
 
+# ROUND 10 (2026-12-15) — Track-2 decode precedents, file-by-file (for capture-video.c wiring)
+
+Note first: **our `platform/android/capture-video.c` spike already exists** (881 lines, "SPIKE, unwired" per its header `:12-60`, which lists the 3 wiring steps: CMake `target_sources`, `core/module-registry.c` registration, header/context gate). This round inventories the external precedents against what that file already does, so the Video Media Engineer only builds the gaps.
+
+## HaishinKit.kt (BSD-3) — `HaishinKit/HaishinKit.kt` ★216
+License: repo `LICENSE.md` = BSD-3-Clause ©2016 shogo4405 (verified Round 2); sampled files (`AssetVideoSource.kt`, `codec/Codec.kt`) carry **no per-file copyright header** — repo-level license governs → ✅ SAFE TO BORROW patterns (keep BSD-3 notice; `rtc` module's MPL-2.0 libdatachannel irrelevant here).
+- `media/source/AssetVideoSource.kt` — the fullest decode loop found anywhere: `MediaExtractor.setDataSource(fd, offset, len)` (`:87-96`), first `video/` track select (`:97`), dimension require (`:99`), **HDR reject** (`color-transfer` 6/7 → "use an SDR video", `:101-103`), rotation zeroed at codec and applied later in `VideoScreenObject` (`:105`), decoder via `MediaCodecList.findDecoderForFormat` (`:106`), Surface configure (`:115-117`); input loop `dequeueInputBuffer(10ms)` → `readSampleData` → `queueInputBuffer(sampleTime)` with **PARTIAL_FRAME flag passthrough** and **encrypted-sample reject** (`:125-148`); output `INFO_OUTPUT_FORMAT_CHANGED` → `MediaFormatUtil.getCropRect` (`:151-153`); pacing anchored on first output PTS (`firstOutputUs` → `waitUntil`, `:160-168`); EOF loop = drain → `codec.flush()` → `seekTo(0, SEEK_TO_PREVIOUS_SYNC)` → reset anchor (`:171-178`). **Output is a Surface** (zero-copy into GL compositor), not NV12 buffers.
+- `media/source/AssetAudioDecoder.kt` — same extractor→`MediaCodec.createDecoderByType(format.mime)` (`:67`) shape for audio, previous-sync seek to join position (`:86`), encrypted reject (`:104`).
+- `codec/Codec.kt:383` — generic `MediaCodec.createDecoderByType(inputMimeType)` configure path (encoder/decoder shared base).
+- `media/MediaMixer.kt:39` — mixes decoded/captured samples into outputs; **not** a decoder (decode feeds it via Surface/`VideoScreenObject`). For us: no direct reuse; only the pacing/clock ideas transfer.
+
+## RootEncoder (Apache-2.0) — `pedroSG94/RootEncoder` ★3,078
+License: **per-file Apache-2.0 headers verified** (`AndroidExtractor.kt`, `VideoDecoder.java`, ©2024 pedroSG94) → ✅ SAFE TO BORROW (keep headers/notices, mark changes).
+- `encoder/input/decoder/AndroidExtractor.kt` — demux layer: `setDataSource` overloads (path/Uri/FileDescriptor), `readFrame`/`advance`/`getTimeStamp` (= `sampleTime`), drift-corrected pacing `getSleepTime` (accumulative timestamp delta), `seekTo(time, SEEK_TO_PREVIOUS_SYNC)` + timestamp resync, `getVideoInfo` (w/h/fps/duration via safe getters).
+- `encoder/input/decoder/BaseDecoder.java` (310 lines) — codec engine: `MediaCodec.createDecoderByType(mime)` (`:143`), `configure(format, surface)` (`:144`), `flush()` (`:173`), `loopMode`/`looped` EOF-restart (`:48-54,192,281`), 10 ms dequeue loops (`:246/:269`).
+- `encoder/input/decoder/VideoDecoder.java` (107 lines) — `extract()` = selectTrack + `VideoInfo` + track format; `prepareVideo(surface)`; `changeOutputSurface` (API≥M `setOutputSurface`, else `resetCodec`) — surface-swap pattern, only relevant if we ever go zero-copy.
+- `encoder/input/decoder/AudioDecoder.java` — ByteBuffer PCM output path (the Track-2 *audio* precedent; video path is Surface-only).
+- `extra-sources/Media3VideoSource.kt` — ExoPlayer → `SurfaceTexture` via `TracksRenderersFactory` + `extractor/Media3Extractor.kt` demux wrapper. Skip for us (would add Media3 dependency; mediandk suffices).
+
+## NexusIRL / Vivid — decode: none of their own
+- **NexusIRL** (MIT, R1 §4): `createDecoderByType` and `MediaExtractor` code searches → **empty**. Publish-only; nothing to borrow for Track 2.
+- **Vivid** (MIT, R1 §3): exactly one file-source — `feature-streaming/.../source/VideoPlayerVideoSource.kt` (develop branch, read this round) is a thin wrapper over RootEncoder's `MultiFromFile`: `setVideo(uri)` → `prepareVideo/prepareAudio`, `VideoSource` start/stop interface, `glInterface` cast. No own extractor/codec logic. Only transferable bit: SAF `Uri` → prepare flow shape (our picker will hand `capture-video.c` a real path instead, per its header). ✅ safe license, near-zero borrowable code.
+
+## capture-video.c wiring map — what the spike has, what precedents add
+Already in spike (`platform/android/capture-video.c`): extractor open/track-scan (`:237-249`), decoder create + explicit `COLOR_FORMAT_YUV420_SEMIPLANAR`(21) request with recreate-on-failure (`:365-382`, same discipline as `encoder-mediacodec.c`), output-format readback of stride/slice-height/color-format (`:171-204`), tight-NV12 CPU copy honoring layout incl. planar branch (`:521-531`), EOF loop = EOS drain → seek 0 → flush/stop-start (`:46-49`), bounded **non-blocking** pump on the video_tick thread (better for a shared tick than Haishin's blocking loop), frames out via `obs_source_output_video2` (`:796-820`) mirroring `capture-camera.c:395-512`. Timestamps are **synthetic equal-interval**, not file PTS.
+Gaps for the Video Media Engineer (each traced to a precedent above):
+1. **Crop rect** — spike defers crop (`:58`); adopt HaishinKit's `getCropRect(outputFormat)` on format-changed before the tight copy (vertical/anamorphic files).
+2. **Rotation** — spike excludes; cheapest correct path is Haishin's metadata approach: read track `rotation-degrees` at create, apply via source rotation instead of baking into the copy.
+3. **HDR guard** — adopt Haishin's `color-transfer` 6/7 reject (log once, no output); spike would otherwise silently mis-decode HDR10 as SDR.
+4. **Encrypted/PARTIAL_FRAME samples** — skip encrypted samples, pass partial-frame flag through (HaishinKit `:141-148` pattern) instead of feeding garbage to the decoder.
+5. **NV21 chroma swap** — spike assumes NV12-ordered semi-planar (`:58-60`); if output format reports NV21, swap chroma pairs during copy (byte pattern in RootEncoder YUV utils, R7.1).
+6. **PTS anchoring (when audio lands)** — replace synthetic intervals with HaishinKit/Media3-style first-PTS anchoring (Round 2 P8) so loop restarts don't drift A/V sync.
+
+---
+
 # ROUND 8 (2026-12-15) — dashboard/UI reuse hunt (templates, drag, SKILL.md, pastel tokens)
 
 Scope: reusable dashboard/UI assets for the team (scratch clones only in `/tmp/opencode/scout2/` were not needed — licenses/mechanisms verified via GitHub API + raw file heads). Nothing copied/built/committed. Context: our dashboard is a single-file HTML page (`dashboard.html`/`dashboard/`), so single-file + zero-build assets score highest.

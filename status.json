@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · icon PNG set rendered · adaptive wiring queued",
+  "updated": "2026-12-15 · decode inventory filed · spike gaps assigned",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -119,13 +119,13 @@
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 9 costing: dashboard drag A hand-rolled vs B Gridstack vs C Muuri/SortableJS",
-      "say": "Costing in /tmp/opencode/swarm-scout-drag.md. A (current, verified dashboard.html:1838-1940): HTML5+pointer+keyboard paths, within-cluster, localStorage obsDashCardOrder — effort 0, works with poll/sig-guards. B Gridstack: 85KB/23KB-gz, touch+resize native, but M effort + layout/a11y regression risk (loses keyboard reorder). C SortableJS: 45KB/15KB-gz, S effort, same persistence/semantics, keep keyboard handler; Muuri dormant+masonry mismatch, reject. Recommend stay A for v0.4.1, adopt C at next dashboard touch.",
+      "task": "Round 10: Track-2 decode precedents file-by-file (HaishinKit.kt, RootEncoder, NexusIRL/Vivid) mapped to capture-video.c",
+      "say": "Round 10 appended: HaishinKit.kt AssetVideoSource (BSD-3) has the fullest loop (crop-rect, HDR reject, partial-frame/encrypted handling, first-PTS pacing, flush+seek loop) but Surface-output; RootEncoder (Apache-2.0 per-file) BaseDecoder/AndroidExtractor loopMode+flush patterns Surface-output too, AudioDecoder is the ByteBuffer precedent. NexusIRL none; Vivid only wraps RootEncoder MultiFromFile. Our capture-video.c spike (881 lines) already implements extractor/configure/stride/EOF-loop — 6 gaps listed (crop, rotation metadata, HDR guard, encrypted skip, NV21 swap, PTS anchoring). Not committed.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
       "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
-      "dmReply": "Drag costing done (/tmp/opencode/swarm-scout-drag.md): keep hand-rolled A now (already mouse+touch+keyboard, zero cost); SortableJS (C) is the cheap cleanup later (S, same storage), Gridstack (B) only if resize/freeform becomes a requirement (M + a11y/layout risk). NEXT FOR MANAGER: Planner keeps A for v0.4.1, schedules C as cleanup.",
+      "dmReply": "Round 10 done: decode precedent inventory appended with per-file licenses + capture-video.c gap list (crop/HDR/rotation/NV21). NEXT FOR MANAGER: Video Media Engineer closes the 6 gaps, then wires the 3 registration steps already listed in capture-video.c header.",
       "efficiency": 68
     },
     {
@@ -371,9 +371,9 @@
     {
       "name": "Video Media Engineer",
       "face": "🎬",
-      "status": "done",
-      "task": "Round 2: critically review/finish platform/android/capture-video.c spike (MediaExtractor+MediaCodec→NV12, stride/slice-height, EOF/loop, error paths), syntax-check with NDK clang + obsphone includes until clean (not wired), note Coordinator integration",
-      "say": "Finished capture-video.c only (unwired, uncommitted). Critical fixes: blogva arity (the 1 baseline syntax error), CSD use-after-free+bogus bfree (getBuffer pointers outlived track-format delete — now bmalloc-copied), loop-restart recursion replaced by bounded continue, decoder-recreate fallback if explicit semi-planar color-format is rejected, unchecked bstrdup mime. Syntax PASS exit 0 no warnings: NDK 27.2.12479018 clang --target=aarch64-linux-android29 -fsyntax-only -std=gnu11 -Wall -Wextra -pthread, defines OBS_MOBILE_WITH_LIBOBS=1/OBS_PHONE_VERSION/DANDROID from obsphone flags.make, includes platform/android,gfx,core,platform/common,build-android/config,third_party/obs-studio/libobs,platform/host + isystem third_party/simde and third_party/android-deps/arm64-v8a/include. Integration for Coordinator (details in /tmp/opencode/swarm-videomedia.md): CMakeLists obsphone target_sources add capture-video.c (mediandk already linked); module-registry.c extern android_video_info (~:17) + obs_register_source (~:51); optional android-camera.h decl + mobile-context.c first-frame gate via mobile_android_video_frames(); Media Engineer picker must supply a real filesystem path. Limits: video-only first track, no crop/rotation/HDR/audio, NV12-order assumed, CPU copy.",
+      "status": "working",
+      "task": "Close 6 spike gaps from scout inventory",
+      "say": "Hardening the video-file source.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
@@ -1509,6 +1509,13 @@
       "text": "🖌️ Visual Designer here — icon PNG set rendered.",
       "reply": "🖌️ Visual Designer: the icon is now exported as ready-to-use picture files — one big version for the Play Store, small versions for older phone launchers at every size, and the in-app frame version shrunk a touch so its corners never get cut off by round home-screen shapes. I checked every file's size and that the Play one has square corners as the store wants. Next, the UI designer puts these files into the app.",
       "ts": "2026-12-15T10:45:33.596462+00:00"
+    },
+    {
+      "id": "dm-81",
+      "agent": "Repo Scout 🔎",
+      "text": "🔎 Scout here — video decode precedents inventoried.",
+      "reply": "Round 10 done: decode precedent inventory appended with per-file licenses + capture-video.c gap list (crop/HDR/rotation/NV21). NEXT FOR MANAGER: Video Media Engineer closes the 6 gaps, then wires the 3 registration steps already listed in capture-video.c header.",
+      "ts": "2026-12-15T10:45:48.104604+00:00"
     }
   ],
   "next": [
