@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · evidence naming guide live · CI emulator verdict check",
+  "updated": "2026-12-15 · bench activated · F2 image wiring in · activity tagged by agent",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -19,8 +19,8 @@
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
-      "task": "ISSUES.md #2 residuals planned in detail: stall camera guard + persistent size",
-      "say": "Watchdog spec ready to build; big live size already in not-yet-saved changes.",
+      "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
+      "say": "Watchdog spec ready to build; big live size already in working tree.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -28,9 +28,9 @@
     {
       "name": "UI designer (new)",
       "face": "🎨",
-      "status": "working",
-      "task": "Tickable YOUR TASKS in: persisted checks",
-      "say": "Tick tasks off as you finish them — board remembers.",
+      "status": "done",
+      "task": "Round 19 (dashboard.html only, +28/-3, uncommitted): YOUR TASKS items are now tickable 22px checkboxes (accent green, aria-label per task); checked state persisted in localStorage key obsDashTaskChecks ({taskNumber:true}); done items dim to 60% with strikethrough on the task text only — 👉 Tell-me lines stay visible (dimmed); card header shows live count pill 'n/10 done' (id taskCount, updates on toggle + on load). Everything else untouched. Verified html.parser OK, node --check OK, 10 tasks counted, LAN curl HTTP 200 (98730 bytes).",
+      "say": "Done ✅ Tick tasks off as you finish them — checkmarks survive reloads, done items dim with a strikethrough, and the header keeps count (Tell-me lines stay readable).",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -41,8 +41,8 @@
       "name": "Tester",
       "face": "🧪",
       "status": "done",
-      "task": "Round11: draft CI fake test phone-smoke job YAML from proven local x86_64 preview sequence",
-      "say": "Draft /tmp/opencode/fake test phone-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, fake test phone/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
+      "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
+      "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
@@ -84,7 +84,7 @@
       "face": "⚖️",
       "status": "done",
       "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
-      "say": "Appended Marker removal checklist to NOTICE.md §5 only (not yet saved on GitHub, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 app-shop kit PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
+      "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -103,8 +103,8 @@
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (padlock-trust choice input)",
-      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with phone's trusted padlock list (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
+      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
+      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
@@ -126,29 +126,30 @@
       "name": "Project Manager",
       "face": "📋",
       "status": "done",
-      "task": "Execution tracker live",
-      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but not yet saved on GitHub + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
+      "task": "Round 2: duty roster for all 19 agents (swarm-pm2.md)",
+      "say": "Every agent now has a current duty + trigger-based next duty. Flagged idle with triggers already met: GitHub reporter (verify first full CI run), Critic (audit Builder spike + gate rotation test on R1/R3), Instructions (retest script v2). Camera Specialist 🎥 is the one new hire still unspawned — first job: fix the camera-start failure using the tiny text under your Camera box.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: evidence rows from retests"
+      "wants": "Wants: evidence rows from retests",
+      "dmReply": "📋 Project Manager: Today I gave all 19 helpers their next job so nobody sits idle: the camera expert 🎥 is being hired to chase the camera-start problem, the tester will run the locked-streaming good/bad padlock tests, and three helpers whose turn had already come (checks, rotation review, test instructions) got their jobs today. What I need from you is just one thing: a 15-minute retest on your tablet with the new test app — screenshots and the little 'Tell me' lines, especially the tiny text under the Camera box if the camera fails. Locked-streaming taps (tasks 9-10) only when the Coordinator says the test server is ready. Full list: /tmp/opencode/swarm-pm2.md"
     },
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "Retest starter DM text block",
-      "say": "Preparing the exact starter message for retest day.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 20: retest starter DM block",
+      "say": "Ready-to-send 5-line retest starter DM added (Coordinator pastes when test build ready).",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: please name evidence files like camera-chip-20261215-1430.png (screenshot), logcat-camera.txt (log), and recording-playback.mp4 — dated names stop different rounds overwriting or mixing up files in chat."
+      "dmReply": "✍️ Instructions: ready when you are — install obs-phone-v0.4.1-test.apk over the top, follow the 🧭 One sitting retest script at the top of INSTRUCTIONS.md (~15 min, in order) and send each Tell-me line; if camera still fails, screenshot the first bottom-left Camera box and copy its tiny line word-for-word, naming files like camera-chip-20261215-1430.png."
     },
     {
       "name": "GitHub reporter",
       "face": "🐙",
-      "status": "done",
-      "task": "Watch list added (docs/GITHUB.md)",
-      "say": "Watch list + weekly template added; CI green-preview, v0.4.0 2 downloads, no issues/PRs",
+      "status": "working",
+      "task": "Watch first Option A CI run + annotate",
+      "say": "Checking the full-engine CI run.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -156,9 +157,9 @@
     {
       "name": "Advisor",
       "face": "🧭",
-      "status": "working",
-      "task": "Ship-order tracking (dm-3 answered)",
-      "say": "Answered your RTMPS question in DM. Ask me anything else there.",
+      "status": "done",
+      "task": "Reply to owner DM dm-3: what is RTMPS",
+      "say": "Answered owner's RTMPS question in plain words in swarm-advisor-dm.md / dmReply for Coordinator to paste into dm-3.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -168,11 +169,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "F1: image frames reset + accessor",
-      "say": "Fixing photo-source frame counter next.",
+      "task": "F2 core wiring review support (image gate)",
+      "say": "Photo source wired into preview priority.",
       "wants": "warming up…",
       "blessings": 0,
-      "updatedAt": "2026-12-15"
+      "updatedAt": "2026-12-15",
+      "dmReply": "🔨 Android Builder: F1 done — the still-picture source now resets its frame counter whenever a new picture file is loaded, and exposes it the same way the camera/screen counters do, so the core safety gate (Coordinator's next step) can tell a loaded picture from a missing one. Build passes."
     },
     {
       "name": "Release Engineer",
@@ -202,15 +204,15 @@
       "say": "Audit done — most page labels are plain; raw agent lines dumped on the board are the problem. Fixes listed for UI agent.",
       "wants": "warming up…",
       "blessings": 0,
-      "dmReply": "",
+      "dmReply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
       "updatedAt": "2026-12-15"
     },
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "waiting",
-      "task": "Asked Manager for work (image review done)",
-      "say": "Photo source needs F1+F2 before picker.",
+      "status": "done",
+      "task": "Round 5 review (read-only): Builder's android_image source vs camera-path rules — frame-gate interplay, bad-file behavior, thread/lock discipline, timestamps",
+      "say": "Source core is solid and camera-consistent: per-instance mutex held across obs_source_output_video2 (capture-image.c:212,231) mirroring capture-camera.c, fresh os_gettime_ns per tick (:224 = camera :457), CS709/NV12 params identical, bad file logs once per settings change and never crashes tick (:98-144), registration properly __ANDROID__-guarded (core/module-registry.c:47-51). MUST fix before UI picker wiring: F1 frames_out never resets on settings invalidation (:80-85, vs camera reset capture-camera.c:163) and no frames accessor exists (android-camera.h:42-45 info only; core gate core/mobile-context.c:370-375 reads singleton counters) — export mobile_android_image_frames(source) + reset counter, else stale >0 lifts the future gate on a bad file = permanent black. F2 core must add image_source field/priority in refresh_display_source (:345-347), frames==0 gate mirroring :370-375, label branch (:233-249), stop/replace/shutdown discipline, and decide preview-vs-scene divergence (sync_scene_to_display :327 puts ungated source on canvas; bad file outputs nothing :214-215). F3 picker contract: file must exist at exact even w*h NV12 size before start/update (no retry until settings change :104-105). Minor: one-time file IO under lock on video thread (:212-213), unchecked tick data, fps stored-but-unused. Details: /tmp/opencode/swarm-camera5.md",
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
@@ -872,43 +874,53 @@
   "activity": [
     {
       "ts": "2026-12-15T14:53:29+05:30",
-      "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)"
+      "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)",
+      "agent": "Coordinator 🧭"
     },
     {
       "ts": "2026-12-15T14:52:33+05:30",
-      "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck"
+      "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck",
+      "agent": "Coordinator 🧭"
     },
     {
       "ts": "2026-12-15T14:50:30+05:30",
-      "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)"
+      "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:47:48+05:30",
-      "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder"
+      "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:47:10+05:30",
-      "text": "docs(dashboard): ship-day status.json checklist comment at top of head"
+      "text": "docs(dashboard): ship-day status.json checklist comment at top of head",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:46:41+05:30",
-      "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]"
+      "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:46:12+05:30",
-      "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json"
+      "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:45:14+05:30",
-      "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes"
+      "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:44:09+05:30",
-      "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid"
+      "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid",
+      "agent": "UI designer 🎨"
     },
     {
       "ts": "2026-12-15T14:42:21+05:30",
-      "text": "fix(ci): chmod /dev/kvm after udev (fake test phone step) + NOTICE marker checklist"
+      "text": "fix(ci): chmod /dev/kvm after udev (fake test phone step) + NOTICE marker checklist",
+      "agent": "Coordinator 🧭"
     }
   ],
   "hrBoard": [

@@ -28,6 +28,7 @@ struct mobile_ctx {
 	obs_source_t *fake_source;
 	obs_source_t *camera_source;
 	obs_source_t *screen_source;
+	obs_source_t *image_source;
 	obs_source_t *mic_source;
 	/* Main-canvas scene holding display_source, so recording/streaming
 	 * encode the picture the preview shows. */
@@ -52,6 +53,9 @@ struct mobile_ctx {
 	uint32_t cam_fps;
 	uint32_t cam_rotation;
 	uint32_t scr_width;
+	uint32_t img_width;
+	uint32_t img_height;
+	uint32_t img_fps;
 	uint32_t scr_height;
 	uint32_t scr_fps;
 	uint32_t fake_width;
@@ -235,6 +239,11 @@ static void update_source_label(mobile_ctx_t *ctx)
 		w = ctx->scr_width;
 		h = ctx->scr_height;
 		fps = ctx->scr_fps;
+	} else if (ctx->image_source) {
+		what = "image";
+		w = ctx->img_width;
+		h = ctx->img_height;
+		fps = ctx->img_fps;
 	} else if (ctx->camera_source) {
 		what = "camera";
 		w = ctx->cam_width;
@@ -344,6 +353,7 @@ static void refresh_display_source(mobile_ctx_t *ctx)
 {
 	ctx->display_source = ctx->screen_source ? ctx->screen_source
 				    : ctx->camera_source ? ctx->camera_source
+				    : ctx->image_source  ? ctx->image_source
 							 : ctx->fake_source;
 	update_source_label(ctx);
 	sync_scene_to_display(ctx);
@@ -372,6 +382,9 @@ static void render_engine_display(void *param, uint32_t cx, uint32_t cy)
 		source = ctx->fake_source;
 	if (source == ctx->screen_source && ctx->fake_source &&
 	    mobile_android_screen_frames() == 0)
+		source = ctx->fake_source;
+	if (source == ctx->image_source && ctx->fake_source &&
+	    mobile_android_image_frames() == 0)
 		source = ctx->fake_source;
 #endif
 
@@ -754,6 +767,82 @@ void *mobile_engine_screen_window(mobile_ctx_t *ctx)
 #endif
 }
 
+bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
+			       uint32_t width, uint32_t height, uint32_t fps)
+{
+	obs_data_t *settings;
+	obs_source_t *source;
+	const char *type_id;
+	size_t i;
+	bool registered = false;
+
+	if (!ctx || !path || !path[0] || width < 16 || height < 16)
+		return false;
+	for (i = 0; obs_enum_source_types(i, &type_id); i++) {
+		if (type_id && strcmp(type_id, "android_image") == 0)
+			registered = true;
+	}
+	if (!registered)
+		return false;
+	if (fps < 1)
+		fps = 30;
+	width &= ~1u;
+	height &= ~1u;
+
+	if (ctx->image_source && ctx->img_width == width &&
+	    ctx->img_height == height && ctx->img_fps == fps) {
+		refresh_display_source(ctx);
+		return true;
+	}
+	if (ctx->image_source) {
+		obs_source_t *old = ctx->image_source;
+
+		ctx->image_source = NULL;
+		refresh_display_source(ctx);
+		obs_source_release(old);
+	}
+
+	settings = obs_data_create();
+	obs_data_set_string(settings, "path", path);
+	obs_data_set_int(settings, "width", width);
+	obs_data_set_int(settings, "height", height);
+	obs_data_set_int(settings, "fps", fps);
+	source = obs_source_create("android_image", "image", settings, NULL);
+	obs_data_release(settings);
+	if (!source) {
+		blog(LOG_ERROR, "mobile: failed to create image source");
+		update_source_label(ctx);
+		return false;
+	}
+
+	ctx->image_source = source;
+	ctx->img_width = width;
+	ctx->img_height = height;
+	ctx->img_fps = fps;
+	refresh_display_source(ctx);
+	return true;
+}
+
+void mobile_engine_stop_image(mobile_ctx_t *ctx)
+{
+	obs_source_t *old;
+
+	if (!ctx || !ctx->image_source)
+		return;
+	old = ctx->image_source;
+	ctx->image_source = NULL;
+	if (!ctx->fake_source)
+		create_fake_source(ctx, ctx->fake_width ? ctx->fake_width : 640,
+				   ctx->fake_height ? ctx->fake_height : 360);
+	refresh_display_source(ctx);
+	obs_source_release(old);
+}
+
+bool mobile_engine_image_active(const mobile_ctx_t *ctx)
+{
+	return ctx && ctx->image_source;
+}
+
 const char *mobile_engine_source_label(mobile_ctx_t *ctx)
 {
 	return ctx && ctx->source_label[0] ? ctx->source_label
@@ -1101,6 +1190,7 @@ void mobile_shutdown(mobile_ctx_t *ctx)
 	mobile_engine_stop_streaming(ctx);
 	mobile_engine_detach_display(ctx);
 	mobile_engine_stop_screen(ctx);
+	mobile_engine_stop_image(ctx);
 	mobile_engine_stop_capture(ctx);
 
 	if (ctx->scene) {

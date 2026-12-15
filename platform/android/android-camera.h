@@ -40,9 +40,21 @@ ANativeWindow *mobile_android_screen_window(void);
 uint64_t mobile_android_screen_frames(void);
 
 /* Still-image source (raw NV12 file, id "android_image"): it has no
- * window or singleton accessor, but the info struct is declared here so
- * capture-image.c and the static module registry share one prototype. */
+ * window, but the info struct is declared here so capture-image.c and
+ * the static module registry share one prototype. File contract: the
+ * picker must copy the file into place BEFORE starting/updating the
+ * source (a failed first load is not retried until settings change),
+ * and the file must be exact tight NV12: even width/height and
+ * width*height*3/2 bytes. */
 extern struct obs_source_info android_image_info;
+
+/* Image frames handed to libobs by the most recently created live
+ * android_image instance (the accessor mirrors the camera/screen
+ * singleton pattern for the core first-frame gate). If several
+ * instances exist, only the newest one's count is reported; 0 when no
+ * instance is live or none has output a frame yet (counter resets on
+ * every settings reload / file reopen). */
+uint64_t mobile_android_image_frames(void);
 
 #ifdef __cplusplus
 }

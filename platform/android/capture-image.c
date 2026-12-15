@@ -20,8 +20,11 @@
  * missing, unreadable or undersized file only logs one error per
  * settings change and outputs nothing; it never crashes the tick.
  *
- * Unlike the camera/screen sources there is no singleton and no window:
- * instances are independent, so each carries its own mutex. update() and
+ * There is no window and no JNI singleton accessor into the frame: each
+ * instance carries its own mutex and frame state. A latest-instance
+ * pointer is still kept (below) purely so mobile_android_image_frames()
+ * can mirror the camera/screen frame counters the core gate reads.
+ * update() and
  * video_tick() run on different libobs threads and share the buffer, and
  * the lock is held across obs_source_output_video2() (which copies the
  * frame synchronously) so destroy() cannot free it mid-copy.
@@ -43,6 +46,12 @@ struct android_image {
 	bool error_logged;
 	uint64_t frames_out;
 };
+
+/* Latest live instance, for the frames accessor only (see header). Set
+ * in create, cleared in destroy. Lock order is always g_image_lock
+ * before the instance lock, never the reverse. */
+static struct android_image *g_image;
+static pthread_mutex_t g_image_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static const char *android_image_name(void *unused)
 {
@@ -83,6 +92,10 @@ static void apply_settings(struct android_image *scr, obs_data_t *settings)
 		scr->frame = NULL;
 		scr->loaded = false;
 		scr->error_logged = false;
+		/* Reloading means no frame of the new file has been output
+		 * yet; reset the counter like camera does on reader reopen,
+		 * so a frames==0 gate cannot read a stale count. */
+		scr->frames_out = 0;
 		scr->width = width;
 		scr->height = height;
 		scr->y_stride = width;
@@ -128,6 +141,8 @@ static void load_frame_once(struct android_image *scr)
 		return;
 	}
 
+	/* (Re)opening the file: nothing from it has been handed out yet. */
+	scr->frames_out = 0;
 	got = fread(scr->frame, 1, expected, fp);
 	fclose(fp);
 	if (got != expected) {
@@ -152,6 +167,10 @@ static void *android_image_create(obs_data_t *settings, obs_source_t *source)
 	scr->source = source;
 	pthread_mutex_init(&scr->lock, NULL);
 	apply_settings(scr, settings);
+
+	pthread_mutex_lock(&g_image_lock);
+	g_image = scr;
+	pthread_mutex_unlock(&g_image_lock);
 	return scr;
 }
 
@@ -161,6 +180,10 @@ static void android_image_destroy(void *data)
 
 	if (!scr)
 		return;
+	pthread_mutex_lock(&g_image_lock);
+	if (g_image == scr)
+		g_image = NULL;
+	pthread_mutex_unlock(&g_image_lock);
 	pthread_mutex_lock(&scr->lock);
 	bfree(scr->frame);
 	scr->frame = NULL;
@@ -263,3 +286,17 @@ struct obs_source_info android_image_info = {
 	.update = android_image_update,
 	.video_tick = android_image_tick,
 };
+
+uint64_t mobile_android_image_frames(void)
+{
+	uint64_t frames = 0;
+
+	pthread_mutex_lock(&g_image_lock);
+	if (g_image) {
+		pthread_mutex_lock(&g_image->lock);
+		frames = g_image->frames_out;
+		pthread_mutex_unlock(&g_image->lock);
+	}
+	pthread_mutex_unlock(&g_image_lock);
+	return frames;
+}

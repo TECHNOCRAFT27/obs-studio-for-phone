@@ -243,5 +243,17 @@ _Dated 2026-12-15. When the owner DMs one of these, the coordinator pastes the m
 | Screen-share question | After you tap “Start now”, your own screen should appear in the preview within a few seconds. If it stays on the test pattern or black, send a whole-screen screenshot and tell us the “ON PREVIEW” tag text word-for-word. |
 | General thanks | You’re welcome — thanks for testing! Just reply here with any “👉 Tell me:” line from your next check whenever you’re ready. |
 
+## 📩 Retest starter DM (Coordinator: paste when the test build is ready)
+
+_Copy-paste as-is once the refreshed test build is on the GitHub release page:_
+
+```
+Hi! The new test build is ready — please install obs-phone-v0.4.1-test.apk over the top (no need to uninstall first).
+When you have ~15 minutes, please follow the 🧭 One sitting retest script at the top of INSTRUCTIONS.md, in order, and send each 👉 Tell me: line as you go.
+If the camera picture still fails, use the 📷 spotter guide in the camera-evidence section: screenshot the first box at the bottom-left labelled “Camera” and copy its tiny line word-for-word.
+Please name evidence files like camera-chip-20261215-1430.png, logcat-camera.txt, and recording-playback.mp4, so different rounds don’t overwrite or mix up in chat.
+Thank you! Reply here (or DM any agent) — whole-screen screenshots are very welcome.
+```
+
 ---
 *Keeper: Instructions agent ✍️ — this file is the single list of owner tasks + questions. When the coordinator changes a task or question, update it here first, in simple words, with a “👉 Tell me:” template.*
