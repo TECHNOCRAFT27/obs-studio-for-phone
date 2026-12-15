@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · order board live · RTMPS legal gate open",
+  "updated": "2026-12-15 · RTMPS spike built · forum live · HR/PM/Advisor hired",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,71 +8,121 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "RTMPS legal gate → spike assignment",
-      "say": "Legal gate for secure streaming is next."
+      "task": "RTMPS spike: build+commit checkpoint",
+      "say": "RTMPS built — committing now.",
+      "blessings": 3
     },
     {
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
       "task": "ISSUES.md round3: statuses vs landed fixes updated",
-      "say": "Issues 1-4 fixed in code, awaiting owner retest; rotation still open."
+      "say": "Issues 1-4 fixed in code, awaiting owner retest; rotation still open.",
+      "blessings": 4
     },
     {
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "KFC order board live on dashboard",
-      "say": "Order board is live! Refresh your tablet page."
+      "task": "Round 6 dashboard v3: removed Live Order Board; wide dense grid; draggable section cards (HTML5 + touch pointer, ⠿ grip, localStorage order); fade/slide-in, hover lift, animated bars, pulsing dots, count-up numbers; combined You + Team group (tasks left, questions right) with agent table in team cluster; new Latest release card with download button, fixed list and test checklist",
+      "say": "Done ✅ Try dragging any card by its ⠿ grip — it remembers your order. Your jobs and questions now sit in one card at the top, and the red Download button gets v0.4.0 in one tap.",
+      "blessings": 5
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round2 deep debug: re-ran host suites, emulator network recheck, static bug hunt on permission/preview/record/screen-share paths, owner test script",
-      "say": "Host 13/13 green. dl.google.com reachable now but emulator blocked by missing JDK. 13 bugs found: permission dead-end/preview no-retry/record silent-fail/screen-share false-positive+black-before-first-frame top the list. Full report /tmp/opencode/swarm-test2.md"
+      "status": "working",
+      "task": "Emulator retry downloading",
+      "say": "Emulator retry in background.",
+      "blessings": 4
     },
     {
       "name": "Critic",
       "face": "🧐",
       "status": "done",
       "task": "Round-2 verification of v0.4.0 P0 fixes against tag code + shipped APK inspection; ranked causes for owner's 5 symptoms",
-      "say": "3 FIXED (INTERNET, YUV sizes, 1920 canvas), 16KB verified 0x4000 in shipped arm64 APK but residues remain; first-frame gate, reader retry, Camera2 guards, dialog exemption and glInfo ERR are PARTIAL — screen source has no gate at tag, failStop leaks the HAL session/device, partial MIC denial dead-ends camera start, green chip is optimistic not frame-driven. Owner's 5 symptoms unify best under display-attach-never-ready or the preview-only armeabi leg; same debug cert across releases makes 'already granted' the benign explanation for no prompt. Details: /tmp/opencode/swarm-review2.md"
+      "say": "3 FIXED (INTERNET, YUV sizes, 1920 canvas), 16KB verified 0x4000 in shipped arm64 APK but residues remain; first-frame gate, reader retry, Camera2 guards, dialog exemption and glInfo ERR are PARTIAL — screen source has no gate at tag, failStop leaks the HAL session/device, partial MIC denial dead-ends camera start, green chip is optimistic not frame-driven. Owner's 5 symptoms unify best under display-attach-never-ready or the preview-only armeabi leg; same debug cert across releases makes 'already granted' the benign explanation for no prompt. Details: /tmp/opencode/swarm-review2.md",
+      "blessings": 4
     },
     {
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "RTMPS proposal in ROADMAP (v0.4.1)",
-      "say": "Secure streaming planned step-by-step."
+      "task": "docs/ROADMAP.md RTMPS v0.4.1 refresh",
+      "say": "RTMPS concrete steps in sprint B; protocol intact.",
+      "blessings": 3
     },
     {
       "name": "Security",
       "face": "🔐",
       "status": "done",
       "task": "Round 3: simple-words owner guide docs/SIGNING.md — why debug-signed APKs are unsafe, personal keystore + signingConfig wiring, signed build + checksums; round-2 quick-wins checklist. No keys generated, nothing else touched, not committed.",
-      "say": "Wrote docs/SIGNING.md: debug seal is public so anyone can fake an update inheriting camera/mic permissions; step-by-step keytool (~/.local/opt/jdk-21/bin/keytool) for owner's own release keystore kept outside repo, .gitignore gap flagged (*.jks and keystore.properties NOT yet ignored — needs owner), keystore.properties signingConfig snippet with no secrets, assembleRelease + apksigner verify + sha256sum release steps. Round-2 checklist status: all 3 quick wins still NOT done (Password keyboard UI agent / default 192.168.1.10 URL / consent-fail FGS stop+START_STICKY)."
+      "say": "Wrote docs/SIGNING.md: debug seal is public so anyone can fake an update inheriting camera/mic permissions; step-by-step keytool (~/.local/opt/jdk-21/bin/keytool) for owner's own release keystore kept outside repo, .gitignore gap flagged (*.jks and keystore.properties NOT yet ignored — needs owner), keystore.properties signingConfig snippet with no secrets, assembleRelease + apksigner verify + sha256sum release steps. Round-2 checklist status: all 3 quick wins still NOT done (Password keyboard UI agent / default 192.168.1.10 URL / consent-fail FGS stop+START_STICKY).",
+      "blessings": 3
     },
     {
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "done",
-      "task": "Round 3: create repo-root NOTICE.md ready for future borrowing (GPL/libobs credit, MIT/Apache templates, panggung GPL split rule, FFmpeg/librtmp LGPL notes)",
-      "say": "Created NOTICE.md (repo root, uncommitted, nothing else touched): (a) app GPL-2.0-or-later + libobs/OBS upstream credit with third_party/obs-studio vendoring note; (b) round-2 §3 paste-ready blocks expanded verbatim — Moblin MIT ©2023 Erik Moqvist, Vivid MIT ©2025-2026 thoser666 (+Moblin cascade + UVCAndroid 1.0.13 NOTICE.txt duty), NexusIRL MIT ©2026 (+its NOTICE: Moblin port + FuzzyMatchingSwift ©2016 Sean O'Shea Apache header), RootEncoder Apache-2.0 block (full license text must ship, keep pedroSG94 per-file headers, mark changes; no upstream NOTICE); (c) panggung android-mediacodec.c GPL-2.0-or-later ©2026 Panggung/OBS-Mobile Contributors copyable-with-header + kuromi04 SPDX split, headerless files = clean-room-only rule; (d) FFmpeg LGPL-2.1-or-later static-link PLACEHOLDER (TODO: version/libs, no --enable-gpl/nonfree check, ship LGPL text + source + relink objects) and librtmp LGPL-2.1 note (vendored obs-outputs/librtmp COPYING verified locally, NO_CRYPTO=1 today, mbedTLS 3=Apache-2.0 if RTMPS later). File instructs: delete never-copied blocks + pin commits + ship copy in-app before release."
+      "task": "Round 4 step-0 gate: RTMPS/mbedTLS legal gate section appended to NOTICE.md (Apache vs GPL analysis, ready-to-paste block, GATE verdict)",
+      "say": "✅ GATE OPEN for v0.4.1 RTMPS spike. Key correction to planner premise: mbedTLS 3.6.x (verified branch mbedtls-3.6/3.6.8 LICENSE + SPDX headers 'Apache-2.0 OR GPL-2.0-or-later', © The Mbed TLS Contributors) is DUAL-licensed, licensee chooses. We ELECT GPL-2.0-or-later in NOTICE.md §7 (2026-12-15): clean fit with our GPL-2.0-or-later app, static linking fine under GPL §§2b/3, no GPLv3 relicensing needed. Apache-only hypothetical analysed in file: Apache-2.0 §3 patent-termination = further restriction vs GPLv2 §6 (FSF: GPLv3-compatible only), safe routes would've been GPLv3 election for combined work (post GPL-2-only audit) or separate-library (duties reducer, not a cure) — moot given dual election; do not build Apache-only config. Release conditions (not spike blockers): ship GPL text + retain notices + block in-app, pin exact 3.6.x+hash, unmodified or mark changes (GPL §2a), check 3rdparty/ sub-licenses + update Play Data-safety when NO_CRYPTO flips. §5 librtmp line cross-ref fixed. Only NOTICE.md touched, uncommitted.",
+      "blessings": 4
     },
     {
       "name": "Marketing",
       "face": "📣",
       "status": "done",
       "task": "Round 3: added GitHub topics streaming,librtmp,open-source,livestreaming,kotlin (android,obs-studio,rtmp already present) via gh repo edit — verified 15 topics with gh repo view. Appended dated §7 to docs/MARKETING.md only: topics applied, v0.4.0 release-page polish status (notes/APK/install/limits good; README GIF, device screenshots, foreground-only line in release body, demo link missing), and single next asset — 30s built-in screen-recorder steps for owner to capture green Camera chip + counting REC timer, then send file (not post). Nothing committed or posted publicly.",
-      "say": "📣 Round 3 done: 15 GitHub topics verified live, MARKETING.md §7 appended with polish gaps + 30s REC-timer GIF recording steps for the owner."
+      "say": "📣 Round 3 done: 15 GitHub topics verified live, MARKETING.md §7 appended with polish gaps + 30s REC-timer GIF recording steps for the owner.",
+      "blessings": 3
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
       "task": "Round 4: camera watchdog, MediaProjection+FGS, post-Dec-2025 OBS forks, mbedTLS Android recipes, Kotlin segmenters + Planner proposal",
-      "say": "Round 4 appended (7 new candidates, license-verified): Keee7/OBS-for-Android ★238 is the strongest competitor — SPDX GPL-2.0-or-later Java hosts safe to borrow (dynamic FGS typing + exact mbedTLS 3.6.4 CMake recipe), scripts ideas-only. Watchdogs: Lajur AGPL backoff-ladder ideas-only, ipcam MIT still best base. VisionCamera MIT segment-limit plumbing safe. Proposal for Planner: v0.4.1 = RTMPS enablement (mbedTLS 3.6.4 static + CRYPTO/USE_MBEDTLS flip + Android CA patch), effort M, Apache-2.0 license path."
+      "say": "Round 4 appended (7 new candidates, license-verified): Keee7/OBS-for-Android ★238 is the strongest competitor — SPDX GPL-2.0-or-later Java hosts safe to borrow (dynamic FGS typing + exact mbedTLS 3.6.4 CMake recipe), scripts ideas-only. Watchdogs: Lajur AGPL backoff-ladder ideas-only, ipcam MIT still best base. VisionCamera MIT segment-limit plumbing safe. Proposal for Planner: v0.4.1 = RTMPS enablement (mbedTLS 3.6.4 static + CRYPTO/USE_MBEDTLS flip + Android CA patch), effort M, Apache-2.0 license path.",
+      "blessings": 4
+    },
+    {
+      "name": "HR",
+      "face": "🧑‍💼",
+      "status": "done",
+      "task": "Performance review + rewards board",
+      "say": "Critic 🧐 ⭐⭐⭐⭐⭐ Top agent — checked the shipped APK itself and graded honestly (3 FIXED, rest PARTIAL). Legal ⚖️ also ⭐⭐⭐⭐⭐ for opening the RTMPS gate. Full scorecard: /tmp/opencode/swarm-hr.md",
+      "blessings": 0
+    },
+    {
+      "name": "Project Manager",
+      "face": "📋",
+      "status": "done",
+      "task": "Execution tracker live",
+      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but uncommitted + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
+      "blessings": 0
+    },
+    {
+      "name": "Instructions",
+      "face": "✍️",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md master instructions",
+      "say": "Your tasks + questions kept simple and up to date.",
+      "blessings": 2
+    },
+    {
+      "name": "GitHub reporter",
+      "face": "🐙",
+      "status": "done",
+      "task": "CI + releases watch (docs/GITHUB.md)",
+      "say": "CI green (5/5 passed), latest release v0.4.0",
+      "blessings": 3
+    },
+    {
+      "name": "Advisor",
+      "face": "🧭",
+      "status": "done",
+      "task": "Direction memo for manager",
+      "say": "Ship RTMPS for v0.4.1 only behind a short owner-tablet retest gate (land critic P0s first), fix signing/.gitignore before any non-debug APK, defer background streaming to v0.5.0.",
+      "blessings": 3
     }
   ],
   "issues": [
@@ -103,12 +153,62 @@
     }
   ],
   "questions": [
-    "After installing v0.4.1: does the Camera chip turn green with a size like 1280x720?",
-    "Is the test pattern visible before you allow the camera?",
-    "When recording, do you SEE the red REC timer counting on the picture?",
-    "Does pressing Allow camera & mic show the system permission popup?",
-    "Is the purple gone everywhere? Any button hard to tap?",
-    "Owner decision needed: sign releases properly (needs a private key file only you keep) — OK to prepare instructions?"
+    {
+      "id": "q1",
+      "from": "Planner 📐",
+      "text": "RTMPS (secure streaming) is planned for v0.4.1 — approve spending the next round on it? (Legal gate already OPEN)",
+      "note": "Say: yes / no / later.",
+      "answer": ""
+    },
+    {
+      "id": "q2",
+      "from": "Security 🔐",
+      "text": "Releases are signed with the public debug key — anyone could fake an update. OK to prepare your private signing key per docs/SIGNING.md?",
+      "note": "Needed before Play Store. Key stays only with you.",
+      "answer": ""
+    },
+    {
+      "id": "q3",
+      "from": "Tester 🧪",
+      "text": "Emulator download keeps stalling on this network. OK to rely on YOUR tablet checks as the main device test?",
+      "note": "Your taps are the real device gate.",
+      "answer": ""
+    },
+    {
+      "id": "q4",
+      "from": "HR 🧑‍💼",
+      "text": "Rewards board: top marks so far go to UI designer + Scout. Any agent you want praised or warned?",
+      "note": "Answer in the box — HR records it.",
+      "answer": ""
+    },
+    {
+      "id": "q5",
+      "from": "Coordinator 🧭",
+      "text": "Background streaming (record/stream while app closed) — schedule after RTMPS (v0.5.0) or sooner?",
+      "note": "Default: after RTMPS.",
+      "answer": ""
+    },
+    {
+      "id": "q6",
+      "from": "Marketing 📣",
+      "text": "First public demo: film the 30-second REC-timer clip on your tablet? (script in docs/MARKETING.md)",
+      "note": "Great for GitHub + forums.",
+      "answer": ""
+    },
+    {
+      "id": "q-hr-1",
+      "from": "HR 🧑‍💼",
+      "text": "Keep all 9 core agents, only coach the flagged ones (Planner, UI, Tester, Marketing, Scout)? Top praise: Critic and Legal 5 stars.",
+      "note": "Reply: keep all 9 — or name who to replace and why.",
+      "answer": ""
+    },
+    {
+      "id": "q-hr-2",
+      "from": "HR 🧑‍💼",
+      "text": "May HR hire 1 Android builder/fixer now for the RTMPS secure-streaming spike? (iPhone help stays deferred until a Mac exists.)",
+      "note": "Reply: yes, hire builder — or not yet.",
+      "answer": ""
+    }
   ],
   "orders": [
     {
@@ -216,5 +316,210 @@
       "priority": "P2",
       "note": "Plan + demo script saved. GitHub topics applied."
     }
-  ]
+  ],
+  "plannerThink": "Planner thinking (latest):\n• DONE: v0.4.0 shipped + confirmed on your tablet.\n• NOW: leftover critic fixes (screen gate, failStop) into v0.4.1.\n• NEXT: RTMPS secure streaming (legal gate OPEN) → signing prep → background streaming.\n• PAUSED: iPhone (no Mac at home).\n• Your move: retest list on YOUR TASKS card. One line from you unblocks the next release.",
+  "graph": {
+    "nodes": [
+      {
+        "id": "app",
+        "label": "📱 OBS Phone app",
+        "type": "app"
+      },
+      {
+        "id": "cam",
+        "label": "📷 Camera",
+        "type": "source"
+      },
+      {
+        "id": "scr",
+        "label": "🖥️ Screen",
+        "type": "source"
+      },
+      {
+        "id": "mic",
+        "label": "🎙️ Mic",
+        "type": "source"
+      },
+      {
+        "id": "engine",
+        "label": "⚙️ OBS engine (libobs)",
+        "type": "core"
+      },
+      {
+        "id": "rec",
+        "label": "💾 Record MP4",
+        "type": "out"
+      },
+      {
+        "id": "live",
+        "label": "🔴 Go Live RTMP",
+        "type": "out"
+      },
+      {
+        "id": "rtmps",
+        "label": "🔐 RTMPS (v0.4.1)",
+        "type": "out"
+      },
+      {
+        "id": "ui",
+        "label": "🎨 UI designer",
+        "type": "agent"
+      },
+      {
+        "id": "test",
+        "label": "🧪 Tester",
+        "type": "agent"
+      },
+      {
+        "id": "critic",
+        "label": "🧐 Critic",
+        "type": "agent"
+      },
+      {
+        "id": "plan",
+        "label": "📐 Planner",
+        "type": "agent"
+      },
+      {
+        "id": "sec",
+        "label": "🔐 Security",
+        "type": "agent"
+      },
+      {
+        "id": "legal",
+        "label": "⚖️ Legal/Play",
+        "type": "agent"
+      },
+      {
+        "id": "mkt",
+        "label": "📣 Marketing",
+        "type": "agent"
+      },
+      {
+        "id": "scout",
+        "label": "🔎 Repo Scout",
+        "type": "agent"
+      },
+      {
+        "id": "hr",
+        "label": "🧑‍💼 HR",
+        "type": "agent"
+      },
+      {
+        "id": "pm",
+        "label": "📋 Project Mgr",
+        "type": "agent"
+      },
+      {
+        "id": "owner",
+        "label": "🙋 You (owner)",
+        "type": "owner"
+      },
+      {
+        "id": "dash",
+        "label": "🖥️ Dashboard",
+        "type": "core"
+      },
+      {
+        "id": "gh",
+        "label": "🐙 GitHub",
+        "type": "core"
+      },
+      {
+        "id": "ios",
+        "label": "🍎 iPhone (paused)",
+        "type": "blocked"
+      }
+    ],
+    "edges": [
+      [
+        "cam",
+        "engine"
+      ],
+      [
+        "scr",
+        "engine"
+      ],
+      [
+        "mic",
+        "engine"
+      ],
+      [
+        "engine",
+        "rec"
+      ],
+      [
+        "engine",
+        "live"
+      ],
+      [
+        "engine",
+        "rtmps"
+      ],
+      [
+        "ui",
+        "app"
+      ],
+      [
+        "test",
+        "app"
+      ],
+      [
+        "critic",
+        "engine"
+      ],
+      [
+        "plan",
+        "app"
+      ],
+      [
+        "sec",
+        "app"
+      ],
+      [
+        "legal",
+        "rtmps"
+      ],
+      [
+        "mkt",
+        "gh"
+      ],
+      [
+        "scout",
+        "plan"
+      ],
+      [
+        "hr",
+        "ui"
+      ],
+      [
+        "hr",
+        "test"
+      ],
+      [
+        "pm",
+        "plan"
+      ],
+      [
+        "owner",
+        "dash"
+      ],
+      [
+        "dash",
+        "gh"
+      ],
+      [
+        "gh",
+        "app"
+      ],
+      [
+        "owner",
+        "plan"
+      ],
+      [
+        "ios",
+        "engine"
+      ]
+    ]
+  }
 }

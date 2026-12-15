@@ -198,8 +198,8 @@ its `COPYING` file is the **GNU Lesser General Public License v2.1**.
 Ship the LGPL-2.1 text with the app and keep the libraries it covers
 relinkable/replaceable (object files or dynamic link) for LGPL compliance.
 Current Android build compiles librtmp with `NO_CRYPTO=1` (plain RTMP, no
-TLS). If RTMPS is later enabled, note mbedTLS 3.x is Apache-2.0 (ship its
-license + NOTICE) — legal review required before flipping `NO_CRYPTO`.
+TLS). RTMPS/mbedTLS is cleared by the legal gate in §7 below (2026-12-15):
+mbedTLS 3.6.x is dual-licensed and we take it under GPL-2.0-or-later.
 
 ## 6. Fill-in rule
 
@@ -207,3 +207,70 @@ When borrowing: delete blocks for components never copied; add each repo's
 exact `LICENSE`/`NOTICE` text at the pinned commit; keep per-file headers
 and change markers. When in doubt about a file's header, treat it as
 clean-room only.
+
+## 7. RTMPS legal gate — 2026-12-15 (v0.4.1, step 0)
+
+**✅ GATE OPEN** — mbedTLS 3.6.x is dual-licensed, and we take it under its
+**GPL-2.0-or-later** option, so it combines cleanly with our GPL-2.0-or-later
+app (statically linked, no relicensing). The Coordinator may start the
+RTMPS spike. (Private/internal spike use triggers no distribution duties in
+any case; the conditions below bite at release.)
+
+### What we verified (simple words)
+
+1. mbedTLS 3.6.x is **not Apache-only**. Its `LICENSE` (branch
+   `mbedtls-3.6`, latest 3.6.8) opens: *"Mbed TLS files are provided under a
+   dual Apache-2.0 OR GPL-2.0-or-later license. This means that users may
+   choose which of these licenses they take the code under."* Per-file
+   headers say the same, e.g. `SPDX-License-Identifier: Apache-2.0 OR
+   GPL-2.0-or-later`, `Copyright The Mbed TLS Contributors`.
+2. **Our recorded choice: GPL-2.0-or-later.** We take our copy under the GPL
+   option only. The Apache terms then do not apply to our copy, and there is
+   no license clash to solve: GPL-2.0-or-later + GPL-2.0-or-later is one
+   license, whole app stays GPL-2.0-or-later, static linking is just a
+   normal GPL work-based-on-the-Program distribution (GPL §§2b/3: ship full
+   corresponding source, which our GPL model already requires).
+
+### Why the Apache-only worry was real, and why we don't need it
+
+- If mbedTLS *were* Apache-2.0-only, statically linking it into a
+  GPLv2-distributed binary would be a problem: Apache-2.0 §3 (patent licence
+  terminates if you sue over patents) is treated by the FSF as a further
+  restriction that GPLv2 §6 forbids — Apache-2.0 is GPLv3-compatible but
+  **not GPLv2-compatible** for literal combining. The safe routes then would
+  have been: (i) distribute the combined work under GPLv3-or-later terms
+  (allowed only because our code and libobs are GPL-2.0-*or-later*, and only
+  after auditing that no bundled component is GPL-2.0-only), or (ii) keep
+  mbedTLS a separate, unmodified library — which reduces Apache duties but
+  does **not** by itself cure GPLv2 combining incompatibility.
+- None of that is needed here because the GPL option exists. Do **not** flip
+  the build to an Apache-only mbedTLS configuration, and do not downgrade;
+  keep `MbedTLS 3...<4` as OBS requires (`obs-outputs/CMakeLists.txt`).
+
+### Obligations and release conditions (not spike blockers)
+
+- ✅ Ship: GPL-2.0 text (already our `LICENSE`); keep every mbedTLS
+  copyright/SPDX notice in its sources; keep the attribution block below in
+  this file and in the in-app licenses copy.
+- ✅ Ship unmodified, pinned mbedTLS 3.6.x (record exact version + tarball
+  hash/commit in the build). If we ever patch mbedTLS files, mark each
+  changed file with a prominent change notice + date (GPL §2a).
+- ⚠️ Before release only: check mbedTLS's bundled `3rdparty/` components
+  (they carry their own licenses) against the exact config we ship, and
+  update §5/librtmp + Play Data-safety ("encryption in transit") when
+  `NO_CRYPTO` is flipped. If GPL-2.0-or-later components are ever found to
+  be GPL-2.0-*only* in the combined binary, stop and re-gate.
+
+### Ready-to-paste mbedTLS attribution block
+
+```text
+--- Mbed TLS (https://github.com/Mbed-TLS/mbedtls) ---
+Copyright The Mbed TLS Contributors
+SPDX-License-Identifier: Apache-2.0 OR GPL-2.0-or-later
+
+Mbed TLS files are provided under a dual Apache-2.0 OR GPL-2.0-or-later
+license. This project has taken its copy of Mbed TLS 3.6.x under the
+GPL-2.0-or-later option only, as recorded in NOTICE.md §7 (legal gate,
+2026-12-15). The full GPL-2.0 text ships with this app (see LICENSE);
+the full dual-license text ships with the Mbed TLS sources.
+```

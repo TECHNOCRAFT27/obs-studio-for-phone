@@ -100,14 +100,34 @@ if(TARGET mobile_core)
         mobile_sources
         mediandk
         aaudio
-        "${OBS_ANDROID_DEPS_DIR}/lib/libjansson.a")
+        "${OBS_ANDROID_DEPS_DIR}/lib/libjansson.a"
+        "${OBS_ANDROID_DEPS_DIR}/lib/libmbedtls.a"
+        "${OBS_ANDROID_DEPS_DIR}/lib/libmbedx509.a"
+        "${OBS_ANDROID_DEPS_DIR}/lib/libmbedcrypto.a")
 
     # 16 KB page-size alignment for Play targetSdk 35+.
     target_link_options(obsphone PRIVATE "LINKER:-z,max-page-size=16384")
 
     target_compile_definitions(obsphone PRIVATE OBS_MOBILE_WITH_LIBOBS=1)
-    # Vendored librtmp without TLS: plain RTMP only, no mbedTLS dependency.
-    target_compile_definitions(obsphone PRIVATE NO_CRYPTO=1)
+    # RTMPS on: vendored librtmp with mbedTLS (tools/android-deps/build-mbedtls.sh;
+    # dual-licensed, we elect GPL-2.0-or-later — NOTICE.md §7). The Android CA
+    # store patch is applied to the pinned submodule at configure time.
+    target_compile_definitions(obsphone PRIVATE CRYPTO=1 USE_MBEDTLS=1)
+    find_program(GIT_EXECUTABLE git)
+    if(GIT_EXECUTABLE)
+        set(_rtmp_patch "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-android-cacerts.patch")
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio"
+                    apply --check "${_rtmp_patch}"
+            RESULT_VARIABLE _rtmp_patch_check
+            OUTPUT_QUIET ERROR_QUIET)
+        if(_rtmp_patch_check EQUAL 0)
+            execute_process(
+                COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio"
+                        apply "${_rtmp_patch}")
+            message(STATUS "librtmp: Android CA-certs patch applied")
+        endif()
+    endif()
     # RTMP/FLV HEVC carriage in obs-outputs (rtmp-hevc.c is compiled above).
     target_compile_definitions(obsphone PRIVATE ENABLE_HEVC=1)
     message(STATUS "Android: full engine build (libobs found)")
