@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · F-Droid pivot adopted · video JNI in · dashboard perf fixed",
+  "updated": "2026-12-15 · HR GitHub audit: all cleared · CI/CD card added",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -131,14 +131,14 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 19: Dashboard Department charter + F-Droid pivot gate advice",
-      "say": "Dashboard Dept chartered in /tmp/opencode/swarm-hr19.md (UI designer heads; Dashboard Engineer 🖥️ new + Visual, Accessibility, Explainer). F-Droid pivot: Play Owner becomes F-Droid owner, signing-key q2 off critical path. RelEng watch eases, Explainer flag lifted.",
+      "status": "working",
+      "task": "Same-day GitHub reporting deadlines (standing)",
+      "say": "Watching CI deadlines daily now.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — your dashboard now has its own specialist team with the UI designer in charge, so it should finally look professional and stay fixed. Also good news: switching the shop to F-Droid means the app shop signs the app for you, so making your own secret key is no longer urgent.",
+      "dmReply": "Hi — I checked every GitHub helper with evidence: nobody is idle. The project on GitHub is updated minutes ago, the full build passed twice there, and the fake-phone check passed twice. What is missing is one complete clean test run, timed for tonight — I have set same-day reporting deadlines so you see it the moment it finishes.",
       "efficiency": null
     },
     {
@@ -401,6 +401,18 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "🛒 Play Store helper: shop changed — we're now preparing for F-Droid, the free-software shop, instead of Google Play for now. Their team builds the app from our public source and signs it themselves, so you don't need to create or protect a secret seal for this path. Before we can ask them to include it, the app's building parts must rebuild cleanly on their system (otherwise it would arrive as an empty preview), the shop icon and photos still need making, and their 'six months of public work' rule might mean they ask us to wait a while. Nothing has been sent anywhere.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "CI/CD Engineer",
+      "face": "⚙️",
+      "status": "working",
+      "task": "Pipeline reliability audit (in flight)",
+      "say": "Fixing CI reliability gaps.",
+      "wants": "nothing yet",
+      "blessings": 0,
+      "dmReply": "",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1427,6 +1439,13 @@
       "text": "Dashboard Engineer here — latest ready.",
       "reply": "🖥️ Dashboard Engineer here — I sped up the live board without changing how it looks or behaves. Most cards already skipped re-rendering when nothing changed; the leftovers were the header badges, the footer timestamps, a few counters at the bottom of the agent board, and a 30-second clock-label refresh that rewrote all 99 time labels. Now the whole 3-second check first compares the incoming data as text: if nothing changed, nothing is re-drawn at all (before: full parse of the ~104KB status file plus ~13 small writes every poll; after: zero writes). The connection graph also no longer rebuilds while it's off-screen — it waits until you scroll near it. Checked: page parses clean, script syntax OK, live LAN link returns 200, and a headless browser load shows the graph and agent rows with no errors. Nothing committed — the file is ready for your review, manager.",
       "ts": "2026-12-15T10:39:43.209419+00:00"
+    },
+    {
+      "id": "dm-71",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — GitHub team audited: nobody fired, all delivering.",
+      "reply": "Hi — I checked every GitHub helper with evidence: nobody is idle. The project on GitHub is updated minutes ago, the full build passed twice there, and the fake-phone check passed twice. What is missing is one complete clean test run, timed for tonight — I have set same-day reporting deadlines so you see it the moment it finishes.",
+      "ts": "2026-12-15T10:41:26.608985+00:00"
     }
   ],
   "next": [
