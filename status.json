@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dashboard QA: 2 small fixes assigned · roster dedup to HR",
+  "updated": "2026-12-15 · relink versioning rule in · asset-naming review next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -85,11 +85,12 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Relink zip versioning rule into NOTICE §5",
-      "say": "Naming future relink bundles by release.",
+      "task": "v0.4.1 asset naming/claims review",
+      "say": "Checking release page names can’t mislead testers.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: nothing — standby"
+      "wants": "Wants: nothing — standby",
+      "dmReply": "Legal round 23: relink-zip versioning rule now in NOTICE §5 TODO5 (one frozen zip per tag, validity from that tag's publication date, old bundles stay). Marker/checklist untouched — Tester TODO6 still gates removal."
     },
     {
       "name": "Marketing",
@@ -944,6 +945,13 @@
       "text": "🎨 Final QA done — two tiny display fixes, then ship-ready.",
       "reply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix.",
       "ts": "2026-12-15T10:09:34.333325+00:00"
+    },
+    {
+      "id": "dm-30",
+      "agent": "Legal/Play ⚖️",
+      "text": "⚖️ Legal here — relink versioning rule written.",
+      "reply": "Legal round 23: relink-zip versioning rule now in NOTICE §5 TODO5 (one frozen zip per tag, validity from that tag's publication date, old bundles stay). Marker/checklist untouched — Tester TODO6 still gates removal.",
+      "ts": "2026-12-15T10:09:51.059493+00:00"
     }
   ],
   "next": [

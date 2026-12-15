@@ -292,6 +292,16 @@ FFmpeg libraries are linked statically from
    Status: ✅ **DONE** — zip published on GitHub Release v0.4.0 and
    digest-verified by Legal round 18 (sha256 `c89a5de2…`); ⚠️ PLACEHOLDER
    marker stays until TODO 6 passes.
+   **Versioning rule (Legal round 23):** one zip per tagged release —
+   `relink-<tag>-arm64-v8a.zip`, published as a GitHub Release asset on
+   that tag at release time. Contents frozen at tag time: the 5 FFmpeg
+   `.a` + 3 mbedTLS `.a` matching that tag's shipped `.so`, both build
+   scripts (`build-ffmpeg.sh` + `build-mbedtls.sh` at that tag),
+   `licenses/`, and a README whose 3-year validity runs from **that
+   tag's** GitHub publication date. Superseded bundles stay untouched on
+   old releases — never overwrite a published tag's bundle (a wrong
+   pre-announcement upload may be replaced only with a Legal digest
+   re-verify, as in round 18).
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
    Preconditions: TODO 5 parity rebuild ✅ done (round 15) and relink
