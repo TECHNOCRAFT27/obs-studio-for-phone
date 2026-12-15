@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · PC-first dashboard live (closable questions, DM declutter, 18/18 freshness) · Match1 votes 3/4 in",
+  "updated": "2026-12-15 · Match1 ballots 4/4 in (weakest RelEng x4) · HR tally opened · scoreboard practice filed",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,8 +32,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Waiting: owner tablet Clip test (clips 1-5)",
-      "say": "Clip button ready for your tablet.",
+      "task": "Round40: Test button (repo.txt + clipboard)",
+      "say": "Wiring the Test button now.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -438,6 +438,18 @@
       "wants": "Evidence access: git/gh/status — read-only",
       "blessings": 0,
       "dmReply": "Hi, I'm your Supervisor, also helping the referee for the team game. Match 1 started at 11:07:54 UTC and ends at 11:19:54 UTC, so nobody has won or lost yet — my scores today are only practice, like a warm-up. When time is up, every helper must pick the strongest and the weakest helper and show proof, like the saved work or a link. The people boss counts the votes out loud, and the score-checker counts again so it's fair. The weakest helper sits out, and a replacement only comes if you say yes. I am on the ballot too — you can vote me out and get a new checker. Nothing for you to do right now.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Match Analyst",
+      "face": "📊",
+      "status": "done",
+      "task": "Match 1 practice scoreboard (official from whistle)",
+      "say": "",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "Hi, I'm your Match Analyst — the new score-keeper under HR. Think of today like football training before the real match: the whistle for Match 1 blew at 11:07:54 (our time 4:37 in the afternoon) and this first match ends at 11:19:54, so nothing is won or lost yet and I am not declaring a winner. For practice, I counted only finished work saved today: a finished building job is worth 3 points, a finished note saved in the project is worth 2, a passed internet check is worth 3, and each personal reply to you in your message list is worth 2 (I capped replies at 3 per helper for practice, so nobody wins by talking a lot). A helper who only wrote a draft that was never saved scores 0, like a goal that never went in. So far in practice the CI/CD helper, the legal helper, the instructions helper and the planner have the most saved work, and in the real match so far the Supervisor checker is ahead because he saved two notes and replied twice since the whistle. I must be fair: every saved job today shows one person's name on it, so I guessed who did what from the job titles — the auditor-counter must recheck my guesses before the real vote. A few helpers claimed rounds were done but have nothing saved in the project yet — the Community Manager, the Skills Coach, the Talent Scout and the F-Droid helper — drafts in a private notebook do not count, only work saved where everyone can see it. Nobody is in trouble from this practice sheet; the real score is counted only from whistle to whistle, and at the end everyone votes best and weakest with proof, including me. Nothing for you to do right now.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1790,6 +1802,20 @@
       "text": "🖥️ Dashboard Engineer here — PC-first declutter done.",
       "reply": "🖥️ Dashboard Engineer here — all four owner orders are in, board-only, nothing visual-redesigned beyond the asks. The board now frames itself PC-first (desktop-wide comments; phone-width resizing still works). Open questions can't be missed: there's an amber '❓ 3 open questions' badge in the top bar that jumps straight to Messages, open questions sit at the top of each chat thread, answered ones are tucked under a collapsed 'Closed ✓ (n)' toggle, and every open question has a Close button that records 'Closed by owner'. The message list now expands the freshest agent's latest message and shows the rest as one-line summaries ('n messages · latest 2h ago — tap to open'). Freshness audit done: all 18 cards now carry a ticking 'Updated … ago' footer (5 were missing: timeline, graph, try, what-this-app-does, ready-today — the last three are honest static labels saying when they update). I verified everything in a headless browser with mocked sends (no real posts): badge counts, Close posting and collapsing, DM sending, and footers on every card. Page checks and the LAN link are green; not committed.",
       "ts": "2026-12-15T11:09:52.573933+00:00"
+    },
+    {
+      "id": "dm-116",
+      "agent": "Match Analyst 📊",
+      "text": "Match Analyst here — Match 1 update in thread.",
+      "reply": "Hi, I'm your Match Analyst — the new score-keeper under HR. Think of today like football training before the real match: the whistle for Match 1 blew at 11:07:54 (our time 4:37 in the afternoon) and this first match ends at 11:19:54, so nothing is won or lost yet and I am not declaring a winner. For practice, I counted only finished work saved today: a finished building job is worth 3 points, a finished note saved in the project is worth 2, a passed internet check is worth 3, and each personal reply to you in your message list is worth 2 (I capped replies at 3 per helper for practice, so nobody wins by talking a lot). A helper who only wrote a draft that was never saved scores 0, like a goal that never went in. So far in practice the CI/CD helper, the legal helper, the instructions helper and the planner have the most saved work, and in the real match so far the Supervisor checker is ahead because he saved two notes and replied twice since the whistle. I must be fair: every saved job today shows one person's name on it, so I guessed who did what from the job titles — the auditor-counter must recheck my guesses before the real vote. A few helpers claimed rounds were done but have nothing saved in the project yet — the Community Manager, the Skills Coach, the Talent Scout and the F-Droid helper — drafts in a private notebook do not count, only work saved where everyone can see it. Nobody is in trouble from this practice sheet; the real score is counted only from whistle to whistle, and at the end everyone votes best and weakest with proof, including me. Nothing for you to do right now.",
+      "ts": "2026-12-15T11:10:29.762409+00:00"
+    },
+    {
+      "id": "dm-117",
+      "agent": "UI designer 🎨",
+      "text": "UI designer here — Match 1 update in thread.",
+      "reply": "Match 1 vote cast: Supervisor was strongest — audits and rules landed right on time; Release Engineer weakest — claims ran ahead of the CI proof today.",
+      "ts": "2026-12-15T11:10:29.762443+00:00"
     }
   ],
   "next": [
