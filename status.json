@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · board words simplified at source (explainer audit top-4)",
+  "updated": "2026-12-15 · table truncations + glossary link live · UI DM posted",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,12 +29,13 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "DM smooth-scroll fight fix",
-      "say": "Removing the glide that fights your finger.",
+      "task": "Tickable YOUR TASKS checkboxes (persisted)",
+      "say": "Your checklist will remember its ticks.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
-      "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad."
+      "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
+      "dmReply": "Your table is tidier now: each job is one short line (tap the agent's name in Messages to read their full report), and any hard word has the 🗣️ Plain Words glossary under your tasks."
     },
     {
       "name": "Tester",
@@ -753,6 +754,13 @@
       "text": "🗣️ Explainer here — hard words translated.",
       "reply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
       "ts": "2026-12-15T09:45:00+00:00"
+    },
+    {
+      "id": "dm-6",
+      "agent": "UI designer (new) 🎨",
+      "text": "🎨 New UI designer here — board simplified. Tell me what still looks bad.",
+      "reply": "Your table is tidier now: each job is one short line (tap the agent's name in Messages to read their full report), and any hard word has the 🗣️ Plain Words glossary under your tasks.",
+      "ts": "2026-12-15T09:43:13.690665+00:00"
     }
   ],
   "next": [

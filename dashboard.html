@@ -204,6 +204,8 @@
   @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
   .bless{margin-top:4px;font-size:12.5px;color:var(--amber-tx);font-weight:700}
   .hrNote{color:var(--amber-tx);font-size:12px;margin-top:4px}
+  .cellText{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.agents td.clamp{max-width:280px}
 
   /* journey */
   .phaseChart{display:flex;align-items:flex-end;gap:12px;height:190px;padding-top:14px;border-bottom:2px solid var(--line)}
@@ -376,6 +378,7 @@
         <h2><span class="ico">👉</span> Do this now</h2>
         <p class="hint">Tick each step. Write what you saw — a screenshot helps.</p>
         <div class="scrollList"><ul class="check" id="yourTasks"></ul></div>
+        <p class="small" style="margin-top:10px"><a href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md" target="_blank" rel="noopener">🗣️ Hard word? Plain Words glossary</a></p>
       </section>
       <section class="card s12" id="card-dm">
         <h2><span class="ico">💬</span> Messages — chat with the team</h2>
@@ -545,7 +548,7 @@
     </div>
   </section>
 </main>
-<footer>Made by the agent team · Page date <span id="snapdate"></span> · Works offline too.</footer>
+<footer>Made by the agent team · Page date <span id="snapdate"></span> · Works offline too. · <a href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md" target="_blank" rel="noopener">🗣️ Hard word? Plain Words glossary</a></footer>
 
 <script>
 const PHASES = [
@@ -679,14 +682,16 @@ function renderBadges(data){
   if(!data) return;
   const tb=document.getElementById("testsBadge");
   if(tb&&typeof data.tests==="string"&&data.tests.trim()){
-    tb.textContent=data.tests;
+    const t=data.tests.trim();
+    tb.textContent=(/^\d/.test(t)||/checks|tests/i.test(t))?t:("Checks: "+t);
     const ok=/13\/13/.test(data.tests);
     tb.classList.toggle("ok",ok);
     tb.classList.toggle("bad",!ok);
   }
   const cb=document.getElementById("ciBadge");
   if(cb&&typeof data.ci==="string"&&data.ci.trim()){
-    cb.textContent=data.ci;
+    const c=data.ci.trim();
+    cb.textContent=/github|auto-checks|green/i.test(c)?c:("Auto-checks: "+c);
     const ok=/green/i.test(data.ci);
     cb.classList.toggle("ok",ok);
     cb.classList.toggle("bad",!ok);
@@ -1554,7 +1559,9 @@ function renderAgents(data){
     const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":"Waiting";
     const tr=document.createElement("tr");
     const cAgent=document.createElement("td"); cAgent.textContent=((hit&&hit.face)?hit.face:base.face)+" "+((hit&&hit.name)?hit.name:base.name);
-    const cJob=document.createElement("td"); cJob.textContent=(hit&&hit.job)||base.job;
+    const cJob=document.createElement("td"); cJob.className="clamp";
+    const jobTxt=(hit&&hit.job)||base.job;
+    const jobSp=document.createElement("span"); jobSp.className="cellText"; jobSp.textContent=jobTxt; jobSp.title=jobTxt; cJob.appendChild(jobSp);
     if(hit&&hit.hrNote){
       const hr=document.createElement("div"); hr.className="hrNote"; hr.textContent="HR: "+hit.hrNote; cJob.appendChild(hr);
     }
@@ -1566,7 +1573,9 @@ function renderAgents(data){
     cStatus.appendChild(dot); cStatus.appendChild(document.createTextNode(stTxt));
     const bless=(hit&&typeof hit.blessings==="number")?hit.blessings:(typeof base.blessings==="number"?base.blessings:0);
     const bl=document.createElement("div"); bl.className="bless"; bl.textContent="⭐ "+bless; cStatus.appendChild(bl);
-    const cNext=document.createElement("td"); cNext.textContent=(hit&&(hit.next||hit.say))||base.next;
+    const cNext=document.createElement("td"); cNext.className="clamp";
+    const nextTxt=(hit&&(hit.next||hit.say))||base.next;
+    const nextSp=document.createElement("span"); nextSp.className="cellText"; nextSp.textContent=nextTxt; nextSp.title=nextTxt; cNext.appendChild(nextSp);
     tr.appendChild(cAgent); tr.appendChild(cJob); tr.appendChild(cStatus); tr.appendChild(cNext);
     tbody.appendChild(tr);
   });
