@@ -93,20 +93,22 @@ in a password manager.
   in two places (e.g. password manager + an encrypted USB stick kept at home).
   A plain second copy on the same laptop disk is not a backup if the disk dies.
 - Make sure the file can never be committed by accident. Current state of
-  `.gitignore` (checked at time of writing):
+  `.gitignore` (checked 2026-12-15 — all three patterns already added by
+  the Coordinator):
 
   | Pattern | Already ignored? |
   |---|---|
   | `*.keystore` | ✅ yes (`.gitignore:30`) |
-  | `*.jks` | ❌ **no — must be added** |
-  | `keystore.properties` | ❌ **no — must be added** |
+  | `*.jks` | ✅ yes (`.gitignore:61`) |
+  | `keystore.properties` | ✅ yes (`.gitignore:62`) |
 
-  Ask whoever maintains the repo to add these three lines to `.gitignore`
-  (this guide was not allowed to edit that file):
+  These are the lines now in `.gitignore` (lines 30 and 61-62; line 31 is
+  the one exception, `!debug.keystore`, so the shared Android debug key
+  can still be committed):
 
   ```gitignore
-  *.jks
   *.keystore
+  *.jks
   keystore.properties
   ```
 

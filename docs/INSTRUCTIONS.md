@@ -1,7 +1,7 @@
 # 🙋 Your instructions — what to do, what to look at, what to tell us
 
 Keeper file for everything the owner is asked to do or asked about.
-Updated: **2026-12-15** · Sources: dashboard “Your tasks”, `docs/ISSUES.md` retests, `status.json` questions.
+Updated: **2026-12-15** · Sources: dashboard “Your tasks”, `docs/ISSUES.md` retests, `status.json` questions, `docs/ROADMAP.md` RTMPS steps 4–5 + `q-trust`.
 Rule for every task below: **do it → look → copy the “👉 Tell me:” line, fill the blanks, send it back.** A whole-screen screenshot is perfect.
 
 **Screenshot rule:** send the *whole* tablet screen (not cropped) so we can see the top line, the “ON PREVIEW …” tag, and the bottom Camera/Screen/Pattern labels. For Go-live screens, cover/hide your stream key first — never send it.
@@ -52,6 +52,15 @@ Do them in order on the newest build. Short answers are fine — use the templat
 **Look at:** Any purple anywhere? Any button too small/hard to tap, or text hard to read?
 👉 Tell me: `Look/feel: purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes`
 
+### Task 9 — Secure streaming (RTMPS) good-server vs bad-server test *(only when v0.4.1 test build is ready)*
+**Do — GOOD server first:** Wait until the coordinator says the v0.4.1 RTMPS test build is ready (use that test build, not an old one). In the server-address/URL box, delete the old address and type exactly: `rtmps://…:1933/live` — replace `…` with the host/IP Tester gave you. Type the test stream key Tester gave you in the key box (never screenshot it). Tap **Go live** and count 60 seconds.
+**Look at (GOOD — MUST happen):** It says LIVE (locked/secure), the LIVE timer counts all the way to 60 seconds, and there is **no** certificate/lock error. Tap stop.
+👉 Tell me: `RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no`
+
+**Do — BAD server second:** Change **only** the port — type exactly: `rtmps://…:1934/live` (same host and key as above). Tap **Go live**.
+**Look at (BAD — MUST happen):** It **fails fast** (within a few seconds — you do not wait 60), shows a clear certificate / not-trusted error, and **never** shows LIVE or a counting timer. It must not quietly stream unlocked instead. Screenshot the error words.
+👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
+
 ---
 
 ## 2. Open questions for you
@@ -68,13 +77,14 @@ Answer in chat, short is fine. “Default if unanswered” = what we’ll safely
 | Q6 | **Release signing decision:** OK to prepare your own private signing key (a file only you keep) for real releases? → `Signing: OK to prepare / not yet` | Current test builds use a public debug seal — anyone could fake an update that inherits camera/mic permission. Guide: `docs/SIGNING.md`. | Assume **prepare instructions only — create no key, share nothing**. Tablet testing continues as-is. |
 | Q7 *(new)* | **OK for the coordinator to add key files (`*.jks`, `keystore.properties`) to `.gitignore` before any key is made?** → `Gitignore fix: OK / wait` | Security flagged these are *not* ignored yet — a private key could be uploaded by accident. | Assume **yes, and make no key until it’s fixed**. |
 | Q8 *(new)* | **OK to record a 30-second demo on your tablet (green Camera chip + counting REC timer) and send the file to the coordinator?** (not posted publicly without your OK) → `Demo recording: OK / skip` | Marketing needs one short clip showing the green chip + timer working. | Assume **skip it** — nothing recorded, nothing posted. |
-| Q9 *(new)* | **Go-live tests: private/local server only, and never send your stream key in chat/screenshots?** → `Live tests: private only OK / other` | A stream key is like a password; public/unencrypted streaming also exposes picture + key. | Assume **private/local only, key always hidden** (see Task 5). |
+| Q9 *(new)* | **Go-live tests: private/local server only, and never send your stream key in chat/screenshots?** → `Live tests: private only OK / other` | A stream key is like a password; public/unencrypted streaming also exposes picture + key. | Assume **private/local only, key always hidden** (see Tasks 5 + 9). |
+| Q10 `q-trust` *(new)* | **How should the test build learn to trust our home test server’s padlock?** → `q-trust: test-only switch / emulator-only / pin-in-app` — **(a) Test-only switch (recommended):** only the test build also trusts Tester’s test padlock file, so you can test on your real tablet, while the released app stays strict and trusts only real padlocks. **(b) Emulator-only:** only the fake phone trusts the test server, so you could not test secure streaming on your real tablet at all. **(c) Pin in the app:** the app trusts only that one test server forever until removed, which is dangerous if a test build is ever released by mistake. | A locked stream only works if the app trusts the server’s padlock certificate, and our home test server uses a self-made one that is on no trusted list yet — this choice also decides what the GOOD test in Task 9 needs (the BAD server at `:1934` must still be refused under every choice). | Assume **(a) test-only switch for test builds, release stays strict** (Planner’s recommendation): test builds accept the test padlock file, released builds trust only the system trusted list, and Security checks the test switch is off before release. |
 
 ---
 
 ## 3. Answered log (already decided — no need to re-answer)
 
-- **2026-12-15 — v0.4.0 works on your tablet** (Redmi Pad SE): the app installs and launches. *Note:* launching OK ≠ all retests passed — Tasks 1–8 above are still the checks.
+- **2026-12-15 — v0.4.0 works on your tablet** (Redmi Pad SE): the app installs and launches. *Note:* launching OK ≠ all retests passed — Tasks 1–8 above are still the checks, plus Task 9 once the v0.4.1 RTMPS test build exists.
 - **2026-12-15 — iPhone version (Phase 3) paused:** no Mac available. Code is saved for later; nothing needed from you until a Mac exists.
 - **2026-12-15 — Purple rejected:** do not use purple anywhere. If you spot any in the new build, tell us via Task 8 / Q5.
 

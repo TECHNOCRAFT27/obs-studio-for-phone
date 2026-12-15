@@ -681,3 +681,79 @@ Check and send (do not post publicly yourself):
     If it passes, send the recording file to the manager/dev as-is.
     Cropping to a <5 MB looping GIF for the README/release page is
     the dev side's job, not a phone step.
+
+---
+
+## 8. Round 4 update — 2026-12-15
+
+Planner assignment: one filming session that is both the 60-second
+demo (§6.2 v2) **and** the owner retest evidence for
+`docs/ISSUES.md` items #1–#5 — every item there is currently
+"Fixed in code — needs owner retest" (except #5, still open), so
+nothing below may be published as "fixed on device" until the owner
+actually films it passing. Send, per `docs/ISSUES.md` §How to
+report: uncropped whole-screen screenshots at the marked moments,
+orientation (portrait/landscape), buttons tapped in order, and
+expected-vs-seen in your own words — alongside the screen recording.
+
+### 8.1 Shot table — demo shots that double as retest evidence
+
+Core public-demo sequence is shots 1–5, then 8. Shots 6–7 are
+same-session retest inserts: film them always, include them in the
+public cut **only if they pass on camera** (conditional captions).
+
+| Shot | What owner films (exact screen state) | On-screen caption | Doubles as bug evidence for |
+|---|---|---|---|
+| 1 · 2s pattern (0:00–0:05) | Fresh open, permission already handled or before any prompt: full-screen test/colour pattern held for a full 2 seconds, chips dark, top line + ON PREVIEW tag in frame. Export a still at 2s. | `Pattern first — never black` | **#2** — pattern shows before any real frame (ISSUES #2 retest still) |
+| 2 · Allow (0:05–0:15) | Start permission-off (removed in Settings → Apps → OBS Phone, per ISSUES #1 retest). Yellow message + red **Allow camera & mic** button held 2s → tap it → Android pop-up re-appears → tap **Allow** (mic pop-up too, if shown). Deny-first pass is even stronger evidence if time allows. | `No prompt? Tap Allow camera & mic — it asks again` | **#1** — re-ask + explanation, no dead end (ISSUES #1 retest) |
+| 3 · Green chip + size (0:15–0:24) | Preview swaps pattern → real camera moving in frame. Hold 2s with the bottom Camera label readable in shot: chip green and size text (e.g. `1280×720`) legible. Export a still here (the ISSUES #2 "after 5s / does it say the size?" frame). | `Camera green + size = live preview` | **#2** — green sign + size shown; also completes **#1** (Allow → real camera) |
+| 4 · REC timer at 5s (0:24–0:37) | Tap **Record** and keep filming until the on-screen timer reads ~5s — ideally through 10s (ISSUES #3 asks for stills at once + after 10s). REC badge/button counting, Stop button and the plain status line ("Recording… saved to Movies/recordings") all in frame. | `Record — timer counting at 5s` | **#3** — counting timer, visible Stop, started/saved status line (ISSUES #3 retest) |
+| 5 · Gallery playback (0:37–0:46) | Tap Stop → status line switches to "Recording stopped — saved…" (hold 1s) → open Gallery → newest MP4 in `Movies/recordings/` → play 3–4s, picture + sound audible. | `Playback — saved on this device, plays in Gallery` | **#3** — stoppable and playable (plays-or-P0 test, ISSUES #3) |
+| 6 · Screen share *(retest insert)* | Tap **Share screen** → Android consent → **Start now** → wait 5s: does the preview follow your own screen, and what does the ON PREVIEW tag say? Then switch to another app and back. Export a still after consent. | `Share screen — consent, then your screen on preview` *(only if it works on camera)* | **#4** — consent-aftermath preview + tag honesty (ISSUES #4 retest) |
+| 7 · Rotation *(retest insert)* | With preview live, turn slowly portrait → landscape → upside-down → portrait, ~2s each way. Second pass while recording if the first pass is clean. Screenshot any black/stuck frame and the exact quarter-turn. | `Turn slowly — preview follows` *(only if no black frame; if black occurs, keep the clip as evidence, never as an ad)* | **#5** — full 360° turn, still open pending this film (ISSUES #5 retest) |
+| 8 · Go live timer (0:46–1:00, demo close) | Dummy/test RTMP server + fake key (never a real key), `rtmp://` unencrypted label in frame → tap **Go live** → LIVE timer counts ~4s → stop. Keep the app foreground throughout. | `Go live — RTMP, unencrypted · foreground only` | Demo only — no ISSUES #1–#5 item; reuses #3's started/failed status-line pattern |
+
+### 8.2 Draft release-page lines — "New in v0.4.1" (do not publish yet)
+
+Publish gate: publish only after shots 1–5 pass on the owner's
+film (and shots 6–7 wording only if they pass too). Until then the
+honest status for every bullet is `docs/ISSUES.md`'s own words:
+**fixed in code, needs owner retest**. No RTMPS claim appears
+below, and none may be added until encrypted RTMP is proven on a
+real device.
+
+> ## New in v0.4.1
+>
+> - **Camera permission no longer dead-ends (#1):** if permission
+>   is off, a large message and an **Allow camera & mic** button
+>   explain and re-ask; **Restart camera** re-asks instead of
+>   failing quietly.
+> - **Pattern first, never black by design (#2, #4):** the preview
+>   holds the test pattern until the first real camera/screen
+>   frame arrives, camera attach retries on failure, and the green
+>   Camera chip + size label show what is live.
+> - **Recording tells you what happened (#3):** after **Record** /
+>   **Go live** the status line says started, saved to
+>   `Movies/recordings/`, stopped, or failed (`ERR: …`) — a failed
+>   start is no longer silent.
+> - **[Only if shot 6 passes on device] Screen share preview
+>   (#4):** after consent, your screen appears on the preview
+>   (pattern held honestly until the first screen frame).
+> - **[Only if shot 7 passes on device] Rotation (#5):** preview
+>   survives a full slow 360° turn.
+>
+> ### Known limits in v0.4.1 — still true, please read
+>
+> - Android 10+, arm64 engine builds (armeabi-v7a preview-only);
+>   foreground only — leaving the app stops capture.
+> - **RTMP is unencrypted (`rtmp://` only). Encrypted RTMP
+>   (`rtmps://`) is not claimed in v0.4.1** — it will only be
+>   announced once proven on a real device.
+> - Small known items: Android "never ask again" still needs the
+>   tablet Settings app (no in-app Settings button yet); the
+>   camera size label is small; the Stop button text is small in
+>   portrait; the screen-share tag may claim share before frames
+>   arrive (#4 sub-item). Rotation stays "untested" until shot 7
+>   passes.
+> - Not on the Play Store, no iOS build yet. Independent project,
+>   not an official OBS product.

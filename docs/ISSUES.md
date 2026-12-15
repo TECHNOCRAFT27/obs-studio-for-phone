@@ -36,12 +36,25 @@ Status words: **Fixed in code** = fix is in the app, owner still must test it ·
   - *Tester sub-item (attach never retried):* was valid in v0.4.0 — a failed
     first attach stayed black for good. Now fixed: attach retries 5 times,
     300 ms apart (`MainActivity.kt:167`).
-  - **Still open, small:** green still turns on when the camera is *told* to
-    start (`MainActivity.kt:186`), before real frames arrive, and the size
-    (e.g. 1280×720) is still only tiny text in the bottom Camera label.
+  - **Green-dot truth (checked in code 2026-12-15):** the old claim "green
+    turns on when told to start" is **no longer true**. Green now has one
+    single trigger: the camera session reports `camera live`
+    (`CameraController.kt:206`, sent only after the session is configured
+    and frame requests are running, `:183`-:202) -> `MainActivity.kt:340`
+    turns the chip on (green dot at `:1050`); any failure line turns it off
+    (`:341`). Starting/restarting the camera no longer turns it on early
+    (`:190`, `:652`). The dashboard line "Camera box turns green when it
+    works" (`dashboard.html:397`) now matches the code.
+  - **Still open, small:** (1) green means "session live", not yet "first
+    real picture seen" -- the picture itself still waits for the first
+    frame (`core/mobile-context.c:370`), and a camera that stalls after
+    going live would keep the chip green (no watchdog turns it off).
+    (2) The size (e.g. 1280x720) shows only in the "opening..." line
+    (`CameraController.kt:142`) and is replaced by "camera live" once green
+    (`:206`), so the size cannot be read while live.
 - **Retest:** open the new build, wait 5 seconds. Screenshot at 2s and 5s:
-  pattern first, then camera? Is Camera green, and does it say the size?
-  Tap **Restart camera**.
+  pattern first, then camera? Does Camera turn green (its label may read
+  "camera live", not the size)? Tap **Restart camera**.
 
 ## 3. Record: stop button and timer not clear — P1
 
