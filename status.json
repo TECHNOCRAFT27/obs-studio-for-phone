@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI emulator PATH fix · tickable tasks live",
+  "updated": "2026-12-15 · v0.4.1 shipping · owner DM dm-9 answered (dashboard tablet optional)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -710,13 +710,15 @@
     }
   ],
   "latestRelease": {
-    "version": "v0.4.0",
-    "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0",
+    "version": "v0.4.1",
+    "url": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.1",
     "fixed": [
       "Streaming connects (INTERNET permission)",
-      "No more black preview on camera failure",
-      "Record/LIVE timers on screen",
-      "Secure-streaming code built in (testing now)"
+      "Pattern-first preview + camera watchdog",
+      "Rotation: no more black screen",
+      "Gallery recordings (Movies/OBS Phone)",
+      "Truthful REC/LIVE timers",
+      "Open Settings button"
     ]
   },
   "inbox": [
@@ -775,6 +777,13 @@
       "text": "🎨 New UI designer here — tickable tasks are live.",
       "reply": "Your task list now has tick boxes: tap to check each step off, it stays ticked when you come back, and the top of the card counts how many you've finished.",
       "ts": "2026-12-15T09:43:59.000418+00:00"
+    },
+    {
+      "id": "dm-9",
+      "agent": "🧑‍💼 HR",
+      "text": "Second part about the side loading on the tab. It is taking too much long time to respond so its connection is failed. It is not loading so we need to fix it but currently can we avoid it. The side is working on my PC. No need of it work on dashboard. It's okay.",
+      "reply": "Got it — thanks for telling me. Dashboard on your PC is the main view; on the tablet it is OK to skip it for now (app testing there matters more). If it loads later, great; if not, no action needed from you.",
+      "ts": "2026-12-15T09:44:13.667938+00:00"
     }
   ],
   "next": [

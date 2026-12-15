@@ -35,6 +35,41 @@ phase-based versions described in [PROCESS.md](PROCESS.md).
 
 - Version `0.4.0`.
 
+## [0.4.1] — every reported bug fixed, recordings in Gallery
+
+### Fixed
+
+- **Streaming could never connect:** the internet permission
+  (`INTERNET`) was missing, so live streaming could never reach a
+  server.
+- **Black preview:** camera sizes now come from the list the camera
+  reader really supports (YUV_420_888 sizes); the preview stays on
+  the test pattern until the first real picture arrives
+  (first-frame gate — never black by design); a watchdog notices a
+  stalled camera (no new pictures) and fails loudly instead of
+  hanging; turning the tablet (rotation) detaches and re-attaches
+  cleanly instead of leaving a black or frozen preview.
+- **Honest on-screen states:** the green camera dot and the
+  screen-share tag now mean real pictures are flowing — not just
+  “start was tapped”; Record/Go-live status lines say started,
+  saved, stopped, or failed in plain words, and a dead stream drops
+  its LIVE badge within a second instead of pretending.
+
+### Added
+
+- **Findable recordings:** recordings are saved through the phone's
+  media library (MediaStore) into `Movies/OBS Phone`, so clips show
+  up in Gallery/Photos apps with no file copying.
+- **Open Settings button:** if Android says “never ask again” for
+  camera/mic permission, a button opens the tablet's app settings
+  instead of leaving a dead end.
+- Locked streaming (`rtmps://`) code is built in with the padlocked
+  connection; device proof is tracked in docs/ROADMAP.md gates.
+
+### Changed
+
+- Version `0.4.1`.
+
 ## [0.4.0-rc.2] — OBS-style UI, capture indicators
 
 ### Added
