@@ -148,12 +148,12 @@
   .dmWrap{display:grid;grid-template-columns:238px 1fr;gap:14px;min-height:0}
   .dmAgents{display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:332px;padding-right:4px}
   .dmAgent{display:flex;align-items:center;gap:8px;background:var(--panel3);border:1px solid var(--line);color:var(--text);
-    border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;text-align:left;transition:border-color .15s,background .15s}
+    border-radius:var(--r-sm);padding:10px 12px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;text-align:left;transition:border-color .15s,background .15s}
   .dmAgent:hover{border-color:var(--line2)}
   .dmAgent.sel{border-color:var(--green);background:var(--green-t)}
   .dmUnread{width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:auto;flex:0 0 auto;animation:pulse 1.2s infinite}
   .dmThread{background:#0a0c0f;border:1px solid var(--line);border-radius:var(--r);padding:14px;height:262px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:auto}
-  .bubble{max-width:78%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;animation:cardIn .3s ease both}
+  .bubble{max-width:78%;padding:9px 13px;border-radius:16px;font-size:15px;line-height:1.45;overflow-wrap:anywhere;animation:cardIn .3s ease both}
   .bubble.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:5px}
   .bubble.them{align-self:flex-start;background:var(--panel3);border:1px solid var(--line);border-bottom-left-radius:5px}
   .dmRow{display:flex;gap:8px;margin-top:10px}
@@ -292,7 +292,7 @@
   .tryStep p{margin:2px 0 0;font-size:14px}
 
   /* timestamps + merged question bubbles + activity */
-  .bubble .ts{display:block;font-size:11px;opacity:.78;margin-top:3px;font-weight:600}
+  .bubble .ts{display:block;font-size:12px;opacity:.78;margin-top:3px;font-weight:600}
   .qBlock{margin:2px 0 16px;max-width:94%}
   .qBlock .bubble{max-width:100%}
   .qNote{margin:5px 0 0 4px}
@@ -306,16 +306,16 @@
   .actRow{flex-wrap:wrap}
   .actChip{flex:0 0 auto;font-size:11px;font-weight:700;background:var(--panel3);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
   .cardFoot{margin-top:auto;padding-top:10px}
-  .cardFoot span{font-size:11.5px;color:var(--faint)}
-  .tsLine{margin-top:3px;font-size:11.5px;color:var(--faint)}
+  .cardFoot span{font-size:12px;color:var(--faint)}
+  .tsLine{margin-top:3px;font-size:12px;color:var(--faint)}
   .dmAgentTxt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;text-align:left}
-  .dmTaskPrev{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dmTaskPrev{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pinCard{position:sticky;top:-14px;z-index:3;background:var(--panel3);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
   .pinHead{display:flex;align-items:center;gap:8px;font-size:14px}
   .pinHead .tsLine{margin:0 0 0 auto;white-space:nowrap}
-  .pinTask{margin-top:6px;font-size:13.5px;line-height:1.45;max-height:62px;overflow-y:auto}
-  .pinSay{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.45;max-height:84px;overflow-y:auto}
-  .pinWants{margin-top:6px;font-size:13px;color:var(--amber-tx);background:var(--amber-t);border-radius:8px;padding:6px 9px;line-height:1.4}
+  .pinTask{margin-top:6px;font-size:14px;line-height:1.45;max-height:62px;overflow-y:auto}
+  .pinSay{margin-top:4px;font-size:14px;color:var(--muted);line-height:1.45;max-height:84px;overflow-y:auto}
+  .pinWants{margin-top:6px;font-size:14px;color:var(--amber-tx);background:var(--amber-t);border-radius:8px;padding:6px 9px;line-height:1.4}
 
   /* responsive: tablet portrait / narrow */
   @media (max-width:1080px){

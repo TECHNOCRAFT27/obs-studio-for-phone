@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Security+Tester DM replies posted · CI AVD-home fix",
+  "updated": "2026-12-15 · HR board+skills committed · departments forming · 2 hires spawning",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -30,13 +30,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 25 tiny sync (dashboard.html only, +1/-1, uncommitted): embedded AGENTS fallback Advisor face 🧭→🗺️ to match Coordinator's status.json flip (verified status Advisor=🗺️, Coordinator keeps 🧭). Nothing else changed. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103745 bytes, 🗺️ served x1 in embedded fallback).",
-      "say": "Done ✅ Advisor is 🗺️ everywhere now (Coordinator keeps 🧭) — offline copy matches live.",
+      "task": "Round 26 DM readability (dashboard.html CSS only, +9/-9, uncommitted): bubble text 14->15px; pinned task 13.5->14px, say+wants 13->14px; DM agent names 13.5->14px (+task preview 11->12px); timestamps .bubble .ts 11->12px, .tsLine/.cardFoot 11.5->12px. Wrap safety unchanged (overflow-wrap:anywhere bubbles/pins, 230px-capped DM buttons at ≤760, pin scroll caps) — no overflow at 1280 or 380 by construction. Layout/drag/poll untouched, no purple. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103737 bytes).",
+      "say": "Done ✅ Chat text is bigger everywhere: bubbles 15px, agent cards and names 14px, times 12px — still fits tablet and phone screens.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Advisor now has the map emoji 🗺️ so you can tell them apart from the Coordinator 🧭 at a glance — even when the page is offline."
+      "dmReply": "Chat is easier to read now: message bubbles and agent names are bigger, and the little times under messages are bigger too. Nothing got pushed off the screen."
     },
     {
       "name": "Tester",
@@ -997,6 +997,13 @@
       "text": "🔐 Security here — I guard your keys and certificates. Ask me anything.",
       "reply": "Good news: I re-checked the newest build and it passes — the locked (secure) connection uses the phone's trusted certificate list correctly, bad certificates are refused, and your stream key never shows up in any log. You already said yes (\"sure\") to getting your own secret signing key, so my proposed next step is: you create that one secret key file on this computer following docs/SIGNING.md step 1 (I never need your password), and then we wire it into release builds so nobody can fake an update of your app.",
       "ts": "2026-12-15T10:13:47.690302+00:00"
+    },
+    {
+      "id": "dm-37",
+      "agent": "UI designer 🎨",
+      "text": "🎨 DM text is bigger now — tell me if it reads well.",
+      "reply": "Chat is easier to read now: message bubbles and agent names are bigger, and the little times under messages are bigger too. Nothing got pushed off the screen.",
+      "ts": "2026-12-15T10:15:10.346325+00:00"
     }
   ],
   "next": [
