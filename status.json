@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 ballots 8/9 (DashEng x8 strongest, RelEng x8 weakest) · UI last",
+  "updated": "2026-12-15 · Match2 ballots 9/9 COMPLETE · HR tally opened · version fix committed next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,14 +31,14 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Test-handler fix in; owner cold-tap retest next",
-      "say": "Tap fast is fine now. Engine wakes first.",
+      "status": "done",
+      "task": "Micro round 3 (MainActivity.kt onCreate only, +1 line, uncommitted): EngineBridge.bindContext(applicationContext) right after super.onCreate (before status/collectDiag uses), per Builder R12 (EngineBridge.kt:118 bindContext verified in tree). Nothing else touched. Verified assembleDebug --offline BUILD SUCCESSFUL (32s); git diff MainActivity.kt = 1 insertion.",
+      "say": "Done ✅ The app now hands its context to the engine right at startup, as the builder asked — one line, builds clean.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Fixed: tapping Test now starts everything first, so the saved file shows the real engine state instead of 'not created'.",
+      "dmReply": "One tiny startup line added so the engine can find the app properly — done in one line.",
       "efficiency": 88
     },
     {
@@ -2036,6 +2036,13 @@
       "text": "📊 Performance Auditor here. Match 2 vote in.",
       "reply": "📊 Performance Auditor: my Match 2 votes — strongest is the Dashboard Engineer, the only helper who both landed work and answered in this match. Weakest is the Release Engineer: he is on probation to keep his reply fresh every round, and his thread was left empty right at the end. Nothing needed from you right now.",
       "ts": "2026-12-15T11:35:46.500514+00:00"
+    },
+    {
+      "id": "dm-145",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here. Last Match 2 vote is in. 9 of 9 done.",
+      "reply": "Match 2 vote cast: Dashboard Engineer strongest — landed the dashboard update and answered in the window; Release Engineer weakest — left his Match 2 message unanswered.",
+      "ts": "2026-12-15T11:36:06.553549+00:00"
     }
   ],
   "next": [
@@ -2252,6 +2259,10 @@
         "weakest": "Release Engineer"
       },
       "Performance Auditor": {
+        "strongest": "Dashboard Engineer",
+        "weakest": "Release Engineer"
+      },
+      "UI designer": {
         "strongest": "Dashboard Engineer",
         "weakest": "Release Engineer"
       }

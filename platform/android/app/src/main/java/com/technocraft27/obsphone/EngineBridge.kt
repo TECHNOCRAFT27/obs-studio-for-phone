@@ -1,5 +1,8 @@
 package com.technocraft27.obsphone
 
+import android.content.Context
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.view.Surface
 import java.text.SimpleDateFormat
@@ -101,13 +104,30 @@ object EngineBridge {
     /** Raw native-engine diagnostics block (see [collectDiag] for the full repo.txt text). */
     external fun nativeDiag(): String
 
+    @Volatile
+    private var appContext: Context? = null
+
+    /**
+     * Binds the application context so [collectDiag] can read the real
+     * package versionName/versionCode via PackageManager. The UI must
+     * call this once (e.g. `EngineBridge.bindContext(applicationContext)`
+     * in MainActivity.onCreate); only the applicationContext is kept, so
+     * no Activity is ever retained. Until bound, the version fields in
+     * repo.txt read "unknown" (everything else still works).
+     */
+    fun bindContext(ctx: Context) {
+        appContext = ctx.applicationContext
+    }
+
     /**
      * Assembles the full diagnostics text the Test button saves as
      * repo.txt: device/app header, the native engine block, and a
-     * permissions section the UI fills in next round (permission state
-     * needs an Activity, which this context-free object does not have).
-     * No-arg by design; marshal onto the engine thread like every other
-     * native call (nativeDiag touches the core context).
+     * permissions section the UI fills in (permission state needs an
+     * Activity; this object only ever holds the applicationContext via
+     * [bindContext]).
+     * No-arg by design (signature stays stable for the Test handler);
+     * marshal onto the engine thread like every other native call
+     * (nativeDiag touches the core context).
      */
     fun collectDiag(): String {
         val runtime = Runtime.getRuntime()
@@ -132,23 +152,51 @@ object EngineBridge {
         }
     }
 
-    // BuildConfig is only generated when the gradle build enables it; read
-    // it reflectively so this collector works either way (else "unknown").
+    // Real version comes from PackageManager via the bound context.
+    // BuildConfig is only generated when the gradle build enables it, so
+    // it remains as a reflective fallback; "unknown" only when neither a
+    // context was bound nor BuildConfig exists.
+    private fun appPackageInfo(): PackageInfo? {
+        val ctx = appContext ?: return null
+        return try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                ctx.packageManager.getPackageInfo(
+                    ctx.packageName, PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun appVersionName(): String =
-        try {
+        appPackageInfo()?.versionName ?: try {
             Class.forName("com.technocraft27.obsphone.BuildConfig")
                 .getField("VERSION_NAME").get(null) as? String ?: "unknown"
         } catch (e: Exception) {
             "unknown"
         }
 
-    private fun appVersionCode(): String =
-        try {
+    private fun appVersionCode(): String {
+        val info = appPackageInfo()
+        if (info != null) {
+            return if (Build.VERSION.SDK_INT >= 28) {
+                info.longVersionCode.toString()
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toString()
+            }
+        }
+        return try {
             Class.forName("com.technocraft27.obsphone.BuildConfig")
                 .getField("VERSION_CODE").get(null)?.toString() ?: "unknown"
         } catch (e: Exception) {
             "unknown"
         }
+    }
 
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()
