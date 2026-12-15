@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI reds explained (cancellations) · nightly tonight 03:23Z first proof",
+  "updated": "2026-12-15 · Dashboard dept formed · F-Droid pivot · GPU rotation in",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -45,13 +45,13 @@
       "name": "Tester",
       "face": "🧪",
       "status": "done",
-      "task": "DM thread seeding; CI emulator run 49510822914 verdict (boot step failed: AVD path mismatch ANDROID_AVD_HOME)",
-      "say": "CI emulator job FAILED at boot: Unknown AVD name — ANDROID_AVD_HOME set only in boot step, avdmanager wrote AVD to default path on runner. Fix: job-level env for both create+boot. Host/android jobs passed.",
+      "task": "Round13 watch: emulator-smoke CI after ANDROID_AVD_HOME fix (72acc2a) — run 49517098867",
+      "say": "Emulator-smoke CI GREEN: run 49517098867 all jobs pass; emulator job 3m59s, boot 33s, install+launch 10s, pattern/logcat asserts pass, shots artifact 429KB. Note interim hoist commit 5a44e5b broke workflow startup until 72acc2a fixed it.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
       "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build.",
-      "dmReply": "Hi, I'm Tester 🧪 — right now I'm chasing why the new CI emulator job failed to boot (the AVD path didn't match between steps) and keeping the RTMPS lab ready for the kill-mid-stream test. From you I need one retest on your Redmi Pad with the fresh build, and please tell me the exact chip/status words you see plus a screenshot if the preview is black.",
+      "dmReply": "Hi, I'm Tester 🧪 — good news this time: the CI emulator job now boots in about 33 seconds and passes end to end, so the preview app launches cleanly in CI without needing your tablet for basic checks. I still need your Redmi Pad for the real camera, record and stream tests, and please tell me the exact chip/status words you see on the fresh build.",
       "efficiency": 78
     },
     {
@@ -70,13 +70,13 @@
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "ROADMAP Track 1 adopts Scout R7 picker precedents (PickVisualMedia→Bitmap→swscale NV12→android_image)",
-      "say": "Track 1 plan updated with owners; legal checklist for Keee7 borrow.",
+      "task": "ROADMAP shipping target: F-Droid primary, Play deferred (gate 9 + v0.6.0 + runbook)",
+      "say": "F-Droid is the store path; Play signing q2 no longer critical.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "For UI designer: Track 1 picker is yours — PickVisualMedia (no permission), then Builder converts via in-tree swscale to NV12 android_image source; Coordinator core F1/F2 already wired. Legal checklist applies before borrowing ObsStorageHost (GPL SPDX). Done-when now includes logo surviving app reopen.",
+      "dmReply": "Manager: shipped decision written — v0.6.0 retargeted to F-Droid (metadata + fdroiddata MR + reproducible clean-source proof via tools/android-deps pattern), gate 9 now F-Droid readiness (Coordinator/Legal, OPEN), runbook assets/Block1-2 unchanged. q2 key stays owner-gated for a future Play revival only.",
       "efficiency": 74
     },
     {
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 18: HR Department charter formalized + org hierarchy check",
-      "say": "HR Dept chartered in /tmp/opencode/swarm-hr18.md: Talent Scout 🎯, Performance Auditor 📊, Skills Coach 🎓 under HR; hires via spec→Manager, resignations Owner-approved only. Org corrections: Explorer missing, Device QA face mismatch. Resignations: none.",
+      "task": "Round 19: Dashboard Department charter + F-Droid pivot gate advice",
+      "say": "Dashboard Dept chartered in /tmp/opencode/swarm-hr19.md (UI designer heads; Dashboard Engineer 🖥️ new + Visual, Accessibility, Explainer). F-Droid pivot: Play Owner becomes F-Droid owner, signing-key q2 off critical path. RelEng watch eases, Explainer flag lifted.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — your people department is now official: I lead it, with a talent scout, a performance checker, and a skills coach under me. I can ask for new helpers and propose removals, but nobody leaves without your approval. Two small label fixes are listed for the board.",
+      "dmReply": "Hi — your dashboard now has its own specialist team with the UI designer in charge, so it should finally look professional and stay fixed. Also good news: switching the shop to F-Droid means the app shop signs the app for you, so making your own secret key is no longer urgent.",
       "efficiency": null
     },
     {
@@ -193,12 +193,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "done",
-      "task": "Round 8 Perf O2: remove redundant stagesurf memcpy in graphics/obs-gles/gles-texture.c (return PBO mapping directly, real unmap)",
-      "say": "🔨 Done, not committed, one file. gs_stagesurface_map now hands out the glMapBufferRange pointer (swizzle in place, map_buffer=reused borrowed-pointer marker, never freed/bmalloc removed); gs_stagesurface_unmap binds+glUnmapBuffer+unbinds; destroy no longer bfrees it. Mirrors upstream gl-stagesurf; caller lifetime audited (obs-video.c download->synchronous output copy->unmap at next stage :416). Host: ctest build/ 7/7 + build-libobs/ 6/6 (gles_offscreen/nv12/effect map-unmap). Android: assembleDebug --offline BUILD SUCCESSFUL (first attempt transient packageDebug FAILED, two reruns green; fresh libobs-gles.so has map/unmap). Submodule reverted clean.",
+      "task": "Round 9: mobile_engine_start/stop/active_video core API (priority screen>camera>image>video>fake, first-frame gate via existing mobile_android_video_frames) + JNI nativeStartVideo/nativeStopVideo + EngineBridge",
+      "say": "🔨 Core+JNI done, not committed. capture-video.c already exposes frames_out/accessor (:869) and is CMake+registry wired; settings path/loop(bool) used, fps unset=file rate. mobile-context.c: video_source/vid_path/vid_loop, registered check android_video, replace discipline mirrors image, refresh priority below image, render gate frames==0->fake, label from source probe dims, stop+shutdown wiring; local guarded extern for accessor (android-camera.h not mine, decl missing there). JNI/Kotlin mirror image. VERIFY: native compiles+links (nm T mobile_engine_start_video, nativeStartVideo/StopVideo, mobile_android_video_frames); assembleDebug --offline RED only in parallel UI session's uncommitted MainActivity.kt (7 composable errors :1363-1484, 0 in EngineBridge.kt) — my files not touched by that. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: removed one whole-frame copy from the recording readback path — the encoder now reads the GPU buffer in place instead of copying it first. Same output, less work per frame; all host tests and the Android build pass.",
+      "dmReply": "🔨 Android Builder: the video-file controls are plumbed through the engine with the same safety behaviour as photos (test pattern until the first real video frame). The app build is currently red only because the screen-design work in progress has compile errors of its own — my video parts compile and link cleanly.",
       "efficiency": 68
     },
     {
@@ -239,9 +239,9 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "done",
-      "task": "Round 6: Perf O4(b) timeboxed spike in capture-camera.c only — obs_source_set_async_rotation GPU rotate, skip CPU rotate in drain while async set, clear on rotation==0, fallback intact",
-      "say": "Implemented in capture-camera.c only (uncommitted, +~45/-3 incl comments). Verified API first: obs.h:1453 obs_source_set_async_rotation(source, long) takes DEGREES not millidegrees (rotate_async_video obs-source.c switches 90/180/270 + RAD(); setter :3683 is plain field store, null-guarded, safe from create). Added async_rotation field + apply_async_rotation() helper called in create (after rotation snapshot) and in update rotation-change branch (passes 0 to clear when rotation returns to 0, re-applies reverted value on alloc failure). Drain CPU-rotate condition now also requires async_rotation != rotation; while equal, sensor frame outputs as-is and frames_out still increments; get_width/height swapped dims unchanged (correct: get_base_width prefers info.get_width, rotation applied at draw for preview+scene/record). rot_frame allocation kept deliberately. Sign risk documented at helper: passes CW rotation directly like win-dshow metadata caller; if device QA shows counter-rotation negate the single cast. Revert: no-op the helper/deletes calls -> async_rotation stays 0 -> CPU path unchanged. assembleDebug --offline BUILD SUCCESSFUL. Needs device QA per perf3 spike criteria (upright preview+recorded file at 0/90/180/270, texel alignment, rotate-while-recording) before keeping.",
+      "status": "working",
+      "task": "GPU-rotation spike landed; awaiting device QA",
+      "say": "GPU rotation in test build. Your 360° test decides.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
@@ -263,12 +263,12 @@
     {
       "name": "QA Automation",
       "face": "🤖",
-      "status": "working",
-      "task": "Tonight 03:23Z nightly: first boot verdict",
-      "say": "Watching tonight’s first nightly emulator run.",
+      "status": "done",
+      "task": "Round 5 standing watch: first nightly status + push-run emulator verdicts + flake-budget baseline",
+      "say": "Nightly PENDING (0 schedule runs; first 2026-12-16 03:23 UTC, exact gh check commands in report). BREAKTHROUGH: stragglers 49517098867+49517178580 completed SUCCESS — emulator boot step 33s both, install/screencap/pattern-assert/logcat all ✓, artifacts 429199B/475283B; A/B twin 49515973765 (pre-fix code) failed boot at exactly 120s same window. Baseline: post-fix executed boots 2/2 green, 0 flakes, 33s median → snapshot caching not warranted. Evidence: /tmp/opencode/swarm-qaauto5.md",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🤖 QA Automation quick check: the new faster image-conversion code passes its test cleanly (build OK, test passed in 0.02s). The protected nightly phone check hasn't had its first run yet — it's scheduled for tomorrow 3:23am UTC, and I'll report its result the moment it lands. Nothing needed from you.",
+      "dmReply": "🤖 QA Automation — good news at last: the automatic fake-phone check has now passed on GitHub, twice in a row. The fake phone started in about 30 seconds, the app installed, the test pattern showed on screen, and no crashes — exactly what we hoped. The protected nightly run starts tomorrow; if it passes there too, this becomes our standing daily proof. Nothing needed from you.",
       "updatedAt": "2026-12-15",
       "efficiency": 52
     },
@@ -336,11 +336,11 @@
       "name": "Play Store Release Owner",
       "face": "🛒",
       "status": "working",
-      "task": "Apply legal F1/F2 wording fixes to listing drafts",
-      "say": "Fixing arm64/GPL wording in store texts.",
+      "task": "PIVOT: F-Droid submission prep (Play paused)",
+      "say": "Switching shipping target to F-Droid.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🛒 Play Store helper: I've drafted the shop words — a short line and a fuller description saying what the app does (camera, screen, recording, going live) and its honest limits (Android 10+, only while the app is open, plain live streaming is not locked, and it's an independent project, not official OBS). The locked-streaming promise is kept separate and can only be used if the padlock test on your tablet passes completely. Nothing has been sent to the shop.",
+      "dmReply": "🛒 Play Store helper: shop changed — we're now preparing for F-Droid, the free-software shop, instead of Google Play for now. Their team builds the app from our public source and signs it themselves, so you don't need to create or protect a secret seal for this path. Before we can ask them to include it, the app's building parts must rebuild cleanly on their system (otherwise it would arrive as an empty preview), the shop icon and photos still need making, and their 'six months of public work' rule might mean they ask us to wait a while. Nothing has been sent anywhere.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1382,6 +1382,13 @@
       "text": "QA Automation here — latest verdict in thread.",
       "reply": "🤖 QA Automation quick check: the new faster image-conversion code passes its test cleanly (build OK, test passed in 0.02s). The protected nightly phone check hasn't had its first run yet — it's scheduled for tomorrow 3:23am UTC, and I'll report its result the moment it lands. Nothing needed from you.",
       "ts": "2026-12-15T10:33:38.147885+00:00"
+    },
+    {
+      "id": "dm-68",
+      "agent": "Camera Specialist 🎥",
+      "text": "🎥 GPU rotation spike in — test build next.",
+      "reply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
+      "ts": "2026-12-15T10:37:03.659460+00:00"
     }
   ],
   "next": [
@@ -1537,6 +1544,16 @@
         "Repo Scout 🔎",
         "Explainer 🗣️",
         "Explorer 🔍"
+      ]
+    },
+    {
+      "dept": "Dashboard",
+      "head": "UI designer 🎨",
+      "members": [
+        "Dashboard Engineer 🖥️",
+        "Visual Designer 🖌️",
+        "Accessibility Engineer ♿",
+        "Explainer 🗣️"
       ]
     }
   ]

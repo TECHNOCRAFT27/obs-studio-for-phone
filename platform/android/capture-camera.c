@@ -26,6 +26,9 @@
  * "rotation" setting; drain() then rotates the NV12 frame on the CPU before
  * handing it to libobs. A shader-side rotation would be cheaper, but the
  * CPU turn keeps one code path for preview, recording and streaming.
+ * (Perf O4(b) spike inverts that last sentence while async rotation is
+ * set: libobs rotates at draw time for preview and scene alike, and
+ * drain skips the CPU turn — see apply_async_rotation().)
  *
  * Not done here (device work that needs a phone):
  *   - front-camera mirroring;
@@ -43,6 +46,11 @@ struct android_camera {
 	uint32_t fps;
 	/* Clockwise degrees to turn sensor frames upright: 0/90/180/270. */
 	uint32_t rotation;
+	/* Perf O4(b) spike: last value handed to
+	 * obs_source_set_async_rotation(). Drain skips the CPU rotate only
+	 * while async_rotation == rotation (and rotation != 0); 0 = CPU
+	 * path, also the initial state. See apply_async_rotation(). */
+	uint32_t async_rotation;
 	uint8_t *frame;
 	size_t y_stride;
 	size_t uv_stride;
@@ -90,6 +98,36 @@ static bool alloc_rot_frame(struct android_camera *cam)
 		return true;
 	cam->rot_frame = bzalloc(cam->rot_stride * (out_h + out_h / 2));
 	return cam->rot_frame != NULL;
+}
+
+/*
+ * Perf O4(b) SPIKE (swarm-perf3): rotate on the GPU via libobs
+ * async_rotation instead of the CPU NV12 turn in drain.
+ * obs_source_set_async_rotation(source, long) (obs.h:1453) takes
+ * DEGREES (not millidegrees): rotate_async_video switches on
+ * 90/180/270 and RAD()s the value (obs-source.c), applied at draw
+ * time, so preview and scene/recording draws rotate identically
+ * while drain outputs sensor-oriented frames. get_width/height
+ * already return rotation-swapped dims, so they stay correct.
+ * The setter is a plain field store (obs-source.c:3683), safe to
+ * call from create/update here.
+ *
+ * SIGN (device-QA unknown, spike risk): we pass our
+ * clockwise-in-image rotation directly, matching the only other
+ * in-tree caller (win-dshow forwards metadata rotation). If QA
+ * shows counter-rotation, negate the cast below — one line — and
+ * retest; do not change anything else for a sign flip.
+ *
+ * REVERT (if the spike fails QA): make this helper a no-op (or
+ * delete its create/update calls). async_rotation then stays 0,
+ * drain's condition never skips, and the intact CPU rotate path
+ * runs unchanged. rot_frame allocation is deliberately kept so
+ * reverting costs nothing.
+ */
+static void apply_async_rotation(struct android_camera *cam)
+{
+	obs_source_set_async_rotation(cam->source, (long)cam->rotation);
+	cam->async_rotation = cam->rotation;
 }
 
 static struct android_camera *g_camera;
@@ -227,6 +265,7 @@ static void *android_camera_create(obs_data_t *settings, obs_source_t *source)
 		cam->fps = 30;
 	cam->rotation =
 		normalize_rotation(obs_data_get_int(settings, "rotation"));
+	apply_async_rotation(cam);
 
 	width = (uint32_t)obs_data_get_int(settings, "width");
 	height = (uint32_t)obs_data_get_int(settings, "height");
@@ -293,6 +332,10 @@ static void android_camera_update(void *data, obs_data_t *settings)
 				cam->rotation = previous;
 				alloc_rot_frame(cam);
 			}
+			/* Sync GPU rotation with the (possibly reverted)
+			 * value; rotation==0 here clears it (=0), which
+			 * re-enables the CPU path in drain. */
+			apply_async_rotation(cam);
 		}
 	}
 
@@ -433,7 +476,12 @@ void mobile_android_camera_drain(void)
 			      (uint32_t)height);
 
 	memset(&out, 0, sizeof(out));
-	if (cam->rotation != 0 && cam->rot_frame) {
+	/* O4(b) spike: async_rotation == rotation means libobs rotates
+	 * at draw time, so output the sensor frame as-is (frames_out
+	 * still increments below). Any mismatch (e.g. rotation 0, or
+	 * the spike reverted) keeps the CPU rotate fallback. */
+	if (cam->rotation != 0 && cam->rot_frame &&
+	    cam->async_rotation != cam->rotation) {
 		bool swapped = rotation_swaps_axes(cam->rotation);
 
 		mobile_nv12_rotate(cam->rot_frame, cam->rot_stride, cam->frame,
