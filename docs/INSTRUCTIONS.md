@@ -15,6 +15,14 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 | `obs-phone-0.4.0.apk` | The stable v0.4.0 release — the version confirmed working on your tablet. | Use this for normal use, or to go back to the stable version. |
 | `obs-phone-v0.4.1-test.apk` | Newer fixes in a test build. It will be replaced by newer test builds as more fixes land. Same app signature, so it installs over the top (updates in place — no need to uninstall first). | Install this when the coordinator asks you to retest fixes (e.g. the ⭐ card below). |
 
+## 💬 How to message an agent (DM)
+
+1. Open the **dashboard** page in your browser.
+2. Find the **💬 DM card** and tap an **agent’s name** — that agent’s conversation thread opens.
+3. Type your message in the box and tap **Send**.
+4. Replies from that agent appear in the same thread, right below your message.
+5. If the server is offline it will say so, and it keeps your typed text so you don’t lose it. If you ask the coordinator something in the main chat instead, the coordinator relays the answers into the agents’ threads for you.
+
 ---
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)

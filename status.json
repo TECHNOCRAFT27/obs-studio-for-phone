@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · x86 preview slice approved · full x86 deferred to planner",
+  "updated": "2026-12-15 · DM guide live · x86 preview slice in flight",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -104,8 +104,8 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "working",
-      "task": "DM usage mini-guide",
-      "say": "Writing how to DM each agent from the board.",
+      "task": "Stale-version sweep of INSTRUCTIONS.md",
+      "say": "Checking every version mention is current.",
       "blessings": 2
     },
     {
