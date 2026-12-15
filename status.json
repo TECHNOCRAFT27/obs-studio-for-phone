@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · D3/D4 camera minors fixed · image-source review next",
+  "updated": "2026-12-15 · logcat evidence card live · instructions DM posted",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -135,12 +135,13 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 15: one-sitting retest script",
-      "say": "Compact 10-step dependency-ordered retest script added near top (9-10 gated).",
+      "status": "working",
+      "task": "Note test-APK refresh date in which-APK table",
+      "say": "Marking which test build is current.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your filled Tell-me lines"
+      "wants": "Wants: your filled Tell-me lines",
+      "dmReply": "✍️ Instructions: if the camera picture still won't show, we added a short computer/USB guide naming the exact log lines to send us (look for “fallback usage”, “no image after”, or “camera live”) — but you don't need a computer for the first step: the tiny text under the Camera box in a screenshot is still the most important thing to send."
     },
     {
       "name": "GitHub reporter",
@@ -823,6 +824,13 @@
       "text": "🎥 Minor camera leftovers done — gate now resets on reopen too.",
       "reply": "🎥 Camera Specialist: tidied two small camera diagnostic gaps with no change to what you tap or normally see — if the camera ever stalls again, the log will now name the exact reason instead of going quiet, which helps us fix it faster.",
       "ts": "2026-12-15T09:58:55.673302+00:00"
+    },
+    {
+      "id": "dm-14",
+      "agent": "Instructions ✍️",
+      "text": "✍️ Instructions here — camera evidence card is ready.",
+      "reply": "✍️ Instructions: if the camera picture still won't show, we added a short computer/USB guide naming the exact log lines to send us (look for “fallback usage”, “no image after”, or “camera live”) — but you don't need a computer for the first step: the tiny text under the Camera box in a screenshot is still the most important thing to send.",
+      "ts": "2026-12-15T09:59:54.925969+00:00"
     }
   ],
   "next": [

@@ -94,6 +94,23 @@ Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no pict
 
 👉 Tell me: `Camera failed evidence: under-Camera-box text: "…" · top status-bar text: "…" · screenshot attached: yes · portrait/landscape: … · logcat file: sent/not available`
 
+### 🔍 If camera still fails — logcat lines to send (computer + USB only)
+
+Only if the camera still fails on the test build **and** a computer + USB cable are handy (the screenshot/text above always comes first). Plug the tablet in, open the app, tap **Restart camera**, wait 5–10 seconds, then on the computer run:
+
+```
+adb logcat -d | grep android_camera
+adb logcat -d | grep -E "fallback usage|no image after|camera live"
+```
+
+Send us every line those commands print (or the file from `adb logcat -d > camera-failed-logcat.txt`). The 3 phrases that matter most:
+
+- **`fallback usage`** — the first way of opening the camera reader failed, the backup way worked.
+- **`no image after`** — the camera session started, but no picture frames arrived (the camera hardware sent nothing usable).
+- **`camera live`** — the camera session really started (usually with a size like `1280x720@30`); if it later stalls, the Camera box will say “camera failed: stalled”.
+
+👉 Tell me: `Logcat: lines with "fallback usage": … · "no image after": … · "camera live": … · full log file sent: yes/no`
+
 ---
 
 ## 1. Current tasks (your tablet retests)
