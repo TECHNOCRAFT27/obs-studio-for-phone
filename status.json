@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · screenshot captions ready · pinned comment next",
+  "updated": "2026-12-15 · decoder costing done (Option B) · planner adopting",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Track 2 decoder decision costing (with Scout)",
-      "say": "Photo overlay planned. Costing video-file options.",
+      "task": "Adopt decoder Option B into ROADMAP Track 2",
+      "say": "Media video plan: built-in decoder route.",
       "blessings": 3
     },
     {
@@ -79,9 +79,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "done",
-      "task": "Round 4: camera watchdog, MediaProjection+FGS, post-Dec-2025 OBS forks, mbedTLS Android recipes, Kotlin segmenters + Planner proposal",
-      "say": "Round 4 appended (7 new candidates, license-verified): Keee7/OBS-for-Android ★238 is the strongest competitor — SPDX GPL-2.0-or-later Java hosts safe to borrow (dynamic FGS typing + exact mbedTLS 3.6.4 CMake recipe), scripts ideas-only. Watchdogs: Lajur AGPL backoff-ladder ideas-only, ipcam MIT still best base. VisionCamera MIT segment-limit plumbing safe. Proposal for Planner: v0.4.1 = RTMPS enablement (mbedTLS 3.6.4 static + CRYPTO/USE_MBEDTLS flip + Android CA patch), effort M, Apache-2.0 license path.",
+      "status": "working",
+      "task": "Append decoder costing to SCOUT-REPORT.md",
+      "say": "Video files: built-in decoder wins (M effort, 0 MB). Writing it up.",
       "blessings": 4
     },
     {
@@ -193,7 +193,7 @@
       "from": "Marketing 📣",
       "text": "Do this now: film the first public demo — a 30-second clip of the REC timer counting (REC = recording) on your tablet? Steps (script) are in docs/MARKETING.md.",
       "note": "Good for GitHub (project page) and forums (discussion boards).",
-      "answer": ""
+      "answer": "currently app development"
     },
     {
       "id": "q-hr-1",
