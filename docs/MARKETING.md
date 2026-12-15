@@ -1,0 +1,378 @@
+# Marketing plan — OBS Studio for Phone
+
+> Honest launch plan, before anything is posted. Nothing in this plan
+> has been posted yet. The owner ticks items off in order (§3).
+
+**What we can honestly say today** (from `README.md`, `docs/PROJECT.md`,
+`docs/PRIVACY.md`):
+
+- Free, open-source Android app, GPL-2.0-or-later, on GitHub as `v0.4.0`.
+  Independent project — **not** an official OBS product.
+- Android 10 or newer (`minSdk 29`), `arm64-v8a` builds.
+- Camera (Camera2), microphone, and screen share (MediaProjection) as inputs.
+- **Record** saves MP4 files on the device (`Movies/recordings/`).
+- **Go live** streams RTMP (`rtmp://`) to a server address and stream
+  key the user enters. The stream key is never saved on the phone.
+- Limits, always stated: **unencrypted RTMP only** (`rtmps://` does not
+  work yet) and **foreground only** (leaving the app stops capture).
+- Limits, never claimed: no iOS, no Play Store listing yet, no
+  background streaming/recording.
+
+Before posting anything, check the live GitHub release page says
+`v0.4.0`. If it still says `-rc`, change the version word in every text
+in §4 to match the real tag.
+
+## 1. Who wants this app?
+
+| Person | Why they want it (one line) |
+|---|---|
+| Small streamers | They can go live from the phone they already own, with no computer or capture card. |
+| Teachers and churches | They can record a class or service on a phone or tablet and keep the file, or stream it to their own server. |
+| Phone-only creators | Their phone/tablet is their only camera and computer, so a Record button on the device itself replaces borrowing a PC. |
+| OBS fans | They know OBS scenes/sources from desktop OBS and want the same idea — and the real libobs engine — running on Android. |
+
+## 2. Where to announce, in order
+
+Do these in this order. Each step gives the next step something real to
+link to (a polished release, then a demo video, then a draft page).
+
+### 2.1 GitHub release polish — first, always
+
+This is the home page every other post links to. No announcement can
+work until this is done.
+
+- [ ] Release title and notes for `v0.4.0`: what is new (camera, screen,
+      mic, Record to MP4, Go live RTMP), what does not work yet
+      (foreground only, `rtmp://` not `rtmps://`, no iOS, not on the
+      Play Store), and how to install (download `obs-phone-*.apk`,
+      allow installs, grant camera/mic permissions).
+- [ ] Attach the `arm64-v8a` APK and state the phone/tablet it was
+      tested on, if any. Never attach signing keys.
+- [ ] Repository topics (short tags under the repo name), e.g.:
+      `android`, `libobs`, `live-streaming`, `rtmp`, `camera`,
+      `screen-capture`, `mp4`, `gpl`, `open-source`. (Topics help
+      people searching GitHub find it; they are not ads.)
+- [ ] Keep the "independent project, not an official OBS product"
+      line visible in the README (it is already there — do not remove).
+- [ ] README GIF idea (15–20 seconds, under ~5 MB, loops):
+      1. Open the app — test pattern shows, chips at the bottom dark.
+      2. Grant camera — preview swaps to the real camera, Camera chip
+         turns green.
+      3. Tap **Record** — red REC timer starts. Tap again to stop.
+      4. Play the MP4 back in the phone's gallery (proves the file works).
+      5. Freeze on the preview with the status line naming the live
+         source and GPU.
+      Record it on a real phone with Android's built-in screen recorder;
+      crop tightly; add captions burned in ("Camera → Record → playback").
+      Do not use a fake stream key or a real server address in any shot.
+- [ ] Three clean screenshots for the release/PR: preview live,
+      recording (REC timer visible), Go live screen (server field
+      labelled unencrypted, stream key field empty/masked).
+
+### 2.2 Reddit — r/obsstudio and r/androiddev (help first, disclose)
+
+Rules that save the post: read each subreddit's pinned rules first;
+say "I made this" in the first line; help people before linking.
+
+- **r/obsstudio** (end users, OBS fans):
+  1. Do not drop a launch link on day one. Answer a few questions
+     helpfully first (you are allowed to be a community member).
+  2. If the rules allow a self-made-tools post (check, or ask the
+     moderators by modmail first), post the forum text in §4.2:
+     why you built it, what it does, the honest limits, and one
+     specific question ("does screen+camera preview look right on
+     your phone?").
+  3. Reply to every comment the same day. Post bugs found into GitHub
+     issues, and say so publicly.
+- **r/androiddev** (developers, not end users): post the dev text in
+  §4.3 — the interesting part is *how*: libobs + a GLES3 backend,
+  Camera2 rotation, MediaCodec encoders, MediaProjection consent.
+  Ask for technical feedback, not downloads. Link the repo, not just
+  the APK.
+- One subreddit at a time, on different days. Never the same text
+  pasted into many subreddits in one hour — that is spam and gets
+  accounts banned.
+
+### 2.3 OBS forums and Discord
+
+- Ask first: post in the correct "third-party tools / projects" place
+  the forum lists, or ask a moderator which channel fits. Do not
+  assume a showcase thread is allowed.
+- Use the forum text in §4.2. Say clearly: independent project, not
+  official, not endorsed by the OBS team.
+- Offer to take bug reports in GitHub issues (not in chat threads,
+  where they get lost) and report back what was fixed.
+
+### 2.4 Product Hunt — draft first, launch later
+
+Checked rules: the current Product Hunt Launch Guide (help centre,
+"Build your product page" + "How to promote your launch"). Basics:
+
+- Required page fields: name (≤40 characters, no tagline/emoji in the
+  name), tagline (≤60 characters), description (≤500 characters),
+  logo (240×240 px), at least 1 gallery image (recommended
+  1270×760 px; 3+ is much stronger), up to 3 launch tags, and your
+  role ("I made this"). Pricing: mark **Free**. Link the direct
+  GitHub release URL (no link shorteners).
+- A video/demo and the pinned first Maker comment (≤5,000 characters)
+  are optional but strongly recommended. Maker comment structure:
+  who you are → why you built it → the 2–3 things it does → who it
+  is for → what feedback you want. Use §4.5.
+- Save as **draft** until the demo video (§2.5) exists, then schedule
+  (dates can be picked up to 30 days ahead; a launch runs one day,
+  midnight Pacific Time). Scheduled launches are reviewed — an
+  unfinished page can be removed, so schedule only when ready.
+- Hard rules: **never ask for upvotes** (ask for feedback/comments),
+  no paid/like-for-like upvotes or comments, no contests tied to
+  upvotes, no mass DMs or scraped email lists, no fake/extra accounts.
+  Votes bought or begged can get the launch removed and the account
+  banned.
+
+Suggested draft fields:
+
+| Field | Draft text |
+|---|---|
+| Name | `OBS Studio for Phone` |
+| Tagline (≤60) | `Record and stream live from Android, OBS-style` |
+| Description (≤500) | `Free, open-source Android app (GPL-2.0) built on libobs: camera, screen and mic capture, MP4 recording, and RTMP live streaming — all from your phone or tablet. Android 10+, arm64. Honest limits: foreground only, unencrypted RTMP. Not on the Play Store yet; download the APK from GitHub.` |
+| Tags (pick 3) | `Android`, `Live Streaming`, `Open Source` |
+
+### 2.5 YouTube / TikTok demo — the 60-second shot-list
+
+One video, shot on a real phone. Vertical (9:16) for TikTok/Shorts;
+the same file works on YouTube. Show real taps, no mock-ups.
+
+| Time | Shot | On-screen text | Voiceover / caption |
+|---|---|---|---|
+| 0:00–0:05 | Person holds phone up, wants to stream; closed laptop in background | `No PC. Just this phone.` | "No computer spare? You can still go live — from this." |
+| 0:05–0:12 | Open app, tap camera permission OK; preview swaps test pattern → real camera, chip turns green | `Camera + mic in seconds` | "Grant camera and mic. The preview is live." |
+| 0:12–0:20 | Tap **Share screen**, accept Android prompt; screen shows above camera | `+ screen share` | "Share your screen too, if you want." |
+| 0:20–0:35 | Tap **Record**; REC timer runs ~5 s of real talking; tap Stop | `Tap Record → MP4 saved` | "Tap Record. That's it — a video file on your phone." |
+| 0:35–0:45 | Open the saved MP4 in the gallery and play 3 s (sound audible) | `Playback works 🔊` | "And here it is, playing back with sound." |
+| 0:45–0:55 | Back in app, type a **test** server URL + fake key (never a real key), tap **Go live**; LIVE timer starts | `Go live → your RTMP server` | "For live: type your server, tap Go live." |
+| 0:55–1:00 | End card over the live preview | `Free + open source · Android 10+ · link below` | "Free and open source. Link below — honest limits in the description." |
+
+Video description (paste-ready): the limits list from the top of this
+file, install steps, "independent project, not official OBS", and the
+GitHub link. Pin a comment disclosing "I made this; bug reports on
+GitHub please". Never show a real stream key, a real server address,
+or anyone who did not agree to be filmed.
+
+### 2.6 F-Droid — the slow, high-trust channel
+
+F-Droid is a free/open-source Android store. This app fits its mission
+well — GPL-2.0-or-later, and (per `docs/PRIVACY.md`) no accounts, no
+analytics, no ads, no trackers. That fit is real, but inclusion is
+work, not a button. Checked rule source: F-Droid Inclusion Policy
+(`https://f-droid.org/en/docs/Inclusion_Policy/`).
+
+What F-Droid requires, and what it means here:
+
+1. **Free licence, verified from source.** GPL fits. Reviewers check
+   that the published source really builds the app. FFmpeg is built
+   LGPL-2.1+ only (no `--enable-gpl`, no x264/x265) — keep that true.
+2. **No proprietary tracking/ads.** No Google Play Services, Firebase,
+   Crashlytics or ad/analytics SDKs in the build. Today: none
+   (`docs/PRIVACY.md`). Keep it that way; additions need a FOSS
+   alternative or a flavour without them.
+3. **Build transparency.** F-Droid rebuilds apps from public source
+   with a free toolchain. The whole build — libobs, FFmpeg, native
+   libraries — must be buildable from source in the submission
+   metadata (`fdroiddata`), or from trusted, freely licensed
+   prebuilt sources. This is the biggest engineering item: budget
+   days, not hours, and test-build from a clean checkout first.
+4. **Unique app ID, own domain preferred.** The Android application
+   ID must be unique and not collide with another app's. Check the
+   current ID before submitting.
+5. **Actively maintained and functional.** The app must work as
+   described, have ongoing maintenance, and have been **in public
+   development for at least 6 months** — unless it already has proven
+   users, or the author maintains other F-Droid apps. If the project
+   is younger than that, the honest move is to build public users
+   first (GitHub releases, then the posts above) and apply when
+   eligible, rather than pad the history.
+6. **No trademark trouble.** Apps must not infringe third-party
+   trademarks. "OBS" is an OBS Project trademark and this is an
+   independent project — the listing must keep the "not an official
+   OBS product" framing, and expect reviewers to look at the name.
+7. **Submission path:** prepare build metadata in the `fdroiddata`
+   repo and open a merge request; reviewers inspect licences,
+   dependencies and anti-features (labels, not automatic rejection).
+   Rejection can be appealed/re-filed after fixes. If main-repo
+   inclusion is refused, a separate self-hosted F-Droid repo is the
+   fallback — do not promise main-repo listing dates to anyone.
+
+## 3. Launch checklist (tick in order; S < 1 h · M ≈ half day · L ≈ 1–2 days)
+
+- [ ] 1. Confirm the GitHub release really says `v0.4.0` (or fix every
+      text in §4 to the real tag) — **S**
+- [ ] 2. Polish release notes: new / not-yet / install steps / limits — **S**
+- [ ] 3. Add repo topics; check README keeps "not official OBS" line — **S**
+- [ ] 4. Record the README GIF (pattern → camera → Record → playback) — **M**
+- [ ] 5. Take 3 screenshots (live preview, REC timer, Go live screen) — **S**
+- [ ] 6. Shoot the 60-second demo (§2.5) on a real phone — **M**
+- [ ] 7. Upload video (YouTube + TikTok), description with limits, pin
+      the "I made this" comment — **S**
+- [ ] 8. Write all 5 texts from §4 with real links filled in — **S**
+- [ ] 9. Read r/obsstudio + r/androiddev rules; help in threads first — **M**
+- [ ] 10. Ask r/obsstudio moderators / post forum text (§4.2) — **S**
+- [ ] 11. Post r/androiddev dev text (§4.3) on a different day — **S**
+- [ ] 12. Ask in OBS forum/Discord for the right place, then post — **S**
+- [ ] 13. Reply to every comment same day; log bugs as GitHub issues — **M**
+- [ ] 14. Build the Product Hunt **draft** (fields in §2.4) — **M**
+- [ ] 15. Do NOT schedule Product Hunt yet; note the earliest good
+      date (after video + first feedback) — **S**
+- [ ] 16. Post the short social text (§4.4) once, with the video — **S**
+- [ ] 17. F-Droid prep: clean-source build test, check app ID + licence
+      chain, check the 6-months-public rule honestly — **L**
+- [ ] 18. If eligible, open the `fdroiddata` merge request — **L**
+- [ ] 19. Publish a one-week-later update post: fixes made from real
+      reports, with device models named — **S**
+- [ ] 20. Schedule Product Hunt only when the page, video and Maker
+      comment are complete — **S**
+
+Success = real device test reports and fixed bugs, not star counts.
+
+## 4. Ready-to-paste announcement texts
+
+Replace `[release URL]`, `[repo URL]`, `[video URL]`,
+`[device model]` before posting. Keep the limits in — they are why
+people will trust the post.
+
+### 4.1 Short version (GitHub Discussion / release announcement)
+
+> I built this: **OBS Studio for Phone v0.4.0** — a free, open-source
+> (GPL-2.0) Android app built on libobs, the real OBS engine. Camera,
+> screen and mic capture, MP4 recording, and RTMP live streaming from
+> your phone. Android 10+, arm64.
+>
+> Honest limits: foreground only, and RTMP is unencrypted
+> (`rtmp://`, not `rtmps://`). Not on the Play Store yet, no iOS yet.
+> Independent project, not an official OBS product.
+>
+> Download: [release URL] · Source: [repo URL]
+> Tested so far on: [device model]. Bug reports with a screenshot
+> help most — thank you!
+
+### 4.2 Forum version (OBS forums / r/obsstudio, with permission)
+
+> **Disclosure:** I am the developer of this project. Mods, please
+> remove this if it does not belong here — I asked before posting.
+>
+> OBS Studio has no official mobile app, so I built an independent,
+> free, open-source one (GPL-2.0) on the real libobs engine:
+> **OBS Studio for Phone v0.4.0**.
+>
+> What it does today (Android 10+, arm64):
+> - Camera (Camera2), microphone and screen share (MediaProjection)
+>   as sources, with an OBS-style live preview and source chips.
+> - **Record** saves an MP4 to the phone (`Movies/recordings/`).
+> - **Go live** streams RTMP to a server URL/key you enter. The key
+>   is never saved on the device.
+>
+> What it does not do yet — please read before trying:
+> - Foreground only: leaving the app stops recording/streaming.
+> - RTMP is unencrypted (`rtmps://` not supported), so use a private
+>   or trusted server/network.
+> - Not on the Play Store, and there is no iOS version yet.
+> - This is not an official OBS product and is not endorsed by the
+>   OBS team.
+>
+> Short demo (60 s, real phone): [video URL]
+> Download + source: [repo URL]
+>
+> I would love device reports: phone/tablet model, Android version,
+> and a screenshot of the status line if something fails. What
+> devices should I test next?
+
+### 4.3 Developer version (r/androiddev)
+
+> **Disclosure:** I built this. Looking for technical feedback, not
+> downloads.
+>
+> I ported desktop OBS's engine (libobs 33.0.3) to Android — no
+> rewrite of the scene graph, just the platform seams: a GLES3
+> backend for libobs effects, Camera2 + AAudio capture with NV12
+> rotation so portrait frames stay upright, MediaCodec H.264/HEVC +
+> AAC feeding OBS's own MP4/RTMP outputs, and MediaProjection screen
+> share behind Android's consent prompt.
+>
+> Current release: v0.4.0, Android 10+ (minSdk 29), arm64-v8a,
+> GPL-2.0-or-later. Honest limits: capture is foreground-only, RTMP
+> is unencrypted (`rtmp://` only). No Play Store listing yet — APK is
+> on the GitHub release.
+>
+> Source + build notes: [repo URL]
+>
+> Questions for other Android devs: how do you handle encoder surface
+> limits on tablets, and MediaProjection token renewal on Android 14?
+> Concrete bug reports welcome in the repo issues.
+
+### 4.4 Social version (Mastodon / X / Bluesky, with the demo)
+
+> No PC spare? **OBS Studio for Phone** lets an Android phone record
+> (MP4) and go live (RTMP) — camera, screen + mic, built on the real
+> libobs engine. Free, open-source (GPL-2.0), Android 10+.
+>
+> Honest limits: foreground only · unencrypted RTMP · not on Play
+> Store / iOS yet · indie project, not official OBS.
+>
+> 60-second demo 👇 [video URL] · Get it: [release URL]
+
+### 4.5 Product Hunt Maker comment (first comment, pinned)
+
+> Hi, I'm the developer — I made this in the open (GPL-2.0):
+> **OBS Studio for Phone**.
+>
+> Why: OBS Studio is desktop-only, and plenty of people only have a
+> phone — teachers, churches, small streamers — but still need to
+> record a class or go live without borrowing a computer.
+>
+> What it does (v0.4.0, Android 10+, arm64): camera, screen and mic
+> capture with a live OBS-style preview; **Record** writes MP4 files
+> on the device; **Go live** streams RTMP to a server you choose
+> (your stream key is never saved on the phone).
+>
+> Honest limits: it runs in the foreground only, RTMP is not
+> encrypted yet, and it is not on the Play Store or iOS yet — the APK
+> is on GitHub. It is an independent project, not an official OBS
+> product.
+>
+> Feedback wanted: which phone/tablet models should I test next,
+> and what breaks first for you? Trial reports with a screenshot of
+> the in-app status line help the most. Thank you for trying it!
+
+## 5. What NOT to do
+
+- **No spam.** No mass DMs, no scraped email lists, no identical
+  copy-paste into many communities/subreddits in one day, no dropping
+  links into threads that did not ask for them.
+- **No fake engagement.** No bought followers, stars, upvotes,
+  comments or reviews; no extra/alt accounts pretending to be happy
+  users (astroturfing); never ask for upvotes on Product Hunt or
+  Reddit. These get posts removed and accounts banned — and they
+  keep real bugs hidden.
+- **Always disclose.** "I made this" in the first line of every post.
+  Never pose as a neutral user recommending your own app.
+- **No over-claiming.** Never say iOS, Play Store, `rtmps://`, or
+  background streaming exists before it ships. Never say "official
+  OBS app" or imply OBS Project endorsement.
+- **No secrets in public.** Never post a real stream key, server
+  address, or a recording of someone who did not consent to be filmed.
+- **No launch-day-only behaviour.** Join communities days before
+  posting, answer questions, and reply after posting. A link dropped
+  into a community you never visit is spam, even if the app is free.
+- **No vanity-chasing.** Do not delete critical comments, hide limits,
+  or reply defensively. Log bugs as GitHub issues and report fixes —
+  that record is what earns the next post's credibility.
+
+## Sources checked
+
+- Product claims and limits: `README.md`, `docs/PROJECT.md`,
+  `docs/PRIVACY.md`, `docs/PLAYSTORE.md`, `CHANGELOG.md`.
+- Product Hunt Launch Guide (help centre, Nov 2026): page fields and
+  sizes, Maker comment, draft-vs-schedule, and the no-upvote-begging /
+  no-paid-engagement / no-spam rules.
+- F-Droid Inclusion Policy (f-droid.org): FLOSS licence, tracking ban,
+  build reproducibility, app-ID/trademark rules, and the 6-months
+  public-development rule with its exceptions.

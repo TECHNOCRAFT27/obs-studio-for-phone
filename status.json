@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · v0.4.0 released · marketing + scout started",
+  "updated": "2026-12-15 · marketing plan done",
   "progress": 72,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -63,9 +63,9 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "Launch/marketing plan (docs/MARKETING.md)",
-      "say": "Planning how to announce the app honestly…"
+      "status": "done",
+      "task": "docs/MARKETING.md launch plan saved",
+      "say": "Plan ready: GitHub polish first, then demo video, then communities."
     },
     {
       "name": "Repo Scout",
