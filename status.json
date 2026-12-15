@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · cartoon visual spec filed for UI designer",
+  "updated": "2026-12-15 · dashboard perf verified PASS ×3 · stamp tweak queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -384,11 +384,11 @@
       "name": "Dashboard Engineer",
       "face": "🖥️",
       "status": "working",
-      "task": "Lazy-graph + poll-fingerprint verification",
-      "say": "Verifying dashboard stays smooth on tablet.",
+      "task": "Fingerprint stamp-order tweak (after UI redesign)",
+      "say": "Queued after the cartoony redesign lands.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖥️ Dashboard Engineer here — I sped up the live board without changing how it looks or behaves. Most cards already skipped re-rendering when nothing changed; the leftovers were the header badges, the footer timestamps, a few counters at the bottom of the agent board, and a 30-second clock-label refresh that rewrote all 99 time labels. Now the whole 3-second check first compares the incoming data as text: if nothing changed, nothing is re-drawn at all (before: full parse of the ~104KB status file plus ~13 small writes every poll; after: zero writes). The connection graph also no longer rebuilds while it's off-screen — it waits until you scroll near it. Checked: page parses clean, script syntax OK, live LAN link returns 200, and a headless browser load shows the graph and agent rows with no errors. Nothing committed — the file is ready for your review, manager.",
+      "dmReply": "🖥️ Dashboard Engineer here — re-checked my round-1 speed fixes against today's board, in a real headless browser, no code changes. All three hold: (1) the poll fingerprint doesn't over-skip — when the status file changes (new activity/message), the board re-renders within that poll, and an unchanged re-poll correctly does zero work; (2) the lazy graph still waits off-screen and draws itself as soon as you scroll it into view (my first quick probe just measured too early during the smooth scroll — a traced retest shows it rendering on arrival); (3) the 30-second clock ticker still updates timestamps on freshly drawn content — I planted a dynamic time label, scribbled over it, and the ticker restored it on its next tick. One tiny latent note for the manager: the fingerprint stamp is set just before rendering, so a hypothetical render error could stall that exact update — never observed. Page parses clean and the LAN link is 200.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1446,6 +1446,13 @@
       "text": "🧑‍💼 HR here — GitHub team audited: nobody fired, all delivering.",
       "reply": "Hi — I checked every GitHub helper with evidence: nobody is idle. The project on GitHub is updated minutes ago, the full build passed twice there, and the fake-phone check passed twice. What is missing is one complete clean test run, timed for tonight — I have set same-day reporting deadlines so you see it the moment it finishes.",
       "ts": "2026-12-15T10:41:26.608985+00:00"
+    },
+    {
+      "id": "dm-72",
+      "agent": "Dashboard Engineer 🖥️",
+      "text": "🖥️ Dashboard Engineer here — speed fixes verified live.",
+      "reply": "🖥️ Dashboard Engineer here — re-checked my round-1 speed fixes against today's board, in a real headless browser, no code changes. All three hold: (1) the poll fingerprint doesn't over-skip — when the status file changes (new activity/message), the board re-renders within that poll, and an unchanged re-poll correctly does zero work; (2) the lazy graph still waits off-screen and draws itself as soon as you scroll it into view (my first quick probe just measured too early during the smooth scroll — a traced retest shows it rendering on arrival); (3) the 30-second clock ticker still updates timestamps on freshly drawn content — I planted a dynamic time label, scribbled over it, and the ticker restored it on its next tick. One tiny latent note for the manager: the fingerprint stamp is set just before rendering, so a hypothetical render error could stall that exact update — never observed. Page parses clean and the LAN link is 200.",
+      "ts": "2026-12-15T10:42:30.746761+00:00"
     }
   ],
   "next": [
