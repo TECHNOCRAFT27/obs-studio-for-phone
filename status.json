@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · v0.4.1 test build updated on GitHub · watchdog+DM+Gallery in",
+  "updated": "2026-12-15 · x86 preview slice approved · full x86 deferred to planner",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -31,9 +31,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round7 emulator finish (image complete, boot blocked arm64-on-x86) + round8 kill-mid-stream rehearsal and owner steps",
-      "say": "Emulator: image 100% + AVD created, boot blocked (arm64 guest refused on x86 host). Kill-stream rehearsal done: server stop mid-TLS-connect → client read R BLOCK/closed, server 'closed: terminated'; servers down clean. Owner Go-live kill + background/rotate steps in swarm-killstream.md.",
+      "status": "waiting",
+      "task": "Asked Manager for work (x86 slice scoped)",
+      "say": "Preview slice ~30min. Full x86 needs FFmpeg build script.",
       "blessings": 4
     },
     {
