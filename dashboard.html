@@ -265,7 +265,7 @@
       <li><span class="ok-ico">✓</span> Big “Allow camera &amp; mic” button. It pulses.</li>
       <li><span class="ok-ico">✓</span> Record shows a timer. Live shows a timer.</li>
       <li><span class="ok-ico">✓</span> Black-screen fixes are in.</li>
-      <li><span class="ok-ico">✓</span> Green Camera box means: camera is really live.</li>
+      <li><span class="ok-ico">✓</span> Green Camera box means: the camera started. Tell us if the picture stays black.</li>
     </ul>
     <h3>What to test</h3>
     <ul class="check mini">
@@ -374,16 +374,21 @@ const PHASES = [
 ];
 
 const AGENTS = [
-  {face:"🧭", name:"Coordinator", job:"Runs the team. Puts finished work into the project.", status:"working", next:"Asks the Planner what job comes next."},
-  {face:"🔍", name:"Explorer", job:"Checks what is already done, so no work is repeated.", status:"done", next:"Waits. The Planner will ask if a new check is needed."},
-  {face:"🎨", name:"UI designer", job:"Makes the app and this board easy to use.", status:"working", next:"Finishes now, then asks the manager."},
-  {face:"🧪", name:"Tester", job:"Tests the app. Tries to break it before you do.", status:"working", next:"Reports what passed and what failed."},
-  {face:"🧐", name:"Critic", job:"Reads the code hard. Hunts for bugs.", status:"working", next:"Sends the bug list to the manager."},
-  {face:"📐", name:"Planner", job:"Finds the next job for each agent.", status:"todo", next:"Reads finished reports, then gives new jobs."},
-  {face:"🔐", name:"Security", job:"Keeps your stream key and data safe.", status:"done", next:"Waits. Called again before any public release."},
-  {face:"⚖️", name:"Legal/Play", job:"Handles store rules, privacy and release checks.", status:"done", next:"Waits. Needed before the Play Store release."},
-  {face:"📣", name:"Marketing", job:"Writes posts. Tells people about the app.", status:"todo", next:"Waits for the manager to say when to post."},
-  {face:"🔭", name:"Repo Scout", job:"Watches the project files. Finds loose ends.", status:"todo", next:"Reports loose ends to the Planner."},
+  {face:"🧭", name:"Coordinator", job:"Runs the team. Puts finished work into the project.", status:"working", next:"Asks the Planner what job comes next.", blessings:3},
+  {face:"🔍", name:"Explorer", job:"Checks what is already done, so no work is repeated.", status:"done", next:"Waits. The Planner will ask if a new check is needed.", blessings:4},
+  {face:"🎨", name:"UI designer", job:"Makes the app and this board easy to use.", status:"done", next:"Asks the manager for the next job.", blessings:5},
+  {face:"🧪", name:"Tester", job:"Tests the app. Tries to break it before you do.", status:"working", next:"Reports what passed and what failed.", blessings:4},
+  {face:"🧐", name:"Critic", job:"Reads the code hard. Hunts for bugs.", status:"done", next:"Sends the bug list to the manager.", blessings:4},
+  {face:"📐", name:"Planner", job:"Finds the next job for each agent.", status:"done", next:"Reads finished reports, then gives new jobs.", blessings:3},
+  {face:"🔐", name:"Security", job:"Keeps your stream key and data safe.", status:"done", next:"Waits. Called again before any public release.", blessings:3},
+  {face:"⚖️", name:"Legal/Play", job:"Handles store rules, privacy and release checks.", status:"done", next:"Waits. Needed before the Play Store release.", blessings:4},
+  {face:"📣", name:"Marketing", job:"Writes posts. Tells people about the app.", status:"done", next:"Waits for the manager to say when to post.", blessings:3},
+  {face:"🔎", name:"Repo Scout", job:"Watches the project files. Finds loose ends.", status:"done", next:"Reports loose ends to the Planner.", blessings:4},
+  {face:"🧑‍💼", name:"HR", job:"Reviews the team. Gives stars and coaching.", status:"done", next:"Waits. Scores again after the next round.", blessings:0},
+  {face:"📋", name:"Project Manager", job:"Tracks jobs and what is blocked.", status:"done", next:"Updates the tracker when jobs move.", blessings:0},
+  {face:"✍️", name:"Instructions", job:"Keeps your tasks and questions simple.", status:"done", next:"Updates your cards when the team changes.", blessings:2},
+  {face:"🐙", name:"GitHub reporter", job:"Watches GitHub. Releases and checks.", status:"done", next:"Reports new releases and red checks.", blessings:3},
+  {face:"🧭", name:"Advisor", job:"Gives the manager direction advice.", status:"done", next:"Waits for the manager to ask.", blessings:3},
 ];
 
 const TODAY = [
@@ -523,10 +528,54 @@ YOUR_TASKS.forEach(([n,t,tell])=>{
 
 /* ---- questions for the owner: live from status.json, simple fallback offline ---- */
 const FALLBACK_QUESTIONS = [
-  "Can you see your camera, or is the picture black?",
-  "Did a pop-up ask for camera and mic?",
-  "When you press Record, does it say “Recording…” under the button?",
-  "When you press Go live, does it say you are live?",
+  {
+    "id": "q1",
+    "from": "Planner 📐",
+    "text": "RTMPS (secure streaming) is planned for v0.4.1 — approve spending the next round on it? (Legal gate already OPEN)",
+    "answer": ""
+  },
+  {
+    "id": "q2",
+    "from": "Security 🔐",
+    "text": "Releases are signed with the public debug key — anyone could fake an update. OK to prepare your private signing key per docs/SIGNING.md?",
+    "answer": ""
+  },
+  {
+    "id": "q3",
+    "from": "Tester 🧪",
+    "text": "Emulator download keeps stalling on this network. OK to rely on YOUR tablet checks as the main device test?",
+    "answer": ""
+  },
+  {
+    "id": "q4",
+    "from": "HR 🧑‍💼",
+    "text": "Rewards board: top marks so far go to UI designer + Scout. Any agent you want praised or warned?",
+    "answer": ""
+  },
+  {
+    "id": "q5",
+    "from": "Coordinator 🧭",
+    "text": "Background streaming (record/stream while app closed) — schedule after RTMPS (v0.5.0) or sooner?",
+    "answer": ""
+  },
+  {
+    "id": "q6",
+    "from": "Marketing 📣",
+    "text": "First public demo: film the 30-second REC-timer clip on your tablet? (script in docs/MARKETING.md)",
+    "answer": ""
+  },
+  {
+    "id": "q-hr-1",
+    "from": "HR 🧑‍💼",
+    "text": "Keep all 9 core agents, only coach the flagged ones (Planner, UI, Tester, Marketing, Scout)? Top praise: Critic and Legal 5 stars.",
+    "answer": ""
+  },
+  {
+    "id": "q-hr-2",
+    "from": "HR 🧑‍💼",
+    "text": "May HR hire 1 Android builder/fixer now for the RTMPS secure-streaming spike? (iPhone help stays deferred until a Mac exists.)",
+    "answer": ""
+  }
 ];
 const forumDrafts={};
 const forumSent={};
@@ -545,7 +594,7 @@ function renderQuestions(data){
     };
   }).filter(x=>x&&x.text);
   box.innerHTML="";
-  (items.length?items:FALLBACK_QUESTIONS.map((t,i)=>({id:"q"+(i+1),text:t,from:"Team",answer:""}))).forEach(it=>{
+  (items.length?items:FALLBACK_QUESTIONS.map((t,i)=>typeof t==="string"?{id:"q"+(i+1),text:t,from:"Team",answer:""}:{id:t.id||("q"+(i+1)),text:t.text||"",from:t.from||"Team",answer:t.answer||""})).forEach(it=>{
     const li=document.createElement("li"); li.className="forumItem";
     const qt=document.createElement("div"); qt.className="qItem"; qt.textContent="❓ "+it.text; li.appendChild(qt);
     const from=document.createElement("div"); from.className="small forumFrom"; from.textContent="Asked by "+it.from; li.appendChild(from);
@@ -560,7 +609,7 @@ function renderQuestions(data){
       inp.value=forumDrafts[it.id]||"";
       inp.addEventListener("input",()=>{ forumDrafts[it.id]=inp.value; });
       const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
-      const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="Saved ✓ Thank you!";
+      const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="✓ Saved — thanks!";
       const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=true; fail.textContent="⚠ server offline — answer in chat instead";
       async function sendAnswer(){
         const answer=inp.value.trim(); if(!answer) return;
@@ -569,6 +618,7 @@ function renderQuestions(data){
           const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
           if(!r.ok) throw new Error("bad status "+r.status);
           forumSent[it.id]=answer; delete forumDrafts[it.id];
+          inp.value="";
           done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
         }catch(e){
           btn.disabled=false; btn.textContent="Send answer"; done.hidden=true; fail.hidden=false;
@@ -628,7 +678,7 @@ function updated2Text(updated){
 /* ---- planner thinking panel: status.json plannerThink + agents[].view ---- */
 function renderPlanner(data,live){
   const thinkBox=document.getElementById("plannerThink"); if(!thinkBox) return;
-  const raw=(data&&typeof data.plannerThink==="string")?data.plannerThink:"";
+  const raw=(data&&typeof data.plannerThink==="string"&&data.plannerThink.trim())?data.plannerThink:FALLBACK_PLANNER_THINK;
   thinkBox.innerHTML="";
   const lines=raw.split("\n").map(s=>s.trim()).filter(Boolean);
   if(lines.length) lines.forEach(l=>{ const p=document.createElement("p"); p.textContent=l; thinkBox.appendChild(p); });
@@ -644,22 +694,210 @@ function renderPlanner(data,live){
 }
 
 /* ---- node graph ("brain"): status.json graph, embedded fallback offline ---- */
+const FALLBACK_PLANNER_THINK = "Planner thinking (latest):\n• DONE: v0.4.0 shipped + confirmed on your tablet.\n• NOW: leftover critic fixes (screen gate, failStop) into v0.4.1.\n• NEXT: RTMPS secure streaming (legal gate OPEN) → signing prep → background streaming.\n• PAUSED: iPhone (no Mac at home).\n• Your move: retest list on YOUR TASKS card. One line from you unblocks the next release.";
 const FALLBACK_GRAPH = {
-  nodes:[
-    {id:"coordinator",label:"Coordinator",type:"agent"},
-    {id:"planner",label:"Planner",type:"agent"},
-    {id:"ui",label:"UI designer",type:"agent"},
-    {id:"tester",label:"Tester",type:"agent"},
-    {id:"critic",label:"Critic",type:"agent"},
-    {id:"release",label:"v0.4.0 release",type:"task"},
-    {id:"camera-fix",label:"Black preview fix",type:"task"},
-    {id:"record-timer",label:"Record timer",type:"task"},
-    {id:"docs-project",label:"PROJECT.md",type:"doc"},
-    {id:"docs-roadmap",label:"ROADMAP",type:"doc"},
-    {id:"docs-issues",label:"ISSUES",type:"doc"},
-    {id:"release-notes",label:"Release notes",type:"doc"}
+  "nodes": [
+    {
+      "id": "app",
+      "label": "📱 OBS Phone app",
+      "type": "app"
+    },
+    {
+      "id": "cam",
+      "label": "📷 Camera",
+      "type": "source"
+    },
+    {
+      "id": "scr",
+      "label": "🖥️ Screen",
+      "type": "source"
+    },
+    {
+      "id": "mic",
+      "label": "🎙️ Mic",
+      "type": "source"
+    },
+    {
+      "id": "engine",
+      "label": "⚙️ OBS engine (libobs)",
+      "type": "core"
+    },
+    {
+      "id": "rec",
+      "label": "💾 Record MP4",
+      "type": "out"
+    },
+    {
+      "id": "live",
+      "label": "🔴 Go Live RTMP",
+      "type": "out"
+    },
+    {
+      "id": "rtmps",
+      "label": "🔐 RTMPS (v0.4.1)",
+      "type": "out"
+    },
+    {
+      "id": "ui",
+      "label": "🎨 UI designer",
+      "type": "agent"
+    },
+    {
+      "id": "test",
+      "label": "🧪 Tester",
+      "type": "agent"
+    },
+    {
+      "id": "critic",
+      "label": "🧐 Critic",
+      "type": "agent"
+    },
+    {
+      "id": "plan",
+      "label": "📐 Planner",
+      "type": "agent"
+    },
+    {
+      "id": "sec",
+      "label": "🔐 Security",
+      "type": "agent"
+    },
+    {
+      "id": "legal",
+      "label": "⚖️ Legal/Play",
+      "type": "agent"
+    },
+    {
+      "id": "mkt",
+      "label": "📣 Marketing",
+      "type": "agent"
+    },
+    {
+      "id": "scout",
+      "label": "🔎 Repo Scout",
+      "type": "agent"
+    },
+    {
+      "id": "hr",
+      "label": "🧑‍💼 HR",
+      "type": "agent"
+    },
+    {
+      "id": "pm",
+      "label": "📋 Project Mgr",
+      "type": "agent"
+    },
+    {
+      "id": "owner",
+      "label": "🙋 You (owner)",
+      "type": "owner"
+    },
+    {
+      "id": "dash",
+      "label": "🖥️ Dashboard",
+      "type": "core"
+    },
+    {
+      "id": "gh",
+      "label": "🐙 GitHub",
+      "type": "core"
+    },
+    {
+      "id": "ios",
+      "label": "🍎 iPhone (paused)",
+      "type": "blocked"
+    }
   ],
-  edges:[["coordinator","planner"],["coordinator","ui"],["coordinator","tester"],["coordinator","critic"],["coordinator","release"],["planner","docs-roadmap"],["planner","docs-issues"],["ui","docs-project"],["ui","record-timer"],["tester","camera-fix"],["critic","camera-fix"],["camera-fix","release"],["record-timer","release"],["docs-project","release-notes"],["docs-roadmap","release"]]
+  "edges": [
+    [
+      "cam",
+      "engine"
+    ],
+    [
+      "scr",
+      "engine"
+    ],
+    [
+      "mic",
+      "engine"
+    ],
+    [
+      "engine",
+      "rec"
+    ],
+    [
+      "engine",
+      "live"
+    ],
+    [
+      "engine",
+      "rtmps"
+    ],
+    [
+      "ui",
+      "app"
+    ],
+    [
+      "test",
+      "app"
+    ],
+    [
+      "critic",
+      "engine"
+    ],
+    [
+      "plan",
+      "app"
+    ],
+    [
+      "sec",
+      "app"
+    ],
+    [
+      "legal",
+      "rtmps"
+    ],
+    [
+      "mkt",
+      "gh"
+    ],
+    [
+      "scout",
+      "plan"
+    ],
+    [
+      "hr",
+      "ui"
+    ],
+    [
+      "hr",
+      "test"
+    ],
+    [
+      "pm",
+      "plan"
+    ],
+    [
+      "owner",
+      "dash"
+    ],
+    [
+      "dash",
+      "gh"
+    ],
+    [
+      "gh",
+      "app"
+    ],
+    [
+      "owner",
+      "plan"
+    ],
+    [
+      "ios",
+      "engine"
+    ]
+  ]
 };
 let graphSelected=null;
 function svgEl(tag,attrs){
@@ -672,6 +910,11 @@ function graphColor(type){
   if(t.indexOf("agent")>=0) return "#e0a400";
   if(t.indexOf("task")>=0) return "#4ea1ff";
   if(t.indexOf("doc")>=0) return "#9aa0a6";
+  if(t==="blocked") return "#e81123";
+  if(t==="out") return "#ff5b6a";
+  if(t==="source") return "#2fa84f";
+  if(t==="core") return "#4ea1ff";
+  if(t==="owner") return "#7bd88f";
   return "#2fa84f";
 }
 function renderGraph(data){
@@ -768,7 +1011,7 @@ function renderAgents(data){
     const cStatus=document.createElement("td");
     const dot=document.createElement("span"); dot.className="dot "+dotCls;
     cStatus.appendChild(dot); cStatus.appendChild(document.createTextNode(stTxt));
-    const bless=(hit&&typeof hit.blessings==="number")?hit.blessings:0;
+    const bless=(hit&&typeof hit.blessings==="number")?hit.blessings:(typeof base.blessings==="number"?base.blessings:0);
     const bl=document.createElement("div"); bl.className="bless"; bl.textContent="⭐ "+bless; cStatus.appendChild(bl);
     const cNext=document.createElement("td"); cNext.textContent=(hit&&(hit.next||hit.say))||base.next;
     tr.appendChild(cAgent); tr.appendChild(cJob); tr.appendChild(cStatus); tr.appendChild(cNext);
