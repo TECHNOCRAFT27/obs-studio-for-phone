@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · jansson script proven · CI Option A integration assigned",
+  "updated": "2026-12-15 · Track 1 acceptance bar set (T1-T3) · CI emulator verdict pending",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -112,9 +112,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 9: Track 1 image-source spike acceptance criteria for Android Builder",
-      "say": "🔨 Track 1 bar set in /tmp/opencode/swarm-hr9.md: builds both sides + source registers + proven frame from named test NV12 file. 3/3 with evidence pack → ⭐5 (provisional 4 lifts); thin evidence → stays ⭐4. 🚀 Release Engineer still ⭐0 pending first full CI run.",
+      "status": "working",
+      "task": "Release Engineer first-delivery review sheet",
+      "say": "Preparing scoring sheet for the CI full-build delivery.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -324,8 +324,9 @@
       "from": "Security 🔐",
       "text": "Signing: create your private key now (5 min, guide in docs/SIGNING.md) or wait until Play Store prep?",
       "note": "Default: wait until Play prep; key stays only with you.",
-      "answer": "",
-      "askedAt": "2026-12-15"
+      "answer": "sure",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15T09:35:09.788189+00:00"
     },
     {
       "id": "q5-fu",
