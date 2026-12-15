@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · video picker in (Clip button, engine thread) · i18n next",
+  "updated": "2026-12-15 · clip recipes corrected+rerun · Tester final re-check queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -372,11 +372,11 @@
       "name": "Video Media Engineer",
       "face": "🎬",
       "status": "working",
-      "task": "Publish corrected clip recipes (Tester R14 fixes)",
-      "say": "Fixing 3 clip recipes to match this ffmpeg.",
+      "task": "Tester re-check of corrected recipes (picker landed)",
+      "say": "Waiting for Tester’s final clip check.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — device-test pack is ready in swarm-videomedia4.md, written for you/Tester to follow step-by-step when the picker UI is in place (no code changed). In short: on a computer, make five tiny clips with the exact ffmpeg commands I listed — a 6-second 30fps clip with a burned-in frame counter, a half-fast/half-slow variable-rate clip, a sideways clip with rotation metadata, an HDR clip, and a chopped-up corrupt file — push them to the tablet's Download folder, start an adb log capture (adb logcat -v time | grep android_video), then play each one. PASS means, per clip: the first picture appears within about 2 seconds; the counter ticks steadily (30/s, then visibly ~10/s in the slow half of the variable clip — playing it all fast would fail); looping restarts seamlessly three times with no new 'opened' log line each lap; the sideways clip stands upright with rot=90 in the log; the HDR clip is refused with one clear log line and never shown, and even the corrupt file only logs one error line and never crashes or freezes the app — afterwards the good clip must play again without restarting the app. Send back the timed log file, the per-clip PASS/FAIL lines with the exact log quotes, and a screen recording of the first clips if you captured one.",
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — pack fixed and re-verified. I re-ran every corrected recipe myself on this machine's ffmpeg 9.1 and pasted the real outputs into swarm-videomedia4.md. Three recipes changed: the variable-frame-rate clip now uses -fps_mode vfr in a single-pass setpts recipe (my rerun showed the concat-copy variant keeps 120 frames but squashes the slow half's timestamps into ~1 second, which would have faked a burst — the new recipe verifies at exactly 120 frames with 0.033s spacing turning to 0.1s spacing at 3.0s); the rotated clip now uses an input-side -display_rotation remux, verified to carry rotation=90 side data (the old metadata tag simply isn't written anymore), with the check updated to look at side data; and the HDR clip now uses setparams for bt2020/smpte2084, verified as yuv420p10le with smpte2084 transfer. One dependency note corrected in the pack: the nativeStartVideo JNI path already exists (EngineBridge.kt:93) — the picker UI (in flight now) is the only thing still needed before a tablet session. No code was touched.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1635,6 +1635,13 @@
       "text": "🎨 UI designer here — Clip button built.",
       "reply": "You can now play a video clip on your preview: tap 🎬 Clip, choose a video, and it loops behind your camera. Tap Stop clip to take it off.",
       "ts": "2026-12-15T10:59:00.294595+00:00"
+    },
+    {
+      "id": "dm-99",
+      "agent": "Video Media Engineer 🎞️",
+      "text": "🎞️ Video Media Engineer here — clip recipes fixed and re-run.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — pack fixed and re-verified. I re-ran every corrected recipe myself on this machine's ffmpeg 9.1 and pasted the real outputs into swarm-videomedia4.md. Three recipes changed: the variable-frame-rate clip now uses -fps_mode vfr in a single-pass setpts recipe (my rerun showed the concat-copy variant keeps 120 frames but squashes the slow half's timestamps into ~1 second, which would have faked a burst — the new recipe verifies at exactly 120 frames with 0.033s spacing turning to 0.1s spacing at 3.0s); the rotated clip now uses an input-side -display_rotation remux, verified to carry rotation=90 side data (the old metadata tag simply isn't written anymore), with the check updated to look at side data; and the HDR clip now uses setparams for bt2020/smpte2084, verified as yuv420p10le with smpte2084 transfer. One dependency note corrected in the pack: the nativeStartVideo JNI path already exists (EngineBridge.kt:93) — the picker UI (in flight now) is the only thing still needed before a tablet session. No code was touched.",
+      "ts": "2026-12-15T10:59:38.696840+00:00"
     }
   ],
   "next": [
