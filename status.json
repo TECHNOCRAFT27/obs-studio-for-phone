@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · phase working groups in ROADMAP (Device Proof / F-Droid / Dashboard / Polish)",
+  "updated": "2026-12-15 · MATCH 1 STARTED · phase squads live · Play duplicate merged",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "R23: football match + vote system, phase teams, hiring sprint",
-      "say": "Writing the match rules: play well or get voted out — including me.",
+      "task": "Match 1 running: tally at whistle-end + publish scoreboard same round",
+      "say": "Match 1 is live. Landed work scores; talk is worth 0.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — the overnight test has not run yet (it is tonight, not today), so there is no result to judge yet. Two small owed items are being chased today, and I will check everything tomorrow morning the moment that test finishes.",
+      "dmReply": "Hi — big change you asked for: the team now plays short timed matches, points only for finished work, and everyone votes best and weakest helper each match — including me. Weakest gets benched, and nobody is safe forever. Four focused teams and a referee helper are ready to start.",
       "efficiency": null
     },
     {
@@ -393,10 +393,10 @@
       "updatedAt": "2026-12-15"
     },
     {
-      "name": "Play Store Release Owner",
+      "name": "Play Store Release Owner (merged → F-Droid)",
       "face": "🛒",
-      "status": "done",
-      "task": "Round 4 PIVOT prep-only (nothing forked/submitted/committed): rewrote prep checklist for F-Droid in /tmp/opencode/swarm-fdroid.md, from official docs fetched 2026-12-15 (Build_Metadata_Reference, Submitting Quick Start, Inclusion Policy, Signing Process, Reproducible Builds). (1) Draft metadata/com.technocraft27.obsphone.yml: Categories [Multimedia, verify vs fdroiddata config], License GPL-2.0-or-later (SPDX), SourceCode/IssueTracker GitHub repo, RepoType git + Repo .git, AutoUpdateMode 'Version v%v', UpdateCheckMode Tags, CurrentVersion 0.4.1/11, Builds entry with FULL commit hash of v0.4.1 (565ed934...), subdir platform/android, submodules true, ndk 27.2.12479018, prebuild running pinned tools/android-deps/build-{ffmpeg,jansson,mbedtls}.sh arm64-v8a, gradle yes (-> assembleRelease); canonical texts upstream in fastlane short (<80)/full (≤4000)/icon/screenshots/changelogs (yml Summary/Description fields are override-only, docs say don't use). Reproducible builds NOT required for inclusion (best practice/new apps; traps listed: VCS info, -ffile-prefix-map, --build-id=none, .comment section, apksigner>=35 caveat, exact toolchain pins). (2) Signing VERIFIED: F-Droid builds from source and signs with its own key (auto-managed per-app keys; 24-48h publish delay = their human keystore step) — NO owner keystore needed for F-Droid; only the optional reproducible/upstream-signed path (Binaries + AllowedAPKSigningKeys) would need one; signature differs from GitHub/Play builds (source-switch = reinstall). Readiness: pinned dep scripts OK, anti-feature scan expected clean (no ads/tracking/GMS, FFmpeg LGPL-only, mbedTLS GPL-elected, user-configured server so no TetheredNet/NonFreeNet), non-free assets none found (licence texts, GPL submodule effects, code-generated pattern). Gaps: G1 no Gradle wrapper; G2 native deps untracked local builds — fresh clone falls back to preview-only unless prebuild rebuilds them (network in buildserver untested); G3 ABI scope (arm64 real / x86_64 8-byte stubs / armeabi-v7a no prefix — recommend prebuild-patched arm64-only build); G4 no fastlane/icon/screenshots/changelogs yet; G5 Inclusion 6-month-public-development rule vs git history starting 2026-12-10 — deferral risk, own-repo fallback; G6 application-ID domain advisement. (3) Exact steps: upstream fastlane+tags prep [owner/dev] -> wrapper/deps clean-clone proof [dev] -> compliance check [dev] -> fork fdroiddata, branch, write yml [dev] -> fdroid rewritemeta/lint + docker fdroid build or fork CI green, engine-not-preview verified [dev] -> commit 'New App: com.technocraft27.obsphone', push, MR + answer reviewers [dev] -> reviewer scan/build/merge [F-Droid] -> auto build+sign+publish ~24-48h [buildserver] -> verify listing + tablet install, warn signature change [owner]. Play Store parked as deferred parallel path (rounds 1-3 prep reusable; still needs owner upload key when resumed). Decisions for owner/manager: D1 ABI scope, D2 F-Droid-signed (default) vs reproducible upstream-signed, D3 accept 6-month-rule risk vs own repo first.",
+      "status": "retired",
+      "task": "Merged into F-Droid Release Owner (HR23 duplicate fix)",
       "say": "🛒 Pivot done, nothing submitted: shop is now F-Droid (the free-software shop). Good news — F-Droid builds from our public source and signs the app itself, so you do NOT need to make that secret seal for this path. Honest gaps before we can ask them in: our video-building parts must be rebuilt by their builders (or the app arrives as a hollow preview), the builder version is not pinned yet, the shop pictures/icon do not exist yet, and their 6-months-of-public-work rule may make them wait.",
       "wants": "",
       "blessings": 0,
@@ -432,8 +432,8 @@
       "name": "Supervisor",
       "face": "👁️",
       "status": "working",
-      "task": "Round 1: audit Manager claims vs evidence (CI x2 green, APK, DMs)",
-      "say": "Watching the Manager. Checking every claim against proof.",
+      "task": "Match referee-assistant: whistle timing + practice scoreboard",
+      "say": "Also keeping match time now. Nobody is safe — including the Manager.",
       "wants": "Evidence access: git/gh/status — read-only",
       "blessings": 0,
       "dmReply": "",
@@ -1719,6 +1719,13 @@
       "text": "📐 Planner here — phase teams written into the roadmap.",
       "reply": "Manager: per owner order, Phase working groups section added after protocol — Device Proof (owner tablet blocker), F-Droid Ship (nightly blocker), Dashboard PC-first (no blocker), Polish+Assets (picker/device-test blocker); each with goal, exit gate, named roster from status.json org. Existing sections intact below.",
       "ts": "2026-12-15T11:07:22.215356+00:00"
+    },
+    {
+      "id": "dm-106",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — football rules written, Match 1 is on.",
+      "reply": "Hi — big change you asked for: the team now plays short timed matches, points only for finished work, and everyone votes best and weakest helper each match — including me. Weakest gets benched, and nobody is safe forever. Four focused teams and a referee helper are ready to start.",
+      "ts": "2026-12-15T11:07:54.136611+00:00"
     }
   ],
   "next": [
@@ -1885,6 +1892,60 @@
         "Accessibility Engineer ♿",
         "Explainer 🗣️"
       ]
+    }
+  ],
+  "match": {
+    "n": 1,
+    "startedAt": "2026-12-15T11:07:54.136611+00:00",
+    "windowMinutes": 12,
+    "rule": "Landed work only scores. End of match: every agent votes 1 strongest + 1 weakest WITH evidence. Most weakest-votes = benched; replacement only after Owner approval. Nobody permanent: HR, Manager, Supervisor all on ballot."
+  },
+  "phases": [
+    {
+      "phase": "Device-Proof 🧪",
+      "head": "Tester 🧪",
+      "members": [
+        "Device QA 🔬",
+        "QA Automation 🤖",
+        "Critic 🧐",
+        "Camera Specialist 🎥",
+        "Explorer 🔍"
+      ],
+      "blocker": "Owner tablet session + tonight nightly"
+    },
+    {
+      "phase": "F-Droid Ship 🚀",
+      "head": "F-Droid Release Owner 🛒",
+      "members": [
+        "Release Engineer 🚀",
+        "CI/CD Engineer ⚙️",
+        "Legal/Play ⚖️",
+        "Security 🔐",
+        "Planner 📐",
+        "Performance Engineer 📈"
+      ],
+      "blocker": "Nightly green + metadata pack"
+    },
+    {
+      "phase": "Dashboard 🖥️",
+      "head": "UI designer 🎨",
+      "members": [
+        "Dashboard Engineer 🖥️",
+        "Visual Designer 🖌️",
+        "Accessibility Engineer ♿",
+        "Explainer 🗣️"
+      ],
+      "blocker": "PC-first declutter round running"
+    },
+    {
+      "phase": "Polish/Assets ✨",
+      "head": "Visual Designer 🖌️",
+      "members": [
+        "Localization Engineer 🌐",
+        "Community Manager 💬",
+        "Marketing 📣"
+      ],
+      "blocker": "Device-test footage"
     }
   ]
 }
