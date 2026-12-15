@@ -302,6 +302,10 @@
   .actList{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
   .actRow{display:flex;gap:12px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:baseline}
   .actTs{flex:0 0 124px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .actRow{flex-wrap:wrap}
+  .actChip{flex:0 0 auto;font-size:11px;font-weight:700;background:var(--panel3);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .cardFoot{margin-top:auto;padding-top:10px}
+  .cardFoot span{font-size:11.5px;color:var(--faint)}
   .tsLine{margin-top:3px;font-size:11.5px;color:var(--faint)}
   .dmAgentTxt{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;text-align:left}
   .dmTaskPrev{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -791,22 +795,29 @@ renderNext(null);
 
 
 const YOUR_TASKS = [
-  ["1","Install the app and open it.","Do you see a test picture first?"],
-  ["2","Tap “Allow camera & mic” if you see that button.","Did a pop-up ask for camera and mic?"],
-  ["3","Look at the Camera box. Is it green?","Can you see your real camera? Turn the tablet. Does it turn too?"],
-  ["4","Press Record for 10 seconds, then stop.","Does it say “Recording…” under the button? Can you play the video later?"],
-  ["5","While recording, look at the top.","Do you see a red REC timer going up?"],
-  ["6","If you want, try Go live for 1 minute.","Does it say you are live? Does the LIVE timer go up?"],
-  ["7","Try Share screen, then switch apps.","Does the picture follow what is on your screen?"],
-  ["8","Turn the tablet all the way round while recording.","Does anything crash or stay black?"],
-  ["9","Look for anything hard to read or ugly.","Send a screenshot and say what is hard."],
-  ["9b","RTMPS (after coordinator says server ready): GOOD — type rtmps://…:1933/live with the test key, tap Go live, count 60s. BAD — change only the port to :1934, tap Go live. It must fail fast, never LIVE.","RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no — then BAD (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …"],
+  ["1","Install/open OBS Phone. Wait 5s without tapping; screenshots at ~2s and ~5s. Hold portrait, then turn sideways.","pattern at 2s: yes/no · real camera at 5s: yes/no · portrait: … · landscape: … · text I saw: …"],
+  ["2","Tap “Allow camera & mic” if shown; tap Allow on any pop-up. (Deny once: does the red button let you ask again?)","popup appeared yes/no · after Allow: preview changed yes/no · after Deny+button: popup returned yes/no · text I saw: …"],
+  ["3","Camera chip: green or grey? Does it show a size like 1280x720? Tap Restart camera, wait 5s.","chip: green/grey + text: … · size shown: yes/no (…) · after Restart: camera back yes/no"],
+  ["4","Tap Record for 10 seconds (watch the red REC timer at the top), tap Stop, then play it in Gallery.","REC timer counting yes/no (…) · status line: … · Stop OK yes/no · playback: picture yes/no, sound yes/no"],
+  ["5","Go live 1 minute — only to your own private/local test server, never public; hide the stream key in screenshots.","said live yes/no + text: … · LIVE timer counting yes/no (…) · stopped OK yes/no"],
+  ["6","Tap Share screen → Start now → wait 5s → screenshot. Switch to another app, wait 3s, switch back.","preview follows my screen yes/no · tag text: … · black or test pattern?: yes/no · after switch back: still OK yes/no"],
+  ["7","Turn the tablet all the way round (4 ways, both on preview and while recording); also Home → turn → come back.","preview alive all 4 ways: yes/no · black gap over 1s at: …/none · picture upright each way: yes/no · recording file shape OK/squashed · back by itself after Home+turn: yes/no"],
+  ["8","Overall look: use the app normally for a minute, screenshot the whole screen. Any purple? Anything hard to read or tap?","purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes"],
+  ["9","RTMPS — only after coordinator says server ready: GOOD type rtmps://…:1933/live + test key, Go live 60s. BAD: change only the port to :1934, Go live — must fail fast, never LIVE.","good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no — bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …"],
+  ["10","Kill-stream — only with the v0.4.1-test build + reachable server (skip if either missing): kill server/Airplane mid-stream, LIVE must drop fast (≤1–2s, no stuck timer); then background+turn check.","LIVE dropped in about …s · killed by: coordinator/me/airplane · ERR/status text: “…” · timer stuck yes/no · after return: preview fresh/black/frozen"],
 ];
 const yt=document.getElementById("yourTasks");
 /* tickable tasks: checked state persisted in localStorage (key obsDashTaskChecks) */
 let taskChecks={};
 try{ taskChecks=JSON.parse(localStorage.getItem("obsDashTaskChecks")||"{}")||{}; }catch(e){ taskChecks={}; }
 function saveTaskChecks(){ try{ localStorage.setItem("obsDashTaskChecks",JSON.stringify(taskChecks)); }catch(e){} }
+/* migrate pre-renumber checks: old 5(REC timer)->4 merge, 6->5, 7->6, 8->7, 9->8, 9b->9 */
+const TASK_MIGRATE={"5":"4","6":"5","7":"6","8":"7","9":"8","9b":"9"};
+let taskMigrated=false;
+Object.keys(TASK_MIGRATE).forEach(old=>{
+  if(taskChecks[old]){ taskChecks[TASK_MIGRATE[old]]=true; delete taskChecks[old]; taskMigrated=true; }
+});
+if(taskMigrated) saveTaskChecks();
 function updateTaskCount(){
   const el=document.getElementById("taskCount"); if(!el) return;
   const done=YOUR_TASKS.filter(([n])=>taskChecks[n]).length;
@@ -984,7 +995,45 @@ function wireQuestionForm(it,inp,btn,done,fail){
 }
 
 /* ---- recent activity: live from status.json activity [{ts,text}] newest first, embedded fallback, sig-guarded ---- */
-const FALLBACK_ACTIVITY = [{"ts": "2026-12-15T14:53:29+05:30", "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)"}, {"ts": "2026-12-15T14:52:33+05:30", "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck"}, {"ts": "2026-12-15T14:50:30+05:30", "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)"}, {"ts": "2026-12-15T14:47:48+05:30", "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder"}, {"ts": "2026-12-15T14:47:10+05:30", "text": "docs(dashboard): ship-day status.json checklist comment at top of head"}, {"ts": "2026-12-15T14:46:41+05:30", "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]"}, {"ts": "2026-12-15T14:46:12+05:30", "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json"}, {"ts": "2026-12-15T14:45:14+05:30", "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes"}, {"ts": "2026-12-15T14:44:09+05:30", "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid"}, {"ts": "2026-12-15T14:42:21+05:30", "text": "fix(ci): chmod /dev/kvm after udev (emulator step) + NOTICE marker checklist"}];
+const FALLBACK_ACTIVITY = [{"ts": "2026-12-15T14:53:29+05:30", "text": "fix(ui): landscape deck height cap + scroll (a11y round 9)", "agent": "Coordinator 🧭"}, {"ts": "2026-12-15T14:52:33+05:30", "text": "fix(ui): 48dp buttons, chip TalkBack semantics, scrollable portrait deck", "agent": "Coordinator 🧭"}, {"ts": "2026-12-15T14:50:30+05:30", "text": "docs(dashboard): app a11y audit merged (48dp/semantics fixes next)", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:47:48+05:30", "text": "feat(dashboard): reduced-motion + focus-visible + keyboard card reorder", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:47:10+05:30", "text": "docs(dashboard): ship-day status.json checklist comment at top of head", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:46:41+05:30", "text": "feat(dashboard): NEXT STEPS card driven by status.json next[]", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:46:12+05:30", "text": "feat(dashboard): Issues + NEXT cards live-driven from status.json", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:45:14+05:30", "text": "fix(dashboard): 800px portrait audit — KPI/tracker/chart responsive fixes", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:44:09+05:30", "text": "feat(dashboard): v5 overhaul by new UI designer — KPI strip, clustered grid", "agent": "UI designer 🎨"}, {"ts": "2026-12-15T14:42:21+05:30", "text": "fix(ci): chmod /dev/kvm after udev (fake test phone step) + NOTICE marker checklist", "agent": "Coordinator 🧭"}];
+/* ---- per-card "Updated <relTime>" footers: best-available ts per card, ticker-driven ([data-rel-ts]) ---- */
+function latestTsOf(list){
+  let best="",bt=0;
+  (list||[]).forEach(v=>{ const t=Date.parse(v||""); if(!isNaN(t)&&t>bt){ bt=t; best=v; } });
+  return best;
+}
+function setCardFoot(cardId,footId,ts){
+  const card=document.getElementById(cardId); if(!card) return;
+  let el=document.getElementById(footId);
+  if(!el){
+    const wrap=document.createElement("div"); wrap.className="cardFoot";
+    el=document.createElement("span"); el.id=footId;
+    wrap.appendChild(el); card.appendChild(wrap);
+  }
+  const v=ts||"";
+  if(el.dataset.relTs===v&&el.textContent) return;
+  el.dataset.relTs=v; el.dataset.relPrefix="Updated ";
+  el.textContent="Updated "+relTime(v);
+}
+function renderCardFoots(data){
+  const m=(""+((data&&data.updated)||"")).match(/^\d{4}-\d{2}-\d{2}/);
+  const sd=m?m[0]:"";
+  const agentTs=latestTsOf(((data&&data.agents)||[]).map(a=>a&&a.updatedAt));
+  const dmTs=latestTsOf([].concat(((data&&data.inbox)||[]).map(e=>e&&e.ts), ((data&&data.questions)||[]).map(q=>q&&(q.answeredAt||q.askedAt))));
+  const actTs=(data&&Array.isArray(data.activity)&&data.activity.length)?(data.activity[0]&&data.activity[0].ts||""):"";
+  setCardFoot("card-tasks","foot-tasks",sd);
+  setCardFoot("card-dm","foot-dm",dmTs);
+  setCardFoot("card-office","foot-office",agentTs);
+  setCardFoot("card-agents","foot-agents",sd);
+  setCardFoot("card-planner","foot-planner",sd);
+  setCardFoot("card-journey","foot-journey",sd);
+  setCardFoot("card-growth","foot-chart",sd);
+  setCardFoot("card-release","foot-release",sd);
+  setCardFoot("card-issues","foot-issues",sd);
+  setCardFoot("card-next","foot-next",sd);
+  setCardFoot("card-activity","foot-activity",actTs);
+}
+
 function renderActivity(data){
   const box=document.getElementById("activity"); if(!box) return;
   const items=(data&&Array.isArray(data.activity)&&data.activity.length)?data.activity:FALLBACK_ACTIVITY;
@@ -994,8 +1043,10 @@ function renderActivity(data){
   items.forEach(it=>{
     const row=document.createElement("div"); row.className="actRow";
     const ts=document.createElement("span"); ts.className="actTs"; ts.dataset.relTs=(it&&it.ts)||""; ts.textContent=relTime(it&&it.ts);
-    const tx=document.createElement("span"); tx.textContent=((""+(it&&it.text||"")).trim());
-    row.appendChild(ts); row.appendChild(tx); box.appendChild(row);
+    const tx=document.createElement("span"); tx.style.flex="1"; tx.style.minWidth="0"; tx.textContent=((""+(it&&it.text||"")).trim());
+    row.appendChild(ts);
+    if(it&&it.agent){ const chip=document.createElement("span"); chip.className="actChip"; chip.textContent=(""+it.agent).trim(); row.appendChild(chip); }
+    row.appendChild(tx); box.appendChild(row);
   });
   if(!box.children.length) box.innerHTML='<div class="small">No activity yet.</div>';
 }
@@ -1555,6 +1606,7 @@ function findLiveAgent(base,live){
 }
 function renderAgents(data){
   renderActivity(data);
+  renderCardFoots(data);
   const live=(data&&Array.isArray(data.agents))?data.agents:[];
   renderOffice(live,data&&data.updated);
   renderPlanner(data,live);

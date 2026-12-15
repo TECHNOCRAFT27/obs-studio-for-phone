@@ -1552,3 +1552,75 @@ test report on the GitHub release would really help — and I'll
 only announce iOS plainly if/when a real build exists to test.
 Thank you!
 ```
+
+---
+
+## 16. Round 12 — 2026-12-15 — First-tester DM welcome sequence
+
+Three short one-to-one DMs the Coordinator/owner can send a new
+tester, in order. **Gate for the whole sequence:** send only to
+someone who volunteered/agreed to test (never cold-mass-DM,
+§5), only once the exact build being tested is actually
+available at the link sent, and replace the bracketed voice line
+with the real sender role. Retest script throughout:
+`docs/INSTRUCTIONS.md` (INSTRUCTIONS tasks 1–8; task 9 RTMPS only
+when the Coordinator says that test build is ready).
+
+### DM 1 — Welcome + install (send before testing starts)
+
+```text
+Hi [name] — thanks so much for volunteering to test OBS Studio
+for Phone! I'm [the maker / the testing coordinator] for the
+project. When you're ready (about 15 minutes, stop anytime):
+1) download the APK here: [release/test-build URL] and allow
+installs when Android asks; 2) open OBS Phone; 3) grant
+camera/mic if asked — the red Allow camera & mic button re-asks
+if you deny it. The full step-by-step script is here:
+https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md
+Honest limits up front: Android 10+, arm64; foreground only;
+streaming is plain rtmp:// (unencrypted) to your own server.
+No rush — just tell me when you're installed and I'll check in.
+```
+
+### DM 2 — During-test check-in (send once, after they start)
+
+**Gate:** tester has confirmed install/open, or a reasonable
+interval has passed — one nudge only, no chasing. Include the
+task-9 sentence only if the Coordinator has said the RTMPS test
+build is ready for this tester.
+
+```text
+Quick check-in — how's it going so far? The two most useful
+moments in the script are: screenshots at ~2s and ~5s after
+opening (pattern first, then your real camera?), and the Camera
+chip after Restart camera. Copying the one Tell-me line for
+your step helps most, e.g.:
+Camera chip: green/grey + text I saw: … · size shown: yes/no (…)
+· after Restart camera: back yes/no
+Whole-screen screenshots are perfect (top line, ON PREVIEW tag,
+bottom labels) — just cover any stream key first, and Go live
+tests are private/local server only, please. Stuck anywhere?
+Tell me the exact text you see and we'll sort it together.
+[Only if RTMPS test build ready for them: Whenever you're
+ready, tasks 9a–9b (good/bad RTMPS server) are in the same
+INSTRUCTIONS script — good server first, key always hidden.]
+```
+
+### DM 3 — Thanks + next steps (send when results arrive, or they stop)
+
+**Gate:** tester has sent results back, or tells you they are
+stopping — either way this is the closing message; no guilt, no
+promised rewards or dates.
+
+```text
+Thank you — really, this is exactly the help the project needs.
+I'll log what you found as a GitHub issue with your device/
+Android version and update this thread when there's a fix (or a
+new build) to try; I won't promise a date I can't keep. If
+anything above is missing, screenshots + the chip/status-line
+text you saw are the most useful additions — and please never
+send a stream key. Stopping here is completely fine too, and
+thanks again either way. Full script + status for reference:
+https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md
+— talk soon!
+```
