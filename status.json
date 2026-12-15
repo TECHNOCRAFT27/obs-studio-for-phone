@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CA patch upgraded to APEX→system · provenance check next",
+  "updated": "2026-12-15 · RTMPS step 9b on dashboard (gated) · cosmetic fixes next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 22: added x86_64 to abiFilters; CMake engine gate now requires real FFmpeg (lib/libavformat.a > 1MB) in addition to the libobs checkout, so the x86_64 stub prefix (8-byte .a files, real jansson) builds preview-only instead of failing at link; arm64 behaviour identical (2.4MB avformat). Verified APK: lib/x86_64/libobsphone.so present, DT_NEEDED = system libs only (no libobs.so, no absolute paths), arm64 libobs.so unchanged.",
-      "say": "Done ✅ The app now also installs on the computer test phone, in a light preview version — the real phone version is unchanged.",
+      "status": "working",
+      "task": "Two cosmetic audit fixes (mic wording, tag detail)",
+      "say": "Fixing the two tiny label lies the audit found.",
       "blessings": 5
     },
     {

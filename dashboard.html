@@ -612,6 +612,7 @@ const YOUR_TASKS = [
   ["7","Try Share screen, then switch apps.","Does the picture follow what is on your screen?"],
   ["8","Turn the tablet all the way round while recording.","Does anything crash or stay black?"],
   ["9","Look for anything hard to read or ugly.","Send a screenshot and say what is hard."],
+  ["9b","RTMPS (after coordinator says server ready): GOOD — type rtmps://…:1933/live with the test key, tap Go live, count 60s. BAD — change only the port to :1934, tap Go live. It must fail fast, never LIVE.","RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no — then BAD (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …"],
 ];
 const yt=document.getElementById("yourTasks");
 YOUR_TASKS.forEach(([n,t,tell])=>{
