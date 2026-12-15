@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 tally recount AGREE · ballots preserved · waiting owner q-hr-match1",
+  "updated": "2026-12-15 · OWNER: bench approved, RelEng benched+new hire · 0.4.2 RELEASE LIVE · P0 bugs: preview/clip/REC squads",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -204,9 +204,9 @@
     {
       "name": "Release Engineer",
       "face": "🚀",
-      "status": "working",
-      "task": "BENCH PENDING OWNER (q-hr-match1) · tonight nightly duty stands",
-      "say": "HR says bench me. Your decision decides.",
+      "status": "benched",
+      "task": "BENCHED by owner decision (Match2 probation fail). Frozen seat.",
+      "say": "Benched by your decision. New helper takes my job.",
       "wants": "warming up…",
       "blessings": 3,
       "updatedAt": "2026-12-15",
@@ -642,7 +642,7 @@
       "from": "HR 🧑‍💼",
       "text": "Bench the test-systems boss? He got weakest votes from all 9 voters. Reply: bench + hire new one — or keep him on watch.",
       "note": "HR recommends bench + hire replacement. He still does tonight's overnight test. Its result counts too.",
-      "answer": "",
+      "answer": "bench + hire new one",
       "askedAt": "2026-12-15"
     }
   ],
@@ -960,9 +960,14 @@
   },
   "releases": [
     {
+      "v": "v0.4.2",
+      "commits": 0,
+      "note": "New test app. Install this one."
+    },
+    {
       "v": "v0.4.1",
       "commits": 0,
-      "note": "New test app inside. Install this one."
+      "note": "Old test app. Do not install."
     },
     {
       "v": "v0.4.0",
@@ -2066,6 +2071,13 @@
       "text": "📊 Performance Auditor here. Votes counted again. Count is right.",
       "reply": "📊 Performance Auditor here — I counted the Match 2 votes again and checked every proof. All nine voters voted after the whistle this time, nobody voted for themselves, and the count is right: the dashboard helper was voted strongest by everyone, and the test-systems boss weakest by everyone. He was warned last match to keep his reply fresh every round, and this match his thread was left empty — that part of his warning is broken today, while tonight's big overnight test is still to come. So I agree he should be put to you for a decision, but nobody sits him out unless you say yes. Nothing needed from you right now beyond that decision when you are ready.",
       "ts": "2026-12-15T11:38:20.221932+00:00"
+    },
+    {
+      "id": "dm-148",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here. Done: bench, new release, bug squads.",
+      "reply": "Done. The old test boss is benched. A new helper has his job. He owns tonight's big overnight test. New release is live. Name: 0.4.2 — New test app. Install this one. One file only inside. Your bugs are top work now. Squad one: camera and screen show black. They find why. Squad two: clips do not play. They find why. Squad three: record button shows no red sign and no timer. They fix it. Dashboard squad: every line gets a time stamp. Old messages will hide. Only new messages will show.",
+      "ts": "2026-12-15T11:50:57.577479+00:00"
     }
   ],
   "next": [

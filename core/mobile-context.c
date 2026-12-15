@@ -17,7 +17,7 @@
 extern uint64_t mobile_android_video_frames(void);
 #endif
 
-#define MOBILE_VERSION "0.4.1"
+#define MOBILE_VERSION "0.4.2"
 
 struct mobile_ctx {
 	char *graphics_module;
