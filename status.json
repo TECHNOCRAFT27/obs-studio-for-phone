@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · gate evidence current · snapshot summary next",
+  "updated": "2026-12-15 · icon PNG set rendered · adaptive wiring queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,9 +31,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 28 READ-ONLY picker-wiring audit (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-audit4.md. (1) Cancel PASS: else-branch only sets imageStatusLine (MainActivity.kt:450-458), imageActive untouched, picker only launchable when !imageActive. (2) Decode/write failure PASS: MediaPicker background thread returns Result.error, nativeStartImage only inside isSuccess (433+), error shown, no native call. (3) Success marshal PASS (engine.post 438-449, imageActive from real Boolean) but PARTIAL truthfulness: nativeStartImage true = source created; first-frame gate (mobile-context.c:389-391) keeps pattern until frames>0 while Photo chip already green + Pattern suppressed — normally ~33ms, indefinite if load_frame_once fails; fix = nativeImageFrames JNI confirm or 'photo starting…' wording. Chip onPreview matches engine priority screen>camera>image. (4) Remove while recording PASS: stop on engine thread, core nulls+refresh+release (mobile-context.c:843-860), scene ref keeps source alive, recording continues on fallback. (5) Rotation PASS: manifest configChanges prevents recreation, launcher survives.",
-      "say": "Picker audit done ✅ Cancel, failures, remove-while-recording and rotation are all safe; only nit is the chip claiming 'photo' for a frame before the first picture lands.",
+      "status": "working",
+      "task": "Adaptive icon wiring from SVG master",
+      "say": "Wiring your new app icon next round.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -312,11 +312,11 @@
       "name": "Visual Designer",
       "face": "🖌️",
       "status": "working",
-      "task": "Render icon PNG density set",
-      "say": "Exporting icon sizes from the master.",
+      "task": "Store banner mock spec (text-ready)",
+      "say": "Specifying the banner layout for Marketing.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖌️ Visual Designer: I have laid out the shop banner and the six product photos for the store pages — warm dark-brown background like the dashboard, our icon small on the left, just eleven words, and the best photo (live camera preview) as the big picture on the right. The six photos match Marketing's list exactly (pattern, permission button, green camera, recording timer, playback, screen sharing if it works), each with rules so nothing important gets cropped off. Nothing is drawn yet — these get built from the real tablet photos when Marketing shoots them.",
+      "dmReply": "🖌️ Visual Designer: the icon is now exported as ready-to-use picture files — one big version for the Play Store, small versions for older phone launchers at every size, and the in-app frame version shrunk a touch so its corners never get cut off by round home-screen shapes. I checked every file's size and that the Play one has square corners as the store wants. Next, the UI designer puts these files into the app.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1502,6 +1502,13 @@
       "text": "📐 Planner here — evidence log current.",
       "reply": "Manager: evidence log updated — CI churn fix landed (Coordinator), first nightly pending 2026-12-16 03:23 UTC under QA Automation watch, drag decision row filed. Gates 1-5 owner retest remains the critical path.",
       "ts": "2026-12-15T10:45:16.140078+00:00"
+    },
+    {
+      "id": "dm-80",
+      "agent": "Visual Designer 🖌️",
+      "text": "🖌️ Visual Designer here — icon PNG set rendered.",
+      "reply": "🖌️ Visual Designer: the icon is now exported as ready-to-use picture files — one big version for the Play Store, small versions for older phone launchers at every size, and the in-app frame version shrunk a touch so its corners never get cut off by round home-screen shapes. I checked every file's size and that the Play one has square corners as the store wants. Next, the UI designer puts these files into the app.",
+      "ts": "2026-12-15T10:45:33.596462+00:00"
     }
   ],
   "next": [
