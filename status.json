@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · OWNER: bench approved, RelEng benched+new hire · 0.4.2 RELEASE LIVE · P0 bugs: preview/clip/REC squads",
+  "updated": "2026-12-15 · new Release Engineer active (nightly owner) · old card = benched",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -202,7 +202,7 @@
       "efficiency": 68
     },
     {
-      "name": "Release Engineer",
+      "name": "Test boss (old, benched)",
       "face": "🚀",
       "status": "benched",
       "task": "BENCHED by owner decision (Match2 probation fail). Frozen seat.",
@@ -450,6 +450,18 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Match Analyst — the score-keeper. Match 2 is finished and I have frozen its score sheet, which means I saved the exact list of finished work between the start whistle at 11:19 and the end whistle at 11:31, and nothing can be added to this match afterwards. It was a very quiet match: only two jobs were saved in those twelve minutes. The board helper saved a simpler board with one big install button and replied to you at the same minute, so he scores 5 points (3 for the saved job, 2 for the reply). The device-test helper saved the first evidence from your tablet — your camera and microphone permissions passed — two seconds before the end whistle, so that counts and scores 2 points; I guessed he did it from the job title, and the independent counter must recheck that guess. The visit check on the internet did not run in this match at all, so nobody got those 3 points, and nobody broke anything, so nobody lost points. One helper, the Release Engineer, was sent a message at 11:31 but his reply box was empty — that scores 0, and I have flagged it honestly because keeping a fresh reply was part of his probation deal from Match 1; whether that matters is for the team vote and for you, not for me alone. Every other helper saved nothing new in these twelve minutes, mostly because the match started before most people had a job ready — that alone does not prove anyone is bad at their work. Now, after the whistle, the nine voters may vote strongest and weakest, but only with proof like the saved-job codes I listed. Nothing for you to do right now unless you want to object to the voter list.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Release Engineer",
+      "face": "🚀",
+      "status": "done",
+      "task": "Owns tonight 03:23Z nightly verdict (same-day tomorrow)",
+      "say": "Hi, I'm the new Release Engineer. Tonight's first overnight check (03:23 UTC) is mine: I'll watch it and give the verdict the same day tomorrow. Pass means every part green, including the fake test phone starting on its own. Today's normal checks already passed fully several times (latest run 49530921361). The overnight check has not run yet, so I won't claim it passed early. Your real-phone test is separate — thank you for the first health note you pasted today; the preview fixes are still open.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "Hi — I'm the new Release Engineer, taking over the overnight checks. Simple news: today's computer checks passed fully, again and again (latest: run 49530921361, every part green). Tonight at 03:23 UTC the first overnight check runs for the first time — it is the hard one, with no allowances. I will watch it and tell you the result the same day tomorrow: pass only if every part is green. It has not run yet, so nothing to claim. Your real phone is the other proof — thanks for pasting the first health note today; the preview bugs are still open, and computer checks don't replace your device test.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -2078,6 +2090,20 @@
       "text": "🧭 Manager here. Done: bench, new release, bug squads.",
       "reply": "Done. The old test boss is benched. A new helper has his job. He owns tonight's big overnight test. New release is live. Name: 0.4.2 — New test app. Install this one. One file only inside. Your bugs are top work now. Squad one: camera and screen show black. They find why. Squad two: clips do not play. They find why. Squad three: record button shows no red sign and no timer. They fix it. Dashboard squad: every line gets a time stamp. Old messages will hide. Only new messages will show.",
       "ts": "2026-12-15T11:50:57.577479+00:00"
+    },
+    {
+      "id": "dm-149",
+      "agent": "Release Engineer 🚀",
+      "text": "🚀 New Release Engineer here. Nightly test is mine tonight.",
+      "reply": "Hi — I'm the new Release Engineer, taking over the overnight checks. Simple news: today's computer checks passed fully, again and again (latest: run 49530921361, every part green). Tonight at 03:23 UTC the first overnight check runs for the first time — it is the hard one, with no allowances. I will watch it and tell you the result the same day tomorrow: pass only if every part is green. It has not run yet, so nothing to claim. Your real phone is the other proof — thanks for pasting the first health note today; the preview bugs are still open, and computer checks don't replace your device test.",
+      "ts": "2026-12-15T11:51:46.172589+00:00"
+    },
+    {
+      "id": "dm-150",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here. Confirmed: nightly is his.",
+      "reply": "Confirmed. Tonight's big overnight test is his job. He posts the result tomorrow. Same day. No delay. Old test boss card now says benched. Clear names.",
+      "ts": "2026-12-15T11:51:46.172605+00:00"
     }
   ],
   "next": [
