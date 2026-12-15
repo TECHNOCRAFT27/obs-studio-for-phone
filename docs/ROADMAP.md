@@ -400,6 +400,17 @@ treated below as **unanswered**, defaults apply. Statuses:
 | 9 | Signing decision q2 — your secret app seal | **Owner only** (agents never make or hold your key) | **WAITING-OWNER** — short “sure” recorded, but no key-made / backup-place evidence yet; **default: GitHub-only ship**, Play waits | Owner confirms yes **and** names the offline backup place, then makes the key (owner only). **Blocks Play Store only:** while unanswered, v0.4.1 can still ship on GitHub as a clearly labelled test-signed (debug-signed) download |
 | 10 | CI note — which automatic check ran | Coordinator 🧭 / Tester 🧪 (agents) | **PASS-evidenced** — CI Option B live in `.github/workflows/ci.yml` (`llvm-readelf` ELF audit: no machine paths in `DT_NEEDED`, `libobs.so` SONAME/links, 16 KB `0x4000`; preview-only builds warned by name). Option A (full deps in CI) still future | CI log shows full-vs-preview mode + ELF audit result, **or** a dated accepted-risk note here. No “CI tested the full app” claim without it. (Legal gate for RTMPS: **OPEN**, evidence in `NOTICE.md` §7 — needed before any Block 2 claim) |
 
+### Gate-evidence log — dated proof filed (newest first)
+
+| Gate | Evidence | Date | Filed by |
+|---|---|---|---|
+| RTMPS legal gate (precondition for gates 6–7 Block 2 claim) | **OPEN** — licence check passed, GPL election written in `NOTICE.md` §7; trial may proceed, release conditions still owed | 2026-12-15 | Legal/Play ⚖️ |
+| Gates 6–7 host half — RTMPS TLS good/bad | **PASS (host only)** — good test server completes TLS handshake; bad-hostname certificate refused on host; device half still OPEN | 2026-12-15 | Tester 🧪 |
+| Gate 10 — CI Option B | **PASS-evidenced, live** — ELF audit step in CI (`llvm-readelf`: library names, 16 KB rule, preview-only warning) | 2026-12-15 | Tester 🧪 / CI |
+| Gate 4 — screen share (ISSUES #4) | **Owner PASS** — owner confirmed picture follows the screen (Dec 15); tag-truth fix still to verify on v0.4.1-test build | 2026-12-15 | Owner 🙋 (via Coordinator) |
+| Gates 2–3 — camera/record (ISSUES #2–#3) | **Owner FAIL, pending** — camera chip text not yet right/readable; fixed build awaiting owner retest | 2026-12-15 | Owner 🙋 (via Coordinator) |
+| Gate 5 — rotation (ISSUES #5) | **Code fixes landed, untested** — rotation code-risk fixes in, but no tablet full-turn evidence yet | 2026-12-15 | Critic 🧐 / Coordinator 🧭 |
+
 ### Release steps — only after gates 1–10
 
 1. **Bump the version in all four places** (`docs/CONFIG.md` bump
