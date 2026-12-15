@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · ship-day checklist in code · accessibility polish next",
+  "updated": "2026-12-15 · a11y polish in · app-UI audit next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Reduced-motion + focus outlines polish",
-      "say": "Adding calm-mode and keyboard focus rings.",
+      "task": "App-UI accessibility audit (read-only)",
+      "say": "Checking touch sizes and labels in the app itself.",
       "blessings": 5
     },
     {

@@ -89,6 +89,7 @@
   .small{font-size:12.5px;color:var(--muted)}
   .grip{cursor:grab;color:var(--faint);font-size:16px;margin-right:4px;user-select:none;-webkit-user-select:none;touch-action:none;flex:0 0 auto}
   .grip:hover{color:var(--text)} .grip:active{cursor:grabbing}
+  .grip:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:6px;background:var(--panel3);color:var(--text)}
   .card.dragging{opacity:.45} .card.dragOver{outline:2px dashed var(--blue);outline-offset:-6px}
 
   /* entrance motion */
@@ -99,7 +100,7 @@
   .clusterGrid>.card:nth-child(2){animation-delay:.07s}.clusterGrid>.card:nth-child(3){animation-delay:.14s}
   .clusterGrid>.card:nth-child(4){animation-delay:.21s}.clusterGrid>.card:nth-child(n+5){animation-delay:.28s}
   @media (prefers-reduced-motion:reduce){
-    .kpi,.clusterHead,.clusterGrid>.card,.pbar>i,.chart .bar,.phaseChart .bar,.desk .char,.officeBadge.blocked,.liveDot,.dot.work,.dot.ok,.dmUnread{animation:none!important}
+    .kpi,.clusterHead,.clusterGrid>.card,.pbar>i,.chart .bar,.phaseChart .bar,.desk .char,.officeBadge.blocked,.liveDot,.dot.work,.dot.ok,.dmUnread,.bubble{animation:none!important}
     .card:hover{transform:none} html{scroll-behavior:auto}
   }
 
@@ -1504,8 +1505,19 @@ function countUp(elm,target,suffix){
     const head=card.querySelector("h2"); if(!head) return;
     const grip=document.createElement("span");
     grip.className="grip"; grip.textContent="⠿";
-    grip.title="Drag to move this card";
-    grip.setAttribute("aria-label","Drag to move this card");
+    grip.title="Drag to move this card (or focus + arrow keys)";
+    grip.setAttribute("aria-label","Drag to move this card. Focus, then use arrow keys to reorder.");
+    grip.tabIndex=0;
+    grip.addEventListener("keydown",e=>{
+      const prev=card.previousElementSibling, next=card.nextElementSibling;
+      const sib=(e.key==="ArrowLeft"||e.key==="ArrowUp")?prev:(e.key==="ArrowRight"||e.key==="ArrowDown")?next:null;
+      if(!sib||!sib.classList.contains("card")) return;
+      e.preventDefault();
+      if(sib===prev) card.parentNode.insertBefore(card,sib);
+      else if(sib.nextSibling) card.parentNode.insertBefore(card,sib.nextSibling);
+      else card.parentNode.appendChild(card);
+      saveOrder(); grip.focus();
+    });
     head.insertBefore(grip,head.firstChild);
     grip.draggable=true;
     grip.addEventListener("dragstart",e=>{
