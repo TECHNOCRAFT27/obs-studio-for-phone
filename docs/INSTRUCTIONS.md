@@ -27,7 +27,7 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)
 
-Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Steps 1–8 are on every new build; **skip 9a–9b until the coordinator says the v0.4.1 RTMPS test build is ready.**
+Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Install `obs-phone-v0.4.1-test.apk` first (see 📥 above; it updates in place). Steps 1–8 are the v0.4.1-test retest; **skip 9a–9b until the coordinator says the RTMPS test server is reachable.**
 
 1. **Open the app (Task 1):** open OBS Phone, wait 5 seconds (screenshot at ~2s and ~5s), then turn the tablet sideways and back.
    👉 Tell me: `Open/pattern: test picture at 2s: yes/no · real camera at 5s: yes/no · portrait: ___ · landscape: ___ · text I saw: …`
@@ -50,7 +50,7 @@ Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” li
    👉 Tell me: `Rotation 360: preview alive all 4 ways ✅/❌ · black gap >1s at: …/none · upright each way ✅/❌ (wrong at: …) · record-through-turns file: plays yes/no + shape OK/squashed · screen-share while turning: brief pattern flash only ✅/❌ · background→turn→return: back by itself ✅/❌ (Camera small text then: "…")`
 8. **Overall look (Task 8):** use the app normally for a minute; screenshot the whole screen.
    👉 Tell me: `Look/feel: purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes`
-9. **Secure streaming — only when the v0.4.1 RTMPS test build exists (Task 9):**
+9. **Secure streaming — only when the coordinator says the RTMPS test server is reachable (Task 9, on `obs-phone-v0.4.1-test.apk`):**
    - **9a GOOD:** URL exactly `rtmps://…:1933/live` (Tester’s host/key, key hidden) → **Go live** → must stay LIVE, timer to 60s, no lock error.
      👉 Tell me: `RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no`
    - **9b BAD:** URL exactly `rtmps://…:1934/live` (change only the port) → **Go live** → must fail fast with a clear certificate error, **never** LIVE.
@@ -73,7 +73,7 @@ Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no pict
 
 ## 1. Current tasks (your tablet retests)
 
-Do them in order on the newest build. Short answers are fine — use the templates exactly.
+Do them in order on the coordinator-requested retest build (`obs-phone-v0.4.1-test.apk` unless told otherwise; `obs-phone-0.4.0.apk` is the stable one). Short answers are fine — use the templates exactly.
 
 ### Task 1 — Open the app: test picture first, then real camera?
 **Do:** Install/open OBS Phone. Wait 5 seconds without tapping anything. Take a screenshot at ~2 seconds and again at ~5 seconds. Hold the tablet upright (portrait), then turn it sideways (landscape) and wait 3 seconds.
@@ -121,8 +121,8 @@ Do them in order on the newest build. Short answers are fine — use the templat
 **Look at:** Any purple anywhere? Any button too small/hard to tap, or text hard to read?
 👉 Tell me: `Look/feel: purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes`
 
-### Task 9 — Secure streaming (RTMPS) good-server vs bad-server test *(only when v0.4.1 test build is ready)*
-**Do — GOOD server first:** Wait until the coordinator says the v0.4.1 RTMPS test build is ready (use that test build, not an old one). In the server-address/URL box, delete the old address and type exactly: `rtmps://…:1933/live` — replace `…` with the host/IP Tester gave you. Type the test stream key Tester gave you in the key box (never screenshot it). Tap **Go live** and count 60 seconds.
+### Task 9 — Secure streaming (RTMPS) good-server vs bad-server test *(only when the coordinator says the RTMPS test server is reachable)*
+**Do — GOOD server first:** Install `obs-phone-v0.4.1-test.apk`, then wait until the coordinator says the RTMPS test server is reachable (use that test build, not an old one). In the server-address/URL box, delete the old address and type exactly: `rtmps://…:1933/live` — replace `…` with the host/IP Tester gave you. Type the test stream key Tester gave you in the key box (never screenshot it). Tap **Go live** and count 60 seconds.
 **Look at (GOOD — MUST happen):** It says LIVE (locked/secure), the LIVE timer counts all the way to 60 seconds, and there is **no** certificate/lock error. Tap stop.
 👉 Tell me: `RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no`
 
@@ -131,7 +131,7 @@ Do them in order on the newest build. Short answers are fine — use the templat
 👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
 
 ### Task 10 — Kill the stream mid-way: does LIVE drop fast? *(gated test build + reachable server)*
-**Only do this when the coordinator says both are ready:** (1) you have the test build with the false-LIVE fix already landed (not an old build), and (2) a local test server you can reach is running. If either is missing, skip this task.
+**Only do this when the coordinator says both are ready:** (1) you have `obs-phone-v0.4.1-test.apk` with the false-LIVE fix already landed (not an old build), and (2) a local test server you can reach is running. If either is missing, skip this task.
 
 **A. Kill-mid-stream:**
 1. Go live to the local test server — same address/key as Task 9a (`rtmps://…:1933/live`, Tester’s host/key, key hidden in screenshots). Wait ~10 seconds: LIVE badge showing, timer counting up.
@@ -154,7 +154,7 @@ Answer in chat, short is fine. “Default if unanswered” = what we’ll safely
 
 | # | Question — please answer in this shape | Why we ask | Default if unanswered |
 |---|---|---|---|
-| Q1 | After installing the newest build: **does the Camera chip turn green with a size like 1280x720?** → `Camera chip: green/grey + size text: …` | Green must mean *real frames are flowing*, not just “camera told to start” (ISSUES #2). | Assume **not confirmed** — Issue #2 stays “needs retest”. |
+| Q1 | After installing `obs-phone-v0.4.1-test.apk`: **does the Camera chip turn green with a size like 1280x720?** → `Camera chip: green/grey + size text: …` | Green must mean *real frames are flowing*, not just “camera told to start” (ISSUES #2). | Assume **not confirmed** — Issue #2 stays “needs retest”. |
 | Q2 | **Is the test pattern visible before you allow the camera?** → `Pattern before Allow: yes/no` | Proves the “pattern until first real frame, never black” fix works (ISSUES #2/#4). | Assume **not confirmed** — keep the black-preview retest open. |
 | Q3 | **When recording, do you SEE the red REC timer counting on the picture?** → `REC timer: counting yes/no` | A failed record start was easy to miss before; the timer + status line are the fix (ISSUES #3). | Assume **not confirmed** — Record stays “needs retest”. |
 | Q4 | **Does pressing “Allow camera & mic” show the system permission pop-up?** → `Popup: yes/no` | The original P0 was a dead-end with no re-ask (ISSUES #1). | Assume **not confirmed** — permission fix stays “needs retest”. |
@@ -162,14 +162,14 @@ Answer in chat, short is fine. “Default if unanswered” = what we’ll safely
 | Q6 | **Release signing decision:** OK to prepare your own private signing key (a file only you keep) for real releases? → `Signing: OK to prepare / not yet` | Current test builds use a public debug seal — anyone could fake an update that inherits camera/mic permission. Guide: `docs/SIGNING.md`. | Assume **prepare instructions only — create no key, share nothing**. Tablet testing continues as-is. |
 | Q7 *(new)* | **OK for the coordinator to add key files (`*.jks`, `keystore.properties`) to `.gitignore` before any key is made?** → `Gitignore fix: OK / wait` | Security flagged these are *not* ignored yet — a private key could be uploaded by accident. | Assume **yes, and make no key until it’s fixed**. |
 | Q8 *(new)* | **OK to record a 30-second demo on your tablet (green Camera chip + counting REC timer) and send the file to the coordinator?** (not posted publicly without your OK) → `Demo recording: OK / skip` | Marketing needs one short clip showing the green chip + timer working. | Assume **skip it** — nothing recorded, nothing posted. |
-| Q9 *(new)* | **Go-live tests: private/local server only, and never send your stream key in chat/screenshots?** → `Live tests: private only OK / other` | A stream key is like a password; public/unencrypted streaming also exposes picture + key. | Assume **private/local only, key always hidden** (see Tasks 5 + 9). |
+| Q9 *(new)* | **Go-live tests: private/local server only, and never send your stream key in chat/screenshots?** → `Live tests: private only OK / other` | A stream key is like a password; public/unencrypted streaming also exposes picture + key. | Assume **private/local only, key always hidden** (see Tasks 5, 9 + 10). |
 | Q10 `q-trust` *(new)* | **How should the test build learn to trust our home test server’s padlock?** → `q-trust: test-only switch / emulator-only / pin-in-app` — **(a) Test-only switch (recommended):** only the test build also trusts Tester’s test padlock file, so you can test on your real tablet, while the released app stays strict and trusts only real padlocks. **(b) Emulator-only:** only the fake phone trusts the test server, so you could not test secure streaming on your real tablet at all. **(c) Pin in the app:** the app trusts only that one test server forever until removed, which is dangerous if a test build is ever released by mistake. | A locked stream only works if the app trusts the server’s padlock certificate, and our home test server uses a self-made one that is on no trusted list yet — this choice also decides what the GOOD test in Task 9 needs (the BAD server at `:1934` must still be refused under every choice). | Assume **(a) test-only switch for test builds, release stays strict** (Planner’s recommendation): test builds accept the test padlock file, released builds trust only the system trusted list, and Security checks the test switch is off before release. |
 
 ---
 
 ## 3. Answered log (already decided — no need to re-answer)
 
-- **2026-12-15 — v0.4.0 works on your tablet** (Redmi Pad SE): the app installs and launches. *Note:* launching OK ≠ all retests passed — Tasks 1–8 above are still the checks, plus Task 9 once the v0.4.1 RTMPS test build exists.
+- **2026-12-15 — v0.4.0 works on your tablet** (Redmi Pad SE): the app installs and launches. *Note:* launching OK ≠ all retests passed — Tasks 1–8 above are still the checks on the v0.4.1-test build, plus gated Tasks 9–10 once the coordinator says the RTMPS test server is reachable.
 - **2026-12-15 — iPhone version (Phase 3) paused:** no Mac available. Code is saved for later; nothing needed from you until a Mac exists.
 - **2026-12-15 — Purple rejected:** do not use purple anywhere. If you spot any in the new build, tell us via Task 8 / Q5.
 
