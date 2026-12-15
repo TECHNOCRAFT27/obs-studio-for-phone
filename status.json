@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · bench activated · F2 image wiring in · activity tagged by agent",
+  "updated": "2026-12-15 · numbering drift found — renumber pass assigned both sides",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -18,19 +18,20 @@
     {
       "name": "Explorer",
       "face": "🔍",
-      "status": "done",
-      "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
-      "say": "Watchdog spec ready to build; big live size already in working tree.",
+      "status": "waiting",
+      "task": "Asked Manager (renumber pass assigned to UI+Instructions)",
+      "say": "Numbering audit done. Fixes assigned.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: nothing — standby"
+      "wants": "Wants: nothing — standby",
+      "dmReply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS."
     },
     {
       "name": "UI designer (new)",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 19 (dashboard.html only, +28/-3, uncommitted): YOUR TASKS items are now tickable 22px checkboxes (accent green, aria-label per task); checked state persisted in localStorage key obsDashTaskChecks ({taskNumber:true}); done items dim to 60% with strikethrough on the task text only — 👉 Tell-me lines stay visible (dimmed); card header shows live count pill 'n/10 done' (id taskCount, updates on toggle + on load). Everything else untouched. Verified html.parser OK, node --check OK, 10 tasks counted, LAN curl HTTP 200 (98730 bytes).",
-      "say": "Done ✅ Tick tasks off as you finish them — checkmarks survive reloads, done items dim with a strikethrough, and the header keeps count (Tell-me lines stay readable).",
+      "status": "working",
+      "task": "Dashboard renumber + Task 10 step",
+      "say": "Aligning dashboard steps to instructions.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -136,9 +137,9 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 20: retest starter DM block",
-      "say": "Ready-to-send 5-line retest starter DM added (Coordinator pastes when test build ready).",
+      "status": "working",
+      "task": "Swap 6/7 back + fix mapping note",
+      "say": "Aligning script order with tasks.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
@@ -861,6 +862,13 @@
       "text": "✍️ Name evidence files with date+time so rounds never mix.",
       "reply": "✍️ Instructions: please name evidence files like camera-chip-20261215-1430.png (screenshot), logcat-camera.txt (log), and recording-playback.mp4 — dated names stop different rounds overwriting or mixing up files in chat.",
       "ts": "2026-12-15T10:02:00.344438+00:00"
+    },
+    {
+      "id": "dm-19",
+      "agent": "Explorer 🔍",
+      "text": "🔍 Numbering audit done — dashboard steps drifted from instructions.",
+      "reply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS.",
+      "ts": "2026-12-15T10:05:28.211127+00:00"
     }
   ],
   "next": [
