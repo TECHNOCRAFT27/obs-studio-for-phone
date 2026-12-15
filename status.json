@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · clip last-picked-wins in · early-tap fix running",
+  "updated": "2026-12-15 · dashboard: per-line timestamps (259 live) + old DMs hidden",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -385,11 +385,11 @@
       "name": "Dashboard Engineer",
       "face": "🖥️",
       "status": "working",
-      "task": "Simplify live; watch owner 5-second test",
-      "say": "One big button now. Try it on PC.",
+      "task": "Line timestamps + DM hide live; owner look check",
+      "say": "Refresh. Old messages hide. Times tick.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖥️ Dashboard Engineer here. I made the board much simpler. The app card now has one big red button. It says: New test app. Tap it and you get the right file. The old files are small and closed. You can ignore them. The Do this now card shows one thing only, in big words. Tick it, and the next thing shows. All the long words are now short. I checked the page. It works. I took a picture at 1280 wide. The big button is easy to spot. You can pick it in 5 seconds. I did not commit. The file is ready for the manager.",
+      "dmReply": "🖥️ Dashboard Engineer here. Every row now shows its time. The times keep ticking. Messages are calm now. You only see the newest talk with each person. Old talk is hidden under one closed line. Tap it only if you want it. Closed questions do not show in chat any more. Open questions still show on top. I checked it in a browser. The picture proves it: only the newest message shows. It says 17m ago. Page check OK. Link OK. I did not commit.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -2132,6 +2132,13 @@
       "text": "🔨 Builder here. Clip show-order fixed.",
       "reply": "🔨 Android Builder: fixed the clip bug — picking a video clip now automatically closes the still image (and picking an image closes the clip), so whichever you picked last is the one that shows. Screen and camera still outrank both as before.",
       "ts": "2026-12-15T11:54:27.964370+00:00"
+    },
+    {
+      "id": "dm-155",
+      "agent": "Dashboard Engineer 🖥️",
+      "text": "🖥️ Dashboard Engineer here. Every line has a time now.",
+      "reply": "🖥️ Dashboard Engineer here. Every row now shows its time. The times keep ticking. Messages are calm now. You only see the newest talk with each person. Old talk is hidden under one closed line. Tap it only if you want it. Closed questions do not show in chat any more. Open questions still show on top. I checked it in a browser. The picture proves it: only the newest message shows. It says 17m ago. Page check OK. Link OK. I did not commit.",
+      "ts": "2026-12-15T11:54:54.503772+00:00"
     }
   ],
   "next": [

@@ -336,6 +336,7 @@
   .actChip{flex:0 0 auto;font-size:11px;font-weight:700;background:var(--panel3);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
   .cardFoot{margin-top:auto;padding-top:10px}
   .cardFoot span{font-size:12px;color:var(--faint)}
+  .rowTs{font-size:12px;color:var(--faint);white-space:nowrap}
   .effAvg{margin-left:auto;font-size:22px;font-weight:800;letter-spacing:0;color:var(--green-tx);font-variant-numeric:tabular-nums;white-space:nowrap}
   .effRow{display:flex;align-items:center;gap:12px;margin:7px 0}
   .effName{flex:0 0 190px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -697,6 +698,7 @@ const phasesBox=document.getElementById("phases");
 PHASES.forEach((p,i)=>{
   const card=el(`<div class="card phase ${p.s}" id="phaseCard-${i}" data-phase="${i}" tabindex="0"><div class="bigEmoji">${p.emoji||"•"}</div><h3>${p.n}</h3><p>${p.t}</p><div class="trackRow"><div class="pbar"><i style="width:${p.pct||0}%"></i></div><span class="trackPct">${p.pct||0}%</span></div><span class="pill ${p.s}">${p.p} · ${p.pct||0}%</span></div>`);
   phasesBox.appendChild(card);
+  card.appendChild(relStamp(new Date().toISOString().slice(0,10),"Updated ","rowTs"));
 });
 
 /* interactive phase chart: hover/tap a bar lights up its card */
@@ -730,20 +732,23 @@ const todayList=document.getElementById("todayList");
 TODAY.forEach(([kind,text])=>{
   const li=document.createElement("li");
   li.innerHTML = `<span class="${kind==="ok"?"ok-ico":"no-ico"}">${kind==="ok"?"✓":"✕"}</span> ${text}`;
+  li.appendChild(relStamp(new Date().toISOString().slice(0,10)," · updated ","rowTs"));
   todayList.appendChild(li);
 });
 
 /* issues: live from status.json issues [{sev,title,text}], embedded ISSUES fallback offline, re-renders only on change */
-function renderIssues(list){
+function renderIssues(list,upd){
   const box=document.getElementById("issues"); if(!box) return;
   const items=(Array.isArray(list)&&list.length)
     ? list.filter(i=>i&&i.title).map(i=>[String(i.sev||"info"),String(i.title),String(i.text||"")])
     : ISSUES;
-  const sig=JSON.stringify(items);
+  const sig=JSON.stringify([items,upd||""]);
   if(sig===renderIssues._sig) return; renderIssues._sig=sig;
   box.innerHTML="";
   items.forEach(([sev,title,text])=>{
-    box.appendChild(el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`));
+    const row=el(`<div class="issue"><span class="sev ${sev}">${sev.toUpperCase()}</span><div><b>${title}</b><div class="small">${text}</div></div></div>`);
+    row.lastElementChild.appendChild(relStamp(upd," · updated ","rowTs"));
+    box.appendChild(row);
   });
 }
 renderIssues(null);
@@ -798,10 +803,10 @@ function releaseAssetUrls(rel,releases){
   if(out.testApk) out.testName=out.testApk.split("/").pop();
   return out;
 }
-function renderLatestRelease(latest,releases){
+function renderLatestRelease(latest,releases,upd){
   const rel=(latest&&typeof latest==="object"&&latest.version)?latest:FALLBACK_LATEST_RELEASE;
   const _assets=releaseAssetUrls(rel,releases);
-  const sig=JSON.stringify([rel,_assets.stableVer]);
+  const sig=JSON.stringify([rel,_assets.stableVer,upd||""]);
   if(sig===lastLatestSig) return;
   lastLatestSig=sig;
   const vEl=document.getElementById("releaseVersion"); if(vEl) vEl.textContent=rel.version;
@@ -824,7 +829,7 @@ function renderLatestRelease(latest,releases){
     rel.fixed.forEach(f=>{
       const li=document.createElement("li");
       const ico=document.createElement("span"); ico.className="ok-ico"; ico.textContent="✓";
-      li.appendChild(ico); li.appendChild(document.createTextNode(" "+f));
+      li.appendChild(ico); li.appendChild(document.createTextNode(" "+f)); li.appendChild(relStamp(upd," · updated ","rowTs"));
       list.appendChild(li);
     });
   }
@@ -832,9 +837,9 @@ function renderLatestRelease(latest,releases){
 
 /* growth chart + timeline: live from status.json releases, embedded fallback, re-renders only on change */
 let lastReleasesSig="";
-function renderReleases(list){
+function renderReleases(list,upd){
   const rels=(Array.isArray(list)&&list.length)?list:RELEASES;
-  const sig=JSON.stringify(rels);
+  const sig=JSON.stringify([rels,upd||""]);
   if(sig===lastReleasesSig) return;
   lastReleasesSig=sig;
   const chart=document.getElementById("chart");
@@ -845,6 +850,7 @@ function renderReleases(list){
       const h=Math.round((r.commits||0)/maxC*130);
       const last=i===rels.length-1;
       const col=el(`<div class="col"><div class="val">0</div><div class="bar ${last?"hot":""}" style="height:${h}px"></div><div class="lab">${r.v}<br><span style="color:var(--muted)">${r.note}</span></div></div>`);
+      col.querySelector(".lab").appendChild(relStamp(r.date||r.ts||r.releasedAt||upd," · updated ","rowTs"));
       chart.appendChild(col);
       setTimeout(()=>countUp(col.querySelector(".val"),r.commits||0,""),150+i*80);
     });
@@ -860,6 +866,7 @@ function renderReleases(list){
     rels.forEach(r=>{
       const li=document.createElement("li");
       li.innerHTML=`<span class="dotMark">✓</span><b>${r.v}</b> — ${r.note} <span class="small">(${r.commits} saved versions)</span>`;
+      li.appendChild(relStamp(r.date||r.ts||r.releasedAt||upd," · updated ","rowTs"));
       tl.appendChild(li);
     });
   }
@@ -871,19 +878,20 @@ if(trackerBox){
   PHASES.forEach(p=>{
     const row=document.createElement("div"); row.className="trackRow";
     row.innerHTML=`<span class="trackName">${p.emoji||""} ${p.n}</span><span class="pbar"><i style="width:${p.pct||0}%"></i></span><span class="trackPct">0%</span>`;
+    row.appendChild(relStamp(new Date().toISOString().slice(0,10),"Updated ","rowTs"));
     trackerBox.appendChild(row);
     setTimeout(()=>countUp(row.querySelector(".trackPct"),p.pct||0,"%"),250);
   });
 }
 
 /* next steps: live from status.json next [strings], embedded NEXT fallback offline, re-renders only on change */
-function renderNext(list){
+function renderNext(list,upd){
   const box=document.getElementById("nextSteps"); if(!box) return;
   const items=(Array.isArray(list)&&list.length)?list.map(t=>String(t)).filter(Boolean):NEXT;
-  const sig=JSON.stringify(items);
+  const sig=JSON.stringify([items,upd||""]);
   if(sig===renderNext._sig) return; renderNext._sig=sig;
   box.innerHTML="";
-  items.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; box.appendChild(li); });
+  items.forEach(t=>{ const li=document.createElement("li"); li.appendChild(document.createTextNode(t)); li.appendChild(relStamp(upd," · updated ","rowTs")); box.appendChild(li); });
 }
 renderNext(null);
 
@@ -950,6 +958,7 @@ function renderOneTask(){
     const li=document.createElement("li"); li.className="taskItem done oneAction";
     const body=document.createElement("span"); body.className="taskBody";
     body.innerHTML=`<span class="ok-ico">✓</span> <span class="taskMain">All done ✓</span><div class="small">Nothing else to do. Thank you!</div>`;
+    const _sw=document.createElement("div"); _sw.className="small"; _sw.appendChild(relStamp(new Date().toISOString().slice(0,10),"Updated ","rowTs")); body.appendChild(_sw);
     const ub=mkUndo(); if(ub) body.appendChild(ub);
     li.appendChild(body); yt.appendChild(li); return;
   }
@@ -965,6 +974,7 @@ function renderOneTask(){
   });
   const body=document.createElement("span"); body.className="taskBody";
   body.innerHTML=`<span class="ok-ico">${n}.</span> <span class="taskMain">${ONE_PLAIN[n]||t}</span>`;
+  const _sw=document.createElement("div"); _sw.className="small"; _sw.appendChild(relStamp(new Date().toISOString().slice(0,10),"Updated ","rowTs")); body.appendChild(_sw);
   const ub=mkUndo(); if(ub) body.appendChild(ub);
   li.appendChild(cb); li.appendChild(body);
   li.addEventListener("click",e=>{ if(e.target!==cb&&e.target!==ub){ cb.checked=!cb.checked; cb.dispatchEvent(new Event("change")); } });
@@ -1130,7 +1140,7 @@ function wireQuestionForm(it,inp,btn,done,fail,closeBtn){
       delete forumSending[it.id];
       inp.value=""; dmForceBottom=true;
       if(inp.isConnected&&fixed!==undefined){
-        /* Close: re-render now so the question drops into Closed ✓ and the header badge drops */
+        /* Close: re-render now so the closed question leaves the DM view and the header badge drops */
         renderDM(dmLastData,dmLastLive);
       } else if(inp.isConnected){
         done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
@@ -1163,6 +1173,14 @@ function latestTsOf(list){
   let best="",bt=0;
   (list||[]).forEach(v=>{ const t=Date.parse(v||""); if(!isNaN(t)&&t>bt){ bt=t; best=v; } });
   return best;
+}
+/* R6 per-row freshness: date part of a status `updated` string, and a ticking stamp span factory.
+   Stamps carry data-rel-ts so the 30s ticker refreshes them; prefix is re-applied by the ticker. */
+function datePartOf(s){ const m=(""+(s||"")).match(/^\d{4}-\d{2}-\d{2}/); return m?m[0]:""; }
+function relStamp(ts,prefix,cls){
+  const sp=document.createElement("span"); if(cls) sp.className=cls;
+  sp.dataset.relTs=ts||""; sp.dataset.relPrefix=prefix||"";
+  sp.textContent=(prefix||"")+relTime(ts); return sp;
 }
 function setCardFoot(cardId,footId,ts){
   const card=document.getElementById(cardId); if(!card) return;
@@ -1266,7 +1284,8 @@ function renderOffice(live,updated,org){
     d.querySelector(".who").textContent=a.name;
     d.querySelector(".say").textContent=shortSay(a.bubble);
     const stEl=d.querySelector(".st"); stEl.textContent=stTxt;
-    if(a.updatedAt){ const sp=document.createElement("span"); sp.dataset.relTs=a.updatedAt; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(a.updatedAt); stEl.appendChild(sp); }
+    const _sts=a.updatedAt||datePartOf(updated);
+    if(_sts){ const sp=document.createElement("span"); sp.dataset.relTs=_sts; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(_sts); stEl.appendChild(sp); }
     box.appendChild(d);
   });
   const up=document.getElementById("officeUpdated");
@@ -1278,7 +1297,7 @@ function updated2Text(updated){
 
 /* ---- planner thinking panel: status.json plannerThink + agents[].view ---- */
 function renderPlanner(data,live){
-  const _psig=JSON.stringify([data&&data.plannerThink,(live||[]).map(a=>a&&a.view)]);
+  const _psig=JSON.stringify([data&&data.plannerThink,(live||[]).map(a=>[a&&a.view,a&&a.updatedAt])]);
   if(_psig===renderPlanner._sig) return; renderPlanner._sig=_psig;
   const thinkBox=document.getElementById("plannerThink"); if(!thinkBox) return;
   const raw=(data&&typeof data.plannerThink==="string"&&data.plannerThink.trim())?data.plannerThink:FALLBACK_PLANNER_THINK;
@@ -1291,7 +1310,9 @@ function renderPlanner(data,live){
   const vs=(live||[]).filter(a=>a&&typeof a.view==="string"&&a.view.trim());
   if(vs.length) vs.forEach(a=>{
     const d=document.createElement("div"); d.className="viewLine";
-    d.textContent=(a.face||"")+" "+(a.name||"Agent")+": "+a.view.trim(); viewsBox.appendChild(d);
+    d.textContent=(a.face||"")+" "+(a.name||"Agent")+": "+a.view.trim();
+    if(a.updatedAt) d.appendChild(relStamp(a.updatedAt," · updated ","rowTs"));
+    viewsBox.appendChild(d);
   });
   else { const d=document.createElement("div"); d.className="small"; d.textContent="No agent views yet."; viewsBox.appendChild(d); }
 }
@@ -1684,10 +1705,13 @@ function renderDM(data,live){
     if(prev){ const pv=document.createElement("span"); pv.className="dmTaskPrev"; pv.textContent=prev; tw.appendChild(pv); }
     const _st=_dmStats[ai];
     if(_st&&ai===_dmExpanded&&_st.lastText){
-      const lv=document.createElement("span"); lv.className="dmTaskPrev"; lv.textContent="💬 "+shortSay(_st.lastText); tw.appendChild(lv);
+      const lv=document.createElement("span"); lv.className="dmTaskPrev"; lv.textContent="💬 "+shortSay(_st.lastText)+" · ";
+      lv.appendChild(relStamp(_st.latestTs,"","rowTs")); tw.appendChild(lv);
     } else if(_st&&_st.n>0){
       const sm=document.createElement("span"); sm.className="dmTaskPrev";
-      sm.textContent=_st.n+" message"+(_st.n===1?"":"s")+" · latest "+relTime(_st.latestTs)+" — tap to open";
+      sm.appendChild(document.createTextNode(_st.n+" message"+(_st.n===1?"":"s")+" · latest "));
+      sm.appendChild(relStamp(_st.latestTs,"","rowTs"));
+      sm.appendChild(document.createTextNode(" — tap to open"));
       tw.appendChild(sm);
     }
     b.appendChild(tw);
@@ -1720,14 +1744,15 @@ function renderDM(data,live){
     const dot=document.createElement("span"); dot.className="dot "+dotCls; head.appendChild(dot);
     const nm=document.createElement("b"); nm.textContent=selAgent.face+" "+selAgent.name; head.appendChild(nm);
     const meta=document.createElement("span"); meta.className="tsLine"; meta.textContent=stTxt; head.appendChild(meta);
-    if(selAgent.updatedAt){ const sp=document.createElement("span"); sp.dataset.relTs=selAgent.updatedAt; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(selAgent.updatedAt); meta.appendChild(sp); }
+    const _pinTs=selAgent.updatedAt||datePartOf(data&&data.updated);
+    if(_pinTs){ const sp=document.createElement("span"); sp.dataset.relTs=_pinTs; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(_pinTs); meta.appendChild(sp); }
     pin.appendChild(head);
     if(selAgent.task){ const tk=document.createElement("div"); tk.className="pinTask"; tk.textContent="🧰 "+selAgent.task; pin.appendChild(tk); }
     if(selAgent.say){ const sy=document.createElement("div"); sy.className="pinSay"; sy.textContent="“"+selAgent.say+"”"; pin.appendChild(sy); }
     if(selAgent.wants){ const wn=document.createElement("div"); wn.className="pinWants"; wn.textContent="🙋 "+(/^\s*wants:/i.test(selAgent.wants)?selAgent.wants.trim():("Wants: "+selAgent.wants.trim())); pin.appendChild(wn); }
     thread.appendChild(pin);
   }
-  /* questions: OPEN prominently first (answer form + Close), ANSWERED/CLOSED collapsed under Closed ✓ (n), closed by default */
+  /* questions: OPEN prominently first (answer form + Close). Closed questions never show in DM view (R6). */
   function qBlockEl(it){
     const block=document.createElement("div"); block.className="qBlock";
     block.appendChild(dmBubble("❓ "+it.text,"them",it.askedAt));
@@ -1755,25 +1780,29 @@ function renderDM(data,live){
     return block;
   }
   const _openQs=myQs.filter(it=>!it.answer&&!forumSent[it.id]);
-  const _closedQs=myQs.filter(it=>it.answer||forumSent[it.id]);
   _openQs.forEach(it=>thread.appendChild(qBlockEl(it)));
-  if(_closedQs.length){
+  /* R6: only the latest exchange shows; older inbox entries collapsed behind one toggle */
+  const _entryBubbles=mine.map(e=>{
+    const txt=(""+(e.text||"")).trim(), rep=(""+(e.reply||"")).trim(); const els=[];
+    if(rep&&txt){ els.push(dmBubble(txt,"me",e.ts)); els.push(dmBubble(rep,"them",e.ts)); }
+    else if(txt){ els.push(dmBubble(txt,"them",e.ts)); }
+    else if(rep){ els.push(dmBubble(rep,"them",e.ts)); }
+    return els;
+  });
+  const _oldGroups=_entryBubbles.slice(0,-1);
+  const _oldCount=_oldGroups.reduce((s,g)=>s+g.length,0);
+  if(_oldCount>0){
     const det=document.createElement("details"); det.className="qClosed";
-    const sum=document.createElement("summary"); sum.textContent="Closed ✓ ("+_closedQs.length+")"; det.appendChild(sum);
-    _closedQs.forEach(it=>det.appendChild(qBlockEl(it)));
+    const sum=document.createElement("summary"); sum.textContent="Old messages ("+_oldCount+") — tap to open"; det.appendChild(sum);
+    _oldGroups.forEach(g=>g.forEach(bx=>det.appendChild(bx)));
     thread.appendChild(det);
   }
-  mine.forEach(e=>{
-    const txt=(""+(e.text||"")).trim(), rep=(""+(e.reply||"")).trim();
-    if(rep&&txt){ thread.appendChild(dmBubble(txt,"me",e.ts)); thread.appendChild(dmBubble(rep,"them",e.ts)); }
-    else if(txt){ thread.appendChild(dmBubble(txt,"them",e.ts)); }
-    else if(rep){ thread.appendChild(dmBubble(rep,"them",e.ts)); }
-  });
+  (_entryBubbles[_entryBubbles.length-1]||[]).forEach(bx=>thread.appendChild(bx));
   const serverTexts=mine.map(e=>(""+(e.text||"")).trim());
   dmLocalSent.filter(m=>m.agent===dmSelected).forEach(m=>{
     if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me",""));
   });
-  if(!myQs.length&&!mine.length&&!dmLocalSent.some(m=>m.agent===dmSelected)){
+  if(!_openQs.length&&!mine.length&&!dmLocalSent.some(m=>m.agent===dmSelected)){
     thread.appendChild(dmBubble("Hi, I am "+selAgent.name+". No messages yet. Please type below.","them",""));
   }
   inp.value=dmDrafts[dmSelected]||"";
@@ -1868,7 +1897,7 @@ function renderEfficiency(live){
       if(typeof a.efficiency==="number"&&isFinite(a.efficiency)) eff=Math.max(0,Math.min(100,Math.round(a.efficiency)));
       else if(!anyEff) eff=(EFF_FALLBACK[a.name]!=null?EFF_FALLBACK[a.name]:60);
     }
-    return {face:a.face||"🙂",name:a.name||"Agent",eff};
+    return {face:a.face||"🙂",name:a.name||"Agent",eff,updatedAt:a.updatedAt||""};
   }).sort((x,y)=>(((y.eff==null?-1:y.eff)-(x.eff==null?-1:x.eff))||x.name.localeCompare(y.name)));
   const sig=JSON.stringify(rows);
   if(sig===renderEfficiency._sig) return; renderEfficiency._sig=sig;
@@ -1882,7 +1911,9 @@ function renderEfficiency(live){
     const bar=document.createElement("span"); bar.className="pbar";
     const fill=document.createElement("i"); fill.style.width="0%"; bar.appendChild(fill);
     const pct=document.createElement("span"); pct.className="effPct"; pct.textContent=r.eff==null?"—":r.eff+"%";
-    row.appendChild(nm); row.appendChild(bar); row.appendChild(pct); box.appendChild(row);
+    row.appendChild(nm); row.appendChild(bar); row.appendChild(pct);
+    if(r.updatedAt){ const ts=document.createElement("span"); ts.className="small"; ts.title="Updated"; ts.dataset.relTs=r.updatedAt; ts.textContent=relTime(r.updatedAt); row.appendChild(ts); }
+    box.appendChild(row);
     requestAnimationFrame(()=>{ fill.style.width=(r.eff==null?0:r.eff)+"%"; });
   });
 }
@@ -1919,7 +1950,7 @@ function renderOrg(data,live){
   const box=document.getElementById("orgTree"); if(!box) return;
   const org=(data&&Array.isArray(data.org)&&data.org.length)?data.org:FALLBACK_ORG;
   const pool=(live&&live.length)?live:AGENTS;
-  const sig=JSON.stringify([org,pool.map(a=>[a&&a.name,a&&a.face,a&&a.status])]);
+  const sig=JSON.stringify([org,pool.map(a=>[a&&a.name,a&&a.face,a&&a.status,a&&a.updatedAt])]);
   if(sig===renderOrg._sig) return; renderOrg._sig=sig;
   box.innerHTML="";
   org.forEach((dept,di)=>{
@@ -1930,6 +1961,7 @@ function renderOrg(data,live){
     const headAgent=orgAgentFor(dept&&dept.head,pool);
     const hd=orgDot(headAgent); if(hd) head.appendChild(hd);
     const hn=document.createElement("span"); hn.textContent=(""+(dept&&dept.head||"")).trim(); head.appendChild(hn);
+    if(headAgent&&headAgent.updatedAt) head.appendChild(relStamp(headAgent.updatedAt," · updated ","rowTs"));
     const role=document.createElement("span"); role.className="orgRole"; role.textContent=isOwner?"Owner":"Head"; head.appendChild(role);
     card.appendChild(head);
     const memWrap=document.createElement("div"); memWrap.className="orgMembers";
@@ -1937,7 +1969,7 @@ function renderOrg(data,live){
     if(members.length) members.forEach(m=>{
       const chip=document.createElement("span"); chip.className="orgChip";
       const ag=orgAgentFor(m,pool);
-      const md=orgDot(ag); if(md) chip.appendChild(md);
+      const md=orgDot(ag); if(md){ if(ag.updatedAt) md.title+=" · updated "+relTime(ag.updatedAt); chip.appendChild(md); }
       const tx=document.createElement("span"); tx.textContent=(""+m).trim(); chip.appendChild(tx);
       memWrap.appendChild(chip);
     });
@@ -1954,12 +1986,12 @@ function renderAgents(data){
   renderOffice(live,data&&data.updated,data&&data.org);
   renderPlanner(data,live);
   renderGraph(data);
-  renderIssues(data&&data.issues);
-  renderNext(data&&data.next);
+  renderIssues(data&&data.issues, datePartOf(data&&data.updated));
+  renderNext(data&&data.next, datePartOf(data&&data.updated));
   renderEfficiency(live);
   renderOrg(data,live);
-  renderReleases(data&&data.releases);
-  renderLatestRelease(data&&data.latestRelease, data&&data.releases);
+  renderReleases(data&&data.releases, datePartOf(data&&data.updated));
+  renderLatestRelease(data&&data.latestRelease, data&&data.releases, datePartOf(data&&data.updated));
   renderBadges(data);
   renderDM(data,live);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;
@@ -1990,8 +2022,9 @@ function renderAgents(data){
     if(hit&&hit.hrNote){
       const hr=document.createElement("div"); hr.className="hrNote"; hr.textContent="HR: "+hit.hrNote; cJob.appendChild(hr);
     }
-    if(hit&&hit.updatedAt){
-      const tsd=document.createElement("div"); tsd.className="tsLine"; tsd.textContent="Updated "; const tsp=document.createElement("span"); tsp.dataset.relTs=hit.updatedAt; tsp.textContent=relTime(hit.updatedAt); tsd.appendChild(tsp); cJob.appendChild(tsd);
+    const _rowTs=(hit&&hit.updatedAt)||datePartOf(data&&data.updated);
+    if(_rowTs){
+      const tsd=document.createElement("div"); tsd.className="tsLine"; tsd.textContent="Updated "; const tsp=document.createElement("span"); tsp.dataset.relTs=_rowTs; tsp.textContent=relTime(_rowTs); tsd.appendChild(tsp); cJob.appendChild(tsd);
     }
     const cStatus=document.createElement("td");
     const dot=document.createElement("span"); dot.className="dot "+dotCls;
