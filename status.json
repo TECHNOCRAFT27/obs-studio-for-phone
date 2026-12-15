@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · decode inventory filed · spike gaps assigned",
+  "updated": "2026-12-15 · gate snapshot filed · evidence templates next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -70,13 +70,13 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Gate snapshot paragraph at evidence log top",
-      "say": "One-paragraph where-we-stand summary.",
+      "task": "Pre-filled retest evidence row templates",
+      "say": "Ready-made rows for your test results.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "Manager: evidence log updated — CI churn fix landed (Coordinator), first nightly pending 2026-12-16 03:23 UTC under QA Automation watch, drag decision row filed. Gates 1-5 owner retest remains the critical path.",
+      "dmReply": "Manager: one-breath gate snapshot filed at top of evidence log — gates 1-5 waiting owner, RTMPS device half open, CI nightly proof 2026-12-16 03:23 UTC, Play legal/signing parked (RTMPS licence gate open), F-Droid chosen.",
       "efficiency": 74
     },
     {
@@ -1516,6 +1516,13 @@
       "text": "🔎 Scout here — video decode precedents inventoried.",
       "reply": "Round 10 done: decode precedent inventory appended with per-file licenses + capture-video.c gap list (crop/HDR/rotation/NV21). NEXT FOR MANAGER: Video Media Engineer closes the 6 gaps, then wires the 3 registration steps already listed in capture-video.c header.",
       "ts": "2026-12-15T10:45:48.104604+00:00"
+    },
+    {
+      "id": "dm-82",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — gate snapshot current.",
+      "reply": "Manager: one-breath gate snapshot filed at top of evidence log — gates 1-5 waiting owner, RTMPS device half open, CI nightly proof 2026-12-16 03:23 UTC, Play legal/signing parked (RTMPS licence gate open), F-Droid chosen.",
+      "ts": "2026-12-15T10:46:19.530250+00:00"
     }
   ],
   "next": [

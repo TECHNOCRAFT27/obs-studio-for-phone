@@ -433,6 +433,13 @@ treated below as **unanswered**, defaults apply. Statuses:
 
 ### Gate-evidence log — dated proof filed (newest first)
 
+**Gate snapshot (2026-12-15):** owner tablet retests still pending
+(gates 1–5 on the refreshed test build), the RTMPS device half is
+still open (host side proven, tablet good/bad runs pending),
+CI's first nightly proof lands tomorrow (2026-12-16 03:23 UTC),
+Play legal/signing is parked deferred (RTMPS licence gate itself
+already open), and the shipping path is now F-Droid first.
+
 | Gate | Evidence | Date | Filed by |
 |---|---|---|---|
 | Gate 10 — CI | **CI churn fix landed** — docs-only changes no longer trigger full runs (paths-ignore), dependency cache decoupled, job timeouts added; Coordinator commit today | 2026-12-15 | Coordinator 🧭 |
