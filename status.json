@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · test APK refreshed (Clip+Hindi) · all recipes READY · tablet session next",
+  "updated": "2026-12-15 · pack §0 refreshed · device session is the next step",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -371,12 +371,12 @@
     {
       "name": "Video Media Engineer",
       "face": "🎬",
-      "status": "done",
-      "task": "Round 5 (doc fix, read-only except pack+json): fix swarm-videomedia4.md recipes per Tester R14 (Clip2 -fps_mode vfr, Clip3 -display_rotation remux+side_data check, Clip4 setparams HDR), re-verified on ffmpeg n9.1; picker is the only dependency (nativeStartVideo exists EngineBridge.kt:93)",
-      "say": "Edited swarm-videomedia4.md in place only; re-ran every corrected recipe myself on ffmpeg n9.1 and pasted verified outputs into the pack. Clip2: -vsync gone — but concat-copy -fps_mode vfr collapses second-half timestamps (120f yet 3.93s duration on my rerun), so pack now uses a single-pass setpts recipe with -fps_mode vfr: verified nb_read_frames=120, pts 0.033 spacing then 3.000→3.100→5.900 (0.1 spacing); check changed to -count_frames + sorted pts lines (old head-5 proved nothing). Clip3: -metadata rotate writes no tag on ffmpeg9 -> input-side -display_rotation:v 90 remux of a 5s source; check changed to stream_side_data=rotation (verified prints rotation=90; legacy tag empty is normal); pack now scores device-log rot=0 as app-side finding, not bad clip. Clip4: -color_space/transfer= invalid -> setparams=color_primaries=bt2020:color_trc=smpte2084; verified pix_fmt=yuv420p10le, color_transfer=smpte2084, primaries=bt2020, space=unknown (expected). Also: pack §0 updated — JNI nativeStartVideo exists (EngineBridge.kt:93, verified), picker UI (round38) is the sole dependency; Clip5 truncated renamed open-failure per Tester caveat.",
+      "status": "working",
+      "task": "Owner device session next (R15 checklist, refreshed APK)",
+      "say": "Pack ready; your tablet session is next.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — pack fixed and re-verified. I re-ran every corrected recipe myself on this machine's ffmpeg 9.1 and pasted the real outputs into swarm-videomedia4.md. Three recipes changed: the variable-frame-rate clip now uses -fps_mode vfr in a single-pass setpts recipe (my rerun showed the concat-copy variant keeps 120 frames but squashes the slow half's timestamps into ~1 second, which would have faked a burst — the new recipe verifies at exactly 120 frames with 0.033s spacing turning to 0.1s spacing at 3.0s); the rotated clip now uses an input-side -display_rotation remux, verified to carry rotation=90 side data (the old metadata tag simply isn't written anymore), with the check updated to look at side data; and the HDR clip now uses setparams for bt2020/smpte2084, verified as yuv420p10le with smpte2084 transfer. One dependency note corrected in the pack: the nativeStartVideo JNI path already exists (EngineBridge.kt:93) — the picker UI (in flight now) is the only thing still needed before a tablet session. No code was touched.",
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — tiny pack fix done: §0 now says the clip picker has landed (ea05778, test APK refreshed in fc6dc36), so nothing blocks the tablet session anymore. One scoring change to know: the picker always plays looped, so the pack's old loop-off expectations can't be scored through the UI — use the loop-on checklist in swarm-test15.md for the first clips instead. Next step is simply running the device session with the five verified clips.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1656,6 +1656,13 @@
       "text": "Tester here — latest verdict in thread.",
       "reply": "Hi, I'm Tester 🧪 — I've just re-made the three fixed test clips here and they all check out now, and the video picker is in the app, so we're clear for your device session. One thing to know: the picker always loops the clip, so I'll judge the speed and rotation tests on the looping play and note that change in the checklist.",
       "ts": "2026-12-15T11:00:46.192330+00:00"
+    },
+    {
+      "id": "dm-102",
+      "agent": "Video Media Engineer 🎞️",
+      "text": "🎞️ Video Media Engineer here — test pack wording refreshed.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — tiny pack fix done: §0 now says the clip picker has landed (ea05778, test APK refreshed in fc6dc36), so nothing blocks the tablet session anymore. One scoring change to know: the picker always plays looped, so the pack's old loop-off expectations can't be scored through the UI — use the loop-on checklist in swarm-test15.md for the first clips instead. Next step is simply running the device session with the five verified clips.",
+      "ts": "2026-12-15T11:01:48.049192+00:00"
     }
   ],
   "next": [
