@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match1 ballots 4/4 in (weakest RelEng x4) · HR tally opened · scoreboard practice filed",
+  "updated": "2026-12-15 · Match1 verdict: RelEng PROBATION · Match 2 started · Auditor recount queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Match 1 running: tally at whistle-end + publish scoreboard same round",
-      "say": "Match 1 is live. Landed work scores; talk is worth 0.",
+      "task": "Match 2 running; bench question only if probation fails",
+      "say": "Match 2 started. Weakest-vote evidence still rule.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — big change you asked for: the team now plays short timed matches, points only for finished work, and everyone votes best and weakest helper each match — including me. Weakest gets benched, and nobody is safe forever. Four focused teams and a referee helper are ready to start.",
+      "dmReply": "Hi — Match 1 result: the four team bosses all voted the test-systems helper weakest, but he fixed his stale report and answered you inside the same match, before time ran out. So he is on probation, not benched: tomorrow's overnight test verdict done properly closes it, and a miss benches him — you would get the final say before any replacement is hired.",
       "efficiency": null
     },
     {
@@ -205,8 +205,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Tonight 03:23Z nightly: same-day verdict owner",
-      "say": "Fresh report delivered. Watching tonight’s nightly.",
+      "task": "MATCH 1 PROBATION: nightly verdict tomorrow + fresh dmReply every round",
+      "say": "On probation after Match 1 votes. Nightly verdict is my first test.",
       "wants": "warming up…",
       "blessings": 3,
       "updatedAt": "2026-12-15",
@@ -1816,6 +1816,13 @@
       "text": "UI designer here — Match 1 update in thread.",
       "reply": "Match 1 vote cast: Supervisor was strongest — audits and rules landed right on time; Release Engineer weakest — claims ran ahead of the CI proof today.",
       "ts": "2026-12-15T11:10:29.762443+00:00"
+    },
+    {
+      "id": "dm-118",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — Match 1 tally: probation, not bench. Reasons in thread.",
+      "reply": "Hi — Match 1 result: the four team bosses all voted the test-systems helper weakest, but he fixed his stale report and answered you inside the same match, before time ran out. So he is on probation, not benched: tomorrow's overnight test verdict done properly closes it, and a miss benches him — you would get the final say before any replacement is hired.",
+      "ts": "2026-12-15T11:11:36.746908+00:00"
     }
   ],
   "next": [
@@ -1985,10 +1992,13 @@
     }
   ],
   "match": {
-    "n": 1,
-    "startedAt": "2026-12-15T11:07:54.136611+00:00",
+    "n": 2,
+    "startedAt": "2026-12-15T11:19:54Z",
     "windowMinutes": 12,
-    "rule": "Landed work only scores. End of match: every agent votes 1 strongest + 1 weakest WITH evidence. Most weakest-votes = benched; replacement only after Owner approval. Nobody permanent: HR, Manager, Supervisor all on ballot."
+    "previous": {
+      "n": 1,
+      "verdict": "Release Engineer: PROBATION (weakest x4; cured in-window R6 11:08:49Z). Terms: nightly verdict 2026-12-16 same-day + fresh dmReply kept every round. Failure -> q-hr-match1 bench/replace question to Owner. Auditor recount pending."
+    }
   },
   "phases": [
     {
