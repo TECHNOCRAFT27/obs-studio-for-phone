@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Critic DM reply posted (with coordinator note)",
+  "updated": "2026-12-15 · Security+Tester DM replies posted · CI AVD-home fix",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -41,13 +41,14 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
-      "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
+      "status": "working",
+      "task": "Watch emulator retry after AVD-HOME fix",
+      "say": "CI fix pushed — watching the retry boot.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
-      "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build."
+      "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build.",
+      "dmReply": "Hi, I'm Tester 🧪 — right now I'm chasing why the new CI emulator job failed to boot (the AVD path didn't match between steps) and keeping the RTMPS lab ready for the kill-mid-stream test. From you I need one retest on your Redmi Pad with the fresh build, and please tell me the exact chip/status words you see plus a screenshot if the preview is black."
     },
     {
       "name": "Critic",
@@ -76,11 +77,12 @@
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Round 9: finalize sequential owner device-session script (round-6 items 1.2-1.6/1.8-1.9 + round-4 checklist) with per-step pass/fail + exact greps",
-      "say": "Wrote /tmp/opencode/swarm-security9.md: one sequential script owner+tester can follow verbatim — prereq fresh build (warn dist test APK stale), 🔒 label check, canary key, bad-cert 60s with logcat greps for 1.2/1.3/1.4/1.5/1.6/1.9+canary, Stop->retype->good-cert(system-trusted per q-trust) 60s stream for 1.8, kill-mid-stream with ≤1s disconnect-log + badge-drop criteria (FAIL if LIVE persists >2s), close-out Stop + canary=0 + evidence bundle. dmReply included in file. Repo untouched.",
+      "task": "DM duty: first dmReply to owner thread — latest verdict + signing next step",
+      "say": "Wrote first dmReply for @Security thread: fresh build passes all security spot-checks and the stream key never appears in logs; next step proposed is owner creates their secret signing key (per docs/SIGNING.md) so updates can't be faked.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: q2 signing decision (you said sure ✓)"
+      "wants": "Wants: q2 signing decision (you said sure ✓)",
+      "dmReply": "Good news: I re-checked the newest build and it passes — the locked (secure) connection uses the phone's trusted certificate list correctly, bad certificates are refused, and your stream key never shows up in any log. You already said yes (\"sure\") to getting your own secret signing key, so my proposed next step is: you create that one secret key file on this computer following docs/SIGNING.md step 1 (I never need your password), and then we wire it into release builds so nobody can fake an update of your app."
     },
     {
       "name": "Legal/Play",
@@ -979,7 +981,7 @@
       "id": "dm-34",
       "agent": "Tester 🧪",
       "text": "🧪 Tester here — run your device tests with me in this thread.",
-      "reply": "",
+      "reply": "Hi, I'm Tester 🧪 — right now I'm chasing why the new CI emulator job failed to boot (the AVD path didn't match between steps) and keeping the RTMPS lab ready for the kill-mid-stream test. From you I need one retest on your Redmi Pad with the fresh build, and please tell me the exact chip/status words you see plus a screenshot if the preview is black.",
       "ts": "2026-12-15T10:13:47.690266+00:00"
     },
     {
@@ -993,7 +995,7 @@
       "id": "dm-36",
       "agent": "Security 🔐",
       "text": "🔐 Security here — I guard your keys and certificates. Ask me anything.",
-      "reply": "",
+      "reply": "Good news: I re-checked the newest build and it passes — the locked (secure) connection uses the phone's trusted certificate list correctly, bad certificates are refused, and your stream key never shows up in any log. You already said yes (\"sure\") to getting your own secret signing key, so my proposed next step is: you create that one secret key file on this computer following docs/SIGNING.md step 1 (I never need your password), and then we wire it into release builds so nobody can fake an update of your app.",
       "ts": "2026-12-15T10:13:47.690302+00:00"
     }
   ],

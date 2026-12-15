@@ -184,6 +184,10 @@ jobs:
     name: emulator preview smoke (x86_64)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      # avdmanager and emulator must agree on AVD location (job-level so
+      # create + boot steps share it; run 49510822914 failed otherwise).
+      ANDROID_AVD_HOME: ${{ env.HOME }}/.config/.android/avd
     steps:
       - uses: actions/checkout@v4
 
