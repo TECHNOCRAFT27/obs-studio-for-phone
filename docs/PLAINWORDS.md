@@ -15,6 +15,10 @@ Last updated: **2026-12-15**
   - *Like:* a flat-pack furniture kit — the shop sends you only the pieces your room needs.
   - *Where you'll hear it:* Play Store release talk. You do **not** install this on your tablet; you install an APK (below).
 
+- **APEX store** — Android's own auto-updating list of trusted padlock ID cards (certificates) that locked streaming checks first, before an older built-in copy.
+  - *Like:* your phone's contacts list for trusted senders, quietly refreshed overnight by the phone maker — you never type it in yourself.
+  - *Where you'll hear it:* RTMPS trust reports (“APEX store primary, system list fallback”). Plain version: the app now checks the fresh official list first; if neither list loads, locked streaming refuses loudly instead of quietly streaming unlocked through a fake padlock.
+
 - **APK** — The ready-to-install app file you tap to install on Android.
   - *Like:* a ready-made meal in a box — just open and eat, no cooking.
   - *Where you'll hear it:* “Install `obs-phone-v0.4.1-test.apk`.” That is the file to tap on the tablet.
@@ -65,6 +69,10 @@ Last updated: **2026-12-15**
   - *Like:* pencil edits on a draft page that haven't been filed away yet — they're real, but easy to lose.
   - *Where you'll hear it:* “Built, but uncommitted”, “in the working tree”. Translation: someone made it on this computer; it's not safely filed on GitHub yet.
 
+- **dmReply** — The one-line plain-words answer an agent must write for you, which the Coordinator pastes into your message thread with that agent.
+  - *Like:* the subtitle under a long report — the short version in your language, right where you'd look.
+  - *Where you'll hear it:* In agent cards/reports (`dmReply` field). HR rule from 2026-12-15: every agent now includes one, so you never get only jargon. If a report has none, ask “Where's my dmReply?”
+
 ### E
 
 - **Emulator** — A fake phone/tablet running on this computer, used for practice tests when no real device is handy.
@@ -78,6 +86,10 @@ Last updated: **2026-12-15**
 - **Engine (libobs)** — The real OBS heart of the app: it mixes your scenes, camera, screen and sound, then records or sends them out.
   - *Like:* the kitchen everything flows through — ingredients in, finished dish out.
   - *Where you'll hear it:* “libobs 33.0.3 engine”, “engine build”. Our app borrows the proven desktop OBS engine instead of reinventing it.
+
+- **Exact-key cache** — Saved building blocks the automatic checker reuses *only* when today's recipe label matches the saved label exactly; otherwise it rebuilds fresh.
+  - *Like:* a labelled freezer box — you only use it if the label says exactly today's dish and date, never an old unnamed box that “might be similar”.
+  - *Where you'll hear it:* CI Option A work (“exact-key deps cache, no restore-keys”). Plain version: no stale, half-matching parts are ever quietly reused — a cache miss just means a slower (but honest) rebuild.
 
 ### F
 
@@ -119,13 +131,19 @@ Last updated: **2026-12-15**
   - *Like:* asking the house owner before pointing a camera at their screen.
   - *Where you'll hear it:* “Share screen → Start now”. You confirmed this path works on your tablet ✓.
 
-- **MediaStore** — Android's official catalogue where recordings are filed so Gallery (and other apps) can find and play them.
-  - *Like:* the library's card catalogue — a book on a shelf nobody can find might as well not exist.
-  - *Where you'll hear it:* “MediaStore fix queued” for Record — the recording must be properly catalogued or it looks lost/unplayable in Gallery even though the file exists.
+- **MediaStore / Gallery publishing** — Android's official catalogue where recordings are filed so Gallery (and other apps) can find and play them; “publishing” is the finishing step that announces *“this recording is complete”* once saving ends.
+  - *Like:* the library's card catalogue — a book on a shelf nobody can find might as well not exist, and a book still being written shouldn't be listed as ready yet.
+  - *Where you'll hear it:* “MediaStore (Gallery) fix” for Record — without the publishing step a recording can look lost, unfinished or unplayable in Gallery even though the file secretly exists on the tablet.
 
 - **MP4** — The common video file shape recordings are saved in; plays in Gallery and everywhere.
   - *Like:* a standard shoebox size that every shelf accepts.
   - *Where you'll hear it:* “Record writes an MP4 to Movies/recordings”. Recording to a file is the private option: nothing leaves the tablet.
+
+### O
+
+- **Option A / Option B** — The team's labels for two rival plans; always ask *which* Option A/B (the words get reused for different choices).
+  - *Like:* “Plan A / Plan B” on a whiteboard — A usually means “do the whole job properly”, B means “the cheaper honest shortcut”.
+  - *Where you'll hear it:* (1) *Checker plans:* **Option A** = GitHub's checker builds the *whole real app* with all its parts inside CI. **Option B** (already live) = cheaper guard: the checker openly labels preview-only builds and inspects the app file, without building the full engine. (2) *Video-file plan:* Option B (use Android's built-in reader) was chosen over Option A (extra downloaded reader parts). Same letters, different decision — the sentence around them tells you which.
 
 ### P
 
@@ -137,11 +155,19 @@ Last updated: **2026-12-15**
   - *Like:* the viewfinder on a camera — what you see is what you'd get.
   - *Where you'll hear it:* “ON PREVIEW · CAMERA” tag, test pattern showing until the first real frame (so you never see black by design).
 
+- **Preview slice** — A small practice slice of the app (the preview-only build, e.g. on a fake phone) proving parts work — deliberately *not* the whole app.
+  - *Like:* one rehearsal scene or a tasting spoonful — it proves the recipe direction, it is not dinner.
+  - *Where you'll hear it:* “x86 preview slice in flight; not a ship gate”, “CI green = preview-only, full engine NOT exercised”. Plain version: green on a preview slice must never be sold to you as “the real app passed”.
+
 ### R
 
 - **Record (REC)** — Saving picture and sound to a file on the tablet (MP4), nothing sent to the internet.
   - *Like:* a tape recorder in the same room — only you press play later.
   - *Where you'll hear it:* Red **Record** button + REC timer. Timer counting + a playable file in Gallery = it truly worked.
+
+- **Relink bundle** — A spare-parts zip published with a release so anyone can rebuild the app with a *replacement* video library part swapped in and everything bolted back together.
+  - *Like:* a flat-pack's spare screw bag plus instructions, kept so you can legally swap a broken part instead of throwing the whole furniture away.
+  - *Where you'll hear it:* `NOTICE.md` licence section and the v0.4.0 release (`relink-v0.4.0-arm64-v8a.zip`, published and checked 2026-12-15, offer valid at least three years). Plain version: this is paperwork-proof, kept for the video-library licence — nothing for you to install or tap.
 
 - **RTMP** — The *unlocked* live-streaming language: picture, sound and your secret key travel readable by anyone in between.
   - *Like:* sending a postcard — anyone handling it can read it.
@@ -156,6 +182,10 @@ Last updated: **2026-12-15**
 - **Scene / Source** — A *source* is one ingredient (Camera, Screen, Mic, Test pattern); a *scene* is the arranged stack viewers actually see.
   - *Like:* instruments (sources) vs. the band's stage layout (scene).
   - *Where you'll hear it:* “Scene editor”, “capture chips”. Our app keeps the real OBS scene system inside, even though the phone screen shows a simpler control deck.
+
+- **Stall** — The camera stops sending new pictures while still claiming to be live — the tap is open but no water comes out.
+  - *Like:* a garden hose kinked shut: the tap is on, the handle says “flowing”, and nothing reaches the end.
+  - *Where you'll hear it:* “Camera stalled”, “stall watchdog”. Our guard treats about 5 seconds with no new pictures as a stall, shows the test pattern again, and restarts the camera (max 3 tries) — covering the lens does *not* cause this, since black pictures still count as flowing.
 
 - **Shader / GLES / EGL** — The phone's graphics-chip helpers: EGL opens the drawing window, GLES is its drawing language, and a shader is a tiny program the chip runs to colour each pixel.
   - *Like:* EGL = opening the paint box; GLES = the brushes; shader = the exact mixing recipe for each colour.
@@ -179,7 +209,7 @@ Last updated: **2026-12-15**
 
 - **Watchdog** — A timer-guard inside the app that counts incoming camera frames and, if they stop for about 5 seconds, declares the camera stuck and restarts it automatically (up to 3 tries).
   - *Like:* a night guard who walks the corridor every minute — silence too long means go check the doors.
-  - *Where you'll hear it:* ISSUES #2, “stall watchdog”. Today the spec is written and ready to build: you'd see green turn grey, the test pattern return, then green come back only when real pictures flow again.
+  - *Where you'll hear it:* ISSUES #2, “stall watchdog” — blueprint written 2026-12-15 and now reported landed in the test build, awaiting your tablet retest: you'd see green turn grey, the test pattern return, then green come back only when real pictures flow again.
 
 ---
 
@@ -187,6 +217,7 @@ Last updated: **2026-12-15**
 
 **Week of 2026-12-15** — newest first. Each line: what the team did, in words with no homework attached.
 
+- **2026-12-15 — update: the fake-phone check is now really running in GitHub's checker, still booting.** I checked run `49505165494` just now: the computer checks, the phone-tools check, and the preview-app build all passed, and the pretend-phone job is the only one still running — **still booting**, no pass/fail verdict yet. So the earlier “drafted, not switched on” line below is already overtaken by events; your tablet still decides the real pass/fail.
 - **Locked live streaming is being fitted for testing (RTMPS test-switch).** You approved the safest plan: only the *test* app will trust our home test server's self-made padlock, while the real released app stays strict and refuses unknown padlocks. The builder has already proven the fitting clicks onto a completely clean copy of the streaming code. Next step is your tablet: the good test server must stay LIVE for a full minute, and the bad one (wrong padlock) must be refused fast — never LIVE.
 - **The automatic checker is being taught to build the whole real app (CI full build).** Until now GitHub's checker only proved the small preview parts. The Release Engineer is wiring it to assemble the *complete* app — engine, camera, recording, streaming and all — from scratch each time, reusing saved building blocks so repeat checks stay quick. His first full run is how he'll be graded.
 - **A guard is being planned for a freezing camera (camera watchdog).** The Explorer wrote the exact blueprint: count the camera's incoming pictures every second; if none arrive for 5 seconds, show “camera failed”, bring back the test pattern, and restart the camera by itself — at most 3 tries. A related small win is already made (not yet filed): while the Camera label is green it will also show the picture size big and clear, like `1280x720`.
