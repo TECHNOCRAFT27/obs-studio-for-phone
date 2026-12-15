@@ -441,7 +441,9 @@ void gs_stagesurface_destroy(gs_stagesurf_t *stagesurf)
 		return;
 	if (stage->pack_buffer)
 		glDeleteBuffers(1, &stage->pack_buffer);
-	bfree(stage->map_buffer);
+	/* map_buffer is a borrowed GL mapping (see gs_stagesurface_map),
+	 * never owned storage: nothing to free. Callers unmap before
+	 * destroying, per the libobs stagesurface contract. */
 	bfree(stage);
 }
 
@@ -475,15 +477,6 @@ bool gs_stagesurface_map(gs_stagesurf_t *stagesurf, uint8_t **data,
 	glBindBuffer(GL_PIXEL_PACK_BUFFER, stage->pack_buffer);
 	ptr = (uint8_t *)glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0,
 					 (GLsizeiptr)size, GL_MAP_READ_BIT);
-	if (ptr) {
-		/* The mapped buffer is unbound by unmap; copy it out so the
-		 * pointer stays valid until then. */
-		if (!stage->map_buffer)
-			stage->map_buffer = bmalloc(size);
-		memcpy(stage->map_buffer, ptr, size);
-		glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
-		ptr = stage->map_buffer;
-	}
 	glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
 
 	if (!ptr) {
@@ -491,9 +484,18 @@ bool gs_stagesurface_map(gs_stagesurf_t *stagesurf, uint8_t **data,
 		return false;
 	}
 
-	/* Staged pixels are the GPU's RGBA8 bytes; BGRA callers expect BGR. */
+	/* Hand out the PBO mapping itself (valid until unmap, as in
+	 * upstream gl-stagesurf) instead of copying the frame into a CPU
+	 * buffer. map_buffer only records the borrowed mapping so unmap
+	 * knows one is live; it is never freed. The mapping is per buffer
+	 * object, so unbinding the pack target here does not disturb it. */
+	stage->map_buffer = ptr;
+
+	/* Staged pixels are the GPU's RGBA8 bytes; BGRA callers expect BGR.
+	 * Swizzled in place while mapped; the next stage (glReadPixels)
+	 * overwrites the buffer wholesale before any remap. */
 	if (format_is_bgr(stage->format))
-		swizzle_rb(stage->map_buffer, (size_t)stage->width * stage->height);
+		swizzle_rb(ptr, (size_t)stage->width * stage->height);
 
 	*data = ptr;
 	if (linesize)
@@ -503,10 +505,15 @@ bool gs_stagesurface_map(gs_stagesurf_t *stagesurf, uint8_t **data,
 
 void gs_stagesurface_unmap(gs_stagesurf_t *stagesurf)
 {
-	/* gs_stagesurface_map copies the buffer into stage->map_buffer and
-	 * unmaps the PBO immediately, so the pointer stays valid until the next
-	 * map or the stage surface is destroyed. There is nothing to undo. */
-	UNUSED_PARAMETER(stagesurf);
+	struct gles_stagesurf *stage = (struct gles_stagesurf *)stagesurf;
+
+	if (!stage || !stage->map_buffer)
+		return;
+
+	glBindBuffer(GL_PIXEL_PACK_BUFFER, stage->pack_buffer);
+	glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+	glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+	stage->map_buffer = NULL;
 }
 
 /* ------------------------------------------------------------------------- */

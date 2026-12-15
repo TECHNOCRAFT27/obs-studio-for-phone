@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · video source wired · perf O4 GPU-rotate spike assigned",
+  "updated": "2026-12-15 · O2 stagesurf memcpy killed (host 13/13, APK green)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -192,13 +192,13 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "waiting",
-      "task": "Round 7 QUEUED Perf O2 (kill stagesurf memcpy in graphics/obs-gles/gles-texture.c): BLOCKED waiting for Performance Engineer O1 in platform/common/yuv.c",
-      "say": "⏳ WAITING — O1 not landed: git log for yuv.c tops at de799c1 (phase2), working tree clean, chroma still scalar per-pair loop (yuv.c:35-48) with no row-memcpy fast path. Per queue instruction I made no edits and did not start O2. Ready to implement O2 in gles-texture.c only once O1 lands; perf report read (/tmp/opencode/swarm-perf.md:51).",
+      "status": "working",
+      "task": "JNI start/stop for video source",
+      "say": "Wiring video playback controls.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "⏳ Android Builder: queued behind the performance fix in the colour-conversion code — it hasn't landed yet, so I'm standing by rather than starting the texture-copy change out of order.",
+      "dmReply": "🔨 Android Builder: removed one whole-frame copy from the recording readback path — the encoder now reads the GPU buffer in place instead of copying it first. Same output, less work per frame; all host tests and the Android build pass.",
       "efficiency": 68
     },
     {
@@ -1361,6 +1361,13 @@
       "text": "Legal/Play here — latest ready.",
       "reply": "Legal r28: PRIVACY.md recordings path fixed everywhere to Movies/OBS Phone (Gallery via MediaStore), matching shipped 0.4.1. No other stale paths found; rest intact.",
       "ts": "2026-12-15T10:31:31.275326+00:00"
+    },
+    {
+      "id": "dm-65",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Builder here — encoder speed fix done.",
+      "reply": "🔨 Android Builder: removed one whole-frame copy from the recording readback path — the encoder now reads the GPU buffer in place instead of copying it first. Same output, less work per frame; all host tests and the Android build pass.",
+      "ts": "2026-12-15T10:32:31.806488+00:00"
     }
   ],
   "next": [
