@@ -15,7 +15,7 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 | File | What it contains | When to use it |
 |---|---|---|
 | `obs-phone-0.4.0.apk` | The stable v0.4.0 release — the version confirmed working on your tablet. | Use this for normal use, or to go back to the stable version. |
-| `obs-phone-v0.4.1-test.apk` | Newer fixes in a test build. It will be replaced by newer test builds as more fixes land. Same app signature, so it installs over the top (updates in place — no need to uninstall first). | Install this when the coordinator asks you to retest fixes (e.g. the ⭐ card below). |
+| `obs-phone-v0.4.1-test.apk` | **Refreshed 2026-12-15** — newer fixes in a test build (camera watchdog/retry fixes, rotation fix, Gallery recordings). It will be replaced by newer test builds as more fixes land. Same app signature, so it installs over the top (updates in place — no need to uninstall first). Stable `obs-phone-0.4.0.apk` above is unchanged. | Install this when the coordinator asks you to retest fixes (e.g. the ⭐ card below). |
 
 ## 💬 How to message an agent (DM)
 

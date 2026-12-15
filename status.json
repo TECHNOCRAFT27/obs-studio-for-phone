@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · logcat evidence card live · instructions DM posted",
+  "updated": "2026-12-15 · test build marked refreshed in instructions",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -135,13 +135,13 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "Note test-APK refresh date in which-APK table",
-      "say": "Marking which test build is current.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 17: APK row refreshed note",
+      "say": "v0.4.1-test row marked refreshed 2026-12-15 (camera watchdog/retry, rotation, Gallery recordings); stable unchanged.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: if the camera picture still won't show, we added a short computer/USB guide naming the exact log lines to send us (look for “fallback usage”, “no image after”, or “camera live”) — but you don't need a computer for the first step: the tiny text under the Camera box in a screenshot is still the most important thing to send."
+      "dmReply": "✍️ Instructions: the test app file (obs-phone-v0.4.1-test.apk) was refreshed today, 2026-12-15, with the camera watchdog/retry fixes, the rotation fix, and Gallery recordings — please install that refreshed file over the top when retesting; the stable v0.4.0 file has not changed."
     },
     {
       "name": "GitHub reporter",
@@ -831,6 +831,13 @@
       "text": "✍️ Instructions here — camera evidence card is ready.",
       "reply": "✍️ Instructions: if the camera picture still won't show, we added a short computer/USB guide naming the exact log lines to send us (look for “fallback usage”, “no image after”, or “camera live”) — but you don't need a computer for the first step: the tiny text under the Camera box in a screenshot is still the most important thing to send.",
       "ts": "2026-12-15T09:59:54.925969+00:00"
+    },
+    {
+      "id": "dm-15",
+      "agent": "Instructions ✍️",
+      "text": "✍️ Instructions round 2 — test build refreshed, install over the top.",
+      "reply": "✍️ Instructions: the test app file (obs-phone-v0.4.1-test.apk) was refreshed today, 2026-12-15, with the camera watchdog/retry fixes, the rotation fix, and Gallery recordings — please install that refreshed file over the top when retesting; the stable v0.4.0 file has not changed.",
+      "ts": "2026-12-15T10:00:30.991848+00:00"
     }
   ],
   "next": [
