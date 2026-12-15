@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · camera spotter guide live in instructions + DM",
+  "updated": "2026-12-15 · evidence naming guide live · CI emulator verdict check",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -136,12 +136,12 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "working",
-      "task": "Evidence naming guide (files to send)",
-      "say": "Naming your screenshots so nothing gets lost.",
+      "task": "Retest starter DM text block",
+      "say": "Preparing the exact starter message for retest day.",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: to photograph the right spot first try — look at the bottom of the screen, first box on the left labelled “Camera”: a healthy one is green with tiny text “camera live 1280x720@30” underneath, while a failed one is grey with words like “camera failed…” underneath. Please keep that bottom box in your screenshot and copy its tiny line word-for-word."
+      "dmReply": "✍️ Instructions: please name evidence files like camera-chip-20261215-1430.png (screenshot), logcat-camera.txt (log), and recording-playback.mp4 — dated names stop different rounds overwriting or mixing up files in chat."
     },
     {
       "name": "GitHub reporter",
@@ -852,6 +852,13 @@
       "text": "✍️ Spot guide added — first box, bottom-left, tiny line under Camera.",
       "reply": "✍️ Instructions: to photograph the right spot first try — look at the bottom of the screen, first box on the left labelled “Camera”: a healthy one is green with tiny text “camera live 1280x720@30” underneath, while a failed one is grey with words like “camera failed…” underneath. Please keep that bottom box in your screenshot and copy its tiny line word-for-word.",
       "ts": "2026-12-15T10:01:19.853901+00:00"
+    },
+    {
+      "id": "dm-18",
+      "agent": "Instructions ✍️",
+      "text": "✍️ Name evidence files with date+time so rounds never mix.",
+      "reply": "✍️ Instructions: please name evidence files like camera-chip-20261215-1430.png (screenshot), logcat-camera.txt (log), and recording-playback.mp4 — dated names stop different rounds overwriting or mixing up files in chat.",
+      "ts": "2026-12-15T10:02:00.344438+00:00"
     }
   ],
   "next": [

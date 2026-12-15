@@ -100,6 +100,8 @@ Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no pict
 
 👉 Tell me: `Camera failed evidence: under-Camera-box text: "…" · top status-bar text: "…" · screenshot attached: yes · portrait/landscape: … · logcat file: sent/not available`
 
+**Name your evidence files like this:** `camera-chip-YYYYMMDD-HHMM.png` (screenshot) · `logcat-camera.txt` (log) · `recording-playback.mp4` (screen recording of the playback) — so evidence from different rounds doesn’t overwrite or get mixed up in chat.
+
 ### 🔍 If camera still fails — logcat lines to send (computer + USB only)
 
 Only if the camera still fails on the test build **and** a computer + USB cable are handy (the screenshot/text above always comes first). Plug the tablet in, open the app, tap **Restart camera**, wait 5–10 seconds, then on the computer run:
