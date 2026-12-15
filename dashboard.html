@@ -24,7 +24,28 @@
   .badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
     padding:4px 12px;font-size:12px;color:var(--text)}
   .badge.rc{border-color:var(--amber);color:var(--amber)}
-  main{max-width:1080px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:22px}
+  main{padding:24px 18px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start}
+  .card.wide{grid-column:1/-1}
+  .tableWrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+  table.agents{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+  table.agents th,table.agents td{padding:10px 12px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+  table.agents thead th{position:sticky;top:0;background:#000;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  table.agents tbody tr:last-child td{border-bottom:none}
+  .dot.bad{background:var(--red)}
+  /* live order board */
+  .orderBoard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+  .orderCol{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .orderCol h3{margin:0 0 10px;font-size:15px}
+  .orderCol .empty{color:var(--muted);font-size:13px;margin:0}
+  .orderCard{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .orderCard:last-child{margin-bottom:0}
+  .orderCard .ot{font-weight:700;font-size:14px;margin:0}
+  .orderCard .on{color:var(--muted);font-size:13px;margin:6px 0 0}
+  .orderMeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+  .orderMeta .oo{font-size:13px}
+  .prio{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 10px}
+  .prio.p0{background:#3a0d12;color:#ff8a94} .prio.p1{background:#3a2d05;color:#ffd34d}
+  .prio.px{background:#26262a;color:#bdbdc4;border:1px solid var(--line)}
   h2{font-size:20px;margin:0 0 6px}
   .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
@@ -59,11 +80,7 @@
   .pill.done{background:#12351f;color:#7bd88f} .pill.partial{background:#3a2d05;color:#ffd34d}
   .pill.blocked{background:#3a0d12;color:#ff8a94}
 
-  /* team */
-  .agent{display:flex;gap:12px;align-items:flex-start}
-  .agent .face{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--panel2);
-    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px}
-  .agent b{font-size:15px} .agent p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  /* status dots (agent table) */
   .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
   .dot.work{background:var(--amber);animation:pulse 1.2s infinite}
   .dot.ok{background:var(--green)} .dot.todo{background:#6e6e76}
@@ -78,40 +95,6 @@
   .chart .bar.hot{background:linear-gradient(180deg,#ff5b6a,#c20f22)}
   .chart .val{font-size:12px;color:var(--muted)}
   .chart .lab{font-size:12px;text-align:center}
-
-  /* cartoon office */
-  .office{background:linear-gradient(180deg,#14181f 0%,#101216 55%,#1d1710 56%,#241b12 100%);
-    border:1px solid var(--line);border-radius:var(--radius);padding:16px;overflow:hidden}
-  .office .floor{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-  .desk{width:150px;text-align:center}
-  .desk .char{font-size:44px;line-height:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6))}
-  .desk .char.work{animation:typeBob .85s ease-in-out infinite}
-  .desk .char.done{animation:happyBob 1.6s ease-in-out infinite}
-  .desk .char.blocked{animation:shakeX 1.2s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  @keyframes typeBob{0%,100%{transform:translateY(0)}25%{transform:translateY(-3px) rotate(-3deg)}75%{transform:translateY(-1px) rotate(3deg)}}
-  @keyframes happyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-  @keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
-  .charWrap{position:relative;display:inline-block}
-  .officeBadge{position:absolute;top:-8px;right:-16px;width:24px;height:24px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
-    background:#fff;color:#111;border:2px solid var(--line);z-index:1}
-  .officeBadge.done{background:#12351f;color:#7bd88f;border-color:var(--green)}
-  .officeBadge.blocked{background:#3a0d12;color:#ff8a94;border-color:var(--red);animation:pulse 1s infinite}
-  .officeBadge.work{background:#3a2d05;color:#ffd34d;border-color:var(--amber)}
-  @media (prefers-reduced-motion:reduce){
-    .desk .char,.officeBadge.blocked{animation:none}
-  }
-  .desk .dtop{height:10px;background:#6b4a2f;border-radius:6px;margin:2px auto 0;width:110px}
-  .desk .dleg{display:flex;justify-content:space-between;width:100px;margin:0 auto}
-  .desk .dleg i{display:block;width:8px;height:14px;background:#4a3421}
-  .desk .who{font-weight:700;font-size:13px;margin-top:6px}
-  .desk .say{background:#fff;color:#111;border-radius:10px;padding:6px 9px;font-size:12px;
-    margin-top:6px;position:relative;min-height:34px}
-  .desk .say:after{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;
-    border:6px solid transparent;border-bottom-color:#fff;border-top:0}
-  .desk .st{font-size:11px;margin-top:5px;color:var(--muted)}
-  .lamp{font-size:13px}
 
   ul.check{list-style:none;padding:0;margin:0}
   ul.check li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
@@ -162,6 +145,11 @@
     <p class="hint">Try these on your tablet. Then type in the chat what you saw. A screenshot is perfect.</p>
     <ul class="check" id="yourTasks"></ul>
   </section>
+  <section class="card wide">
+    <h2>🍔 Live Order Board (like a food-order tracker)</h2>
+    <p class="hint">Each job is an order. It moves from left to right until it is served. This board updates by itself.</p>
+    <div class="orderBoard" id="orderBoard"></div>
+  </section>
   <section class="card" style="border:2px solid var(--blue)">
     <h2>❓ Questions for you</h2>
     <p class="hint">Please answer in the chat. Short answers are fine. If you are not sure, a screenshot helps a lot.</p>
@@ -182,7 +170,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card wide">
     <h2>🏁 How far we have got</h2>
     <p class="hint">We build step by step. Here is how far each step got.</p>
     <h3 style="margin:14px 0 2px">📊 Tap a bar — see that step</h3>
@@ -199,17 +187,16 @@
     </div>
   </section>
 
-  <section class="card">
-    <h2>🧑‍🤝‍🧑 Your agent team — who is doing what, right now</h2>
-    <p class="hint">Five specialists are working at the same time, each with their own job. This board updates as they report back.</p>
-    <div class="grid cols3" id="team"></div>
-  </section>
-
-  <section class="card">
-    <h2>🏢 The virtual office — watch the team work</h2>
-    <p class="hint">Bouncing and typing = working now. ✓ = done. ⚠ = stuck. The bubble is one short, simple line.</p>
-    <div class="office"><div class="floor" id="office"></div></div>
-    <p class="small" id="officeUpdated" style="margin-top:10px"></p>
+  <section class="card wide">
+    <h2>🧑‍🤝‍🧑 Agent table — who does what</h2>
+    <p class="hint">When an agent finishes, they ask the manager. The manager asks the Planner. The Planner finds the next job — then asks you if needed.</p>
+    <div class="tableWrap">
+      <table class="agents">
+        <thead><tr><th>Agent</th><th>Job</th><th>Status</th><th>What they do next</th></tr></thead>
+        <tbody id="agentRows"><tr><td colspan="4">Loading agents…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small" id="agentUpdated" style="margin-top:10px"></p>
   </section>
 
   <section class="card">
@@ -254,15 +241,17 @@ const PHASES = [
   {emoji:"🚀", n:"Step 6 — Extra features", s:"partial", t:"Better video quality is in. More extras will come later.", p:"Started", pct:30},
 ];
 
-const TEAM = [
-  {face:"🧭", name:"Coordinator (me)", status:"working", note:"Runs the team, builds this dashboard, merges everyone's work safely into version control."},
-  {face:"🔍", name:"Explorer", status:"ok", note:"Done. Confirmed: Phase 0+1 finished, Phase 2 code-complete but device check pending, iPhone blocked on a Mac. Full audit saved — nobody will repeat finished work."},
-  {face:"🎨", name:"UI designer", status:"ok", note:"Done. Added a big “ON PREVIEW · CAMERA” tag on the picture itself, red border while recording/streaming, mic status row, OBS-style sections — and it stays tidy in landscape. Saved to GitHub."},
-  {face:"🧪", name:"Tester", status:"working", note:"Runs all automated tests and tries to launch the app in an Android emulator on this machine."},
-  {face:"🧐", name:"Critic / reviewer", status:"working", note:"Reads the new code like an enemy: hunting bugs (including the black-preview issue) before you find them."},
-  {face:"📐", name:"Planner / writer", status:"ok", note:"Done. Wrote docs/PROJECT.md (simple-words guide) and docs/CONFIG.md (settings + build commands), saved to GitHub."},
-  {face:"🔐", name:"Security guard", status:"ok", note:"Done. Found 2 serious items: live streaming is unencrypted (labelled in app now) and releases need proper signing before Play Store. Full report saved."},
-  {face:"⚖️", name:"Legal / Play Store", status:"ok", note:"Done. Wrote CONTRIBUTING.md (open for everyone), privacy policy draft, and the Play Store launch checklist."},
+const AGENTS = [
+  {face:"🧭", name:"Coordinator", job:"Runs the team. Puts finished work into the project.", status:"working", next:"Asks the Planner what job comes next."},
+  {face:"🔍", name:"Explorer", job:"Checks what is already done, so no work is repeated.", status:"done", next:"Waits. The Planner will ask if a new check is needed."},
+  {face:"🎨", name:"UI designer", job:"Makes the app and this board easy to use.", status:"working", next:"Finishes now, then asks the manager."},
+  {face:"🧪", name:"Tester", job:"Tests the app. Tries to break it before you do.", status:"working", next:"Reports what passed and what failed."},
+  {face:"🧐", name:"Critic", job:"Reads the code hard. Hunts for bugs.", status:"working", next:"Sends the bug list to the manager."},
+  {face:"📐", name:"Planner", job:"Finds the next job for each agent.", status:"todo", next:"Reads finished reports, then gives new jobs."},
+  {face:"🔐", name:"Security", job:"Keeps your stream key and data safe.", status:"done", next:"Waits. Called again before any public release."},
+  {face:"⚖️", name:"Legal/Play", job:"Handles store rules, privacy and release checks.", status:"done", next:"Waits. Needed before the Play Store release."},
+  {face:"📣", name:"Marketing", job:"Writes posts. Tells people about the app.", status:"todo", next:"Waits for the manager to say when to post."},
+  {face:"🔭", name:"Repo Scout", job:"Watches the project files. Finds loose ends.", status:"todo", next:"Reports loose ends to the Planner."},
 ];
 
 const TODAY = [
@@ -300,7 +289,6 @@ const NEXT = [
 ];
 
 function el(html){ const d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
-function circle(state){ return '<span class="dot '+(state==="working"?"work":state==="ok"?"ok":"todo")+'"></span>'; }
 
 document.getElementById("today").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 document.getElementById("snapdate").textContent = new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
@@ -336,11 +324,6 @@ PHASES.forEach((p,i)=>{
     card.addEventListener("mouseenter",()=>highlightPhase(i,false));
     card.addEventListener("click",()=>highlightPhase(i,false));
   }
-});
-
-const teamBox=document.getElementById("team");
-TEAM.forEach(m=>{
-  teamBox.appendChild(el(`<div class="card agent"><div class="face">${m.face}</div><div><b>${m.name}</b>${circle(m.status)}<p>${m.note}</p></div></div>`));
 });
 
 const todayList=document.getElementById("todayList");
@@ -407,43 +390,108 @@ function renderQuestions(data){
   });
 }
 
-/* ---- live office: polls status.json when served over http ---- */
-function shortSay(s){
-  const t=(""+(s||"")).trim().replace(/\s+/g," ");
-  if(!t) return "";
-  const first=t.split(/[.!?]\s+/)[0];
-  const cut=first.length>72?first.slice(0,69).trim()+"…":first;
-  return cut+(first!==t&&!/…$/.test(cut)?"":"");
+/* ---- live order board: orders from status.json, embedded snapshot offline ---- */
+const ORDER_STAGES = [
+  {key:"received", label:"📥 Received", color:"#9aa0a6"},
+  {key:"working", label:"👨‍🍳 In Kitchen", color:"#e0a400"},
+  {key:"quality", label:"🔍 Quality Check", color:"#4ea1ff"},
+  {key:"blocked", label:"⛔ Blocked", color:"#e81123"},
+  {key:"served", label:"✅ Served", color:"#2fa84f"},
+];
+const FALLBACK_ORDERS = [
+  {title:"No permission prompt on first launch", owner:"UI designer 🎨", stage:"quality", priority:"P0", note:"Allow button + re-ask added. Waiting: your tablet retest."},
+  {title:"Test pattern not visible (black preview)", owner:"Coordinator 🧭", stage:"quality", priority:"P0", note:"First-frame gate + attach retry + YUV sizes shipped. Retest: portrait + landscape."},
+  {title:"Record: no stop/timer seen", owner:"UI designer 🎨", stage:"quality", priority:"P0", note:"REC badge + button timer + status line added. Retest: record 10s, play in Gallery."},
+  {title:"Screen share preview black", owner:"Coordinator 🧭", stage:"quality", priority:"P0", note:"Screen first-frame gate added. Retest: share screen, switch apps."},
+  {title:"Green capture light (720p indicator)", owner:"Critic 🧐", stage:"working", priority:"P0", note:"Chip now driven by real camera-live signal (UI round 4)."},
+  {title:"Dashboard wide grid + agent table", owner:"UI designer 🎨", stage:"working", priority:"P1", note:"Office removed, infinite board + employee table being built now."},
+  {title:"Emulator launch test", owner:"Tester 🧪", stage:"working", priority:"P1", note:"Java fixed, download running in background."},
+  {title:"More helpful repos (round 3)", owner:"Repo Scout 🔎", stage:"working", priority:"P2", note:"Hunting replay/RTMPS/watchdog repos; proposal for Planner."},
+  {title:"Secure streaming RTMPS", owner:"Repo Scout 🔎", stage:"received", priority:"P1", note:"Spike plan ready (TLS build). Legal gate first, then build."},
+  {title:"Release signing (Play Store)", owner:"Security 🔐", stage:"received", priority:"P1", note:"Guide ready. Needs YOUR private key creation (SIGNING.md)."},
+  {title:"iPhone version", owner:"Planner 📐", stage:"blocked", priority:"P3", note:"Paused — no Mac. Code saved for later."},
+  {title:"v0.4.0 release (GitHub)", owner:"Coordinator 🧭", stage:"served", priority:"P0", note:"Published Dec 15. Download: releases page, Latest."},
+  {title:"Startup crash SONAME fix", owner:"Coordinator 🧭", stage:"served", priority:"P0", note:"Confirmed launching on your tablet."},
+  {title:"Docs: PROJECT/CONFIG/ROADMAP/ISSUES", owner:"Planner 📐", stage:"served", priority:"P2", note:"All saved to GitHub."},
+  {title:"Marketing launch plan", owner:"Marketing 📣", stage:"served", priority:"P2", note:"Plan + demo script saved. GitHub topics applied."},
+];
+function orderStageOf(o){
+  const s=(""+((o&&(o.stage||o.status))||"received")).toLowerCase().trim();
+  return ORDER_STAGES.some(x=>x.key===s)?s:"received";
 }
-function renderOffice(data){
-  renderQuestions(data);
-  const box=document.getElementById("office"); if(!box) return;
-  box.innerHTML="";
-  (data.agents||[]).forEach(a=>{
-    const isWork=a.status==="working", isDone=a.status==="done", isBlocked=a.status==="blocked";
-    const stCls = isWork ? "work" : isDone ? "done" : isBlocked ? "blocked" : "";
-    const stTxt = isWork ? "⌨️ working…" : isDone ? "✓ done" : isBlocked ? "⚠ blocked" : a.status;
-    const badge = isDone ? `<span class="officeBadge done" aria-label="done">✓</span>`
-      : isBlocked ? `<span class="officeBadge blocked" aria-label="blocked">⚠</span>`
-      : isWork ? `<span class="officeBadge work" aria-label="working">⌨</span>` : "";
-    const d=document.createElement("div"); d.className="desk";
-    d.innerHTML = `<div class="lamp">${isWork?"💡":"🕯️"}</div>`+
-      `<span class="charWrap"><span class="char ${stCls}" style="display:inline-block">${a.face}</span>${badge}</span>`+
-      `<div class="dtop"></div><div class="dleg"><i></i><i></i></div>`+
-      `<div class="who">${a.name}</div>`+
-      `<div class="say">${shortSay(a.say||a.task||"")}</div>`+
-      `<div class="st">${stTxt}</div>`;
-    box.appendChild(d);
+function renderOrders(data){
+  const board=document.getElementById("orderBoard"); if(!board) return;
+  const orders=(data&&Array.isArray(data.orders)&&data.orders.length)?data.orders:FALLBACK_ORDERS;
+  board.innerHTML="";
+  ORDER_STAGES.forEach(st=>{
+    const col=document.createElement("div"); col.className="orderCol";
+    const h=document.createElement("h3"); h.textContent=st.label; col.appendChild(h);
+    const items=orders.filter(o=>orderStageOf(o)===st.key);
+    if(!items.length){
+      const e=document.createElement("p"); e.className="empty"; e.textContent="Nothing here yet."; col.appendChild(e);
+    }
+    items.forEach(o=>{
+      const pr=((""+((o&&o.priority)||"P3")).toUpperCase());
+      const prio=["P0","P1","P2","P3"].indexOf(pr)>=0?pr:"P3";
+      const card=document.createElement("div"); card.className="orderCard"; card.style.borderLeftColor=st.color;
+      const t=document.createElement("p"); t.className="ot"; t.textContent=(o&&o.title)||"Untitled order";
+      const meta=document.createElement("div"); meta.className="orderMeta";
+      const pill=document.createElement("span"); pill.className="prio "+(prio==="P0"?"p0":prio==="P1"?"p1":"px"); pill.textContent=prio;
+      const own=document.createElement("span"); own.className="oo"; own.textContent=(o&&o.owner)||"—";
+      meta.appendChild(pill); meta.appendChild(own);
+      const note=document.createElement("p"); note.className="on"; note.textContent=(o&&o.note)||"";
+      card.appendChild(t); card.appendChild(meta); if(note.textContent) card.appendChild(note);
+      col.appendChild(card);
+    });
+    board.appendChild(col);
   });
-  const up=document.getElementById("officeUpdated");
-  if(up && data.updated) up.textContent="Office status updated: "+data.updated+" · Tests: "+(data.tests||"-")+" · "+(data.ci||"");
-  if(data.progress!=null){ const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%"; }
+}
+
+/* ---- agent table: live status from status.json, embedded fallback offline ---- */
+function normName(s){ return (""+(s||"")).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+function findLiveAgent(base,live){
+  const n=normName(base.name);
+  return live.find(a=>{
+    const ln=normName(a.name);
+    if(!ln) return false;
+    if(ln===n||ln.includes(n)||n.includes(ln)) return true;
+    const first=n.split(" ")[0];
+    return first && ln.split(" ").indexOf(first)>=0;
+  })||null;
+}
+function renderAgents(data){
+  renderOrders(data);
+  renderQuestions(data);
+  const tbody=document.getElementById("agentRows"); if(!tbody) return;
+  const live=(data&&Array.isArray(data.agents))?data.agents:[];
+  tbody.innerHTML="";
+  AGENTS.forEach(base=>{
+    const hit=findLiveAgent(base,live);
+    const rawStatus=hit?hit.status:base.status;
+    const st=(rawStatus==="ok")?"done":rawStatus;
+    const dotCls=st==="working"?"work":st==="done"?"ok":st==="blocked"?"bad":"todo";
+    const stTxt=st==="working"?"Working":st==="done"?"✓ Done":st==="blocked"?"⚠ Blocked":"Waiting";
+    const tr=document.createElement("tr");
+    const cAgent=document.createElement("td"); cAgent.textContent=base.face+" "+base.name;
+    const cJob=document.createElement("td"); cJob.textContent=(hit&&hit.job)||base.job;
+    const cStatus=document.createElement("td");
+    const dot=document.createElement("span"); dot.className="dot "+dotCls;
+    cStatus.appendChild(dot); cStatus.appendChild(document.createTextNode(stTxt));
+    const cNext=document.createElement("td"); cNext.textContent=(hit&&(hit.next||hit.say))||base.next;
+    tr.appendChild(cAgent); tr.appendChild(cJob); tr.appendChild(cStatus); tr.appendChild(cNext);
+    tbody.appendChild(tr);
+  });
+  const up=document.getElementById("agentUpdated");
+  if(up) up.textContent=data&&data.updated
+    ? "Updated: "+data.updated+" · Tests: "+(data.tests||"-")+" · "+(data.ci||"")
+    : "Saved snapshot — open via the local server for live updates.";
+  if(data&&data.progress!=null){ const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%"; }
 }
 let liveStatus=null;
-fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderOffice(j);} }).catch(()=>{});
-setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderOffice(j);} }).catch(()=>{}); },3000);
-// initial render from the team cards if fetch has not landed yet
-renderOffice({agents:TEAM.map(m=>({name:m.name,face:m.face,status:m.status,say:m.note})),updated:"snapshot — open via the local server for live updates"});
+fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{});
+setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{}); },3000);
+// initial render from embedded fallback if fetch has not landed yet
+renderAgents(null);
 
 // animate overall progress
 const PCT=68;

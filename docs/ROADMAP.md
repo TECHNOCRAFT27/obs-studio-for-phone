@@ -66,12 +66,13 @@ Dated 2026-12-15. These four fixes are the top priority, in this order:
 
 In simple words: this is the short job list that gets us to v0.4.1.
 Three buckets: **(A)** prove the four owner-feedback fixes really
-work, **(B)** a small throwaway trial of locked streaming
-(technical: RTMPS spike — Scout found the lock code, mbedTLS 3.x,
-already inside our borrowed OBS code, so this is a build/link job,
-not writing a new lock), and **(C)** get signing ready (secret
-signature so app stores accept the app). iPhone work stays paused —
-no Mac (see Paused below).
+work, **(B)** turn on locked live streaming for real in v0.4.1
+(technical: RTMPS enablement — build mbedTLS 3.6.4 static for
+arm64, flip `CRYPTO`+`USE_MBEDTLS` in the in-tree librtmp, add the
+Android certificate-list patch; Scout's concrete plan, effort **M**;
+this replaces the earlier throwaway "spike" wording), and **(C)**
+get signing ready (secret signature so app stores accept the app).
+iPhone work stays paused — no Mac (see Paused below).
 
 ### A. Owner-feedback fixes — verify on the tablet
 
@@ -84,19 +85,31 @@ no Mac (see Paused below).
 | Planner 📐 | Tick off this sprint list as reports arrive; if any fix's scope is unclear, ask Owner via dashboard ❓ Questions, do not guess | Owner: sees one ❓ only if a real decision is needed |
 | Manager 🧭 | Assign A-unit tasks, keep `status.json` current, collect the 4 reports, declare v0.4.1 only when Tester + owner both pass | Owner: dashboard shows each agent's job + state at a glance |
 
-### B. RTMPS spike — small trial, spike verdict, no shipping yet
+### B. RTMPS enablement in v0.4.1 — locked live streaming, for real (Scout plan, effort M)
 
-A "spike" (technical: time-boxed feasibility build) answers one
-question: can we turn on the locked stream with code we already
-have, without breaking the app? It is thrown away or kept only if
-the verdict is go.
+In simple words: today a locked live-stream address
+(`rtmps://…`, the padlocked version of `rtmp://`) just fails,
+because the lock part was switched off in our build. The lock code
+already sits inside our borrowed OBS code — we only have to build
+the lock library, switch it on, and show the app where the tablet's
+list of trusted certificates lives. No rewrite of live streaming.
+(Plan: `docs/SCOUT-REPORT.md` latest round, R4.1 + proposal.)
 
-| Agent | Concrete task | Owner check (where relevant) |
-|---|---|---|
-| Repo Scout 🔎 | Spike report: build mbedTLS for the tablet chip size, link it into the stream output, check file alignment (16 KB rule) and app size (technical: in-tree `obs-outputs` `USE_MBEDTLS`+`CRYPTO`, `find_package(MbedTLS 3...<4)`) | Owner check: none — paper spike, nothing installed |
-| Security 🔐 | Review the spike: the app must refuse a bad/unknown certificate loudly, never silently send unlocked (technical: CA bundle must ship/load — librtmp warns and degrades if empty; `MBEDTLS_SSL_VERIFY_REQUIRED`; stream key never logged) | Owner: later, on a test build — a wrong-certificate server shows a clear error, not a silent "live" |
-| Tester 🧪 | If the spike builds: connect to a test locked server, measure connect time + errors (technical: local SRS/MediaMTX `rtmps://` ingest, TLS-first handshake) | Owner: same steps on tablet only if Manager promotes the spike |
-| Manager 🧭 | Go / no-go decision recorded here with a dated entry: go → moves to v0.5.0 tasks; no-go → stays unencrypted-but-labelled (technical: RTMPS vs RTMP decision record) | Owner: approves go/no-go before any v0.5.0 promise is made |
+| Step | Who owns it | Concrete task | Owner check (where relevant) |
+|---|---|---|---|
+| 0. Legal gate first | Legal/Play ⚖️ gates | Confirm the lock library licence is safe to ship and `NOTICE.md` is ready **before** anything merges: mbedTLS 3.6.4 is Apache-2.0 (ship its LICENSE/NOTICE + provenance), librtmp notices stay as-is; Keee7's Java hosts are GPL-2.0-or-later, borrowable if ever needed (keep headers), but its build scripts are ideas-only — reimplement, do not copy (technical: Apache-2.0 inclusion posture, sha256 pin) | Owner: sees the gate ticked + dated here; no merge before it |
+| 1. Build the lock library | Coordinator 🧭 implements; Scout 🔎 verifies recipe | Fetch + pin mbedTLS 3.6.4, build it as a fixed built-in part for the tablet chip (technical: static arm64 `-fPIC`, NDK CMake, flags `ENABLE_TESTING=OFF ENABLE_PROGRAMS=OFF GEN_FILES=OFF MBEDTLS_FATAL_WARNINGS=OFF` per Keee7 `build_mbedtls()` recipe; install the three `.a` files + headers into `third_party/android-deps/arm64-v8a/`). Scout double-checks the recipe matches R4.1's proven one before Coordinator builds | Owner check: none yet — nothing installed |
+| 2. Flip the switches | Coordinator 🧭 implements; Security 🔐 reviews | Replace the "lock off" switch with both "lock on" switches and link the lock library in (technical: `NO_CRYPTO=1` → `CRYPTO`+`USE_MBEDTLS` in `platform/android/CMakeLists.txt`, behind trial flag `OBS_PHONE_RTMPS`, three `.a`s linked like jansson). Security checks: bad certificates must be refused loudly, stream key never logged (technical: `VERIFY_REQUIRED`, hostname check) | Owner check: none yet |
+| 3. Certificate-list patch | Coordinator 🧭 implements | Teach the locked streamer where Android keeps its trusted-certificate list, with a fallback file if needed (technical: Android branch in `RTMP_TLS_LoadCerts`, `mbedtls_x509_crt_parse_path("/system/etc/security/cacerts")`, fallback `OBS_RTMP_CA_FILE`) — without this, every locked stream is wrongly refused | Owner check: none yet |
+| 4. Locked-stream test (Docker) | Tester 🧪 verifies on device | On a real tablet, go live for 60 seconds to a test locked server running in a box on the PC (technical: Docker SRS/MediaMTX `rtmps://…:1936`, TLS-first handshake); check the server-side recording plays, the 16 KB checker passes, app size growth is recorded (expected +0.5–0.9 MB), and plain unlocked `rtmp://` still works as before | **Owner test:** type the test `rtmps://` address Tester gives you, tap **Go live**, count to 60 while it says LIVE, then play the recording Tester hands you — picture + sound present |
+| 5. Negative control (must-refuse test) | Tester 🧪 verifies; Security 🔐 confirms | Point the app at a locked server with a fake/self-made certificate: the app must refuse and say so plainly — never quietly go live unlocked (technical: `Cert verify failed` log, `rtmp.c:971`) | **Owner test:** use the bad-certificate address Tester gives you, tap **Go live** — app refuses with a clear certificate error and does **not** show LIVE |
+| 6. Switch on for everyone | Coordinator 🧭 | Only after steps 4–5 pass: make locked streaming the default, keep plain `rtmp://` working, dated entry here (technical: flip `OBS_PHONE_RTMPS` default ON; x86_64 parity as follow-up) | Owner: repeats step 4's test on the normal build |
+
+**Done when (owner-testable, simple words):** (1) locked test stream
+from the tablet plays back with picture + sound after 60 s live;
+(2) the fake-certificate test is refused loudly, never silently
+live; (3) plain unlocked streaming and recording still work exactly
+as in v0.4.0. Effort **M** (legal gate is waiting-time, not work).
 
 ### C. Signing prep — get the store signature ready (no secrets in GitHub)
 
@@ -111,42 +124,50 @@ the verdict is go.
 
 - [ ] All 4 fixes pass Tester's tablet steps **and** the owner says
   "yes" on the tablet (portrait + landscape).
-- [ ] RTMPS spike has a written go / no-go with Security's verdict.
+- [ ] Locked streaming (RTMPS, sprint B steps 0–6) passes: 60 s test
+  stream plays back, fake-certificate test is refused loudly, plain
+  streaming still works — owner-tested on the tablet.
 - [ ] Signing prep checklist is ready and the owner has made the
   "make the key / where is the backup" decision.
 - [ ] iOS untouched and still marked paused (no Mac).
 
 ## Next three releases
 
-### v0.4.1 — "Fix what the owner reported"
+### v0.4.1 — "Fix what the owner reported + locked live streaming"
 
-- **Goal (one sentence):** the four "Now" fixes above are in, so
-  nothing important on screen can be missed.
+- **Goal (one sentence):** the four "Now" fixes are in so nothing
+  important on screen can be missed, and live streaming can use the
+  padlocked (`rtmps://`) address instead of only the unlocked one.
 - **Tasks:**
   - [ ] Bigger, clearer permission pop-up with Allow / Not now.
   - [ ] Test-pattern banner + plain reason when the camera fails.
   - [ ] Clear record Stop, frozen final timer, "Saved ✓" message.
   - [ ] "Screen is showing" tag + live dot during screen share.
+  - [ ] Locked streaming: Legal gate → build mbedTLS 3.6.4 → flip
+    `CRYPTO`+`USE_MBEDTLS` → Android certificate-list patch →
+    Docker locked-server test → must-refuse fake-certificate test
+    (sprint B above; technical: RTMPS enablement, effort M).
   - [ ] Re-test everything on the owner's tablet (portrait + landscape).
 - **Done when (owner can test this):** tap Record, camera, and screen
   share one after another — every pop-up is impossible to miss, the
-  timer clearly stops, and the screen-share tag is visible. Owner
-  says "yes, all four are fixed" on the tablet.
-- **Effort: S** (small — mostly wording and labels on screen, no new
-  features; technical: UI/status-line changes only).
+  timer clearly stops, and the screen-share tag is visible; then go
+  live to Tester's locked test address for 60 s and play the
+  recording back, and watch the fake-certificate address get refused.
+  Owner says "yes" on the tablet.
+- **Effort: M** (medium — screen fixes are small, locked streaming is
+  Scout's M; technical: UI/status changes + RTMPS build/link/patch).
 
-### v0.5.0 — "Keep streaming when the app is in the background, and lock the stream"
+### v0.5.0 — "Keep streaming when the app is in the background"
 
 - **Goal (one sentence):** going live keeps working when you leave the
-  app, the live stream is sent with a lock (encrypted), and recordings
-  are easy to find in the phone's Videos/photos area.
+  app, and recordings are easy to find in the phone's Videos/photos
+  area (locked streaming itself ships earlier, in v0.4.1).
 - **Tasks:**
   - [ ] Keep streaming/recording running in the background with a
     visible "live" notice you can tap to return (technical:
     foreground service, `mediaProjection`/`camera`/`microphone` types).
-  - [ ] Decide and build the locked (encrypted) live-stream option, or
-    clearly label the unencrypted one if we decide against it
-    (technical: RTMPS vs RTMP decision).
+  - [ ] ~~Decide and build locked streaming~~ — moved to v0.4.1
+    (sprint B); here only: keep the unlocked option clearly labelled.
   - [ ] Save recordings where the phone's gallery apps can find them,
     with a sensible file name (technical: MediaStore output).
   - [ ] Test: go live, leave the app for 1 minute, come back — stream
@@ -155,7 +176,7 @@ the verdict is go.
   wait a minute, reopen the app — still live, no freeze. Record a
   clip and find it in the tablet's Videos app without copying files.
 - **Effort: L** (large — background running touches the whole app;
-  technical: foreground-service lifecycle + RTMPS handshaking).
+  technical: foreground-service lifecycle).
 
 ### v0.6.0 — "Ready to put in a public app store"
 
