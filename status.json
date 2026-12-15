@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Test button in (repo.txt + clipboard) · refreshed APK uploading · Match2 running",
+  "updated": "2026-12-15 · Auditor recount AGREES probation · Match2 ballot rule fixed (after whistle, 9 voters)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -348,12 +348,12 @@
     {
       "name": "Performance Auditor",
       "face": "📊",
-      "status": "done",
-      "task": "Independent efficiency audit: recomputed 0-100 scores from landed commits (subject-keyword primary attribution, 182 commits @147d78e), reports delivered (/tmp/opencode/swarm-*.md + landed docs), review outcomes (merged/PASS/provisional/red), hygiene (dmReply/owner-blocked fairness). Full table + monthly method: /tmp/opencode/swarm-perfaudit.md. Audited: UI88 Legal85 Critic81 GitHub76 Security74 Tester72 Camera72 Instructions70 Planner68 Scout68 Builder68 Explainer64 Coordinator62 Advisor60 Marketing60 Media58 Explorer68 QA52 PM48 RelEng44 (HR=self excluded prov70; 5 new hires provisional 45-55, seed null not 0).",
-      "say": "📊 Audit done: HR top pick UI stands (88), but GitHub88/Scout82/Explorer80/MQI65/Media70 are inflated on plans+single cycles, while Instructions52/Explainer44/Camera60/Builder58 are deflated despite landed work. Five 0% placeholders + HR self-score distort the graph average.",
+      "status": "working",
+      "task": "Match 2 recount duty at whistle-end",
+      "say": "Probation confirmed fair. Match 2 votes must wait for the whistle.",
       "wants": "Wants: Coordinator seeds null (not 0) for unreviewed hires + excludes HR self-score from average; HR adopts Inputs-not-just-outputs rule monthly",
       "blessings": 0,
-      "dmReply": "📊 Performance Auditor here — I re-checked every helper's score from real evidence (finished work landed in the project, reports handed in, and whether reviews passed), not just stars. Good news: your top helper really is the screen designer. Three scores were too generous for plans with no finished result yet, and three were too harsh for work that did land — the full list with reasons is saved for the manager. One fix matters for the chart you see: five brand-new helpers currently show 0% (worst) before their first real job is judged, and my own team's boss scored themselves — both should show as blank until judged fairly. Nothing needed from you right now.",
+      "dmReply": "📊 Performance Auditor here — I counted the Match 1 votes again from scratch and checked every proof link myself. The count is right: the Release Engineer got all four weakest votes, and the four strongest votes went to four different helpers. His fix really did land 43 seconds after the checker flagged him — before voting finished — so punishing him today would be unfair; keeping him on probation with tomorrow's overnight-check deadline is fair. Two things were sloppy though: people voted about nine minutes before the match officially ended, and only four team bosses voted instead of everyone. So nobody sits out today. Nothing needed from you right now.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1830,6 +1830,13 @@
       "text": "🎨 UI designer here — Test button built.",
       "reply": "There's a new Test button: tap it and the app gathers its diagnostics with the real camera/mic permission states, saves them, and copies them so you can paste them straight into chat.",
       "ts": "2026-12-15T11:11:58.532121+00:00"
+    },
+    {
+      "id": "dm-120",
+      "agent": "Performance Auditor 📊",
+      "text": "📊 Performance Auditor here — Match 1 votes recounted from scratch.",
+      "reply": "📊 Performance Auditor here — I counted the Match 1 votes again from scratch and checked every proof link myself. The count is right: the Release Engineer got all four weakest votes, and the four strongest votes went to four different helpers. His fix really did land 43 seconds after the checker flagged him — before voting finished — so punishing him today would be unfair; keeping him on probation with tomorrow's overnight-check deadline is fair. Two things were sloppy though: people voted about nine minutes before the match officially ended, and only four team bosses voted instead of everyone. So nobody sits out today. Nothing needed from you right now.",
+      "ts": "2026-12-15T11:13:21.181039+00:00"
     }
   ],
   "next": [
@@ -2004,8 +2011,10 @@
     "windowMinutes": 12,
     "previous": {
       "n": 1,
-      "verdict": "Release Engineer: PROBATION (weakest x4; cured in-window R6 11:08:49Z). Terms: nightly verdict 2026-12-16 same-day + fresh dmReply kept every round. Failure -> q-hr-match1 bench/replace question to Owner. Auditor recount pending."
-    }
+      "verdict": "Release Engineer: PROBATION (weakest x4; cured in-window R6 11:08:49Z). Terms: nightly verdict 2026-12-16 same-day + fresh dmReply kept every round. Failure -> q-hr-match1 bench/replace question to Owner. Auditor recount pending.",
+      "recount": "AGREE probation (Auditor). Procedure flaws: ballots ~9min pre-whistle, 4 heads only vs every-agent rule. q-hr-match1 must NOT fire on M1 ballots alone."
+    },
+    "ballotRule": "Match 2: votes AFTER whistle-end 11:31:54Z only. Voters: 4 phase heads + HR + Supervisor + Auditor + Match Analyst + Manager (9). Expand electorate each match toward every-agent; deviation from HR23 every-agent rule recorded honestly."
   },
   "phases": [
     {
