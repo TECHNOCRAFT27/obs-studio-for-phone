@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · pack §0 refreshed · device session is the next step",
+  "updated": "2026-12-15 · Hindi clip strings PASS · native sign-off parked to release",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -413,6 +413,18 @@
       "wants": "nothing yet",
       "blessings": 0,
       "dmReply": "The nightly full check has not run yet — it is due tonight at 03:23 UTC (08:53 your time), about 16½ hours from my check, and the run list confirms no scheduled run has ever fired (this is its first night). So there is no nightly verdict to report yet; the commands to check it tomorrow morning are saved in my report, with the pass bar (all four checks green, virtual phone booting first-try in ~30–40 seconds, saved Android building blocks reused). On my two optional suggestions: yes to uncoupling the virtual-phone cache from pipeline-file edits (exact one-line change for the Coordinator — saves a re-download after every pipeline tweak and avoids mixing old/new emulator copies; costs one slow first run whenever it is applied), and no to adding a dashboard-folder ignore rule right now, because there is no dashboard folder in the project today — only the single dashboard.html file, which is already ignored — so that change would save exactly nothing unless someone adds such a folder later. I changed nothing myself; both edits are for the Coordinator. Thank you!",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Localization Engineer",
+      "face": "🌐",
+      "status": "working",
+      "task": "Native-speaker sign-off list for release (when owner ready)",
+      "say": "Hindi lines pass; release sign-off noted.",
+      "wants": "Native speaker quick sign-off before release",
+      "blessings": 0,
+      "dmReply": "Plain words: I checked the Hindi clip words. The sentence चुना गया क्लिप खोला नहीं जा सका is okay and clear, so it passes and needs no change. The word क्लिप also passes and should stay, because the app already uses everyday loanwords like फ़ोटो and कैमरा. I also checked 8 clip lines and they all pass. Honest note: I am not a native Hindi speaker, so I am sure about grammar and matching the app style, but only fairly sure about how natural it sounds. A native speaker should still give it a quick look before release.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1663,6 +1675,13 @@
       "text": "🎞️ Video Media Engineer here — test pack wording refreshed.",
       "reply": "Hi, I'm your Video Media Engineer 🎬 — tiny pack fix done: §0 now says the clip picker has landed (ea05778, test APK refreshed in fc6dc36), so nothing blocks the tablet session anymore. One scoring change to know: the picker always plays looped, so the pack's old loop-off expectations can't be scored through the UI — use the loop-on checklist in swarm-test15.md for the first clips instead. Next step is simply running the device session with the five verified clips.",
       "ts": "2026-12-15T11:01:48.049192+00:00"
+    },
+    {
+      "id": "dm-103",
+      "agent": "Localization Engineer 🌐",
+      "text": "🌐 Localization Engineer here — Hindi Clip words checked.",
+      "reply": "Plain words: I checked the Hindi clip words. The sentence चुना गया क्लिप खोला नहीं जा सका is okay and clear, so it passes and needs no change. The word क्लिप also passes and should stay, because the app already uses everyday loanwords like फ़ोटो and कैमरा. I also checked 8 clip lines and they all pass. Honest note: I am not a native Hindi speaker, so I am sure about grammar and matching the app style, but only fairly sure about how natural it sounds. A native speaker should still give it a quick look before release.",
+      "ts": "2026-12-15T11:02:16.112074+00:00"
     }
   ],
   "next": [
