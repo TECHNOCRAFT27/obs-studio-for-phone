@@ -114,20 +114,45 @@ if(TARGET mobile_core)
     # store patch is applied to the pinned submodule at configure time.
     target_compile_definitions(obsphone PRIVATE CRYPTO=1 USE_MBEDTLS=1)
     find_program(GIT_EXECUTABLE git)
-    if(GIT_EXECUTABLE)
-        set(_rtmp_patch "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-android-cacerts.patch")
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio"
-                    apply --check "${_rtmp_patch}"
-            RESULT_VARIABLE _rtmp_patch_check
-            OUTPUT_QUIET ERROR_QUIET)
-        if(_rtmp_patch_check EQUAL 0)
-            execute_process(
-                COMMAND "${GIT_EXECUTABLE}" -C "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio"
-                        apply "${_rtmp_patch}")
-            message(STATUS "librtmp: Android CA-certs patch applied")
-        endif()
+    if(NOT GIT_EXECUTABLE)
+        message(FATAL_ERROR "librtmp: git is required to apply the Android CA-certs patch")
     endif()
+    set(_rtmp_patch "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/libobs-android/patches/librtmp-android-cacerts.patch")
+    set(_obs_submodule "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/obs-studio")
+    execute_process(
+        COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --check "${_rtmp_patch}"
+        RESULT_VARIABLE _rtmp_patch_check
+        OUTPUT_QUIET ERROR_QUIET)
+    if(_rtmp_patch_check EQUAL 0)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply "${_rtmp_patch}"
+            RESULT_VARIABLE _rtmp_patch_apply
+            OUTPUT_QUIET ERROR_QUIET)
+        if(NOT _rtmp_patch_apply EQUAL 0)
+            message(FATAL_ERROR "librtmp: CA-certs patch FAILED to apply (rc=${_rtmp_patch_apply})")
+        endif()
+        message(STATUS "librtmp: Android CA-certs patch applied")
+    else()
+        # Already applied? (reverse-check) — otherwise fail loudly, never silently.
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" -C "${_obs_submodule}" apply --reverse --check "${_rtmp_patch}"
+            RESULT_VARIABLE _rtmp_patch_reverse
+            OUTPUT_QUIET ERROR_QUIET)
+        if(NOT _rtmp_patch_reverse EQUAL 0)
+            message(FATAL_ERROR
+                "librtmp: CA-certs patch neither applies nor is already applied. "
+                "Check the obs-studio submodule state (expected pin f2aa9ce) and "
+                "patch tools/libobs-android/patches/librtmp-android-cacerts.patch.")
+        endif()
+        message(STATUS "librtmp: Android CA-certs patch already applied")
+    endif()
+    foreach(_mbedtls_lib libmbedtls.a libmbedx509.a libmbedcrypto.a)
+        if(NOT EXISTS "${OBS_ANDROID_DEPS_DIR}/lib/${_mbedtls_lib}")
+            message(FATAL_ERROR
+                "Missing ${OBS_ANDROID_DEPS_DIR}/lib/${_mbedtls_lib}. "
+                "Run tools/android-deps/build-mbedtls.sh ${ANDROID_ABI} first.")
+        endif()
+    endforeach()
     # RTMP/FLV HEVC carriage in obs-outputs (rtmp-hevc.c is compiled above).
     target_compile_definitions(obsphone PRIVATE ENABLE_HEVC=1)
     message(STATUS "Android: full engine build (libobs found)")

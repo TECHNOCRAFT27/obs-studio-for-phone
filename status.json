@@ -208,6 +208,13 @@
       "text": "Do this now: approve hiring 1 Android builder/fixer (Android = this app's phone system) for the locked-streaming trial? (Trial = first test build.) iPhone help still waits until a Mac exists.",
       "note": "Reply: yes, hire builder — or not yet.",
       "answer": ""
+    },
+    {
+      "id": "q-trust",
+      "from": "Planner 📐",
+      "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
+      "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
+      "answer": ""
     }
   ],
   "orders": [
@@ -317,7 +324,7 @@
       "note": "Plan + demo script saved. GitHub topics applied."
     }
   ],
-  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.",
+  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Waiting on you: pick the locked-streaming test method (dashboard ❓ q-trust) — if you say nothing, we use the test-only switch (option 3; only test builds trust our test server).",
   "graph": {
     "nodes": [
       {

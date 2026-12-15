@@ -111,6 +111,29 @@ from the tablet plays back with picture + sound after 60 s live;
 live; (3) plain unlocked streaming and recording still work exactly
 as in v0.4.0. Effort **M** (legal gate is waiting-time, not work).
 
+#### Decision needed before step 4: how do we trust our own test server? (2026-12-15, Tester flagged)
+
+In simple words: a locked stream only works if the app trusts the
+server's padlock certificate (certificate = ID card for a server).
+Our test server on your home computer uses a self-made certificate,
+so it is not on any trusted list yet. Before step 4 (device test),
+pick how the app learns to trust *that test server only*:
+
+| Option | What it means for your testing with a self-made local server | Security risk | Effort |
+|---|---|---|---|
+| **1. System list (emulator only)** — put our test signer into the fake phone's trusted list (technical: install test CA into emulator `/system/etc/security/cacerts`) | You cannot do this on your real tablet (real tablets block it); only Tester can, on the fake phone — so *you* never get to test step 4 yourself | **Low** for the shipped app (no app change; real checks stay on) — but the test proves nothing about your real tablet's trusted list | **S** for Tester; but leaves owner testing blocked |
+| **2. Pin in the app** — hard-code our test server's certificate fingerprint (fingerprint = unique ID number) inside the app so it trusts only that one (technical: cert pinning) | Easy: any test build trusts your home test server on your real tablet, nothing to install | **High if shipped by mistake:** a released app trusting our test signer would trust anyone holding it; also breaks when the test certificate changes. Must be removed before release — easy to forget | **S** to add, **M** in care/removal checks |
+| **3. Test-only switch (recommended)** — test builds, and only test builds, also trust a test signer file we point to (technical: build flag + `OBS_RTMP_CA_FILE` fallback from step 3, compiled **out** of release builds) | Easy: Tester gives you a test build + the test address; locked test works on your real tablet. Release builds trust only real padlocks from the system trusted list | **Low, if gated:** risk is only accidentally shipping a test build — so Security checks the release build has the switch off (technical: CI/release check that the flag is absent) | **S** (fallback already planned in step 3) |
+
+**Recommendation: option 3** — your real tablet is the real test
+(the fake-phone download is blocked, see dashboard question q3), and
+option 3 is the only one that lets *you* test step 4 without putting
+a test trust into the released app. Option 1 stays as the release
+behaviour. Ask owner via dashboard ❓ `q-trust`; **default if no
+reply: option 3**, test builds only. Step 5 (must-refuse test) is
+unchanged under every option: a certificate *not* named by the test
+file must still be refused loudly.
+
 ### C. Signing prep — get the store signature ready (no secrets in GitHub)
 
 | Agent | Concrete task | Owner check (where relevant) |
