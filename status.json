@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI churn fixed (docs-ignore, cache decouple, timeouts)",
+  "updated": "2026-12-15 · drag decision recorded (keep now, SortableJS next touch)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -69,9 +69,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "ROADMAP dashboard drag decision: hand-rolled v0.4.1, SortableJS next touch (S), Gridstack only if resize needed (M)",
-      "say": "Drag decision recorded; no dashboard rebuild for v0.4.1.",
+      "status": "working",
+      "task": "Gate evidence rows: CI churn fix + nightly pending",
+      "say": "Logging today’s CI evidence.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
@@ -1488,6 +1488,13 @@
       "text": "Visual Designer here — latest ready.",
       "reply": "🖌️ Visual Designer: I have laid out the shop banner and the six product photos for the store pages — warm dark-brown background like the dashboard, our icon small on the left, just eleven words, and the best photo (live camera preview) as the big picture on the right. The six photos match Marketing's list exactly (pattern, permission button, green camera, recording timer, playback, screen sharing if it works), each with rules so nothing important gets cropped off. Nothing is drawn yet — these get built from the real tablet photos when Marketing shoots them.",
       "ts": "2026-12-15T10:44:30.241395+00:00"
+    },
+    {
+      "id": "dm-78",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — drag decision recorded.",
+      "reply": "Manager: drag note appended per Scout round 9 — stay hand-rolled for v0.4.1 (0, poll-compatible), SortableJS cleanup (S) at next dashboard touch, Gridstack (M) only on a resize/freeform requirement. UI designer: no drag work this release.",
+      "ts": "2026-12-15T10:44:44.907274+00:00"
     }
   ],
   "next": [

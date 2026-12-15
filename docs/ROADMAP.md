@@ -588,3 +588,23 @@ unblocks C; A is valuable but big and policy-sensitive, so it goes
 after the media pair; D is worthwhile insurance, never a blocker —
 Option B's cheap ELF guard (already live) covers the worst silent
 failures until D lands.
+
+## Dashboard drag decision — keep simple for v0.4.1 (2026-12-15, Scout costing)
+
+In simple words: dragging dashboard cards works today, so do not
+rebuild it for this release.
+
+- **Keep hand-rolled drag for v0.4.1 — effort 0, low risk.** It
+  already does mouse + touch + keyboard dragging, remembers your
+  card order, and plays nicely with the live dashboard refresh
+  (technical: dual HTML5/Pointer paths, `localStorage` order,
+  sig-guarded renders never touch card order).
+- **Adopt SortableJS at the next dashboard touch — effort S.**
+  One small library replaces both drag paths, keeps the same
+  saved order and layout, keeps our keyboard arrows
+  (technical: MIT, ~45 KB, within-cluster groups only).
+- **Gridstack only if resizing/free-form layout becomes a stated
+  requirement — effort M.** It adds resize + free positions, but
+  fights our current card layout and would need keyboard-access
+  rework and a saved-layout migration. Muuri: not recommended
+  (dormant, re-packs cards).
