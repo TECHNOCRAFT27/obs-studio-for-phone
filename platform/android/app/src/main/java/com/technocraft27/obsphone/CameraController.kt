@@ -47,6 +47,19 @@ class CameraController(
 
     /** Reports failure and drops the native source back to the test pattern. */
     private fun failStop(message: String) {
+        generation++
+        try {
+            session?.close()
+        } catch (_: Exception) {
+        }
+        session = null
+        try {
+            cameraDevice?.close()
+        } catch (_: Exception) {
+        }
+        cameraDevice = null
+        surface?.release()
+        surface = null
         started = false
         opening = false
         onStatus(message)
@@ -188,6 +201,9 @@ class CameraController(
                             )
                             started = true
                             opening = false
+                            // Session is really delivering frames: only now
+                            // may the UI show the camera as live.
+                            onStatus("camera live")
                         } catch (e: Exception) {
                             failStop("camera request failed: ${e.message}")
                         }

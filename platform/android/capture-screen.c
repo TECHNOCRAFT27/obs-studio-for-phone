@@ -90,6 +90,7 @@ static bool open_reader(struct android_screen *scr, uint32_t width,
 	scr->width = width;
 	scr->height = height;
 	scr->y_stride = width;
+	scr->frames_out = 0;
 	bfree(scr->frame);
 	scr->frame = bzalloc(scr->y_stride * (height + height / 2));
 	if (!scr->frame) {

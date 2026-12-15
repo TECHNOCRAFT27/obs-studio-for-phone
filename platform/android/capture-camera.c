@@ -150,6 +150,7 @@ static bool open_reader(struct android_camera *cam, uint32_t width,
 	cam->height = height;
 	cam->y_stride = width;
 	cam->uv_stride = width;
+	cam->frames_out = 0;
 	bfree(cam->frame);
 	cam->frame = bzalloc(cam->y_stride * (height + height / 2));
 	if (!cam->frame || !alloc_rot_frame(cam)) {

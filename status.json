@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · round 2 fixes merged · protocol: finished agents ask manager → planner → owner",
+  "updated": "2026-12-15 · round 3 in flight · RTMPS spike planned",
   "progress": 72,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,71 +8,71 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "v0.4.0 published; coordinating marketing + scout",
-      "say": "v0.4.0 is out! Dashboard: localhost:8123"
+      "task": "Round 3 coordination + RTMPS/legal gates",
+      "say": "RTMPS plan ready — legal gate next, then spike."
     },
     {
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
-      "task": "Issue tracker docs/ISSUES.md live",
-      "say": "Every reported bug tracked in ISSUES.md."
+      "task": "ISSUES.md round3: statuses vs landed fixes updated",
+      "say": "Issues 1-4 fixed in code, awaiting owner retest; rotation still open."
     },
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Permission button + record/live feedback + surface retry in MainActivity; livelier office, Questions card, simple journey + linked phase chart, Tell-me task lines in dashboard.html",
-      "say": "Done ✅ Tap Allow camera & mic if you see it. Record now says if it worked. Dashboard has simple questions at the top."
+      "status": "working",
+      "task": "Dashboard: wide grid board, office removed, agent table",
+      "say": "Rebuilding dashboard as wide infinite board…"
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round2 deep debug: re-ran host suites, emulator network recheck, static bug hunt on permission/preview/record/screen-share paths, owner test script",
-      "say": "Host 13/13 green. dl.google.com reachable now but emulator blocked by missing JDK. 13 bugs found: permission dead-end/preview no-retry/record silent-fail/screen-share false-positive+black-before-first-frame top the list. Full report /tmp/opencode/swarm-test2.md"
+      "status": "working",
+      "task": "Emulator install retry in background",
+      "say": "Emulator downloading with correct Java setup…"
     },
     {
       "name": "Critic",
       "face": "🧐",
       "status": "done",
-      "task": "Bug hunt review",
-      "say": "7 serious bugs found — fixes applied in rc.3."
+      "task": "Round-2 verification of v0.4.0 P0 fixes against tag code + shipped APK inspection; ranked causes for owner's 5 symptoms",
+      "say": "3 FIXED (INTERNET, YUV sizes, 1920 canvas), 16KB verified 0x4000 in shipped arm64 APK but residues remain; first-frame gate, reader retry, Camera2 guards, dialog exemption and glInfo ERR are PARTIAL — screen source has no gate at tag, failStop leaks the HAL session/device, partial MIC denial dead-ends camera start, green chip is optimistic not frame-driven. Owner's 5 symptoms unify best under display-attach-never-ready or the preview-only armeabi leg; same debug cert across releases makes 'already granted' the benign explanation for no prompt. Details: /tmp/opencode/swarm-review2.md"
     },
     {
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "docs/ROADMAP.md future plan",
-      "say": "Roadmap planned to v0.6.0 + backlog."
+      "task": "docs/ROADMAP.md team protocol + v0.4.1 sprint",
+      "say": "Protocol + v0.4.1 sprint in ROADMAP; iOS paused (no Mac)."
     },
     {
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Round 2 deep security audit: native parsing (RTMP/librtmp, recording path, AImageReader strides, MediaCodec), Android platform (exported/FGS/FLAG_SECURE/cleartext/backup/permissions), supply chain, privacy/log leaks",
-      "say": "P0: debug-signed sideload APK — anyone can sign a malicious update with the public debug key and inherit camera/mic permissions; fix with real release signing. P1s: key field has no password keyboard type (IME may learn it); no FLAG_SECURE (recents/screenshots/own screen-share leak URL+key field); default rtmp://192.168.1.10 sends key to LAN squatter on one tap; orphaned sticky FGS on consent failure; opaque unpinned prebuilt FFmpeg/jansson blobs in shipped binary; CI actions/Gradle unpinned; AImageReader strides/lengths unchecked; MediaCodec output offset unchecked. Checked OK: allowBackup=false, minimal exported surface, consent token never logged/persisted, key never persisted, no user-controlled recording path, submodule gitlinks pinned+clean. Full report: /tmp/opencode/swarm-security2.md"
+      "task": "Round 3: simple-words owner guide docs/SIGNING.md — why debug-signed APKs are unsafe, personal keystore + signingConfig wiring, signed build + checksums; round-2 quick-wins checklist. No keys generated, nothing else touched, not committed.",
+      "say": "Wrote docs/SIGNING.md: debug seal is public so anyone can fake an update inheriting camera/mic permissions; step-by-step keytool (~/.local/opt/jdk-21/bin/keytool) for owner's own release keystore kept outside repo, .gitignore gap flagged (*.jks and keystore.properties NOT yet ignored — needs owner), keystore.properties signingConfig snippet with no secrets, assembleRelease + apksigner verify + sha256sum release steps. Round-2 checklist status: all 3 quick wins still NOT done (Password keyboard UI agent / default 192.168.1.10 URL / consent-fail FGS stop+START_STICKY)."
     },
     {
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "done",
-      "task": "Round 2: verify scout license verdicts (RootEncoder/Moblin/Vivid/NexusIRL/panggung/kuromi04), review ROADMAP risks, draft paste-ready NOTICE",
-      "say": "All 6 scout verdicts CONFIRMED (re-checked LICENSE/NOTICE at HEAD): RootEncoder Apache-2.0 (no upstream NOTICE, ship license text + keep per-file 'Copyright (C) 2024 pedroSG94' headers + mark changes), Moblin MIT ©2023 Erik Moqvist, Vivid MIT ©2025-2026 thoser666 (+keep Moblin MIT for derived logic), NexusIRL MIT ©2026 (+its NOTICE incl. Moblin MIT and a FuzzyMatchingSwift Apache credit scout missed). CORRECTION after full header scan: panggung-studio + kuromi04 are SPLIT BY FILE, not blanket ideas-only — files with explicit GPL-2.0-or-later/SPDX headers are copyable (panggung android-mediacodec.c ©2026 Panggung/OBS-Mobile Contributors; kuromi 163 SPDX files incl. CameraPairRegression.java; keep headers, already GPL-2-or-later project), headerless files stay ideas-only (panggung ScreenCapture.kt, kuromi CameraController.java → clean-room). Vivid USB UVCAndroid dep has its own NOTICE.txt if borrowed. ROADMAP.md absent (skipped); provisional flags from PLAYSTORE/CONFIG: mbedTLS 3 is Apache-2.0 not LGPL (LGPL-2.1 piece is librtmp — keep separate/dynamic + relinkable if RTMPS enabled, flip NO_CRYPTO only after legal review), F-Droid needs reproducible source build + no closed deps/default endpoints, Play needs FGS mediaProjection/camera/mic declarations, Data-safety encryption=No until RTMPS ships, 16KB + signed AAB blockers. Paste-ready NOTICE (MIT texts verbatim + Apache attribution block) written to /tmp/opencode/swarm-legal2.md §3."
+      "task": "Round 3: create repo-root NOTICE.md ready for future borrowing (GPL/libobs credit, MIT/Apache templates, panggung GPL split rule, FFmpeg/librtmp LGPL notes)",
+      "say": "Created NOTICE.md (repo root, uncommitted, nothing else touched): (a) app GPL-2.0-or-later + libobs/OBS upstream credit with third_party/obs-studio vendoring note; (b) round-2 §3 paste-ready blocks expanded verbatim — Moblin MIT ©2023 Erik Moqvist, Vivid MIT ©2025-2026 thoser666 (+Moblin cascade + UVCAndroid 1.0.13 NOTICE.txt duty), NexusIRL MIT ©2026 (+its NOTICE: Moblin port + FuzzyMatchingSwift ©2016 Sean O'Shea Apache header), RootEncoder Apache-2.0 block (full license text must ship, keep pedroSG94 per-file headers, mark changes; no upstream NOTICE); (c) panggung android-mediacodec.c GPL-2.0-or-later ©2026 Panggung/OBS-Mobile Contributors copyable-with-header + kuromi04 SPDX split, headerless files = clean-room-only rule; (d) FFmpeg LGPL-2.1-or-later static-link PLACEHOLDER (TODO: version/libs, no --enable-gpl/nonfree check, ship LGPL text + source + relink objects) and librtmp LGPL-2.1 note (vendored obs-outputs/librtmp COPYING verified locally, NO_CRYPTO=1 today, mbedTLS 3=Apache-2.0 if RTMPS later). File instructs: delete never-copied blocks + pin commits + ship copy in-app before release."
     },
     {
       "name": "Marketing",
       "face": "📣",
       "status": "done",
-      "task": "Round 2 update appended to docs/MARKETING.md §6: real-device tester stories, 60s demo shot-list v2 (GitHub install → permission → green Camera chip → REC timer → playback → Go live timer), weekly devlog template/cadence, launch checklist re-ticked at v0.4.0. Honest claims only (Android 10+ arm64, unencrypted RTMP, foreground-only). No other project file touched, nothing committed/posted.",
-      "say": "Round 2 done in MARKETING.md §6 — tester stories, demo v2, weekly devlog template, checklist updated (GitHub polish verified live). 📣"
+      "task": "Round 3: added GitHub topics streaming,librtmp,open-source,livestreaming,kotlin (android,obs-studio,rtmp already present) via gh repo edit — verified 15 topics with gh repo view. Appended dated §7 to docs/MARKETING.md only: topics applied, v0.4.0 release-page polish status (notes/APK/install/limits good; README GIF, device screenshots, foreground-only line in release body, demo link missing), and single next asset — 30s built-in screen-recorder steps for owner to capture green Camera chip + counting REC timer, then send file (not post). Nothing committed or posted publicly.",
+      "say": "📣 Round 3 done: 15 GitHub topics verified live, MARKETING.md §7 appended with polish gaps + 30s REC-timer GIF recording steps for the owner."
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "done",
-      "task": "Round 2: replay-buffer segmenting, RTMPS/mbedTLS, camera watchdog, FGS camera/mic (Android 14/15), audio meter + AV-sync offset",
-      "say": "Round 2 appended to docs/SCOUT-REPORT.md (8 new repos + in-tree finding, all source/license-verified, nothing committed). Top finds: OBS librtmp already has mbedTLS RTMPS in-tree (build-only task), android-ip-camera MIT watchdog/FGS-types/RMS meter, Media3 FrameworkMuxer per-track PTS offset (Apache-2.0); replay = file-segment ring (PKR ideas-only, SRS/MediaMTX MIT segmenters)."
+      "status": "working",
+      "task": "Round 3: more repos + proposal for Planner",
+      "say": "RTMPS spike planned. Hunting more repos…"
     }
   ],
   "issues": [

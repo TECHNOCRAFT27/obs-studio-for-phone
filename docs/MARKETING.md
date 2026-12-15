@@ -562,3 +562,122 @@ on the LIVE timer (§6.2); a weekly cadence exists so "no launch-day
 burst then silence" (§5) has a concrete alternative (§6.3).
 Success is still real device reports and fixed bugs — now with one
 device's worth of proof already in hand.
+
+---
+
+## 7. Round 3 update — 2026-12-15
+
+Small, safe, reversible actions only: GitHub topics applied and the
+release-page polish gaps written down. Nothing was posted anywhere
+public in this round.
+
+### 7.1 GitHub topics applied (verified)
+
+Command run by the marketing agent:
+
+```sh
+gh repo edit TECHNOCRAFT27/obs-studio-for-phone \
+  --add-topic android,obs-studio,streaming,librtmp,rtmp,open-source,livestreaming,kotlin
+```
+
+Verified with `gh repo view --json repositoryTopics`: **15 topics**
+now — `android`, `camera`, `gles`, `ios`, `libobs`, `livestream`,
+`mediaprojection`, `obs`, `obs-studio`, `rtmp`, `kotlin`, `librtmp`,
+`livestreaming`, `open-source`, `streaming`. Of the requested eight,
+`android`, `obs-studio` and `rtmp` were already present; `streaming`,
+`librtmp`, `open-source`, `livestreaming` and `kotlin` are new. This
+is fully reversible (`gh repo edit … --remove-topic <name>`) and
+changes no claims — topics are search tags, not features.
+
+Caution carried over from §6.4: an `ios` topic is still present, but
+iOS ships nothing today (Phase 3 paused, per the release notes).
+Do not claim iOS in any post; removing the `ios` topic is a
+one-line owner/manager decision left for later, not done here.
+
+### 7.2 Release page polish — status at v0.4.0
+
+Checked against the live `v0.4.0` release on 2026-12-15. Already
+good (keep, do not rewrite):
+
+- [x] Stable tag and title: `v0.4.0 — capture, recording, streaming
+      + black-preview fixes` (no `-rc`), opening with "Phase 2
+      confirmed working on a Redmi Pad SE (owner-tested)".
+- [x] "What's fixed since rc.2" — missing `INTERNET` permission,
+      black-preview fix, dialogs exempt from background-stop,
+      1080p-class encoder cap, 16 KB alignment, stream-key field
+      clearing after going live.
+- [x] "Also new" — dashboard, plain-words guide, privacy/Play Store
+      docs, and an honest "iOS paused" line.
+- [x] Install steps in plain words (download APK, grant camera +
+      mic, green **Camera** chip = capturing, MP4s to `Movies/`).
+- [x] Limits inline where they matter: **Android 10+ arm64**
+      (`armeabi-v7a` preview-only) and RTMP **unencrypted**
+      (home/LAN use). APK asset attached: `obs-phone-0.4.0.apk`.
+
+Missing / still to do (in priority order):
+
+- [ ] **README GIF (checklist item 4)** — none in the README or the
+      release assets (APK only). This is the single next asset;
+      exact steps in §7.3.
+- [ ] **Device screenshots (item 5)** — none on the release/README;
+      the only repo image is the host `docs/images/phase-0-frame.png`.
+      Freeze-frames from the §7.3 recording (preview live, REC timer)
+      are the cheapest source — no separate shoot needed.
+- [ ] **"Foreground only" is not stated in the release-notes body**
+      (it is in the README and §1 of this plan). Add one line on the
+      next release-notes edit: "Foreground only: leaving the app
+      stops recording/streaming." Do not silently rewrite history —
+      add it with the next version's notes.
+- [ ] Demo-video link (items 6–7) — §6.2 shot-list v2 not shot yet;
+      link from the release only once the video really exists.
+
+### 7.3 The single next asset: 30-second screen recording of the REC timer
+
+One asset, shot by the owner on the Redmi Pad SE in about
+30 seconds of recording (plus ~2 minutes of prep), using only
+Android's built-in screen recorder — no other app, no editing, no
+posting. The point is proof, like the tester's request in §6.1
+Story 2: **green Camera chip + REC timer visibly counting.**
+
+Prep (before you press record):
+
+1. Charge/away from chargers, lens clean, point the tablet camera
+   at something recognisable (a room, a poster — a moving subject
+   proves the preview is real, not the test pattern).
+2. Swipe down once from the top and turn on **Do Not Disturb**, so
+   no notification covers the preview mid-shot.
+3. Open **OBS Phone**, grant camera/mic if asked, and wait until
+   the preview swaps from the test pattern to your camera and the
+   **Camera chip is green**. This is your starting frame — do not
+   start the screen recording before the chip is green.
+4. Put the screen-recorder tile within reach: swipe down twice
+   from the top to open Quick Settings; if there is no
+   **Screen recorder** tile, tap the pencil/edit icon and add it.
+
+Recording (30 seconds, keep OBS Phone in the foreground the whole
+time — capture is foreground-only, so do not leave the app):
+
+5. Tap **Screen recorder**, then **Start recording**. On Xiaomi/
+   HyperOS a short countdown may run — switch straight back to
+   OBS Phone so the countdown is not in shot.
+6. Seconds 0–5: hold still on the live preview. Green Camera chip
+   and status line in frame.
+7. Tap **Record**. Let the REC badge/button timer count for at
+   least 8–10 seconds — speak one sentence or wave once so the
+   timer visibly advances. Do not rush this; a counting timer is
+   the entire asset.
+8. Tap **Record** again to stop the in-app recording, hold 1 second
+   on the preview, then stop the screen recorder (swipe down and
+   tap **Stop**, or tap the recorder pill's stop button).
+
+Check and send (do not post publicly yourself):
+
+9. Open Gallery/Photos → your screen recording and play it back.
+   Self-check: green chip visible? REC timer readable and counting
+   (`00:01…`)? No notification, stream key or server address in
+   frame anywhere? (This asset never touches **Go live**, so there
+   should be none.)
+10. If any check fails, delete and re-shoot — it takes 30 seconds.
+    If it passes, send the recording file to the manager/dev as-is.
+    Cropping to a <5 MB looping GIF for the README/release page is
+    the dev side's job, not a phone step.

@@ -56,3 +56,7 @@ tests/golden/out/
 .idea/
 .vscode/
 *.swp
+
+# Release signing (docs/SIGNING.md) — never commit keys
+*.jks
+keystore.properties

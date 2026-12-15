@@ -475,6 +475,7 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStartCapture(
 
 	/* A denied/absent mic must not take the camera down with it. */
 	mobile_engine_start_mic(g_ctx, 48000, 1);
+	clear_error();
 	return JNI_TRUE;
 #else
 	(void)width;
@@ -569,7 +570,9 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStartRecording(
 
 	ok = mobile_engine_start_recording(g_ctx, path_utf);
 	env->ReleaseStringUTFChars(path, path_utf);
-	if (!ok)
+	if (ok)
+		clear_error();
+	else
 		set_error("recording start failed");
 	return ok ? JNI_TRUE : JNI_FALSE;
 #else
@@ -626,7 +629,9 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStartStreaming(
 	ok = mobile_engine_start_streaming(g_ctx, url_utf, key_utf);
 	env->ReleaseStringUTFChars(server_url, url_utf);
 	env->ReleaseStringUTFChars(stream_key, key_utf);
-	if (!ok)
+	if (ok)
+		clear_error();
+	else
 		set_error("streaming start failed");
 	return ok ? JNI_TRUE : JNI_FALSE;
 #else
