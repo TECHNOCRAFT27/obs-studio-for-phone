@@ -1000,3 +1000,129 @@ Streaming bullet above with this one bullet):**
 >   `rtmps://` with certificate verification — both device-proven
 >   on the test tablet (60s LIVE + playback checked; bad
 >   certificate refused, never live unlocked). Foreground only.
+
+---
+
+## 10. Round 6 — 2026-12-15 — FINAL copy blocks (launch day)
+
+Compressed from §9 only — no new claims. Each block is paste-ready
+exactly as written **once its gate passes** (§9.1). If Gate B
+(rotation filmed clean) fails, delete the one rotation bullet in
+Blocks 1–2 (and the rotation clause in Block 3) before pasting,
+per §9.1; if Gate C fails or is still pending, Block 1 is the only
+release variant to use.
+
+### Block 1 — GitHub release, WITHOUT RTMPS (default)
+
+**Unlocks when:** Gates A + B + D pass (§9.1) and Gate C has not
+passed in full. Replace `[release URL]` / `[repo URL]` (Gate D).
+
+```text
+Title: v0.4.1 — permission button, REC timers, pattern-first preview
+
+## v0.4.1 — permission button, REC timers, pattern-first preview
+
+Tested so far on a Redmi Pad SE (owner-tested): no more guessing
+what the app asks for, what is capturing, or whether Record started.
+
+### What's fixed
+
+- **Permission button:** if camera/mic permission is off, a large
+  message and **Allow camera & mic** explain and re-ask; **Restart
+  camera** re-asks too — no silent dead end.
+- **Pattern first, honest green:** preview holds the test pattern
+  until the first real camera/screen frame (never black by
+  design), attach retries on failure, green chip = session live.
+- **Timers + plain status:** REC/LIVE timers keep counting;
+  after Record/Go live a plain line says started, saved to
+  `Movies/recordings/`, stopped, or failed (`ERR: …`).
+- **Rotation fix verified:** a slow full 360° turn, live and
+  while recording, keeps the preview upright, no black screen.
+
+### Streaming — no RTMPS claim yet
+
+Secure-streaming (`rtmps://`) code is built in, but it is **not a
+claimed/supported v0.4.1 feature** until it passes the on-device
+smoke test. Use plain `rtmp://` — **unencrypted**, home/LAN/trusted
+servers only. Foreground only.
+
+### Install / limits
+
+Download the APK here, allow installs, open **OBS Phone**, grant
+camera/mic. **Record** → MP4 in `Movies/`; **Go live** → your
+server/key (key never saved). Android 10+, arm64. Green means
+"session live" (size text is replaced while live; a stalled camera
+can hold green). "Never ask again" needs tablet Settings (no
+in-app Settings button yet); Stop text is small in portrait.
+Not on Play Store, no iOS yet; independent, not official OBS.
+
+Please report: device + Android version + whole-screen screenshot,
+orientation, buttons tapped, expected vs seen.
+Get it: [release URL] · Source: [repo URL]
+```
+
+### Block 2 — GitHub release body, WITH RTMPS proven
+
+**Unlocks when:** Gates A + B + C + D all pass (§9.1) — Gate C =
+60s good-server LIVE with playback checked and plain `rtmp://`
+still working, **and** bad-certificate server refused loudly,
+never LIVE unlocked (plus §9.1 legal/pin checks). Title: use the
+§9.3 title. Replace `[release URL]` / `[repo URL]`.
+
+```text
+## v0.4.1 — permission button, REC timers, pattern-first preview + proven RTMPS
+
+Tested so far on a Redmi Pad SE (owner-tested), including the
+secure-streaming smoke test below.
+
+### What's fixed
+
+- **Permission button:** if camera/mic permission is off, a large
+  message and **Allow camera & mic** explain and re-ask; **Restart
+  camera** re-asks too — no silent dead end.
+- **Pattern first, honest green:** preview holds the test pattern
+  until the first real camera/screen frame (never black by
+  design), attach retries on failure, green chip = session live.
+- **Timers + plain status:** REC/LIVE timers keep counting;
+  after Record/Go live a plain line says started, saved to
+  `Movies/recordings/`, stopped, or failed (`ERR: …`).
+- **Rotation fix verified:** a slow full 360° turn, live and
+  while recording, keeps the preview upright, no black screen.
+
+### Secure streaming — now device-proven
+
+- **Encrypted RTMP (`rtmps://`) works on device:** TLS-encrypted
+  with server certificate verified (mbedTLS). Proven on the test
+  tablet: 60s LIVE, timer counting, server playback picture +
+  sound checked, bad-certificate server refused loudly — never
+  live unlocked.
+- Plain `rtmp://` still works and **remains unencrypted** (home/
+  LAN/trusted only). Use a trusted certificate for `rtmps://`;
+  self-signed certs are refused unless their CA is trusted.
+
+### Install / limits
+
+Download the APK here, allow installs, open **OBS Phone**, grant
+camera/mic. **Record** → MP4 in `Movies/`; **Go live** → your
+server/key (key never saved). Android 10+, arm64, foreground
+only. Green means "session live" (size text is replaced while
+live; a stalled camera can hold green). "Never ask again" needs
+tablet Settings (no in-app Settings button yet); Stop text is
+small in portrait. Not on Play Store, no iOS yet; independent,
+not official OBS.
+
+Please report: device + Android version + whole-screen screenshot,
+orientation, buttons tapped, expected vs seen. Never screenshot
+or paste a real stream key.
+Get it: [release URL] · Source: [repo URL]
+```
+
+### Block 3 — Forum post (one paragraph, WITHOUT RTMPS)
+
+**Unlocks when:** Gates A + B + D pass (§9.1) and the community's
+rules/mods allow it (§9.4). Gate C passing does not change this
+block — add no RTMPS wording here.
+
+```text
+Disclosure: I made this — OBS Studio for Phone v0.4.1 (free, open-source GPL-2.0, built on libobs; Android 10+, arm64; tested so far on a Redmi Pad SE) now re-asks for camera/mic permission with a clear Allow button instead of dead-ending, holds the test pattern until real frames arrive with a green session-live chip and counting REC/LIVE timers plus a plain started/saved/failed status line, and keeps the preview upright through a verified full 360° rotation; streaming in this post is plain rtmp:// only — unencrypted and foreground-only, with encrypted rtmps:// built but not claimed until its on-device smoke test passes — not on the Play Store, no iOS yet, independent and not an official OBS product (mods, please remove or move this if it doesn't belong here); download: [release URL] · source: [repo URL] — bug reports with device model, Android version, orientation, buttons tapped, and a whole-screen screenshot help most, thank you!
+```
