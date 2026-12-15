@@ -11,21 +11,16 @@
 #include <util/bmem.h>
 #include <util/platform.h>
 
+#include "yuv.h"
+
 /*
- * android_video — MediaCodec-decoded video-file source (SPIKE, unwired).
+ * android_video — MediaCodec-decoded video-file source.
  *
- * No picker/UI and no registration yet: the Media Engineer owns the file
- * picker (Kotlin hands us a real filesystem path via the "path" setting,
- * e.g. by copying a content:// pick into app storage first), and the
- * Coordinator wires this file after review:
- *   1. platform/android/CMakeLists.txt: add capture-video.c to the
- *      obsphone target_sources (mediandk is already linked there, which
- *      provides AMediaExtractor/AMediaCodec/AMediaFormat);
- *   2. core/module-registry.c: extern + obs_register_source(&android_video_info);
- *   3. optionally platform/android/android-camera.h (declare
- *      android_video_info + mobile_android_video_frames()) and
- *      core/mobile-context.c (first-frame gate for the video source,
- *      mirroring mobile_android_image_frames()).
+ * Wired by the Coordinator: platform/android/CMakeLists.txt obsphone
+ * target_sources, core/module-registry.c registration, and the
+ * mobile-context.c first-frame gate via mobile_android_video_frames().
+ * Still no picker/UI here: Kotlin hands us a real filesystem path via
+ * the "path" setting (copy a content:// pick into app storage first).
  *
  * Settings:
  *   "path"  string, mp4/other extractor-readable video file (required).
@@ -35,17 +30,27 @@
  *
  * Decode runs on the video_tick thread with zero-timeout dequeues only
  * (bounded pump tries), so the tick can never block on the codec. Each
- * decoded frame is CPU-copied to tight NV12 (stride == width) honouring
- * the output format's stride/slice-height/color-format, the same layout
- * discipline as encoder-mediacodec.c, then handed to libobs via
- * obs_source_output_video2 with synthetic monotonic timestamps spaced
- * by the effective frame interval. At most a few frames are output per
- * tick, so a file faster than the canvas tick still advances at file
- * rate (the async queue drops intermediates for display).
+ * decoded frame is CPU-copied to tight NV12 honouring the output
+ * format's stride/slice-height/color-format/crop-rect (same layout
+ * discipline as encoder-mediacodec.c), optionally baked through
+ * mobile_nv12_rotate() for track rotation metadata, then handed to
+ * libobs via obs_source_output_video2.
  *
- * On EOF: with loop, the codec EOS is drained, the extractor seeks to
- * 0 and the codec is flushed (stop/start fallback) and feeding resumes;
- * without loop the source simply stops outputting.
+ * Pacing (Scout Round-10 precedents: HaishinKit first-PTS anchoring,
+ * Media3 -firstPts offset): the first decoded frame's PTS anchors a
+ * wall clock; later frames are held (one decoded frame lookahead)
+ * until their PTS delta comes due, so playback never bursts the
+ * whole file. A >250 ms lag re-anchors instead of bursting stale
+ * frames. The "fps" setting overrides this with equal-interval
+ * pacing. At most a few frames are output per tick.
+ *
+ * On EOF with loop: codec EOS is drained, then flush() (stop/start
+ * only if flush is rejected), seekTo(0, PREVIOUS_SYNC), PTS anchor
+ * reset, feeding resumes on the same codec (never recreated);
+ * without loop the source simply stops outputting. Encrypted
+ * samples are skipped and PARTIAL_FRAME outputs dropped (each
+ * logged once per open); HDR (color-transfer 6/7 or "hdr"=1) and
+ * unknown color-formats are rejected with one error log, no output.
  *
  * A bad path, non-video file, unsupported codec or decode format logs
  * once per settings change and outputs nothing; it never crashes the
@@ -55,15 +60,26 @@
  * guards the codec/extractor/frame against update/destroy, mirroring
  * capture-image.c.
  *
- * Spike limits: first video track only, no audio, no rotation/crop/
- * SAR/HDR handling, semi-planar output assumed NV12-ordered (an NV21
- * decoder would swap chroma), CPU copy per frame (no Surface path).
+ * Limits: first video track only, no audio, no SAR handling;
+ * semi-planar output assumed NV12-ordered (the NDK exposes no
+ * NV12-vs-NV21 discriminator for byte-buffer output, so the swap
+ * plumbing in copy_output_locked stays off); CPU copy per frame
+ * (no Surface path); partial-frame outputs are dropped, not
+ * accumulated.
  */
 
 #define COLOR_FORMAT_YUV420_PLANAR 19
 #define COLOR_FORMAT_YUV420_SEMIPLANAR 21
 #define COLOR_FORMAT_VENDOR_SEMIPLANAR 0x7f000001
 #define COLOR_FORMAT_VENDOR_PLANAR 0x7f000002
+/* COLOR_FormatYUV420Flexible: byte-buffer layout is still reported
+ * via stride/slice-height; treated as semi-planar here. */
+#define COLOR_FORMAT_YUV420_FLEXIBLE 2130708361
+/* MediaFormat color-transfer: 6 = ST2084 (PQ/HDR10), 7 = HLG. */
+#define COLOR_TRANSFER_ST2084 6
+#define COLOR_TRANSFER_HLG 7
+/* Lag beyond which PTS pacing re-anchors instead of bursting. */
+#define AV_PTS_RESYNC_NS 250000000LL
 
 /* Bounded non-blocking pump per decode attempt, and bounded catch-up
  * outputs per tick: enough to feed a decoder's latency without ever
@@ -84,16 +100,32 @@ struct android_video {
 	AMediaExtractor *extractor;
 	AMediaCodec *codec;
 	char *mime;
+	/* Coded dimensions from the format WIDTH/HEIGHT keys. */
 	uint32_t width;
 	uint32_t height;
+	/* Display rect inside the coded frame (crop-rect; right/bottom
+	 * exclusive), defaulting to the full coded frame. */
+	uint32_t crop_left;
+	uint32_t crop_top;
+	uint32_t crop_width;
+	uint32_t crop_height;
+	/* Clockwise rotation-degrees from the track, baked via
+	 * mobile_nv12_rotate when non-zero; out_* are post-rotation. */
+	uint32_t rotation;
+	uint32_t out_width;
+	uint32_t out_height;
 	uint32_t file_fps;
 	/* Decoder output layout (never assume tight NV12). */
 	uint32_t stride;
 	uint32_t slice_height;
 	int32_t color_format;
+	/* NV21 chroma swap plumbing (no NDK discriminator: stays off). */
+	bool swap_uv;
 
-	/* Tight NV12, stride == width. */
+	/* Tight NV12 at crop size; rot_frame at out_* size when
+	 * rotation != 0, else NULL and frame is output directly. */
 	uint8_t *frame;
+	uint8_t *rot_frame;
 
 	bool opened;
 	bool failed; /* logged + stopped until settings change */
@@ -103,7 +135,19 @@ struct android_video {
 	bool input_eos; /* codec EOS queued */
 	bool restart_on_eos; /* loop decision captured at EOS queue */
 
-	int64_t next_due_ns; /* 0 = next frame ASAP */
+	int64_t next_due_ns; /* fps-setting pacing; 0 = next frame ASAP */
+	/* First-PTS anchoring: one decoded frame may be held pending
+	 * its PTS due time (see android_video_tick). */
+	bool have_pending;
+	int64_t pending_pts_us;
+	bool have_first_pts;
+	int64_t first_pts_us;
+	int64_t anchor_ns;
+	int64_t last_ts_ns;
+	/* Once-per-open warnings (reset in close_locked). */
+	bool warned_partial;
+	bool warned_encrypted;
+	bool warned_crop;
 	uint64_t frames_out;
 };
 
@@ -162,24 +206,71 @@ static void close_locked(struct android_video *v)
 	v->mime = NULL;
 	bfree(v->frame);
 	v->frame = NULL;
+	bfree(v->rot_frame);
+	v->rot_frame = NULL;
 	v->opened = false;
 	v->input_eos = false;
 	v->restart_on_eos = false;
 	v->finished = false;
+	v->have_pending = false;
+	v->have_first_pts = false;
+	v->anchor_ns = 0;
+	v->last_ts_ns = 0;
+	v->next_due_ns = 0;
+	v->warned_partial = false;
+	v->warned_encrypted = false;
+	v->warned_crop = false;
 }
 
-/* Caller holds v->lock. Pull stride/slice-height/color-format (and,
- * when the format reports them, width/height) off an output format,
- * clamping exactly like encoder-mediacodec.c's input-format read.
- * Reallocates the tight frame if the reported size changed. */
+/* HDR transfer (PQ/HLG) or an explicit "hdr"=1: we output plain
+ * SDR NV12, so these are rejected rather than silently mis-decoded
+ * (HaishinKit AssetVideoSource precedent). */
+static bool format_is_hdr(AMediaFormat *fmt)
+{
+	int32_t value;
+
+	if (AMediaFormat_getInt32(fmt, AMEDIAFORMAT_KEY_COLOR_TRANSFER,
+				  &value) &&
+	    (value == COLOR_TRANSFER_ST2084 || value == COLOR_TRANSFER_HLG))
+		return true;
+	if (AMediaFormat_getInt32(fmt, "hdr", &value) && value == 1)
+		return true;
+	return false;
+}
+
+static uint32_t normalize_rotation_degrees(int32_t degrees)
+{
+	int32_t angle = degrees % 360;
+
+	if (angle < 0)
+		angle += 360;
+	angle -= angle % 90;
+	return (uint32_t)angle;
+}
+
+/* Caller holds v->lock. Pull stride/slice-height/color-format/crop
+ * (and, when the format reports them, coded width/height) off an
+ * output format, clamping exactly like encoder-mediacodec.c's
+ * input-format read. HDR and unknown color-formats are rejected
+ * (fail_locked, logged once); an invalid crop rect is logged once
+ * and ignored. Reallocates tight/rotated frames on size change. */
 static void apply_output_format_locked(struct android_video *v,
 				       AMediaFormat *fmt)
 {
 	int32_t value;
 	uint32_t width = v->width, height = v->height;
+	uint32_t cl = 0, ct = 0, cw, ch;
+	int32_t left = 0, top = 0, right = 0, bottom = 0;
+	bool have_crop = false;
+	bool swapped;
 
 	if (!fmt)
 		return;
+	if (format_is_hdr(fmt)) {
+		fail_locked(v,
+			    "HDR video rejected (PQ/HLG transfer) — use an SDR video");
+		return;
+	}
 	if (AMediaFormat_getInt32(fmt, AMEDIAFORMAT_KEY_WIDTH, &value) &&
 	    value >= 16)
 		width = (uint32_t)(value & ~1);
@@ -205,14 +296,82 @@ static void apply_output_format_locked(struct android_video *v,
 	if (v->slice_height < height)
 		v->slice_height = height;
 
-	if (width != v->width || height != v->height) {
-		bfree(v->frame);
-		v->frame = bzalloc((size_t)width * height * 3 / 2);
-		v->width = width;
-		v->height = height;
-		if (!v->frame)
-			fail_locked(v, "out of memory for %ux%u frame",
-				    width, height);
+	/* Whitelist the layouts copy_output_locked can convert;
+	 * anything else (10-bit, RGB, exotic vendor) is rejected
+	 * loudly instead of being silently treated as NV12. */
+	if (v->color_format != COLOR_FORMAT_YUV420_PLANAR &&
+	    v->color_format != COLOR_FORMAT_YUV420_SEMIPLANAR &&
+	    v->color_format != COLOR_FORMAT_VENDOR_PLANAR &&
+	    v->color_format != COLOR_FORMAT_VENDOR_SEMIPLANAR &&
+	    v->color_format != COLOR_FORMAT_YUV420_FLEXIBLE) {
+		fail_locked(v,
+			    "unsupported decoder color-format %d rejected (stride=%u slice_height=%u)",
+			    v->color_format, v->stride,
+			    v->slice_height);
+		return;
+	}
+
+	/* Crop rect (right/bottom exclusive, as MediaFormat reports
+	 * it): individual crop-* ints first, then the display-crop
+	 * rect key. An invalid/odd/out-of-range rect is ignored
+	 * (full coded frame) with one warning, never a crash. */
+	if (AMediaFormat_getInt32(fmt, "crop-left", &left) &&
+	    AMediaFormat_getInt32(fmt, "crop-top", &top) &&
+	    AMediaFormat_getInt32(fmt, "crop-right", &right) &&
+	    AMediaFormat_getInt32(fmt, "crop-bottom", &bottom))
+		have_crop = true;
+	else if (AMediaFormat_getRect(fmt, AMEDIAFORMAT_KEY_DISPLAY_CROP,
+				      &left, &top, &right, &bottom))
+		have_crop = true;
+
+	cw = width;
+	ch = height;
+	if (have_crop) {
+		if (left >= 0 && top >= 0 && right > left && bottom > top &&
+		    (uint32_t)right <= width && (uint32_t)bottom <= height &&
+		    (left & 1) == 0 && (top & 1) == 0 &&
+		    ((right - left) & 1) == 0 &&
+		    ((bottom - top) & 1) == 0 &&
+		    (right - left) >= 16 && (bottom - top) >= 16) {
+			cl = (uint32_t)left;
+			ct = (uint32_t)top;
+			cw = (uint32_t)(right - left);
+			ch = (uint32_t)(bottom - top);
+		} else if (!v->warned_crop) {
+			v->warned_crop = true;
+			blog(LOG_WARNING,
+			     "android_video: ignoring invalid crop rect (%d,%d,%d,%d) for %ux%u — showing full frame",
+			     left, top, right, bottom, width, height);
+		}
+	}
+
+	swapped = v->rotation == 90 || v->rotation == 270;
+	v->width = width;
+	v->height = height;
+	v->crop_left = cl;
+	v->crop_top = ct;
+	v->crop_width = cw;
+	v->crop_height = ch;
+	v->out_width = swapped ? ch : cw;
+	v->out_height = swapped ? cw : ch;
+
+	/* Format changes are rare (open + FORMAT_CHANGED): reallocating
+	 * the tight buffers here keeps crop/rotation resizes simple. */
+	bfree(v->frame);
+	v->frame = bzalloc((size_t)cw * ch * 3 / 2);
+	if (!v->frame) {
+		fail_locked(v, "out of memory for %ux%u frame", cw, ch);
+		return;
+	}
+	if (v->rotation) {
+		bfree(v->rot_frame);
+		v->rot_frame =
+			bzalloc((size_t)v->out_width * v->out_height * 3 / 2);
+		if (!v->rot_frame) {
+			fail_locked(v, "out of memory for rotated %ux%u frame",
+				    v->out_width, v->out_height);
+			return;
+		}
 	}
 }
 
@@ -296,6 +455,19 @@ static bool open_locked(struct android_video *v)
 		goto fail;
 	}
 
+	/* Track rotation metadata (HaishinKit precedent): applied to
+	 * decoded frames at output time, never baked into configure. */
+	v->rotation = 0;
+	if (AMediaFormat_getInt32(fmt, AMEDIAFORMAT_KEY_ROTATION, &value))
+		v->rotation = normalize_rotation_degrees(value);
+
+	if (format_is_hdr(fmt)) {
+		fail_locked(v,
+			    "HDR video rejected (PQ/HLG transfer) — use an SDR video");
+		AMediaFormat_delete(fmt);
+		goto fail;
+	}
+
 	v->file_fps = 0;
 	{
 		float rate = 0.f;
@@ -346,11 +518,33 @@ static bool open_locked(struct android_video *v)
 	v->stride = v->width;
 	v->slice_height = v->height;
 	v->color_format = COLOR_FORMAT_YUV420_SEMIPLANAR;
+	v->swap_uv = false;
+	/* No crop known yet: output format may refine this in
+	 * apply_output_format_locked right after start. */
+	v->crop_left = 0;
+	v->crop_top = 0;
+	v->crop_width = v->width;
+	v->crop_height = v->height;
+	v->out_width = (v->rotation == 90 || v->rotation == 270)
+			       ? v->height
+			       : v->width;
+	v->out_height = (v->rotation == 90 || v->rotation == 270)
+				? v->width
+				: v->height;
 	v->frame = bzalloc((size_t)v->width * v->height * 3 / 2);
 	if (!v->frame) {
 		fail_locked(v, "out of memory for %ux%u frame", v->width,
 			    v->height);
 		goto fail;
+	}
+	if (v->rotation) {
+		v->rot_frame = bzalloc((size_t)v->out_width * v->out_height *
+				       3 / 2);
+		if (!v->rot_frame) {
+			fail_locked(v, "out of memory for rotated %ux%u frame",
+				    v->out_width, v->out_height);
+			goto fail;
+		}
 	}
 
 	v->codec = AMediaCodec_createDecoderByType(v->mime);
@@ -438,9 +632,11 @@ static bool open_locked(struct android_video *v)
 	v->finished = false;
 	v->next_due_ns = 0;
 	blog(LOG_INFO,
-	     "android_video: opened '%s' %ux%u %s file_fps=%u fps_setting=%u loop=%d",
-	     v->path, v->width, v->height, v->mime, v->file_fps,
-	     v->fps_setting, v->loop ? 1 : 0);
+	     "android_video: opened '%s' %ux%u (crop %ux%u+%u,%u out %ux%u rot=%u) %s file_fps=%u fps_setting=%u loop=%d",
+	     v->path, v->width, v->height, v->crop_width, v->crop_height,
+	     v->crop_left, v->crop_top, v->out_width, v->out_height,
+	     v->rotation, v->mime, v->file_fps, v->fps_setting,
+	     v->loop ? 1 : 0);
 	return true;
 
 fail:
@@ -476,6 +672,13 @@ static void apply_settings_locked(struct android_video *v,
 	v->path = bstrdup(path);
 	v->width = 0;
 	v->height = 0;
+	v->crop_left = 0;
+	v->crop_top = 0;
+	v->crop_width = 0;
+	v->crop_height = 0;
+	v->rotation = 0;
+	v->out_width = 0;
+	v->out_height = 0;
 	v->file_fps = 0;
 	v->failed = false;
 	v->error_logged = false;
@@ -487,19 +690,15 @@ static void apply_settings_locked(struct android_video *v,
 	open_locked(v);
 }
 
-/* Caller holds v->lock. Looping restart after the codec reported EOS:
- * seek the extractor to the start and flush the codec (stop/start if
- * flush is rejected after EOS on this device). */
+/* Caller holds v->lock. Looping restart after the codec reported EOS
+ * (HaishinKit precedent): flush the same codec (stop/start only if
+ * flush is rejected after EOS on this device — never recreate, which
+ * would lose the negotiated output format), seek to the previous
+ * sync frame at 0, and reset the PTS anchor for the new pass. */
 static bool restart_after_eos_locked(struct android_video *v)
 {
 	media_status_t status;
 
-	status = AMediaExtractor_seekTo(v->extractor, 0,
-					AMEDIAEXTRACTOR_SEEK_CLOSEST_SYNC);
-	if (status != AMEDIA_OK) {
-		fail_locked(v, "loop seek failed: %d", (int)status);
-		return false;
-	}
 	status = AMediaCodec_flush(v->codec);
 	if (status != AMEDIA_OK) {
 		status = AMediaCodec_stop(v->codec);
@@ -511,8 +710,18 @@ static bool restart_after_eos_locked(struct android_video *v)
 			    (int)status);
 		return false;
 	}
+	status = AMediaExtractor_seekTo(v->extractor, 0,
+					AMEDIAEXTRACTOR_SEEK_PREVIOUS_SYNC);
+	if (status != AMEDIA_OK) {
+		fail_locked(v, "loop seek failed: %d", (int)status);
+		return false;
+	}
 	v->input_eos = false;
 	v->restart_on_eos = false;
+	v->have_pending = false;
+	v->have_first_pts = false;
+	v->anchor_ns = 0;
+	v->next_due_ns = 0;
 	return true;
 }
 
@@ -524,6 +733,8 @@ static bool copy_output_locked(struct android_video *v, const uint8_t *src,
 {
 	size_t need_y = (size_t)v->stride * v->slice_height;
 	uint32_t row;
+	uint32_t cw = v->crop_width ? v->crop_width : v->width;
+	uint32_t ch = v->crop_height ? v->crop_height : v->height;
 
 	if (!v->frame)
 		return false;
@@ -531,25 +742,32 @@ static bool copy_output_locked(struct android_video *v, const uint8_t *src,
 	if (v->color_format == COLOR_FORMAT_YUV420_PLANAR ||
 	    v->color_format == COLOR_FORMAT_VENDOR_PLANAR) {
 		size_t plane = (size_t)(v->stride / 2) * (v->slice_height / 2);
-		const uint8_t *u_src = src + need_y;
-		const uint8_t *v_src = u_src + plane;
+		const uint8_t *u_src = src + need_y +
+				       (size_t)(v->crop_top / 2) *
+					       (v->stride / 2) +
+				       v->crop_left / 2;
+		const uint8_t *v_src = src + need_y + plane +
+				       (size_t)(v->crop_top / 2) *
+					       (v->stride / 2) +
+				       v->crop_left / 2;
 
 		if (src_size < need_y + 2 * plane)
 			return false;
-		for (row = 0; row < v->height; row++)
-			memcpy(v->frame + (size_t)row * v->width,
-			       src + (size_t)row * v->stride, v->width);
-		for (row = 0; row < v->height / 2; row++) {
+		for (row = 0; row < ch; row++)
+			memcpy(v->frame + (size_t)row * cw,
+			       src + (size_t)(v->crop_top + row) * v->stride +
+				       v->crop_left,
+			       cw);
+		for (row = 0; row < ch / 2; row++) {
 			const uint8_t *u_row =
 				u_src + (size_t)row * (v->stride / 2);
 			const uint8_t *v_row =
 				v_src + (size_t)row * (v->stride / 2);
-			uint8_t *uv = v->frame +
-				      (size_t)v->width * v->height +
-				      (size_t)row * v->width;
+			uint8_t *uv = v->frame + (size_t)cw * ch +
+				      (size_t)row * cw;
 			uint32_t x;
 
-			for (x = 0; x < v->width / 2; x++) {
+			for (x = 0; x < cw / 2; x++) {
 				uv[x * 2] = u_row[x];
 				uv[x * 2 + 1] = v_row[x];
 			}
@@ -560,19 +778,39 @@ static bool copy_output_locked(struct android_video *v, const uint8_t *src,
 	/* Semi-planar NV12: Y plane followed by interleaved UV. */
 	if (src_size < need_y + need_y / 2)
 		return false;
-	for (row = 0; row < v->height; row++)
-		memcpy(v->frame + (size_t)row * v->width,
-		       src + (size_t)row * v->stride, v->width);
-	for (row = 0; row < v->height / 2; row++)
-		memcpy(v->frame + (size_t)v->width * v->height +
-			       (size_t)row * v->width,
-		       src + need_y + (size_t)row * v->stride, v->width);
+	for (row = 0; row < ch; row++)
+		memcpy(v->frame + (size_t)row * cw,
+		       src + (size_t)(v->crop_top + row) * v->stride +
+			       v->crop_left,
+		       cw);
+	for (row = 0; row < ch / 2; row++) {
+		const uint8_t *uv_src = src + need_y +
+					(size_t)(v->crop_top / 2) *
+						v->stride +
+					v->crop_left +
+					(size_t)row * v->stride;
+		uint8_t *uv = v->frame + (size_t)cw * ch + (size_t)row * cw;
+
+		if (v->swap_uv) {
+			uint32_t x;
+
+			for (x = 0; x < cw / 2; x++) {
+				uv[x * 2] = uv_src[x * 2 + 1];
+				uv[x * 2 + 1] = uv_src[x * 2];
+			}
+		} else {
+			memcpy(uv, uv_src, cw);
+		}
+	}
 	return true;
 }
 
+static uint32_t effective_fps_locked(struct android_video *v);
+
 /* Caller holds v->lock. Pumps extractor->codec until one frame lands
- * in v->frame (true) or no frame is available this tick (false:
- * still decoding, EOS reached, or failure logged). Never blocks. */
+ * in v->frame (true; its PTS is stashed in pending_pts_us for the
+ * tick's pacing) or no frame is available this tick (false: still
+ * decoding, EOS reached, or failure logged). Never blocks. */
 static bool decode_one_locked(struct android_video *v)
 {
 	int tries;
@@ -604,9 +842,30 @@ static bool decode_one_locked(struct android_video *v)
 						    sample, cap);
 					return false;
 				} else if (sample > 0) {
-					ssize_t got = AMediaExtractor_readSampleData(
-						v->extractor, inbuf, cap);
+					ssize_t got;
 					int64_t pts = AMediaExtractor_getSampleTime(v->extractor);
+					uint32_t flags = AMediaExtractor_getSampleFlags(v->extractor);
+
+					if (flags & AMEDIAEXTRACTOR_SAMPLE_FLAG_ENCRYPTED) {
+						/* Never feed ciphertext to
+						 * the decoder (HaishinKit
+						 * precedent): release the
+						 * input slot empty, skip. */
+						if (!v->warned_encrypted) {
+							v->warned_encrypted = true;
+							blog(LOG_WARNING,
+							     "android_video: skipping encrypted sample(s) in '%s'",
+							     v->path);
+						}
+						AMediaCodec_queueInputBuffer(
+							v->codec, index, 0, 0,
+							pts, 0);
+						AMediaExtractor_advance(
+							v->extractor);
+						continue;
+					}
+					got = AMediaExtractor_readSampleData(
+						v->extractor, inbuf, cap);
 
 					if (got != sample) {
 						fail_locked(v,
@@ -651,18 +910,40 @@ static bool decode_one_locked(struct android_video *v)
 				v->codec, (size_t)index, &cap);
 			bool eos = (info.flags &
 				    AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM) != 0;
+			bool partial = (info.flags &
+					AMEDIACODEC_BUFFER_FLAG_PARTIAL_FRAME) != 0;
 
-			if (!eos && info.size > 0 && outbuf &&
+			if (!eos && !partial && info.size > 0 && outbuf &&
 			    info.offset >= 0 &&
 			    (size_t)info.offset + (size_t)info.size <= cap &&
 			    copy_output_locked(v, outbuf + info.offset,
 					       (size_t)info.size)) {
 				AMediaCodec_releaseOutputBuffer(v->codec,
 								index, false);
+				v->pending_pts_us =
+					info.presentationTimeUs >= 0
+						? info.presentationTimeUs
+						: (int64_t)v->frames_out *
+							  (1000000LL /
+							   effective_fps_locked(v));
+				v->have_pending = true;
 				return true;
 			}
 			AMediaCodec_releaseOutputBuffer(v->codec, index,
 							false);
+
+			if (partial && !eos) {
+				/* Incomplete access unit: dropped,
+				 * not accumulated (byte-buffer spike)
+				 * and never shown as a torn frame. */
+				if (!v->warned_partial) {
+					v->warned_partial = true;
+					blog(LOG_WARNING,
+					     "android_video: dropping partial-frame output(s) from '%s'",
+					     v->path);
+				}
+				continue;
+			}
 
 			if (!eos && info.size > 0) {
 				fail_locked(v,
@@ -759,7 +1040,7 @@ static uint32_t android_video_width(void *data)
 	uint32_t width;
 
 	pthread_mutex_lock(&v->lock);
-	width = v->width;
+	width = v->out_width ? v->out_width : v->crop_width;
 	pthread_mutex_unlock(&v->lock);
 	return width;
 }
@@ -770,7 +1051,7 @@ static uint32_t android_video_height(void *data)
 	uint32_t height;
 
 	pthread_mutex_lock(&v->lock);
-	height = v->height;
+	height = v->out_height ? v->out_height : v->crop_height;
 	pthread_mutex_unlock(&v->lock);
 	return height;
 }
@@ -794,22 +1075,62 @@ static void android_video_tick(void *data, float seconds)
 	for (outputs = 0; outputs < AV_MAX_OUTPUTS_PER_TICK; outputs++) {
 		int64_t now = os_gettime_ns();
 		struct obs_source_frame2 frame;
-		int64_t base;
+		uint8_t *out_data = v->frame;
+		uint32_t ow = v->crop_width ? v->crop_width : v->width;
+		uint32_t oh = v->crop_height ? v->crop_height : v->height;
+		int64_t due, ts;
 
-		if (v->next_due_ns && now < v->next_due_ns)
+		/* "fps" setting: equal-interval pacing (decode only
+		 * once due, as before). Default: first-PTS anchoring
+		 * below — decode one frame ahead, hold it pending
+		 * until its PTS delta is due, never burst the file. */
+		if (v->fps_setting && v->next_due_ns && now < v->next_due_ns)
 			break;
-		if (!decode_one_locked(v))
+		if (!v->have_pending && !decode_one_locked(v))
+			break;
+		if (!v->have_pending || !out_data)
 			break;
 
-		base = v->next_due_ns ? v->next_due_ns : now;
+		if (v->fps_setting) {
+			due = v->next_due_ns ? v->next_due_ns : now;
+			ts = due;
+		} else {
+			if (!v->have_first_pts) {
+				v->have_first_pts = true;
+				v->first_pts_us = v->pending_pts_us;
+				v->anchor_ns = now;
+			}
+			due = v->anchor_ns +
+			      (v->pending_pts_us - v->first_pts_us) * 1000LL;
+			if (due < now - AV_PTS_RESYNC_NS) {
+				/* Fell >250 ms behind (canvas stall):
+				 * re-anchor so we resume at now
+				 * instead of bursting stale frames. */
+				v->anchor_ns += now - due;
+				due = now;
+			}
+			if (now < due)
+				break; /* hold pending frame */
+			ts = due > v->last_ts_ns ? due
+						 : v->last_ts_ns + 1000;
+		}
+
+		if (v->rotation && v->rot_frame) {
+			mobile_nv12_rotate(v->rot_frame, v->out_width,
+					   v->frame, ow, ow, oh, v->rotation);
+			out_data = v->rot_frame;
+			ow = v->out_width;
+			oh = v->out_height;
+		}
+
 		memset(&frame, 0, sizeof(frame));
-		frame.data[0] = v->frame;
-		frame.data[1] = v->frame + (size_t)v->width * v->height;
-		frame.linesize[0] = v->width;
-		frame.linesize[1] = v->width;
-		frame.width = v->width;
-		frame.height = v->height;
-		frame.timestamp = base;
+		frame.data[0] = out_data;
+		frame.data[1] = out_data + (size_t)ow * oh;
+		frame.linesize[0] = ow;
+		frame.linesize[1] = ow;
+		frame.width = ow;
+		frame.height = oh;
+		frame.timestamp = ts;
 		frame.format = VIDEO_FORMAT_NV12;
 		frame.range = VIDEO_RANGE_PARTIAL;
 		video_format_get_parameters(VIDEO_CS_709, VIDEO_RANGE_PARTIAL,
@@ -819,13 +1140,16 @@ static void android_video_tick(void *data, float seconds)
 
 		obs_source_output_video2(v->source, &frame);
 		v->frames_out++;
+		v->last_ts_ns = ts;
+		v->have_pending = false;
 
-		v->next_due_ns = base + interval_ns;
-		/* Long stall (tick starved by the canvas): snap the
-		 * schedule to now instead of bursting stale frames
-		 * forever catching up. */
-		if (v->next_due_ns < now - interval_ns)
-			v->next_due_ns = now;
+		if (v->fps_setting) {
+			v->next_due_ns = due + interval_ns;
+			/* Long stall: snap to now instead of
+			 * bursting stale frames forever. */
+			if (v->next_due_ns < now - interval_ns)
+				v->next_due_ns = now;
+		}
 		if (v->finished)
 			break;
 	}
