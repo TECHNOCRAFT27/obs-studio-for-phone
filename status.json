@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · tester ran all 5 recipes: 2 READY, 3 fixes to Video Media",
+  "updated": "2026-12-15 · video picker in (Clip button, engine thread) · i18n next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,13 +32,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Round38: video picker UI (unblocked)",
-      "say": "Advisories committed; building the Clip picker now.",
+      "task": "Round39: clip strings EN/HI + wire literals",
+      "say": "Adding Hindi words for the Clip button.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "On pause for a moment: my last dashboard improvements are waiting to be saved into the project first. As soon as they're committed, I'll add the video clip picker.",
+      "dmReply": "You can now play a video clip on your preview: tap 🎬 Clip, choose a video, and it loops behind your camera. Tap Stop clip to take it off.",
       "efficiency": 88
     },
     {
@@ -1628,6 +1628,13 @@
       "text": "🧪 Tester here — I made all 5 test clips myself.",
       "reply": "Hi, I'm Tester 🧪 — I've checked all five video test clips by actually making them here, and three of the recipes need small fixes for this computer's ffmpeg before they're safe to use. Once the video picker lands in the app, I'll need you to play each clip on the tablet and send me the screen recording plus the log lines — most of the pass/fail proof lives in those logs, not just what the screen shows.",
       "ts": "2026-12-15T10:57:55.888551+00:00"
+    },
+    {
+      "id": "dm-98",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — Clip button built.",
+      "reply": "You can now play a video clip on your preview: tap 🎬 Clip, choose a video, and it loops behind your camera. Tap Stop clip to take it off.",
+      "ts": "2026-12-15T10:59:00.294595+00:00"
     }
   ],
   "next": [

@@ -112,6 +112,9 @@ class MainActivity : ComponentActivity() {
     // lands on the engine thread; cleared on Remove-photo tap (no JNI query).
     private var imageActive by mutableStateOf(false)
     private var imageStatusLine by mutableStateOf("")
+    // Video clip overlay (videoPicker): active only once nativeStartVideo lands.
+    private var videoActive by mutableStateOf(false)
+    private var videoStatusLine by mutableStateOf("")
     private var recStartedAt by mutableStateOf(0L)
     private var streamStartedAt by mutableStateOf(0L)
     private var nowTick by mutableStateOf(0L)
@@ -462,6 +465,43 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // Video clip picker (mirrors mediaPicker): GetContent video/*, copy the picked
+    // content:// stream to a real cache file, then nativeStartVideo on the engine thread.
+    // TODO(i18n): no video/clip keys in strings.xml yet — displayed strings below are
+    // EN literals until the Localization Engineer adds keys (image picker uses R.string).
+    private val videoPicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri == null) {
+                videoStatusLine = "clip picker cancelled"
+                return@registerForActivityResult
+            }
+            Thread {
+                try {
+                    val outFile = File(cacheDir, "media-clip-${System.currentTimeMillis()}.mp4")
+                    val copied = contentResolver.openInputStream(uri)?.use { input ->
+                        outFile.outputStream().use { output -> input.copyTo(output) }
+                        true
+                    } ?: false
+                    if (!copied) throw IllegalStateException("could not open picked clip")
+                    if (!isFinishing && !isDestroyed) {
+                        engine.post {
+                            val ok = EngineBridge.nativeStartVideo(outFile.absolutePath, true)
+                            val line = EngineBridge.nativeGlInfo()
+                            runOnUiThread {
+                                videoActive = ok
+                                videoStatusLine = if (ok) "Playing clip…" else "clip failed to start"
+                                status = line
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        videoStatusLine = "clip error: ${e.message ?: "unknown"}"
+                    }
+                }
+            }.start()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         status = getString(R.string.status_starting)
@@ -786,14 +826,14 @@ class MainActivity : ComponentActivity() {
                 )
                 SourceChip(
                     stringResource(R.string.chip_pattern),
-                    !cameraActive && !sharingScreen && !imageActive,
+                    !cameraActive && !sharingScreen && !imageActive && !videoActive,
                     if (EngineBridge.nativeIsPreview()) {
                         stringResource(R.string.preview_build)
                     } else {
                         stringResource(R.string.chip_pattern_fallback)
                     },
                     Modifier.weight(1f),
-                    onPreview = !cameraActive && !sharingScreen && !imageActive,
+                    onPreview = !cameraActive && !sharingScreen && !imageActive && !videoActive,
                 )
                 SourceChip(
                     stringResource(R.string.chip_photo),
@@ -801,6 +841,13 @@ class MainActivity : ComponentActivity() {
                     imageStatusLine,
                     Modifier.weight(1f),
                     onPreview = imageActive && !sharingScreen && !cameraActive,
+                )
+                SourceChip(
+                    "Clip",
+                    videoActive,
+                    videoStatusLine,
+                    Modifier.weight(1f),
+                    onPreview = videoActive && !sharingScreen && !cameraActive && !imageActive,
                 )
             }
             val micDenied = cameraStatusLine.contains("denied")
@@ -966,6 +1013,27 @@ class MainActivity : ComponentActivity() {
                             }
                         } else {
                             mediaPicker.launch()
+                        }
+                    }
+                    ObsButton(
+                        // TODO(i18n): EN literals until strings.xml gains clip keys.
+                        text = if (videoActive) "Stop clip" else "🎬 Clip",
+                        container = if (videoActive) ObsGreenDark else ObsBtnIdle,
+                        modifier = Modifier.weight(1f),
+                        a11yDescription = if (videoActive) "Stop video clip" else "Add video clip",
+                    ) {
+                        if (videoActive) {
+                            engine.post {
+                                EngineBridge.nativeStopVideo()
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    videoActive = false
+                                    videoStatusLine = "clip removed"
+                                    status = line
+                                }
+                            }
+                        } else {
+                            videoPicker.launch("video/*")
                         }
                     }
                 }
