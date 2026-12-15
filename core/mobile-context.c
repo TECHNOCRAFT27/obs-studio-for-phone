@@ -814,6 +814,13 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 	width &= ~1u;
 	height &= ~1u;
 
+	/* Last-picked-wins: a still image and a video clip are mutually
+	 * exclusive (display priority would otherwise keep whichever the
+	 * other picker started first on screen forever). Releasing the
+	 * video first also keeps the frames==0 pattern gate meaningful
+	 * for the image that is about to become the display source. */
+	mobile_engine_stop_video(ctx);
+
 	if (ctx->image_source && ctx->img_width == width &&
 	    ctx->img_height == height && ctx->img_fps == fps &&
 	    ctx->img_path && strcmp(ctx->img_path, path) == 0 &&
@@ -899,6 +906,13 @@ bool mobile_engine_start_video(mobile_ctx_t *ctx, const char *path, bool loop)
 	}
 	if (!registered)
 		return false;
+
+	/* Last-picked-wins: release the still image before creating the
+	 * clip, or display priority (image > video in
+	 * refresh_display_source) keeps the image on screen/in the scene
+	 * and the clip starves. Its frames==0 gate then applies to the
+	 * video only. No-op when no image is active. */
+	mobile_engine_stop_image(ctx);
 
 	if (ctx->video_source && ctx->vid_path &&
 	    strcmp(ctx->vid_path, path) == 0 && ctx->vid_loop == loop) {

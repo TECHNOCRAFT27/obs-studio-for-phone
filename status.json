@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · screen reader parity fix in · Builder early-tap engine fix queued",
+  "updated": "2026-12-15 · clip last-picked-wins in · early-tap fix running",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -193,12 +193,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "Core fix: last-picked-wins image<->video (VideoMedia R7 spec)",
-      "say": "Photo blocks clip. Fixing show order now.",
+      "task": "R14 queued: ensureEngine before Restart/consent + screen retry",
+      "say": "Clip fix in. Fast-tap fix next.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the diagnostics file will now show the real app version number instead of unknown, once the screen adds one small setup line we will specify for them. Everything else in the file already worked.",
+      "dmReply": "🔨 Android Builder: fixed the clip bug — picking a video clip now automatically closes the still image (and picking an image closes the clip), so whichever you picked last is the one that shows. Screen and camera still outrank both as before.",
       "efficiency": 68
     },
     {
@@ -2125,6 +2125,13 @@
       "text": "🎥 Camera Specialist here. Screen show bug made stronger.",
       "reply": "🎥 Camera Specialist: sorry the camera and screen-share pictures are not showing on your tablet while photos do — that pattern points at the live-capture parts both share, and we have given the screen-share side the same safeguards the camera side already had. Please install the new test version, open it and wait about 5 seconds for the test pattern before tapping anything, then allow the camera, wait, start screen share, and finally tap Test last and send us the whole block it copies.",
       "ts": "2026-12-15T11:54:12.999087+00:00"
+    },
+    {
+      "id": "dm-154",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Builder here. Clip show-order fixed.",
+      "reply": "🔨 Android Builder: fixed the clip bug — picking a video clip now automatically closes the still image (and picking an image closes the clip), so whichever you picked last is the one that shows. Screen and camera still outrank both as before.",
+      "ts": "2026-12-15T11:54:27.964370+00:00"
     }
   ],
   "next": [
