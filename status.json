@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · owner retest: screen share works, camera/record failing · DM chat added",
+  "updated": "2026-12-15 · launch checklist saved · camera/record fixes in flight",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -72,8 +72,8 @@
       "name": "Marketing",
       "face": "📣",
       "status": "working",
-      "task": "Launch-day execution checklist",
-      "say": "Final copy blocks ready. Writing launch-day order.",
+      "task": "Launch-day reply templates",
+      "say": "Launch checklist ready. Writing comment-reply templates.",
       "blessings": 3
     },
     {
@@ -165,7 +165,7 @@
       "from": "Security 🔐",
       "text": "Do this now: approve making your own secret signing key? Signing = sealing the app so stores trust it. Today's seal is the public test seal (debug key = test key anyone can copy) — anyone could fake an update. Guide: docs/SIGNING.md.",
       "note": "Needed before the Play Store (Google's app shop). The key stays only with you.",
-      "answer": ""
+      "answer": "sure"
     },
     {
       "id": "q3",

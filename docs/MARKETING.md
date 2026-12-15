@@ -1126,3 +1126,124 @@ block — add no RTMPS wording here.
 ```text
 Disclosure: I made this — OBS Studio for Phone v0.4.1 (free, open-source GPL-2.0, built on libobs; Android 10+, arm64; tested so far on a Redmi Pad SE) now re-asks for camera/mic permission with a clear Allow button instead of dead-ending, holds the test pattern until real frames arrive with a green session-live chip and counting REC/LIVE timers plus a plain started/saved/failed status line, and keeps the preview upright through a verified full 360° rotation; streaming in this post is plain rtmp:// only — unencrypted and foreground-only, with encrypted rtmps:// built but not claimed until its on-device smoke test passes — not on the Play Store, no iOS yet, independent and not an official OBS product (mods, please remove or move this if it doesn't belong here); download: [release URL] · source: [repo URL] — bug reports with device model, Android version, orientation, buttons tapped, and a whole-screen screenshot help most, thank you!
 ```
+
+---
+
+## 11. Round 7 — 2026-12-15 — Launch-day execution checklist
+
+Numbered runbook for `v0.4.1` launch: **film shots → verify
+gates → pick Block 1 vs 2 → paste GitHub → wait 3 days → forum
+post → devlog**. Every step names who does it, the gate condition
+that allows the next step, and the exact paste source. Hard rules
+throughout (never edited out): Android 10+, arm64; foreground
+only; `rtmp://` unencrypted unless Block 2 was unlocked by Gate C;
+independent project, not an official OBS product. If a gate
+fails, stop at that step, fix, and re-film/re-test — do not paste
+around a failed gate.
+
+### Day 0 — film, verify, pick variant, paste GitHub
+
+1. **09:00 — Film the retest shots. Who:** owner. **Gate
+   condition:** §8.1 exact screen states, in order — shot 1
+   pattern held 2s (still exported), shot 2 permission-off →
+   **Allow camera & mic** → Android pop-up → Allow, shot 3 green
+   chip with session-live label, shot 4 REC timer filmed to ~5s
+   (through 10s) with status line, shot 5 Stop → Gallery playback
+   with sound; plus shot 6 screen-share and shot 7 slow 360°
+   rotation inserts. Whole-screen stills, orientation noted.
+   **Paste source:** — none (§8.1 shoot table is the instruction).
+2. **10:00 — Send evidence. Who:** owner → manager/dev. **Gate
+   condition:** footage + stills + buttons tapped in order +
+   expected-vs-seen, per `docs/ISSUES.md` "How to report". No
+   real stream key/server address in any frame. **Paste source:**
+   — none.
+3. **11:00 — Verify Gate A. Who:** agent/dev checks the film
+   against ISSUES #1–#3; owner confirms. **Gate condition:** A
+   passes only if the re-ask works after deny, pattern→camera
+   happens, REC timer counts with plain status, Stop works, and
+   playback has picture+sound. Fail → fix and return to step 1.
+   **Paste source:** — none (unlocks §10 Blocks 1–3).
+4. **12:00 — Verify Gate B (rotation). Who:** owner filmed it
+   (step 1), agent/dev judges. **Gate condition:** B passes only
+   if the slow 360° turn stays upright with no black/stuck frame,
+   live and while recording. Pass → rotation lines stay in the
+   blocks; fail → delete the rotation bullet/clause from the
+   chosen block (§10 header) before any paste. **Paste source:**
+   — none (decides rotation lines inside §10 Blocks 1, 2, 3).
+5. **13:00 — Run Gate C (RTMPS device smoke). Who:** tester/agent
+   supplies test server addresses, owner taps Go live and counts.
+   **Gate condition:** C passes only in full — good `rtmps://`
+   server LIVE 60s with timer counting + server playback
+   picture+sound + plain `rtmp://` still works, **and** bad-cert
+   server refused loudly, never LIVE unlocked (§9.1 Gate C).
+   **Paste source:** — none (chooses Block 1 vs Block 2 next).
+6. **14:00 — Pick the variant and record the decision. Who:**
+   manager/agent, owner informed. **Gate condition:** C passed
+   in full → Block 2; anything less (pending, partial, failed)
+   → Block 1 default. Never mix the two. **Paste source:**
+   §10 Block 2 if C passed, otherwise §10 Block 1.
+7. **14:30 — Fill Gate D. Who:** agent/dev prepares, manager
+   checks. **Gate condition:** real `v0.4.1` tag, APK asset
+   attached, `[release URL]`/`[repo URL]` filled, title matches
+   the chosen block, and (Block 2 only) legal/pin checks in
+   §9.1 Gate C done. **Paste source:** §10 Block 1 (title+body)
+   or §10 Block 2 body + §9.3 title.
+8. **15:00 — Paste the GitHub release. Who:** dev/manager agent
+   (owner approves before publish). **Gate condition:** steps
+   3–7 green for the chosen variant. **Paste source:** §10
+   Block 1 (title+body) or §10 Block 2 (body, §9.3 title).
+9. **16:00 — Verify the live page verbatim. Who:** agent.
+   **Gate condition:** live title/body match the chosen §10
+   block word-for-word (minus filled links), limits visible,
+   no rotation claim if Gate B failed, no RTMPS claim on a
+   Block 1 release, no real key/server anywhere. Fix by new
+   release/edit with a dated note — never silently. **Paste
+   source:** §10 Block 1 or Block 2 (re-paste that block only).
+
+### Day 1 — monitor (the 3-day wait starts; no forum post yet)
+
+10. **09:00 — First replies sweep. Who:** agent + owner.
+    **Gate condition:** every comment/issue answered same day,
+    bugs logged as GitHub issues, and no reply claims anything
+    beyond the shipped block's variant. **Paste source:** — none
+    (facts only from the §10 block shipped in step 8).
+11. **10:00 — Prepare the forum step. Who:** agent drafts, owner
+    sends. **Gate condition:** target community's rules read and
+    modmail/permission obtained for a self-made-tools post
+    (§9.4); without it, step 13 does not happen. **Paste
+    source:** — none yet (prepares §10 Block 3; do not paste it).
+12. **Day 1 → Day 3 — Wait and watch. Who:** owner + agent,
+    daily. **Gate condition:** three full days elapsed since the
+    step-8 paste timestamp; collect device reports meanwhile.
+    No forum post, no silent variant switch (if Gate C passes
+    late, it is announced later — the shipped Block 1 release
+    is not rewritten to claim RTMPS). **Paste source:** — none.
+
+### Day 3 — forum post (after the wait)
+
+13. **10:00 — Paste the forum post. Who:** owner (agent supplies
+    the exact text). **Gate condition:** steps 3, 4 (rotation
+    clause deleted if B failed), 11 and 12 all green. **Paste
+    source:** §10 Block 3 (one paragraph, WITHOUT RTMPS — add no
+    RTMPS wording even if Gate C later passes).
+14. **Rest of Day 3 — Reply same day. Who:** owner + agent.
+    **Gate condition:** every comment answered, bugs logged,
+    expected-vs-seen recorded; no new claims beyond Block 3.
+    **Paste source:** — none.
+
+### Day 7 — devlog and follow-through
+
+15. **10:00 — Publish the weekly devlog. Who:** agent prepares,
+    owner pastes/sends (GitHub Discussion, §6.3 cadence).
+    **Gate condition:** shipped/fixed/next match what the film
+    proved — RTMPS wording must match the variant actually
+    shipped in step 8 (Block 1 shipped = RTMPS still unclaimed,
+    however Gate C later turns out). **Paste source:** §6.3
+    devlog template filled from Day 0–7 evidence (not a §10
+    block).
+16. **11:00 — Close the loop. Who:** agent + owner. **Gate
+    condition:** Day 0 freeze-frames/GIF (§7.2) added to
+    README/release area; every still-open item (#4 screen-share
+    tag, #5 if Gate B failed, Gate C if pending) has a dated
+    next test in `docs/ISSUES.md`. **Paste source:** — none
+    (§7.2/§8.1 follow-through).
