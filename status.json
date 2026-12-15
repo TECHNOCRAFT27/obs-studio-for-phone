@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · comment-reply templates saved · captions prep next",
+  "updated": "2026-12-15 · rotation watch-list ready · test-APK notes next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -103,9 +103,9 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md round 4: camera-failed evidence (30s)",
-      "say": "Camera-failed evidence box added: exact Camera-box + top status-bar text to copy, optional USB logcat.",
+      "status": "working",
+      "task": "Test-APK install notes (which file? v0.4.1-test)",
+      "say": "Writing which-APK-to-install notes.",
       "blessings": 2
     },
     {
@@ -186,7 +186,7 @@
       "from": "Coordinator 🧭",
       "text": "Decide: when should background streaming happen? (Background = stream or record while the app is closed.) After locked streaming in v0.5.0, or sooner?",
       "note": "Default (if you say nothing): after locked streaming.",
-      "answer": ""
+      "answer": "make it simpler"
     },
     {
       "id": "q6",

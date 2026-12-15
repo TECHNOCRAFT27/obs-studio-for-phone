@@ -24,8 +24,13 @@ Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” li
    👉 Tell me: `Go live: said live yes/no + text I saw: … · LIVE timer counting yes/no (…) · stopped OK yes/no`
 6. **Share screen (Task 6):** tap **Share screen** → **Start now** → wait 5 seconds → switch to another app → switch back.
    👉 Tell me: `Screen share: preview follows my screen yes/no · tag text: … · black/test-pattern instead: yes/no · after switching apps and back: still OK yes/no`
-7. **Turn the tablet round (Task 7):** slowly portrait → landscape → upside-down → portrait, once with preview live and once while recording.
-   👉 Tell me: `Rotation: broke at portrait/landscape/upside-down/none · black/frozen/crash: … · while recording: OK yes/no`
+7. **Turn the tablet round (Task 7):** slowly through all 4 ways, then tick these 5 checks:
+   - [ ] Preview alive in all 4 ways (no black gap >~1 second).
+   - [ ] Picture upright in each way (brief wrong-way while turning is OK; staying wrong is not).
+   - [ ] Record while turning, stop, play the file — shape not squashed/stretched.
+   - [ ] Screen-share while turning — brief test-pattern flash only, real screen comes back.
+   - [ ] Home → turn tablet → return to app — preview back by itself, no Restart tap.
+   👉 Tell me: `Rotation 360: preview alive all 4 ways ✅/❌ · black gap >1s at: …/none · upright each way ✅/❌ (wrong at: …) · record-through-turns file: plays yes/no + shape OK/squashed · screen-share while turning: brief pattern flash only ✅/❌ · background→turn→return: back by itself ✅/❌ (Camera small text then: "…")`
 8. **Overall look (Task 8):** use the app normally for a minute; screenshot the whole screen.
    👉 Tell me: `Look/feel: purple gone yes/no · hard-to-tap button: … · hard-to-read text: … · screenshot attached: yes`
 9. **Secure streaming — only when the v0.4.1 RTMPS test build exists (Task 9):**
@@ -86,7 +91,13 @@ Do them in order on the newest build. Short answers are fine — use the templat
 ### Task 7 — Turn the tablet all the way round (preview, then while recording)
 **Do:** With live preview: turn slowly portrait → landscape → upside-down → portrait. Screenshot anything black/stuck. Repeat the turns once while recording.
 **Look at:** Black screen, frozen picture, or crash? At which turn did it happen?
-👉 Tell me: `Rotation: broke at portrait/landscape/upside-down/none · black/frozen/crash: … · while recording: OK yes/no`
+**Watch-list — tick each one ✅/❌ in your reply:**
+- [ ] **Preview alive in all 4 ways round:** upright → sideways → upside-down → sideways the other way → upright again, pausing 2 seconds each way. No black gap longer than ~1 second.
+- [ ] **Picture upright each way:** after it settles, the picture is the right way up in every position. A brief wrong-way moment while turning is OK; staying wrong/sideways is not — note which way round.
+- [ ] **Record through the turns, then play the file:** start **Record**, turn 90° and again 90°, stop, then play the video in Gallery. The *file* picture must not look squashed or stretched (preview can look fine while the file shape is wrong).
+- [ ] **Screen-share while turning:** tap **Share screen** → **Start now**, then turn slowly. A very brief test-pattern flash is OK, but your real screen must come back quickly — not stay on pattern/black.
+- [ ] **Leave → turn → come back:** press Home, turn the tablet, then return to the app. The preview should come back by itself, without tapping **Restart camera**.
+👉 Tell me: `Rotation 360: preview alive all 4 ways ✅/❌ · black gap >1s at: …/none · upright each way ✅/❌ (wrong at: …) · record-through-turns file: plays yes/no + shape OK/squashed · screen-share while turning: brief pattern flash only ✅/❌ · background→turn→return: back by itself ✅/❌ (Camera small text then: "…")`
 
 ### Task 8 — Overall look: hard to read, hard to tap, any purple left?
 **Do:** Just use the app normally for a minute. Screenshot the whole screen.
