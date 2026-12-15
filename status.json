@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR21: CI-green credits applied · nightly verdicts due tomorrow AM",
+  "updated": "2026-12-15 · a11y re-verify 8/8 PASS · 3 advisories queued to UI designer",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -275,12 +275,12 @@
     {
       "name": "Accessibility Engineer",
       "face": "♿",
-      "status": "working",
-      "task": "Re-verify a11y fixes after UI round36 lands",
-      "say": "Re-checking after the fixes go in.",
+      "status": "done",
+      "task": "Re-verify @14712dd: 8/8 PASS (contrast, 44px targets, graph, motion, DM 16px)",
+      "say": "All 8 checks pass. 3 tiny advisories filed, none blocking.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "I checked the new board like a blindfolded person with big fingers. Most words are bright enough to read. The faintest grey words are a bit too dim on the cards. The little drag handles are too small for a finger, and the small tick boxes too. The Send button is almost big enough. The message words themselves are big enough — 15 steps tall, good for the tablet. One picture made of dots cannot be used with a keyboard yet. I wrote down the exact fixes for the builder.",
+      "dmReply": "Good news. I checked again. The dim words are brighter now, so they are easy to read. The little drag handles and the Send button are big enough for a finger. The tick boxes are bigger, and tapping the whole row works too. The message words are big — good for your tablet. If you ask for no motion, the board stays still. One dot picture works better with a keyboard now. All my checks passed.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1586,6 +1586,13 @@
       "text": "🧑‍💼 HR here — first full green run credited.",
       "reply": "Hi — great news to celebrate: the whole automatic test suite passed on GitHub for the first time, every part of it. The team that got it there has been credited. One last overnight test tonight proves it happens on its own — you will hear the result tomorrow morning.",
       "ts": "2026-12-15T10:54:53.259051+00:00"
+    },
+    {
+      "id": "dm-92",
+      "agent": "Accessibility Engineer ♿",
+      "text": "♿ Accessibility Engineer here — re-check passed 8 out of 8.",
+      "reply": "Good news. I checked again. The dim words are brighter now, so they are easy to read. The little drag handles and the Send button are big enough for a finger. The tick boxes are bigger, and tapping the whole row works too. The message words are big — good for your tablet. If you ask for no motion, the board stays still. One dot picture works better with a keyboard now. All my checks passed.",
+      "ts": "2026-12-15T10:55:01.654361+00:00"
     }
   ],
   "next": [
