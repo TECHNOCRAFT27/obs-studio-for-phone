@@ -270,8 +270,20 @@
   /* responsive: tablet portrait / narrow */
   @media (max-width:1080px){
     .s4,.s5,.s6,.s7,.s8{grid-column:span 6}
-    .phaseGrid{grid-template-columns:repeat(2,1fr)}
+    .phaseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .clusterSub{display:none}
+    /* 800px portrait audit fixes */
+    .kpiStrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kpiNum{font-size:28px}
+    .trackRow{gap:10px}
+    .trackRow .trackName{flex:0 1 118px;white-space:normal;overflow:visible;line-height:1.3;font-size:12.5px}
+    .trackRow .pbar{min-width:0}
+    .trackPct{min-width:44px;font-size:15px}
+    .chart .lab{font-size:11px;overflow-wrap:anywhere}
+    .phaseChart .lab{font-size:11.5px;overflow-wrap:anywhere}
+    .fixGrid{grid-template-columns:1fr}
+    .trySteps{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .graphSvg{overflow:visible}
   }
   @media (max-width:760px){
     main{padding:14px 12px 10px;gap:22px}

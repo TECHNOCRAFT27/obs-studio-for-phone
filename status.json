@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dashboard v5 by new UI designer · CI emulator running",
+  "updated": "2026-12-15 · tablet-width fixes in · hardcoded-version hunt next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Tablet-width CSS audit (1280 landscape, no overflow)",
-      "say": "Checking every card fits your tablet screen.",
+      "task": "Hunt remaining hardcoded version strings",
+      "say": "Making sure no stale version text can survive.",
       "blessings": 5
     },
     {
