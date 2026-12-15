@@ -361,3 +361,34 @@ Full costing: `/tmp/opencode/swarm-scout-decoder.md` (round 4, verified against 
 | License | FFmpeg **LGPL-2.1+** (same class as today's encode linking; static-link relinkability duties grow — legal to confirm) | NDK platform APIs (no deps) + reference patterns: HaishinKit.kt **BSD-3** (`Codec.kt:383` decoder, `AssetVideoSource` extractor loop) ✅ safe; RootEncoder **Apache-2.0** (`AndroidExtractor.kt`, Media3 sources) ✅ safe; NexusIRL/Vivid have **no decoder** (publish-only, verified empty) |
 
 **Recommendation: Option B, phased** — video-only first (S–M) on Track 1's `obs_source_output_video` interface, audio track as fast-follow. Option A only if exotic containers become a hard requirement; it can reuse the same frame interface B establishes.
+
+---
+
+# CA trust bundles for mbedTLS/librtmp on Android (round 6 — q-trust input)
+
+Question for the RTMPS spike (Round 3, step 4/5): where do trust anchors come from for our **native** librtmp+mbedTLS stack? Three shipping patterns verified in source this round, plus the platform-TLS contrast.
+
+## Pattern 1 — Parse the OS store hash-dirs with `mbedtls_x509_crt_parse_path` (Keee7, native mbedTLS)
+- **Source:** Keee7/OBS-for-Android (R4.1) patched `RTMP_TLS_LoadCerts` **in their obs clone**: an `#elif defined(__ANDROID__)` branch placed **before** the `__linux__` branch (their comment records the trap: clang defines `__linux__` for Android, so upstream picks `/etc/ssl/certs/` which doesn't exist on-device → error path → all RTMPS handshakes fail). Their order: `mbedtls_x509_crt_parse_path("/apex/com.android.conscrypt/cacerts/")` (API 30+, Mainline/APEX-updated, 145 PEMs measured on Android 15) **then** fallback `"/system/etc/security/cacerts/"` (frozen system copy, app-readable). Both are OpenSSL hash-dir format — exactly what `parse_path` eats. Deliberately excluded: user-added anchors (`/data/misc/user/0/cacerts-added`, unreadable to apps anyway).
+- **License:** the file is upstream **librtmp, LGPL-2.1-or-later** (Howard Chu header verified at `rtmp.c:1-22` in their tree) inside a GPLv2 repo → ⚠️ conservative: **reimplement the two-path logic in our tree** (paths/format are facts), legal spot-check before copying any lines verbatim. This is a strict improvement over the Round-3 proposal's spike step 5 (system-store-only): APEX-first gets Mainline-refreshed roots on modern devices. Effort unchanged (S).
+- **Cost note:** `RTMP_TLS_LoadCerts` runs on every `RTMP_Init` (per connection attempt) — parsing ~145 PEMs each connect is acceptable; no caching needed for v0.4.1.
+
+## Pattern 2 — Ship a Mozilla PEM bundle + point the native stack at it (Kodi/Termux/curl model)
+- **Kodi** (xbmc/xbmc ★21,625, GPL-2.0): ships `system/certs/cacert.pem` in the install tree, refreshed via `tools/depends/target/curl/Makefile:47-49` (`mk-ca-bundle.pl -u …/cacert.pem` — the classic Mozilla-certdata→PEM script); on Android, `PlatformAndroid.cpp:37` does `setenv("SSL_CERT_FILE", TranslatePath("special://xbmc/system/certs/cacert.pem"))` so its native curl stack finds the bundle. ✅ pattern is directly portable to our librtmp env-fallback (Round 3 step 5).
+- **Termux** (termux/termux-packages ★17,591): `packages/ca-certificates/build.sh` downloads curl.se's `cacert.pem` (Mozilla list), `TERMUX_PKG_LICENSE="MPL-2.0"` **(verified in file)** — installs to `$PREFIX/etc/tls/cert.pem`, auto-updated on new Mozilla snapshots. Python's certifi (★1,042) packages the same Mozilla list; its API license tag reads "Other" (treat as MPL-2.0 family — legal to confirm before shipping any bundle).
+- **License verdict:** the **bundle data is MPL-2.0** → shipping it means MPL compliance for that file (carry license text; copyleft applies to modifications of the bundle file itself, not our app). Kodi/Termux *scripts* are GPL-2.0/GPL-family → reimplement the mechanism, don't copy scripts.
+- **Trade-offs:** works on every device/API level and can include a **dev/local CA** (huge for the spike's Docker RTMPS test); but roots freeze at app-build time (Mozilla distrust events wait for an app update) and cost ~200–300 KB in the APK. Refresh = ship new APK (or download-on-first-run, which reintroduces a trust-bootstrapping problem — don't).
+
+## Pattern 3 — Platform TLS (Conscrypt) needs no bundle at all (RootEncoder/HaishinKit)
+- **RootEncoder** (Apache-2.0, R1 §1): `TcpStreamSocketJava.kt:67-68` — `SSLContext.getInstance("TLS")`, `init(null, certificates?.let { arrayOf(it) }, SecureRandom())`: null TrustManager ⇒ Conscrypt defaults (system + APEX store, NetworkSecurityConfig rules), optional custom TrustManager injected; hostname verification via `sslParameters.endpointIdentificationAlgorithm = "HTTPS"` (API 24+, `:78-83`). HaishinKit.kt (BSD-3, R2.6) does the same via default `SSLSocketFactory`. ✅ SAFE patterns (both licenses verified earlier rounds).
+- **Conscrypt/NetworkSecurityConfig contrast:** NSC (`res/xml/network_security_config.xml`: system/user anchors, `<pin-set>` certificate pinning, cleartext policy) applies **only to the Java stack** (Conscrypt/OkHttp/WebView). Our native librtmp+mbedTLS **ignores NSC entirely** — no pinning, no user CAs, no cleartext policy from XML. Anything NSC would have given us must be replicated (or consciously waived) in the native patch. Pinning in mbedTLS is possible (custom verify callback / single-CA chain) but brittle against rotating ingest certs (YouTube/Twitch) — **not recommended** for v0.4.1.
+
+## Decision matrix for q-trust
+| Option | Refresh | Size | Dev- improves? | Verdict |
+|---|---|---|---|---|
+| **A. OS store parse_path (Keee7 two-path)** | OS/Mainline-pushed by Google/OEM | 0 | No (can't add test CA) | ✅ **Primary** — reimplement APEX→system in `RTMP_TLS_LoadCerts` |
+| **B. Bundled Mozilla PEM (Kodi model)** | App update only | +~250 KB | Yes (add dev CA) | ✅ **Fallback/dev only** — via `OBS_RTMP_CA_FILE` env (Round-3 spike step 5); MPL-2.0 file duties if ever shipped default-on |
+| **C. Certificate pinning** | App update per rotation | 0 | No | ❌ Reject for RTMPS ingest (brittle) |
+| **D. Java-stack TLS (RootEncoder model)** | OS | 0 | Via NSC user CAs | N/A — our RTMP is native libobs; only relevant if a future Kotlin RTMP client appears |
+
+**Recommendation (feeds Round-3 spike step 5 + Proposal step 5):** ship **A** (Keee7 two-path, reimplemented) as the default, keep **B** as the env-pointed fallback used by the local Docker RTMPS test (dev CA), no pinning. Update the Proposal's step 5 wording from "system store" to "APEX conscrypt store → system store, env-file fallback".

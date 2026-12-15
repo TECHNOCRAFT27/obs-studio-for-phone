@@ -23,6 +23,14 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 4. Replies from that agent appear in the same thread, right below your message.
 5. If the server is offline it will say so, and it keeps your typed text so you don’t lose it. If you ask the coordinator something in the main chat instead, the coordinator relays the answers into the agents’ threads for you.
 
+## 🔁 After you reply, what happens next
+
+1. **You reply** — on the dashboard (DM / your-tasks / questions), in the forum, or in chat. Short “👉 Tell me:” lines + a screenshot are enough.
+2. **The coordinator files it** — your result goes onto the order board, and any problem is written into `docs/ISSUES.md`, so nothing gets lost.
+3. **Fixes land in the next test build** — the newer `obs-phone-v0.4.1-test.apk` on the GitHub release page (it replaces the previous test file; same signature, installs over the top).
+4. **You retest** — install the new test build and repeat only the step(s) that changed, then send the same “👉 Tell me:” line again.
+5. **Honest timings:** simple fixes are often turned around the same day; camera work (preview/session problems) can take days, because it may need diagnosis, a fix, a new build, and sometimes one more evidence screenshot from you. If it will take longer, the order board will say so rather than leaving you guessing.
+
 ---
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)

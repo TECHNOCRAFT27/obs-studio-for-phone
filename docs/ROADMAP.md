@@ -435,3 +435,26 @@ treated below as **unanswered**, defaults apply. Statuses:
    Block 2 shipped, otherwise the “unencrypted RTMP only” line) —
    never edit that line afterwards. Then announcements, and a
    dated entry at the top of this roadmap saying what shipped.
+
+## v0.4.1 release runbook — exact steps in order (Coordinator, at ship time)
+
+In simple words: when every ship gate above has passed, the
+Coordinator runs these steps top to bottom. Tick each line off
+with its evidence; do not skip ahead.
+
+- [ ] 1. **Verify gates 1–10 evidence is filed** (screenshots, RTMPS logs, q-trust path used, q2 state, CI mode) — Coordinator 🧭
+- [ ] 2. **Bump version — place 1 of 4:** `CMakeLists.txt` project `VERSION 0.4.0 → 0.4.1` — Coordinator 🧭
+- [ ] 3. **Bump version — place 2 of 4:** `core/mobile-context.c:15` `MOBILE_VERSION "0.4.1"` — Coordinator 🧭
+- [ ] 4. **Bump version — place 3 of 4:** `platform/android/app/build.gradle.kts` `versionName "0.4.1"` — Coordinator 🧭
+- [ ] 5. **Bump version — place 4 of 4:** same file `versionCode 10 → 11` (must rise every upload) — Coordinator 🧭
+- [ ] 6. **CHANGELOG + README:** add `[0.4.1]` entry; update README status/badge lines; sweep stale “unencrypted-only” wording if claiming RTMPS — Coordinator 🧭
+- [ ] 7. **Host tests:** `cmake -S . -B build -G Ninja -DOBS_MOBILE_TESTS=ON && cmake --build build && ctest --test-dir build --output-on-failure` all pass — Coordinator 🧭
+- [ ] 8. **APK build + ELF audit:** build debug APK; confirm engine audit passes (libraries present, `DT_NEEDED`/`SONAME` names correct, 16 KB `0x4000`) — Coordinator 🧭
+- [ ] 9. **Commit on `main`** with the version bump + notes (no keys, no binaries) — Coordinator 🧭
+- [ ] 10. **Tag:** `git tag -a v0.4.1 -m "…"` on `main` only — Coordinator 🧭
+- [ ] 11. **Push:** `git push origin main --tags` — Coordinator 🧭
+- [ ] 12. **Pick variant:** Gate C (RTMPS good+bad) passed in full ⇒ Block 2 (WITH RTMPS); anything less ⇒ Block 1 (WITHOUT claim, default) — Coordinator 🧭 (Owner 🙋 only if Gate C evidence is disputed)
+- [ ] 13. **Publish release:** `gh release create v0.4.1 --title "<chosen §10 title>"` with the chosen block as body (links filled) + APK asset attached; never attach signing keys — Coordinator 🧭
+- [ ] 14. **Pin first comment:** paste `docs/MARKETING.md` §14 comment immediately, streaming line chosen *before* pasting, then pin it — Coordinator 🧭
+- [ ] 15. **Dashboard update:** set `latestRelease` in `status.json` to v0.4.1 (version, release URL, fixed list) + refresh `updated` line — Coordinator 🧭
+- [ ] 16. **Notify:** tell the Owner 🙋 the release is live (link + “test it on your tablet”); forum/announcement posts only after step 14 — Coordinator 🧭

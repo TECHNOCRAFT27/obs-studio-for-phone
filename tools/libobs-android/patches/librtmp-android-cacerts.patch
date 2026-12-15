@@ -1,15 +1,16 @@
 diff --git i/plugins/obs-outputs/librtmp/rtmp.c w/plugins/obs-outputs/librtmp/rtmp.c
-index 1898558..e1ea579 100644
+index 1898558..6d440b5 100644
 --- i/plugins/obs-outputs/librtmp/rtmp.c
 +++ w/plugins/obs-outputs/librtmp/rtmp.c
-@@ -339,6 +339,12 @@ RTMP_TLS_LoadCerts(RTMP *r) {
+@@ -339,6 +339,13 @@ RTMP_TLS_LoadCerts(RTMP *r) {
  
      CFRelease(anchors);
  
 +#elif defined(__ANDROID__)
-+    if (mbedtls_x509_crt_parse_path(chain, "/system/etc/security/cacerts") < 0) {
++    if (mbedtls_x509_crt_parse_path(chain, "/apex/com.android.conscrypt/cacerts/") < 0 &&
++        mbedtls_x509_crt_parse_path(chain, "/system/etc/security/cacerts") < 0) {
 +        RTMP_Log(RTMP_LOGERROR, "mbedtls_x509_crt_parse_path: Couldn't parse "
-+            "/system/etc/security/cacerts");
++            "Android CA stores (apex + system)");
 +        goto error;
 +    }
  #elif defined(__linux__) || defined(__FreeBSD__)
