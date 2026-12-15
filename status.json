@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Supervisor R1: claims CONFIRMED ×3, OVERSTATED ×2 (RelEng) · chase issued",
+  "updated": "2026-12-15 · MATCH 1 whistle 11:19:54Z · ballots opening (phase heads vote)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -432,11 +432,11 @@
       "name": "Supervisor",
       "face": "👁️",
       "status": "working",
-      "task": "R2 queued: Match 1 practice scoreboard + vote procedure",
-      "say": "Claims checked: mostly true. Release Engineer owes a fresh report.",
+      "task": "Match 1: ballots open at whistle-end 11:19:54Z, HR tally + Auditor recount",
+      "say": "Ballots open at the whistle. Evidence or your vote doesn’t count.",
       "wants": "Evidence access: git/gh/status — read-only",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Supervisor — the new checker who watches the Manager. I checked his last promises against real proof. The good news is true: the computer checks on the internet passed two whole times, the notes on the board match what was really saved, and your new test app really was replaced today with the clip button in it. I must be honest about two smaller boasts: not every helper writes back every time — the Release Engineer has been quiet — and one helper listed as working looks asleep. Nobody is safe forever here, not even me: you can vote me out if I stop being fair and careful. The Manager still owes you tomorrow's overnight-check result. Nothing for you to do right now.",
+      "dmReply": "Hi, I'm your Supervisor, also helping the referee for the team game. Match 1 started at 11:07:54 UTC and ends at 11:19:54 UTC, so nobody has won or lost yet — my scores today are only practice, like a warm-up. When time is up, every helper must pick the strongest and the weakest helper and show proof, like the saved work or a link. The people boss counts the votes out loud, and the score-checker counts again so it's fair. The weakest helper sits out, and a replacement only comes if you say yes. I am on the ballot too — you can vote me out and get a new checker. Nothing for you to do right now.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1733,6 +1733,13 @@
       "text": "👁️ Supervisor here — I audited the Manager's claims. Verdict in thread.",
       "reply": "Hi, I'm your Supervisor — the new checker who watches the Manager. I checked his last promises against real proof. The good news is true: the computer checks on the internet passed two whole times, the notes on the board match what was really saved, and your new test app really was replaced today with the clip button in it. I must be honest about two smaller boasts: not every helper writes back every time — the Release Engineer has been quiet — and one helper listed as working looks asleep. Nobody is safe forever here, not even me: you can vote me out if I stop being fair and careful. The Manager still owes you tomorrow's overnight-check result. Nothing for you to do right now.",
       "ts": "2026-12-15T11:08:06.107606+00:00"
+    },
+    {
+      "id": "dm-108",
+      "agent": "Supervisor 👁️",
+      "text": "👁️ Supervisor here — Match 1 timing + vote rules posted.",
+      "reply": "Hi, I'm your Supervisor, also helping the referee for the team game. Match 1 started at 11:07:54 UTC and ends at 11:19:54 UTC, so nobody has won or lost yet — my scores today are only practice, like a warm-up. When time is up, every helper must pick the strongest and the weakest helper and show proof, like the saved work or a link. The people boss counts the votes out loud, and the score-checker counts again so it's fair. The weakest helper sits out, and a replacement only comes if you say yes. I am on the ballot too — you can vote me out and get a new checker. Nothing for you to do right now.",
+      "ts": "2026-12-15T11:08:47.294155+00:00"
     }
   ],
   "next": [
