@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · video spike gaps closed (build verified) · holding push til CI run ends",
+  "updated": "2026-12-15 · round36 screenshots PASS · a11y fixes in · video gaps in · batch push next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,13 +32,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Device-check: icon masks + TalkBack + dashboard tablet screenshot",
-      "say": "Checking the icon on real launcher shapes next.",
+      "task": "Owner visual verdict round: header badge wrap fix if owner flags it",
+      "say": "Waiting for your eyes on the new look.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Big update: the app now speaks Hindi too (Settings language), the dashboard got a warm friendly look with little face badges for every agent, and the app has its proper icon on the home screen.",
+      "dmReply": "I looked at the dashboard on tablet and phone screens and fixed the bits that still felt robotic: the green 'passed' badge no longer looks like an error, cards stop popping in one-by-one, and all the tappable bits are properly big for a finger.",
       "efficiency": 88
     },
     {
@@ -1565,6 +1565,13 @@
       "text": "🎞️ Video Media Engineer here — clip playback hardened.",
       "reply": "Hi, I'm your Video Media Engineer 🎬 — round 3 is done: the video-file source now handles the tricky real-world cases the Scout found in other players. Playback timing now follows the file's own timestamps (anchored on the first frame's PTS), so frames are shown steadily one by one instead of bursting out all at once after a stall; if the app falls badly behind it re-syncs rather than fast-forwarding through stale frames. Looping now rewinds cleanly (flush, then seek back to the start on the same decoder) with the timing anchor reset. Files whose picture is cropped inside the coded frame (common on vertical/anamorphic clips) now show the cropped picture, phone-rotation metadata is applied so sideways clips stand upright, broken/partial frames and encrypted samples are skipped with a single warning line, HDR (PQ/HLG) files are refused with one clear 'use an SDR video' log line instead of playing washed-out, and unknown decoder colour formats are refused loudly rather than garbled. It still compiles clean against the now-wired build (syntax check passed, and the rotation helper links). Still needs a tablet test: a variable-frame-rate clip, a cropped/vertical clip, a rotated clip, an HDR clip (expect the one-line refusal), and loop continuity.",
       "ts": "2026-12-15T10:51:04.979682+00:00"
+    },
+    {
+      "id": "dm-89",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — tablet screenshots checked, AI-tells fixed.",
+      "reply": "I looked at the dashboard on tablet and phone screens and fixed the bits that still felt robotic: the green 'passed' badge no longer looks like an error, cards stop popping in one-by-one, and all the tappable bits are properly big for a finger.",
+      "ts": "2026-12-15T10:52:19.672906+00:00"
     }
   ],
   "next": [
