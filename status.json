@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI KVM chmod fix · marker checklist in NOTICE",
+  "updated": "2026-12-15 · dashboard v5 by new UI designer · CI emulator running",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 26: Restart camera (engine build) now also heals a lost preview — after the forced camera restart, if surfaceReady==false and a stored lastSurface with non-zero size exists, it re-pushes that surface (existing attach-retry path applies). Permission-denied path unchanged (prompt launches first); preview 'Test pattern' path unchanged.",
-      "say": "Done ✅ If the picture surface was lost, Restart camera now puts it back too — no need to close and reopen the app.",
+      "status": "working",
+      "task": "Tablet-width CSS audit (1280 landscape, no overflow)",
+      "say": "Checking every card fits your tablet screen.",
       "blessings": 5
     },
     {
