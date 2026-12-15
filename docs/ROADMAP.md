@@ -154,6 +154,33 @@ file must still be refused loudly.
   "make the key / where is the backup" decision.
 - [ ] iOS untouched and still marked paused (no Mac).
 
+## CI full-build decision — make the automatic checks test the real app (2026-12-15)
+
+In simple words: CI (the automatic checker that runs on every save)
+currently only builds the **stand-in version** of the app — the one
+that shows the coloured test pattern because the real engine parts
+(video tools FFmpeg, settings tool jansson, and the OBS engine
+itself) are not in CI. So CI can go green while the real app would
+fail to build. The locked-streaming library CI builds is never even
+linked in — it sits unused. Two ways to fix this:
+
+| Option | What it means | Effort + risk |
+|---|---|---|
+| **Option A — give CI all the real parts**: build FFmpeg + jansson + mbedTLS + the OBS engine for Android inside CI, then build the full app (technical: new pinned build scripts like `tools/android-deps/build-mbedtls.sh`, one per part, installing into `third_party/android-deps/<abi>/`; cache the built parts between runs with `actions/cache` keyed by the scripts' hashes, or CI takes very long) | CI proves the *real* app compiles and links — including locked streaming. Best protection, catches real breakage before the owner ever sees it | **L** (large): FFmpeg and the OBS engine have no ready-made build script in this repo yet (they were built by hand on this computer), so scripts + cache keying + download pinning must be written and kept honest. Risk: slow/flaky CI (cache misses, download failures) can block every save |
+| **Option B — cheap guard instead**: CI keeps building what it builds today, but must *say so out loud* and inspect the result: (1) read the build log line that says “full engine” vs “preview-only” and fail/label the artifact if it is preview-only when a full build was expected; (2) open the built app file and check the engine parts are inside it, that they ask for each other by the right names, and that they follow the Play Store size rule (technical: `readelf` audit on the APK in CI — `libobs.so` present, `DT_NEEDED`/`SONAME` name match with no build-machine paths, `LOAD` alignment `0x4000` = 16 KB) | CI can never again silently pass a stand-in app as if it were the real one, and the check catches the exact faults that crashed/could block release builds before (wrong library names at startup, Play Store size-rule rejection) | **S** (small): one audit script + one CI step, using the NDK's `readelf` already installed there. Risk: low. Honest limit: it does **not** compile the full engine, so compile breaks in camera/screen/locked-streaming code are still caught only on this computer and on the owner's tablet |
+
+**Decision: do B now (S), schedule A next (L).** Owner-visible
+benefit of B: a green check will mean "the app file is the real app,
+with the right engine parts, correctly named and store-sized" — no
+more surprise stand-in builds reaching your tablet labelled as
+releases, and the startup-crash class of bug (rc.1) fails CI loudly
+instead. Owners: Coordinator 🧭 adds the audit step to
+`.github/workflows/ci.yml`; Tester 🧪 confirms it goes red on a
+preview-only build and green on a full local build; Security 🔐
+reviews nothing here beyond keeping the audit read-only. Until A
+lands, sprint B's CI mbedTLS step stays inert — do not claim CI
+tests locked streaming.
+
 ## Next three releases
 
 ### v0.4.1 — "Fix what the owner reported + locked live streaming"

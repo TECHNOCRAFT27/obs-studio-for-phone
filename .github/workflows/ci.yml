@@ -81,6 +81,28 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           gradle assembleDebug --no-daemon
 
+      - name: Audit APK native libraries (Option B guard)
+        run: |
+          set -euo pipefail
+          APK=platform/android/app/build/outputs/apk/debug/app-debug.apk
+          READELF="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          TMP=$(mktemp -d)
+          unzip -q -o "$APK" "lib/arm64-v8a/*" -d "$TMP"
+          PHONE="$TMP/lib/arm64-v8a/libobsphone.so"
+          test -f "$PHONE"
+          # No absolute dev-machine paths in DT_NEEDED, ever (rc.1 P0 regression).
+          if $READELF -d "$PHONE" | grep -E "NEEDED.*(/home/|/tmp/|/Users/)"; then
+            echo "::error::absolute path baked into DT_NEEDED"; exit 1
+          fi
+          if [ -f "$TMP/lib/arm64-v8a/libobs.so" ]; then
+            echo "full engine build present in APK — auditing ELF"
+            $READELF -d "$PHONE" | grep -q "(NEEDED).*\[libobs.so\]"
+            $READELF -d "$TMP/lib/arm64-v8a/libobs.so" | grep -q "SONAME.*\[libobs.so\]"
+            $READELF -l "$TMP/lib/arm64-v8a/libobs.so" | grep -m1 LOAD | grep -q "0x4000"
+          else
+            echo "::warning::preview-only build (no FFmpeg/jansson deps in CI) — full engine NOT exercised. See docs/ROADMAP.md CI decision, Option A."
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
