@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · marker-removal draft ready · day-3 bump gated",
+  "updated": "2026-12-15 · dashboard QA: 2 small fixes assigned · roster dedup to HR",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,14 +29,14 @@
     {
       "name": "UI designer (new)",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 22 (dashboard.html only, uncommitted): YOUR_TASKS rewritten to match INSTRUCTIONS.md Tasks 1-10 exactly (dashboard step N = Task N): REC timer merged back into Task 4 (was split 4+5), Go-live=5, Share=6, Rotation=7, Overall look=8, RTMPS gated=9 (GOOD :1933/BAD :1934 kept), NEW Task 10 kill-stream gated ('only with v0.4.1-test build + reachable server; skip if either missing') incl. background+turn check. Tick storage migrated (TASK_MIGRATE 5->4 merge, 6->5, 7->6, 8->7, 9->8, 9b->9; node-simulated, no cascade bug) in same localStorage key obsDashTaskChecks; header count now truly n/10 (YOUR_TASKS.length=10). Verified html.parser OK, node --check OK, numbers 1..10 parsed, LAN curl HTTP 200 (103025 bytes).",
-      "say": "Done ✅ Your task list now matches the guide step-for-step 1 to 10, timer back inside Task 4, kill-stream test added as Task 10 — ticks you already made moved to the right steps.",
+      "status": "working",
+      "task": "QA fixes: pin cap + graph pan (380px)",
+      "say": "Fixing the two QA findings.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Same numbers everywhere now: dashboard step 4 is Task 4 (record + timer together), and there's a new Task 10 for the kill-stream test. Your existing ticks moved to the matching steps."
+      "dmReply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix."
     },
     {
       "name": "Tester",
@@ -937,6 +937,13 @@
       "text": "📣 Marketing here — latest ready.",
       "reply": "Bumping with one real update since launch (thread: [thread URL]) — since posting, [tester/device with their OK] reported [the real issue in one line]; that's now [fixed in BUILD/COMMIT — retest welcome / logged as issue #…]. Unchanged limits: Android 10+, arm64, foreground only, rtmp:// unencrypted to your own server, no Play Store/iOS yet, independent not official OBS. Release: [release URL] — a Camera-chip report (green/grey + exact text) from an untested device helps most. Thank you!",
       "ts": "2026-12-15T10:09:08.773588+00:00"
+    },
+    {
+      "id": "dm-29",
+      "agent": "UI designer (new) 🎨",
+      "text": "🎨 Final QA done — two tiny display fixes, then ship-ready.",
+      "reply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix.",
+      "ts": "2026-12-15T10:09:34.333325+00:00"
     }
   ],
   "next": [
