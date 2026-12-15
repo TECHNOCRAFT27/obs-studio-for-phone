@@ -44,9 +44,68 @@ class CameraController(
     private var generation = 0
     private var sensorOrientation = -1
     private var lastRotationCw = -1
+    private var liveSizeLabel = ""
+
+    // Stall watchdog (Explorer spec, ISSUES #2a): after "camera live" we
+    // poll the native frame counter every second; 5s without a single new
+    // frame counts as a stall (a covered lens that makes the HAL pause
+    // counts as a stall too — expected; the chip then says failed instead
+    // of a fake live). A stall fail-stops and forces one restart, at most
+    // MAX_STALL_RESTARTS times, then the camera stays stopped.
+    private var watchdogGen = -1
+    private var lastFrames = 0L
+    private var stallTicks = 0
+    private var stallRestarts = 0
+    private val watchdogTick = object : Runnable {
+        override fun run() = checkStall()
+    }
+
+    private fun armWatchdog(gen: Int) {
+        if (EngineBridge.nativeIsPreview()) return
+        watchdogGen = gen
+        lastFrames = EngineBridge.nativeCameraFrames()
+        stallTicks = 0
+        engine.removeCallbacks(watchdogTick)
+        engine.postDelayed(watchdogTick, WATCHDOG_PERIOD_MS)
+    }
+
+    private fun disarmWatchdog() {
+        watchdogGen = -1
+        engine.removeCallbacks(watchdogTick)
+    }
+
+    private fun checkStall() {
+        if (!started || watchdogGen != generation) return
+        val frames = EngineBridge.nativeCameraFrames()
+        if (frames > lastFrames) {
+            lastFrames = frames
+            stallTicks = 0
+        } else {
+            stallTicks++
+            if (stallTicks >= STALL_TICKS) {
+                onStall()
+                return
+            }
+        }
+        engine.postDelayed(watchdogTick, WATCHDOG_PERIOD_MS)
+    }
+
+    private fun onStall() {
+        disarmWatchdog()
+        // Wording matters: "failed" is a chip-off keyword in MainActivity,
+        // so the green LIVE state can never survive a stall.
+        if (stallRestarts < MAX_STALL_RESTARTS) {
+            stallRestarts++
+            failStop("camera failed: stalled (no frames)")
+            start(force = true)
+        } else {
+            failStop("camera failed: stalled (no frames)")
+        }
+    }
 
     /** Reports failure and drops the native source back to the test pattern. */
     private fun failStop(message: String) {
+        disarmWatchdog()
         generation++
         try {
             session?.close()
@@ -93,6 +152,8 @@ class CameraController(
             onStatus("camera has no preview size")
             return
         }
+
+        liveSizeLabel = "${size.width}x${size.height}@$FPS"
 
         val rotationCw = uprightRotationCw()
         lastRotationCw = rotationCw
@@ -156,6 +217,7 @@ class CameraController(
     }
 
     fun stop() {
+        disarmWatchdog()
         generation++
         try {
             session?.close()
@@ -202,8 +264,10 @@ class CameraController(
                             started = true
                             opening = false
                             // Session is really delivering frames: only now
-                            // may the UI show the camera as live.
-                            onStatus("camera live")
+                            // may the UI show the camera as live. The size
+                            // rides along so the UI can show it big.
+                            onStatus("camera live $liveSizeLabel".trim())
+                            armWatchdog(gen)
                         } catch (e: Exception) {
                             failStop("camera request failed: ${e.message}")
                         }
@@ -286,5 +350,8 @@ class CameraController(
     private companion object {
         const val FPS = 30
         const val MAX_WIDTH = 1920
+        const val WATCHDOG_PERIOD_MS = 1000L
+        const val STALL_TICKS = 5
+        const val MAX_STALL_RESTARTS = 3
     }
 }

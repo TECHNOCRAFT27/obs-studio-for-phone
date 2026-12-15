@@ -22,6 +22,7 @@
 
 #if OBS_MOBILE_WITH_LIBOBS
 #include "obs-mobile.h"
+#include "android-camera.h"
 #endif
 
 /*
@@ -532,6 +533,19 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopCapture(JNIEnv *,
 
 	if (g_ctx)
 		mobile_engine_stop_capture(g_ctx);
+#endif
+}
+
+/* Frames handed to libobs by the camera source so far; 0 = no frames yet
+ * (also the preview-build answer). Used by the Kotlin stall watchdog. */
+JNIEXPORT jlong JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeCameraFrames(JNIEnv *,
+								 jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	return (jlong)mobile_android_camera_frames();
+#else
+	return 0;
 #endif
 }
 

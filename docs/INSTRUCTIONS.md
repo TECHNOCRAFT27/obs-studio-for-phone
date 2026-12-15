@@ -122,6 +122,22 @@ Do them in order on the newest build. Short answers are fine — use the templat
 **Look at (BAD — MUST happen):** It **fails fast** (within a few seconds — you do not wait 60), shows a clear certificate / not-trusted error, and **never** shows LIVE or a counting timer. It must not quietly stream unlocked instead. Screenshot the error words.
 👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
 
+### Task 10 — Kill the stream mid-way: does LIVE drop fast? *(gated test build + reachable server)*
+**Only do this when the coordinator says both are ready:** (1) you have the test build with the false-LIVE fix already landed (not an old build), and (2) a local test server you can reach is running. If either is missing, skip this task.
+
+**A. Kill-mid-stream:**
+1. Go live to the local test server — same address/key as Task 9a (`rtmps://…:1933/live`, Tester’s host/key, key hidden in screenshots). Wait ~10 seconds: LIVE badge showing, timer counting up.
+2. Kill the server mid-stream: either the coordinator/tester stops it and tells you “stopped now”, **or** — if the server is your own — you stop it yourself / turn **Airplane mode ON** for a few seconds to cut the connection. Start counting seconds from that moment.
+3. **Look at (MUST happen ≤~1 second, aim ≤1–2s):** LIVE badge drops, timer stops and the button goes back to “Go live” (no stuck timer), the red frame clears, and the status/ERR line shows it stopped/errored. Screenshot it. *(Fail signs: LIVE/timer keeps running more than ~5 seconds, or the app hangs/crashes.)*
+4. If the server is restarted, tap **Go live** again — LIVE should return cleanly, without restarting the app.
+👉 Tell me: `Kill-mid-stream: LIVE dropped in about …s · killed by: coordinator/me/airplane-mode · ERR/status line text: "…" · timer stuck yes/no · LIVE again after server restart: yes/no`
+
+**B. Background + turn while recording (stale-picture check):**
+1. Start **Record** (or be in a live session) and let it run ~10 seconds.
+2. Press **Home** (leave the app) for ~5 seconds, turn the tablet 90°, then come back into the app.
+3. **Look at (MUST happen):** recording/stream stopped cleanly when backgrounded (no phantom REC/LIVE timer still counting), and the preview is **fresh** within ~1 second — moving test pattern or camera, the right way up — **not** a stale black/frozen picture. The “ON PREVIEW” tag must match what you actually see. Screenshot it, and play the recording file if one was made.
+👉 Tell me: `Background+turn while recording: preview after return: fresh-moving/black/frozen · REC/LIVE button+timer then: … · status line text: "…" · recording file plays: yes/no/not made`
+
 ---
 
 ## 2. Open questions for you

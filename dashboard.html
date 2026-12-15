@@ -49,9 +49,25 @@
   .grip:active{cursor:grabbing}
   .card.dragging{opacity:.45}
   .card.dragOver{outline:2px dashed var(--blue);outline-offset:-6px}
-  /* You + Team group */
-  .youTeam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px}
-  .youCol h3{margin:0 0 4px;font-size:17px}
+  /* DM chat */
+  .dmWrap{display:grid;grid-template-columns:230px 1fr;gap:14px}
+  .dmAgents{display:flex;flex-direction:column;gap:6px}
+  .dmAgent{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;text-align:left}
+  .dmAgent.sel{border-color:var(--green);background:#12351f}
+  .dmUnread{width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:auto;flex:0 0 auto;animation:pulse 1.2s infinite}
+  .dmThread{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px;height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .bubble{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+  .bubble.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+  .bubble.them{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .dmRow{display:flex;gap:8px;margin-top:10px}
+  .dmRow input{flex:1;min-width:0;background:#000;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px}
+  .dmEmpty{color:var(--muted);align-self:center}
+  @media (max-width:640px){
+    .dmWrap{grid-template-columns:1fr}
+    .dmAgents{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .dmAgent{flex:0 0 auto}
+  }
   .teamCluster{border:2px solid #8a6d1c;background:#1c1a14}
   /* download button */
   .dlBtn{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:17px;
@@ -229,19 +245,29 @@
 </header>
 
 <main>
-  <section class="card wide" id="card-you-team" style="border:2px solid var(--amber)">
-    <h2>🙋 You + Team — do these first</h2>
-    <p class="hint">Drag ⠿ on a title to move a card. Left: your jobs. Right: team questions.</p>
-    <div class="youTeam">
-      <div class="youCol">
-        <h3>👉 Do this now</h3>
-        <p class="hint">Try these. Then type what you saw. A screenshot helps.</p>
-        <ul class="check" id="yourTasks"></ul>
-      </div>
-      <div class="youCol">
-        <h3>❓ Answer these</h3>
-        <p class="hint">Short answers are fine. Or reply in the chat.</p>
-        <ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul>
+  <section class="card" id="card-tasks" style="border:2px solid var(--amber)">
+    <h2>👉 Do this now</h2>
+    <p class="hint">Try these. Then type what you saw. A screenshot helps.</p>
+    <ul class="check" id="yourTasks"></ul>
+  </section>
+  <section class="card" id="card-questions" style="border:2px solid var(--blue)">
+    <h2>❓ Answer these</h2>
+    <p class="hint">Short answers are fine. Or reply in the chat below.</p>
+    <ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul>
+  </section>
+  <section class="card wide" id="card-dm">
+    <h2>💬 Messages — chat with the team</h2>
+    <p class="hint">Pick a person on the left. Type below. They reply here.</p>
+    <div class="dmWrap">
+      <div class="dmAgents" id="dmAgents"></div>
+      <div class="dmMain">
+        <div class="dmThread" id="dmThread"><p class="dmEmpty">Loading messages…</p></div>
+        <div class="dmRow">
+          <input type="text" id="dmInput" placeholder="Message Coordinator…" aria-label="Message to selected agent">
+          <button type="button" class="forumBtn" id="dmSend">Send</button>
+        </div>
+        <div class="small forumDone" id="dmDone" hidden>✓ Sent!</div>
+        <div class="small forumFail" id="dmFail" hidden>⚠ server offline — answer in chat instead</div>
       </div>
     </div>
   </section>
@@ -1088,6 +1114,123 @@ function renderGraph(data){
   if(graphSelected&&byId[graphSelected]) applyHighlight(graphSelected);
 }
 
+/* ---- DM chat: inbox from status.json grouped by agent, embedded welcome fallback offline ---- */
+const FALLBACK_INBOX=[
+  {id:"dm-0",agent:"Coordinator 🧭",text:"Welcome! Pick an agent on the left (DM list) or type below — your message lands here instantly.",reply:""}
+];
+const dmDrafts={};
+const dmLocalSent=[];
+let dmSelected="Coordinator";
+let dmSelectedFace="🧭";
+let dmLastThreadKey="";
+let dmLastData=null;
+let dmLastLive=null;
+function dmBubble(text,who){
+  const d=document.createElement("div"); d.className="bubble "+who; d.textContent=text; return d;
+}
+function inboxForAgent(entries,face,name){
+  const disp=face+" "+name;
+  return entries.filter(e=>{
+    const a=(""+((e&&e.agent)||"")).trim();
+    return a===disp||a===name||a.indexOf(name)>=0;
+  });
+}
+function renderDM(data,live){
+  const agentsBox=document.getElementById("dmAgents");
+  const thread=document.getElementById("dmThread");
+  const inp=document.getElementById("dmInput");
+  if(!agentsBox||!thread||!inp) return;
+  dmLastData=data; dmLastLive=live;
+  const agents=(live&&live.length)
+    ? live.map(a=>({face:a.face||"🙂",name:a.name||"Agent"}))
+    : AGENTS.map(a=>({face:a.face,name:a.name}));
+  if(!agents.some(a=>a.name===dmSelected)) dmSelected=agents[0].name;
+  const entries=(data&&Array.isArray(data.inbox)&&data.inbox.length)?data.inbox:FALLBACK_INBOX;
+  const wasActive=document.activeElement===inp;
+  const sel=wasActive?{s:inp.selectionStart,e:inp.selectionEnd}:null;
+  agentsBox.innerHTML="";
+  agents.forEach(a=>{
+    const b=document.createElement("button"); b.type="button";
+    b.className="dmAgent"+(a.name===dmSelected?" sel":"");
+    const sp=document.createElement("span"); sp.textContent=a.face+" "+a.name; b.appendChild(sp);
+    const un=inboxForAgent(entries,a.face,a.name).some(e=>e&&!(""+(e.reply||"")).trim()&&(""+(e.text||"")).trim());
+    if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; b.appendChild(d); }
+    b.addEventListener("click",()=>{
+      dmSelected=a.name; dmSelectedFace=a.face; dmLastThreadKey="";
+      const dEl=document.getElementById("dmDone"); if(dEl) dEl.hidden=true;
+      const fEl=document.getElementById("dmFail"); if(fEl) fEl.hidden=true;
+      renderDM(dmLastData,dmLastLive);
+    });
+    agentsBox.appendChild(b);
+  });
+  const selAgent=agents.find(a=>a.name===dmSelected)||agents[0];
+  dmSelectedFace=selAgent.face;
+  const mine=inboxForAgent(entries,selAgent.face,selAgent.name);
+  thread.innerHTML="";
+  mine.forEach(e=>{
+    const txt=(""+(e.text||"")).trim(), rep=(""+(e.reply||"")).trim();
+    if(rep&&txt){ thread.appendChild(dmBubble(txt,"me")); thread.appendChild(dmBubble(rep,"them")); }
+    else if(txt){ thread.appendChild(dmBubble(txt,"them")); }
+    else if(rep){ thread.appendChild(dmBubble(rep,"them")); }
+  });
+  const serverTexts=mine.map(e=>(""+(e.text||"")).trim());
+  dmLocalSent.filter(m=>m.agent===dmSelected).forEach(m=>{
+    if(serverTexts.indexOf(m.text.trim())<0) thread.appendChild(dmBubble(m.text,"me"));
+  });
+  if(!thread.children.length){
+    const p=document.createElement("p"); p.className="dmEmpty";
+    p.textContent="Say hi to "+dmSelected+" below 👇"; thread.appendChild(p);
+  }
+  inp.value=dmDrafts[dmSelected]||"";
+  inp.placeholder="Message "+dmSelected+"…";
+  inp.setAttribute("aria-label","Message to "+dmSelected);
+  const key=dmSelected+"|"+JSON.stringify(mine)+"|"+dmLocalSent.filter(m=>m.agent===dmSelected).map(m=>m.text).join("|");
+  if(key!==dmLastThreadKey){ dmLastThreadKey=key; thread.scrollTop=thread.scrollHeight; }
+  if(wasActive){
+    inp.focus();
+    try{
+      const s=Math.min(sel?sel.s:inp.value.length,inp.value.length);
+      const en=Math.min(sel?sel.e:inp.value.length,inp.value.length);
+      inp.setSelectionRange(s,en);
+    }catch(e){}
+  }
+}
+async function sendDM(){
+  const inp=document.getElementById("dmInput");
+  const btn=document.getElementById("dmSend");
+  const doneEl=document.getElementById("dmDone");
+  const failEl=document.getElementById("dmFail");
+  if(!inp) return;
+  const text=inp.value.trim(); if(!text) return;
+  const agent=dmSelected;
+  if(btn){ btn.disabled=true; btn.textContent="Sending…"; }
+  try{
+    const r=await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent:dmSelectedFace+" "+agent,text})});
+    if(!r.ok) throw new Error("bad status "+r.status);
+    dmLocalSent.push({agent,text});
+    delete dmDrafts[agent];
+    inp.value="";
+    if(doneEl) doneEl.hidden=false;
+    if(failEl) failEl.hidden=true;
+    dmLastThreadKey="";
+    renderDM(dmLastData,dmLastLive);
+  }catch(e){
+    if(failEl) failEl.hidden=false;
+    if(doneEl) doneEl.hidden=true;
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent="Send"; }
+  }
+}
+(function initDM(){
+  const inp=document.getElementById("dmInput");
+  const btn=document.getElementById("dmSend");
+  if(inp){
+    inp.addEventListener("input",()=>{ dmDrafts[dmSelected]=inp.value; });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") sendDM(); });
+  }
+  if(btn) btn.addEventListener("click",sendDM);
+})();
+
 /* ---- agent table: live status from status.json, embedded fallback offline ---- */
 function normName(s){ return (""+(s||"")).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
 function findLiveAgent(base,live){
@@ -1109,6 +1252,7 @@ function renderAgents(data){
   renderReleases(data&&data.releases);
   renderLatestRelease(data&&data.latestRelease);
   renderBadges(data);
+  renderDM(data,live);
   const tbody=document.getElementById("agentRows"); if(!tbody) return;
   tbody.innerHTML="";
   AGENTS.forEach(base=>{

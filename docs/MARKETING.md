@@ -1434,3 +1434,44 @@ send it to the devs privately as bug evidence instead.
 ![Preview following the tablet's own screen after Share screen consent, with the ON PREVIEW screen-share tag visible]([image URL])
 *Share screen: consent first, then your screen on the preview.*
 ```
+
+---
+
+## 14. Round 10 — 2026-12-15 — Pinned first comment (GitHub release)
+
+**Gate:** post only at release publication — pin this comment
+immediately after the chosen §10 Block 1/2 release goes live
+(§11 Day 0, steps 8–9). Do not post it early, and do not edit the
+streaming line afterwards: if Gate C passed and Block 2 shipped,
+swap the "unencrypted RTMP only" limit below for §10 Block 2's
+streaming wording *before* pasting, never after.
+
+```text
+Hi, I'm the maker — pinned comment with the basics, limits, and how to report bugs so I can actually fix them.
+
+What this is: OBS Studio for Phone — a free, open-source (GPL-2.0) Android app built on the real libobs engine (an independent project, not an official OBS product). Camera, screen and mic capture with an OBS-style live preview; Record saves MP4 files on the device; Go live streams RTMP to a server address/key you enter yourself (the stream key is never saved on the phone).
+
+Install in 3 steps:
+1. Download the newest APK from this release and allow installs when Android asks.
+2. Open OBS Phone and grant camera/mic (if you denied it, the red Allow camera & mic button re-asks — no dead end).
+3. You're in: a green Camera chip means the camera session is live — tap Record for an MP4 in Movies/, or Go live with your own RTMP server.
+
+Current limits — please read before trying:
+- Android 10+, arm64 engine builds.
+- Streaming is RTMP unencrypted (rtmp:// only) — home/LAN/trusted servers, please.
+- Foreground only: leaving the app stops recording/streaming.
+- iPhone paused: no iOS build or App Store version yet; not on the Play Store yet either.
+
+How to report a bug (this detail is what lets me fix it):
+Device + Android version: …
+Whole-screen screenshot attached (not cropped — top line, ON PREVIEW tag, bottom Camera/Screen/Pattern labels; cover any stream key first): …
+Camera chip: green/grey + text I saw: … · size shown: yes/no (…) · after Restart camera: back yes/no
+Buttons tapped, in order: … · portrait or landscape: …
+Status/ERR line text: …
+I expected: … — I saw: …
+
+An adb logcat -d capture attached helps too if you're comfortable (remove any stream key/server address first) — but the screenshot + chip detail above is enough to start. I'll log it as an issue and update this thread when there's a fix to test. Thank you for trying it!
+
+Project status dashboard (dashboard.html in the repo — open it locally): https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/dashboard.html
+Owner testing instructions (the exact Tell-me format above): https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md
+```

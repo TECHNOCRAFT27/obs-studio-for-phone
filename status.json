@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · emulator dead-end documented · x86 slice scoped · kill-stream steps for owner",
+  "updated": "2026-12-15 · v0.4.1 test build updated on GitHub · watchdog+DM+Gallery in",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -31,9 +31,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "working",
-      "task": "Scope x86_64 preview slice for emulator",
-      "say": "Emulator arm64 dead-end on x86 PC. Scoping x86_64 preview instead.",
+      "status": "done",
+      "task": "Round7 emulator finish (image complete, boot blocked arm64-on-x86) + round8 kill-mid-stream rehearsal and owner steps",
+      "say": "Emulator: image 100% + AVD created, boot blocked (arm64 guest refused on x86 host). Kill-stream rehearsal done: server stop mid-TLS-connect → client read R BLOCK/closed, server 'closed: terminated'; servers down clean. Owner Go-live kill + background/rotate steps in swarm-killstream.md.",
       "blessings": 4
     },
     {
@@ -47,9 +47,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "ROADMAP backlog: add-media image (M) + video (L, decision) tracks",
-      "say": "Add-media tracks in backlog; image ready, video needs decoder decision.",
+      "status": "working",
+      "task": "v0.4.1 ship-gate checklist in ROADMAP",
+      "say": "Decoder plan adopted (built-in). Writing ship checklist.",
       "blessings": 3
     },
     {
@@ -79,9 +79,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "done",
-      "task": "Round 5: append decoder-costing summary (round 4) to docs/SCOUT-REPORT.md",
-      "say": "Appended 'Decoder costing (round 4)' section: Option A FFmpeg decoders L/+3-7MB/needs nonexistent reproducible deps build (LGPL-2.1+) vs Option B MediaExtractor+MediaCodec M/~0MB/mediandk already linked (HaishinKit BSD-3 + RootEncoder Apache-2.0 refs, SAFE); recommendation B phased video-only→audio on Track 1 interface. Not committed.",
+      "status": "working",
+      "task": "Hunt: CA bundle packaging examples",
+      "say": "Hunting how apps ship trusted certificates.",
       "blessings": 4
     },
     {
@@ -104,8 +104,8 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "working",
-      "task": "Kill-mid-stream owner steps into INSTRUCTIONS.md",
-      "say": "Adding the stream-kill test steps for you.",
+      "task": "DM usage mini-guide",
+      "say": "Writing how to DM each agent from the board.",
       "blessings": 2
     },
     {
@@ -215,14 +215,14 @@
       "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
       "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
       "chase": "2026-12-15 chase (Planner 📐, per Advisor ship-order): q-trust is THE blocker for the device RTMPS test (locked-stream test on your tablet). Default if unanswered by v0.4.1 build time = option 3 test-only switch (release stays strict = release apps refuse unknown padlocks). Please answer ❓ q-trust.",
-      "answer": ""
+      "answer": "ok"
     },
     {
       "id": "q-plan-1",
       "from": "Planner 📐",
       "text": "When camera permission is permanently denied, Android bans re-asking. Add an 'Open Settings' button so the user can allow it manually?",
       "note": "Default if unanswered: yes, add it — fixes the silent dead-end.",
-      "answer": ""
+      "answer": "good idea"
     }
   ],
   "orders": [

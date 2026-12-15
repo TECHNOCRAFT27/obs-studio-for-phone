@@ -62,6 +62,9 @@ object EngineBridge {
     /** Surface for the Camera2 capture session; null until the camera source exists. */
     external fun nativeCameraSurface(): Surface?
 
+    /** Frames the native camera source has handed to libobs so far (0 = none yet). */
+    external fun nativeCameraFrames(): Long
+
     /** Starts the MediaProjection screen source at the given capture size. */
     external fun nativeStartScreen(width: Int, height: Int, fps: Int): Boolean
 

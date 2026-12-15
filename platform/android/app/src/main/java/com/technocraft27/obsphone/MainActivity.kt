@@ -1,6 +1,7 @@
 package com.technocraft27.obsphone
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
@@ -9,7 +10,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.Surface
 import android.view.SurfaceHolder
@@ -123,6 +126,84 @@ class MainActivity : ComponentActivity() {
         val dir = File(base, "recordings").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         return File(dir, "obs-$stamp.mp4")
+    }
+
+    // Pending MediaStore entry for the in-flight recording (engine thread
+    // only): created IS_PENDING=1 in Movies/OBS Phone so the Gallery ignores
+    // it until finishPendingRecording() publishes it on stop. The native
+    // recorder writes through the held fd's /proc/self/fd path. Falls back
+    // to the plain external-files path if MediaStore refuses.
+    private var pendingRecordingUri: Uri? = null
+    private var pendingRecordingPfd: ParcelFileDescriptor? = null
+    private var pendingRecordingLabel = "Movies/recordings"
+
+    private fun createRecordingTarget(): String {
+        pendingRecordingLabel = "Movies/recordings"
+        try {
+            val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            val values = ContentValues().apply {
+                put(MediaStore.Video.Media.DISPLAY_NAME, "obs-$stamp.mp4")
+                put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                put(
+                    MediaStore.Video.Media.RELATIVE_PATH,
+                    "${Environment.DIRECTORY_MOVIES}/OBS Phone",
+                )
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                values,
+            )
+            if (uri != null) {
+                val pfd = contentResolver.openFileDescriptor(uri, "w")
+                if (pfd != null) {
+                    pendingRecordingUri = uri
+                    pendingRecordingPfd = pfd
+                    pendingRecordingLabel = "Gallery > OBS Phone"
+                    return "/proc/self/fd/${pfd.fd}"
+                }
+                contentResolver.delete(uri, null, null)
+            }
+        } catch (_: Exception) {
+        }
+        return newRecordingFile().absolutePath
+    }
+
+    private fun closePendingPfd() {
+        try {
+            pendingRecordingPfd?.close()
+        } catch (_: Exception) {
+        }
+        pendingRecordingPfd = null
+    }
+
+    /** Publishes the pending entry (IS_PENDING=0) so Gallery shows the video. */
+    private fun finishPendingRecording() {
+        val uri = pendingRecordingUri
+        if (uri != null) {
+            try {
+                val done = ContentValues().apply {
+                    put(MediaStore.Video.Media.IS_PENDING, 0)
+                }
+                contentResolver.update(uri, done, null, null)
+            } catch (_: Exception) {
+            }
+            pendingRecordingUri = null
+        }
+        closePendingPfd()
+    }
+
+    /** Start failed: remove the pending entry so no ghost video remains. */
+    private fun discardPendingRecording() {
+        val uri = pendingRecordingUri
+        pendingRecordingUri = null
+        closePendingPfd()
+        if (uri != null) {
+            try {
+                contentResolver.delete(uri, null, null)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun hasCapturePermissions(): Boolean =
@@ -390,6 +471,9 @@ class MainActivity : ComponentActivity() {
                         // stopped on its own, never keep showing LIVE/REC.
                         val nativeRecording = EngineBridge.nativeIsRecording()
                         val nativeStreaming = EngineBridge.nativeIsStreaming()
+                        // Native dropped a recording we thought was live:
+                        // publish its Gallery entry before the UI downgrade.
+                        if (recording && !nativeRecording) finishPendingRecording()
                         val line = EngineBridge.nativeGlInfo()
                         runOnUiThread {
                             status = line
@@ -795,19 +879,27 @@ class MainActivity : ComponentActivity() {
                                     EngineBridge.nativeStopRecording()
                                 } else {
                                     EngineBridge.nativeStartRecording(
-                                        newRecordingFile().absolutePath,
+                                        createRecordingTarget(),
                                     )
                                 }
                                 // The engine is the truth after the tap: a
                                 // failed start leaves recording=false, so the
                                 // button never shows a running state.
                                 val nowRecording = EngineBridge.nativeIsRecording()
+                                val destLabel = pendingRecordingLabel
                                 val recLine = when {
                                     nowRecording && !wasRecording ->
-                                        "Recording… saved to Movies/recordings"
-                                    !nowRecording && wasRecording ->
-                                        "Recording stopped — saved to Movies/recordings"
-                                    else -> "Recording failed — see status ERR line"
+                                        "Recording… saved to $destLabel"
+                                    !nowRecording && wasRecording -> {
+                                        finishPendingRecording()
+                                        "Recording stopped — saved to $destLabel"
+                                    }
+                                    wasRecording && nowRecording ->
+                                        "Recording failed — see status ERR line"
+                                    else -> {
+                                        discardPendingRecording()
+                                        "Recording failed — see status ERR line"
+                                    }
                                 }
                                 val line = EngineBridge.nativeGlInfo()
                                 runOnUiThread {
@@ -1028,6 +1120,7 @@ class MainActivity : ComponentActivity() {
             cameraController?.stop()
             EngineBridge.nativeStopCapture()
             EngineBridge.nativeStopRecording()
+            finishPendingRecording()
             EngineBridge.nativeStopStreaming()
             runOnUiThread {
                 recording = false
@@ -1046,6 +1139,10 @@ class MainActivity : ComponentActivity() {
         // away; all run on the engine thread, in this order.
         screenController?.let { controller -> engine.post { controller.stop() } }
         cameraController?.let { controller -> engine.post { controller.stop() } }
+        engine.post {
+            EngineBridge.nativeStopRecording()
+            finishPendingRecording()
+        }
         engine.post { EngineBridge.nativeStop() }
         engineThread.quitSafely()
         super.onDestroy()

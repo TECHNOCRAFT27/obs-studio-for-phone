@@ -258,7 +258,7 @@ tests locked streaming.
 | New live-stream formats (SRT / WHIP) | Needs a server-side decision and testing against a real server first (technical: SRT, WebRTC-WHIP ingest). |
 | Remote control from a computer/browser | Needs a secure local-network connection design and pairing flow; security review first (technical: local HTTP/WebSocket control channel). |
 | Add media — IMAGE source: photo/logo overlay (Track 1) | **Not blocked — feasible now, effort M.** Still pictures need no video decoder: owner picks a photo → app decodes the still picture → converts it → shows it as a source over the camera (technical: Android Bitmap decode in Kotlin → NV12 → new obs image source). Schedule after v0.4.1 fixes. |
-| Add media — VIDEO file source: play a clip file (Track 2) | **Blocked on a decision — effort L.** Playing a video file needs a video decoder we do not ship today: either add FFmpeg decode parts (currently demux-only = we can handle the file container, not decode its pictures) or build an Android MediaCodec decode pipeline (decoder + timing/sync work). Pick one before scheduling. |
+| Add media — VIDEO file source: play a clip file (Track 2) | **Decision adopted 2026-12-15 (Scout costing) — effort M, ~0 MB extra.** Use Android's built-in file reader + hardware decoder, convert pictures to NV12, feed the same source slot as Track 1 (technical: Option B — `AMediaExtractor` + `AMediaCodec` → NV12 → `obs_source_output_video`; `mediandk` already linked, no new libraries). Option A (FFmpeg decoders, L / +3–7 MB) rejected unless exotic containers are ever required. |
 
 ### Add media — owner request 2026-12-15, two tracks
 
@@ -270,11 +270,25 @@ tests locked streaming.
     it appears over your camera preview → Record 10 seconds → the
     saved video has the logo in the corner → tap remove and it is
     gone. Portrait + landscape both work.
-- **Track 2 — video clip file (effort L, decision first):** play a
+- **Track 2 — video clip file (effort M, decision adopted):** play a
   saved clip (e.g. a 10-second phone video) as a source beside the
-  camera. **Blocker:** choose FFmpeg decode parts vs Android
-  MediaCodec decode pipeline first (technical: decoder deps +
-  clock/audio sync); only then schedule.
+  camera. **Decision (Scout costing, 2026-12-15): Option B** —
+  Android's built-in file reader + hardware decoder (technical:
+  `AMediaExtractor` + `AMediaCodec` → NV12 → obs source; patterns
+  from HaishinKit BSD-3 and RootEncoder Apache-2.0, both
+  license-safe; ~0 MB extra, no new libraries).
+  - **Steps:** (1) Track 1 first defines the shared frame slot
+    (technical: `obs_source_output_video` interface both sources
+    use); (2) video-only first cut — read clip samples, decode with
+    hardware, loop it (technical: `seekTo(PREVIOUS_SYNC)`,
+    stride/crop handling, PTS = picture timestamps); (3) fast
+    follow — add the clip's sound track the same way (technical:
+    audio decode → `obs_source_output_audio`).
+  - **Rejected unless needed:** Option A — FFmpeg decode parts
+    (effort L, +3–7 MB, needs a brand-new FFmpeg build script;
+    today the FFmpeg parts are demux/encode-only with zero
+    decoders). Revisit only if exotic containers/codecs that
+    Android cannot read become a hard requirement.
   - **Done when (owner can test):** pick a short clip → it plays
     (looping) beside the camera on the preview → Record 10 seconds
     → saved video shows camera + clip together.

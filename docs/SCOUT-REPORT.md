@@ -343,3 +343,21 @@ Method: `gh` code+repo search (incl. updated-sorted `libobs` search and identifi
 **Effort:** M (fetch/build S, CMake S, CA patch S–M, device test S; legal gate is elapsed-time, not dev effort).
 **License path:** mbedTLS 3.6.4 = Apache-2.0 (include license/NOTICE, mark provenance); librtmp = already-in-tree GPL/LGPL posture unchanged (legal confirms, step 1); R4.1 used as reference only — no code copied from its unheadered shell scripts, flags reimplemented in our own build script.
 **Risks:** system CA-store variance across OEMs (mitigated by env-file fallback, verify on Pixel + Samsung); mbedTLS 3.6 vs OBS `3...<4` requirement (pinned, R4.1-proven).
+
+---
+
+# Decoder costing (round 4) — Track 2 video file source: Option A vs Option B
+
+Full costing: `/tmp/opencode/swarm-scout-decoder.md` (round 4, verified against this checkout). Question: how to decode a user-picked video file into NV12 frames feeding an `obs_source`.
+
+**Baseline fact:** today's FFmpeg prefix is encoder/muxer-only — `nm` on `libavcodec.a`/`libavformat.a` shows **0 decoders/demuxers** (FFmpeg 8.x, avcodec 62.11.100; LGPL noted at `tools/libobs-android/CMakeLists.txt:11`), and **no FFmpeg build script exists in the repo** (`tools/android-deps/` has only `build-mbedtls.sh`; CI builds preview-only per `docs/GITHUB.md:13-14`).
+
+| | Option A — FFmpeg software decoders | Option B — MediaExtractor + MediaCodec (recommended) |
+|---|---|---|
+| Shape | Rebuild deps with h264/hevc/aac/vp9… decoders + mov/mp4/mkv/webm demuxers → AVFrame → `obs_source_output_video` | NDK `AMediaExtractor` demux → `AMediaCodec_createDecoderByType` → NV12 (honor stride/slice-height/crop) → `obs_source_output_video`, PTS→libobs clocks; audio track same pattern (phase 2) |
+| Effort | **L** — creating the reproducible FFmpeg cross-build is the cost, not the flags (10–25 min/ABI, F-Droid source story, format × 10-bit test matrix) | **M** (video-only first cut S–M); ~400–600 lines C reversing in-tree `platform/android/encoder-mediacodec.c` (`createEncoderByType:111`, configure `:135`, dequeue `:270/:307`, stride readback `:147-163`) |
+| APK size | **est. +3–7 MB** stripped in `libobsphone.so` (avcodec.a 3.5 MB → 8–12 MB; static pulls enabled set) | **≈ 0 MB** — `mediandk` already linked (`platform/android/CMakeLists.txt:101`), no new `.so` |
+| Per-SoC risk | Uniform everywhere, but CPU decode: 1080p HEVC throttles on tablets, 4K/10-bit unrealistic, battery + parser surface | HW decode fast/cheap; risks are format variance (NV12/NV21/vendor color formats, rotation metadata, seek quirks, HW encoder+decoder contention) — all handled in the stride/crop layer |
+| License | FFmpeg **LGPL-2.1+** (same class as today's encode linking; static-link relinkability duties grow — legal to confirm) | NDK platform APIs (no deps) + reference patterns: HaishinKit.kt **BSD-3** (`Codec.kt:383` decoder, `AssetVideoSource` extractor loop) ✅ safe; RootEncoder **Apache-2.0** (`AndroidExtractor.kt`, Media3 sources) ✅ safe; NexusIRL/Vivid have **no decoder** (publish-only, verified empty) |
+
+**Recommendation: Option B, phased** — video-only first (S–M) on Track 1's `obs_source_output_video` interface, audio track as fast-follow. Option A only if exotic containers become a hard requirement; it can reuse the same frame interface B establishes.

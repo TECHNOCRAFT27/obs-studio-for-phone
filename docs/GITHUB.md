@@ -116,3 +116,31 @@ So code on `main` has moved after v0.4.0 was published (runs at 06:31, 07:10, 07
 - **Red CI? No — but green is preview-only** (see warning at top; full engine not exercised until CI Option A lands). Latest completed run above passed all jobs; 2 newer runs were still in progress when checked.
 - **Open issues/PRs waiting? No.** None open.
 - **New release needed? Not urgent, but owner may want one.** `main` is ahead of v0.4.0 by today's later commits. If those changes should be installable by people, cut a new release (or a new rc) when ready. Nothing is broken, so this is a timing choice, not a fix-it-now problem.
+
+---
+
+## Watch list (standing — checked every round)
+
+What I look at each round, and exactly when I raise an alert. Baseline last checked 2026-12-15: CI latest completed run passed (preview-only — see warning at top); v0.4.0 APK = 2 downloads, v0.4.0-rc.2 = 1, v0.4.0-rc.1 = 2; stars 0, forks 0; open issues 0, open PRs 0.
+
+| Signal I monitor | How I check | Exact alert threshold → action |
+|---|---|---|
+| 🔴 CI red on `main` | `gh run list -L 3` + `gh run view <id>` jobs | **Any completed run on `main` with a failed job = alert Manager in the same round** (run title, failed job name, link). A run `in_progress` is not an alert; if it stays in progress >30 min, note it to Manager same round as “stuck?” |
+| 🟡 CI still preview-only | `.github/workflows/ci.yml` Android job + audit step | Until Option A lands (FFmpeg/jansson deps in CI, `libobs.so` in APK): repeat the preview-only warning in every weekly summary. **If Option A lands = alert Manager same round as a milestone** (full engine now exercised) |
+| ⬇️ Download count changes | `gh release list` + release assets (`download_count`) | Record counts every round. **+10 downloads in 7 days on any single asset (or +10 total) = note in weekly summary “People” bullet.** +50 in 1 day on one asset = alert Manager same round (possible spike/share event) |
+| 🐛 New issues / pull requests | `gh issue list`, `gh pr list` (baseline: 0 / 0) | **Any new open issue or PR (count ≥1) = alert Manager same round** with title, author, link, and age. A PR merged/closed = note in weekly summary, no same-round alert unless Manager asked |
+| 📦 Release / asset changes | `gh release list` + assets: name, size, download count | **Any of these = alert Manager same round:** new release or pre-release; tagged release changes Latest/pre-release status; asset added, removed, renamed, resized, or replaced under an existing tag. Routine download-count-only rise follows the download rule above |
+| ⭐ Stars / forks (weekly only) | `gh repo view` | **+5 stars or +1 fork in 7 days = note in weekly summary “People” bullet.** Below that, just record the numbers; no alert |
+
+Rule of thumb: red CI, new issue/PR, or a release/asset change = tell Manager **this round**. Download/star growth = save it for the **weekly summary** unless it crosses the big-spike line above.
+
+### Weekly summary template (one page — copy, fill, keep it to 3 bullets)
+
+```markdown
+## Week of YYYY-MM-DD to YYYY-MM-DD — GitHub weekly summary
+Repo: https://github.com/TECHNOCRAFT27/obs-studio-for-phone
+
+- **Builds:** <CI on main: green/red, runs passed/failed, link to worst/latest run. Repeat preview-only warning until CI Option A lands.>
+- **Releases:** <new releases this week: tag, date, link; asset name+size; downloads now vs last week (alert if +10/week).>
+- **People:** <stars/forks now vs last week; new issues/PRs: title+link+status; anything needing owner action, or “none”.>
+```
