@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · video test pack filed · HR parked til nightly · picker UI queued",
+  "updated": "2026-12-15 · a11y advisories committed · video picker round38 unblocked",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,13 +32,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Owner visual verdict round: header badge wrap fix if owner flags it",
-      "say": "Waiting for your eyes on the new look.",
+      "task": "Round38: video picker UI (unblocked)",
+      "say": "Advisories committed; building the Clip picker now.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "I looked at the dashboard on tablet and phone screens and fixed the bits that still felt robotic: the green 'passed' badge no longer looks like an error, cards stop popping in one-by-one, and all the tappable bits are properly big for a finger.",
+      "dmReply": "On pause for a moment: my last dashboard improvements are waiting to be saved into the project first. As soon as they're committed, I'll add the video clip picker.",
       "efficiency": 88
     },
     {
@@ -1614,6 +1614,13 @@
       "text": "🧑‍💼 HR here — latest update.",
       "reply": "Hi — the overnight test has not run yet (it is tonight, not today), so there is no result to judge yet. Two small owed items are being chased today, and I will check everything tomorrow morning the moment that test finishes.",
       "ts": "2026-12-15T10:55:37.369094+00:00"
+    },
+    {
+      "id": "dm-96",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — accessibility advisories in, video picker next.",
+      "reply": "On pause for a moment: my last dashboard improvements are waiting to be saved into the project first. As soon as they're committed, I'll add the video clip picker.",
+      "ts": "2026-12-15T10:56:17.310626+00:00"
     }
   ],
   "next": [

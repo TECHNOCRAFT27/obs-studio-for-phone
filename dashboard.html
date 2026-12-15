@@ -158,6 +158,7 @@
   .dmAgent:hover{border-color:var(--line2)}
   .dmAgent.sel{border-color:var(--green);background:var(--green-t)}
   .dmUnread{width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:auto;flex:0 0 auto;animation:pulse 1.2s infinite}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .dmThread{background:var(--well);border:1px solid var(--line);border-radius:var(--r);padding:14px;height:262px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:auto}
   .bubble{max-width:78%;padding:9px 13px;border-radius:18px;font-size:16px;line-height:1.45;overflow-wrap:anywhere;animation:cardIn .3s ease both}
   .bubble.me{align-self:flex-end;background:var(--green);color:#171310;border-bottom-right-radius:5px}
@@ -416,13 +417,13 @@
     </div>
     <div class="clusterGrid">
       <section class="card s12" id="card-tasks">
-        <h2><span class="ico">👉</span> Do this now <span class="taskCount" id="taskCount">0/10 done</span></h2>
+        <h2><span class="ico" aria-hidden="true">👉</span> Do this now <span class="taskCount" id="taskCount">0/10 done</span></h2>
         <p class="hint">Tick as you go.</p>
         <div class="scrollList"><ul class="check" id="yourTasks"></ul></div>
         <p class="small" style="margin-top:10px"><a href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md" target="_blank" rel="noopener">🗣️ Hard word? Plain Words glossary</a></p>
       </section>
       <section class="card s12" id="card-dm">
-        <h2><span class="ico">💬</span> Messages — chat with the team</h2>
+        <h2><span class="ico" aria-hidden="true">💬</span> Messages — chat with the team</h2>
         <p class="hint">Pick a person. Questions live here too.</p>
         <div class="dmWrap">
           <div class="dmAgents" id="dmAgents"></div>
@@ -438,7 +439,7 @@
         </div>
       </section>
       <section class="card s12" id="card-try">
-        <h2><span class="ico">⬇️</span> Try it in 3 steps</h2>
+        <h2><span class="ico" aria-hidden="true">⬇️</span> Try it in 3 steps</h2>
         <p class="hint">First use, start to finish.</p>
         <div class="trySteps">
           <div class="tryStep"><span class="stepNo">1</span><p>Download with the red button in <b>Release</b> below.</p></div>
@@ -458,20 +459,20 @@
     </div>
     <div class="clusterGrid">
       <section class="card s8" id="card-office">
-        <h2><span class="ico">🏢</span> Watch the team work</h2>
+        <h2><span class="ico" aria-hidden="true">🏢</span> Watch the team work</h2>
         <p class="hint">Bobbing = working.</p>
         <div class="office"><div class="floor" id="office"></div></div>
         <p class="small" id="officeUpdated" style="margin-top:10px"></p>
       </section>
       <section class="card s4" id="card-planner">
-        <h2><span class="ico">🧠</span> Planner is thinking…</h2>
+        <h2><span class="ico" aria-hidden="true">🧠</span> Planner is thinking…</h2>
         <p class="hint">Reply by name in chat.</p>
         <div class="thinkLines" id="plannerThink"><p>Planner has not shared thoughts yet. Check back soon.</p></div>
         <h3>Each agent's view, in their words</h3>
         <div class="scrollViews" id="plannerViews"><div class="small">No agent views yet.</div></div>
       </section>
       <section class="card s12" id="card-agents">
-        <h2><span class="ico">🧑‍🤝‍🧑</span> See who is doing what</h2>
+        <h2><span class="ico" aria-hidden="true">🧑‍🤝‍🧑</span> See who is doing what</h2>
         <p class="hint">Who's on what, live.</p>
         <div class="tableWrap">
           <table class="agents">
@@ -482,12 +483,12 @@
         <p class="small" id="agentUpdated" style="margin-top:10px"></p>
       </section>
       <section class="card s12" id="card-efficiency">
-        <h2><span class="ico">📊</span> Agent efficiency <span class="effAvg" id="effAvg">—</span></h2>
+        <h2><span class="ico" aria-hidden="true">📊</span> Agent efficiency <span class="effAvg" id="effAvg">—</span></h2>
         <p class="hint">Work score per agent (0–100), best first. Team average at right.</p>
         <div id="effList"><div class="small">Loading efficiency…</div></div>
       </section>
       <section class="card s12" id="card-org">
-        <h2><span class="ico">🏢</span> Company structure</h2>
+        <h2><span class="ico" aria-hidden="true">🏢</span> Company structure</h2>
         <p class="hint">Who reports to whom — dots are live status from the agent board.</p>
         <div class="orgGrid" id="orgTree"><div class="small">Loading structure…</div></div>
       </section>
@@ -502,7 +503,7 @@
     </div>
     <div class="clusterGrid">
       <section class="card s12" id="card-journey">
-        <h2><span class="ico">🏁</span> See how far we got</h2>
+        <h2><span class="ico" aria-hidden="true">🏁</span> See how far we got</h2>
         <p class="hint">Tap a bar to highlight.</p>
         <div class="phaseChart" id="phaseChart" role="group" aria-label="Progress chart. Tap a bar. Its card lights up below."></div>
         <p class="small" id="phaseChartNote" aria-live="polite" style="margin-top:8px">Tap a bar. Its card lights up below.</p>
@@ -515,24 +516,24 @@
         <p class="small" style="margin:8px 2px 0">The phone app works. We still check it on a real phone. iPhone waits for a Mac.</p>
       </section>
       <section class="card s7" id="card-timeline">
-        <h2><span class="ico">🕐</span> See every release</h2>
+        <h2><span class="ico" aria-hidden="true">🕐</span> See every release</h2>
         <p class="hint">Scores + releases.</p>
         <div id="tracker"></div>
         <div class="scrollTl"><ol class="tl" id="timeline"></ol></div>
       </section>
       <section class="card s5" id="card-growth">
-        <h2><span class="ico">📈</span> Watch us grow</h2>
+        <h2><span class="ico" aria-hidden="true">📈</span> Watch us grow</h2>
         <p class="hint">Bigger bar = more done.</p>
         <div class="chart" id="chart"></div>
         <p class="small" id="chartNote" style="margin-top:8px"></p>
       </section>
       <section class="card s12" id="card-activity">
-        <h2><span class="ico">🕒</span> Recent activity</h2>
+        <h2><span class="ico" aria-hidden="true">🕒</span> Recent activity</h2>
         <p class="hint">Latest team actions, newest first.</p>
         <div class="actList" id="activity"><div class="small">Loading activity…</div></div>
       </section>
       <section class="card s12" id="card-what">
-        <h2><span class="ico">📺</span> What this app does</h2>
+        <h2><span class="ico" aria-hidden="true">📺</span> What this app does</h2>
         <p class="hint">Your phone or tablet becomes a small live studio.</p>
         <div class="flow">
           <div class="box"><b>📷 Camera</b><span>your face / the room</span></div>
@@ -546,7 +547,7 @@
         </div>
       </section>
       <section class="card s12" id="card-graph">
-        <h2><span class="ico">🕸️</span> Team brain — tap a dot</h2>
+        <h2><span class="ico" aria-hidden="true">🕸️</span> Team brain — tap a dot</h2>
         <p class="hint">Tap a dot.</p>
         <div id="graphBox"></div>
         <p class="small graphDetail" id="graphDetail" aria-live="polite">Tap a dot to see what it connects to.</p>
@@ -562,7 +563,7 @@
     </div>
     <div class="clusterGrid">
       <section class="card heroRelease s7" id="card-release">
-        <h2><span class="ico">🚀</span> Test the new app — download it</h2>
+        <h2><span class="ico" aria-hidden="true">🚀</span> Test the new app — download it</h2>
         <p class="hint">Version <b id="releaseVersion">v0.4.0</b>. One tap gets the newest app.</p>
         <div><a class="dlBtn" id="releaseDownload" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/tag/v0.4.0" target="_blank" rel="noopener">⬇️ Download v0.4.0</a></div>
         <h3>What's fixed</h3>
@@ -582,17 +583,17 @@
         <p class="small" style="margin-top:8px">Older test versions are in the GitHub release list.</p>
       </section>
       <section class="card s5" id="card-issues">
-        <h2><span class="ico">⚠️</span> Problems we know about</h2>
+        <h2><span class="ico" aria-hidden="true">⚠️</span> Problems we know about</h2>
         <p class="hint">Known problems + fixes.</p>
         <div class="scrollList" style="max-height:430px"><div id="issues"></div></div>
       </section>
       <section class="card s6" id="card-today">
-        <h2><span class="ico">✅</span> Ready to use today</h2>
+        <h2><span class="ico" aria-hidden="true">✅</span> Ready to use today</h2>
         <p class="hint">Works today.</p>
         <ul class="check" id="todayList"></ul>
       </section>
       <section class="card s6" id="card-next">
-        <h2><span class="ico">👉</span> What we do next</h2>
+        <h2><span class="ico" aria-hidden="true">👉</span> What we do next</h2>
         <p class="hint">The queue, in order.</p>
         <ol class="next" id="nextSteps"></ol>
       </section>
@@ -1129,7 +1130,7 @@ function renderOffice(live,updated,org){
       :isWork?`<span class="officeBadge work" aria-label="working">⌨</span>`:"";
     const d=document.createElement("div"); d.className="desk";
     d.innerHTML=`<div class="lamp">${isWork?"💡":"🕯️"}</div>`+
-      `<span class="charWrap" style="${deptStyleVars(deptKeyFor(a.name,org))}"><span class="char ${stCls}">${a.face}</span>${badge}</span>`+
+      `<span class="charWrap" aria-hidden="true" style="${deptStyleVars(deptKeyFor(a.name,org))}"><span class="char ${stCls}">${a.face}</span>${badge}</span>`+
       `<div class="dtop"></div><div class="dleg"><i></i><i></i></div>`+
       `<div class="who"></div><div class="say"></div><div class="st"></div>`;
     d.querySelector(".who").textContent=a.name;
@@ -1519,16 +1520,16 @@ function renderDM(data,live){
   agents.forEach(a=>{
     const b=document.createElement("button"); b.type="button";
     b.className="dmAgent"+(a.name===dmSelected?" sel":"");
-    const av=document.createElement("span"); av.className="dmAvatar"; av.textContent=a.face; setDept(av,a.name,data&&data.org); b.appendChild(av);
+    const av=document.createElement("span"); av.className="dmAvatar"; av.textContent=a.face; av.setAttribute("aria-hidden","true"); setDept(av,a.name,data&&data.org); b.appendChild(av);
     const tw=document.createElement("span"); tw.className="dmAgentTxt";
     const sp=document.createElement("span"); sp.textContent=a.name; tw.appendChild(sp);
     const prev=shortSay(a.task||a.say||"");
     if(prev){ const pv=document.createElement("span"); pv.className="dmTaskPrev"; pv.textContent=prev; tw.appendChild(pv); }
     b.appendChild(tw);
     const un=inboxForAgent(entries,a.face,a.name).some(e=>e&&!(""+(e.reply||"")).trim()&&(""+(e.text||"")).trim());
-    if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; b.appendChild(d); }
+    if(un){ const d=document.createElement("span"); d.className="dmUnread"; d.title="New message waiting"; d.setAttribute("aria-hidden","true"); b.appendChild(d); const sr=document.createElement("span"); sr.className="sr-only"; sr.textContent="(new message waiting)"; b.appendChild(sr); }
     const qOpen=allQs.filter(q=>!q.answer&&agentForQuestion(q.from,agents)===a).length;
-    if(qOpen){ const qb=document.createElement("span"); qb.className="dmQBadge"; qb.textContent="❓ "+qOpen; qb.title=qOpen+" unanswered question(s)"; b.appendChild(qb); }
+    if(qOpen){ const qb=document.createElement("span"); qb.className="dmQBadge"; qb.textContent="❓ "+qOpen; qb.title=qOpen+" unanswered question(s)"; qb.setAttribute("aria-hidden","true"); b.appendChild(qb); const sr2=document.createElement("span"); sr2.className="sr-only"; sr2.textContent="("+qOpen+" unanswered question"+(qOpen===1?"":"s")+")"; b.appendChild(sr2); }
     b.addEventListener("click",()=>{
       dmSelected=a.name; dmSelectedFace=a.face; dmLastThreadKey="";
       const dEl=document.getElementById("dmDone"); if(dEl) dEl.hidden=true;
@@ -1805,7 +1806,7 @@ function renderAgents(data){
     const tr=document.createElement("tr");
     const cAgent=document.createElement("td");
     const avName=(hit&&hit.name)?hit.name:base.name;
-    const tav=document.createElement("span"); tav.className="tAvatar"; tav.textContent=(hit&&hit.face)?hit.face:base.face; setDept(tav,avName,data&&data.org); cAgent.appendChild(tav);
+    const tav=document.createElement("span"); tav.className="tAvatar"; tav.textContent=(hit&&hit.face)?hit.face:base.face; tav.setAttribute("aria-hidden","true"); setDept(tav,avName,data&&data.org); cAgent.appendChild(tav);
     cAgent.appendChild(document.createTextNode(avName));
     const cJob=document.createElement("td"); cJob.className="clamp";
     const jobTxt=(hit&&hit.job)||base.job;
@@ -1906,6 +1907,9 @@ function countUp(elm,target,suffix){
     else parent.appendChild(dragged);
     saveOrder();
   }
+  const gripLive=document.createElement("span"); gripLive.className="sr-only";
+  gripLive.setAttribute("aria-live","polite"); gripLive.setAttribute("role","status");
+  main.appendChild(gripLive);
   let dragCard=null;
   cards().forEach(card=>{
     const head=card.querySelector("h2"); if(!head) return;
@@ -1923,7 +1927,12 @@ function countUp(elm,target,suffix){
       if(sib===prev) card.parentNode.insertBefore(card,sib);
       else if(sib.nextSibling) card.parentNode.insertBefore(card,sib.nextSibling);
       else card.parentNode.appendChild(card);
-      saveOrder(); grip.focus();
+      saveOrder();
+      const sibs=cards().filter(c=>c.parentNode===card.parentNode);
+      const pos=sibs.indexOf(card)+1;
+      const titleEl=card.querySelector("h2");
+      gripLive.textContent=(((titleEl?titleEl.textContent:"Card").replace("⠿","").trim()).replace(/\s+/g," "))+" moved to position "+pos+" of "+sibs.length;
+      grip.focus();
     });
     head.insertBefore(grip,head.firstChild);
     grip.draggable=true;
