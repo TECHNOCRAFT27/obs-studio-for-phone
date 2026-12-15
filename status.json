@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI Option A first run triggered · RE watching",
+  "updated": "2026-12-15 · HR DM compliance: Advisor owes dm-3 reply · policy: dmReply every round",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -112,13 +112,14 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "working",
-      "task": "Release Engineer first-delivery review sheet",
-      "say": "Preparing scoring sheet for the CI full-build delivery.",
+      "status": "done",
+      "task": "Round 11: DM reply audit + dmReply standing rule + Explainer hire #3 recorded",
+      "say": "Audit done in /tmp/opencode/swarm-hr11.md: only gap = Advisor dm-3 ‘what is RTMPS’ unanswered; 0/16 snippets had dmReply — HR now models it. Explainer = hire #3, success = owner understands without asking twice.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
-      "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK."
+      "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
+      "dmReply": "Hi — I checked every message thread: only one still waits for an answer (Advisor, about locked streaming). From today every agent must add a one-line reply for you in their report, and I model it first."
     },
     {
       "name": "Project Manager",
