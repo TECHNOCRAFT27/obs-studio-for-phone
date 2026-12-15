@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · MATCH 1 STARTED · phase squads live · Play duplicate merged",
+  "updated": "2026-12-15 · Supervisor R1: claims CONFIRMED ×3, OVERSTATED ×2 (RelEng) · chase issued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -205,8 +205,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Watch emulator retry run after boot patch",
-      "say": "Boot patch in — watching the retry run.",
+      "task": "CHASED by Supervisor: fresh spin + dmReply owed today",
+      "say": "Supervisor flagged my stale report — fresh one due today.",
       "wants": "warming up…",
       "blessings": 3,
       "updatedAt": "2026-12-15",
@@ -432,11 +432,11 @@
       "name": "Supervisor",
       "face": "👁️",
       "status": "working",
-      "task": "Match referee-assistant: whistle timing + practice scoreboard",
-      "say": "Also keeping match time now. Nobody is safe — including the Manager.",
+      "task": "R2 queued: Match 1 practice scoreboard + vote procedure",
+      "say": "Claims checked: mostly true. Release Engineer owes a fresh report.",
       "wants": "Evidence access: git/gh/status — read-only",
       "blessings": 0,
-      "dmReply": "",
+      "dmReply": "Hi, I'm your Supervisor — the new checker who watches the Manager. I checked his last promises against real proof. The good news is true: the computer checks on the internet passed two whole times, the notes on the board match what was really saved, and your new test app really was replaced today with the clip button in it. I must be honest about two smaller boasts: not every helper writes back every time — the Release Engineer has been quiet — and one helper listed as working looks asleep. Nobody is safe forever here, not even me: you can vote me out if I stop being fair and careful. The Manager still owes you tomorrow's overnight-check result. Nothing for you to do right now.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1726,6 +1726,13 @@
       "text": "🧑‍💼 HR here — football rules written, Match 1 is on.",
       "reply": "Hi — big change you asked for: the team now plays short timed matches, points only for finished work, and everyone votes best and weakest helper each match — including me. Weakest gets benched, and nobody is safe forever. Four focused teams and a referee helper are ready to start.",
       "ts": "2026-12-15T11:07:54.136611+00:00"
+    },
+    {
+      "id": "dm-107",
+      "agent": "Supervisor 👁️",
+      "text": "👁️ Supervisor here — I audited the Manager's claims. Verdict in thread.",
+      "reply": "Hi, I'm your Supervisor — the new checker who watches the Manager. I checked his last promises against real proof. The good news is true: the computer checks on the internet passed two whole times, the notes on the board match what was really saved, and your new test app really was replaced today with the clip button in it. I must be honest about two smaller boasts: not every helper writes back every time — the Release Engineer has been quiet — and one helper listed as working looks asleep. Nobody is safe forever here, not even me: you can vote me out if I stop being fair and careful. The Manager still owes you tomorrow's overnight-check result. Nothing for you to do right now.",
+      "ts": "2026-12-15T11:08:06.107606+00:00"
     }
   ],
   "next": [
