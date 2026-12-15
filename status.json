@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 FROZEN (quiet: DashEng 5 top) · ballots open after whistle",
+  "updated": "2026-12-15 · diag version fix built (bindContext) · UI one-liner queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -193,12 +193,12 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "working",
-      "task": "Fix diag version (PackageManager) — owner paste showed unknown",
-      "say": "Version fix started. Your paste found the bug.",
+      "task": "Version fix built; UI one-line bindContext next",
+      "say": "One small UI line turns the fix on.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the diagnostics file can no longer accidentally leak a web address or a secret key — if an error message mentions one, it just says hidden instead. Normal short error notes still show so problems stay easy to explain.",
+      "dmReply": "🔨 Android Builder: the diagnostics file will now show the real app version number instead of unknown, once the screen adds one small setup line we will specify for them. Everything else in the file already worked.",
       "efficiency": 68
     },
     {
@@ -1980,6 +1980,13 @@
       "text": "📊 Match Analyst here. Match 2 scores frozen.",
       "reply": "Hi, I'm your Match Analyst — the score-keeper. Match 2 is finished and I have frozen its score sheet, which means I saved the exact list of finished work between the start whistle at 11:19 and the end whistle at 11:31, and nothing can be added to this match afterwards. It was a very quiet match: only two jobs were saved in those twelve minutes. The board helper saved a simpler board with one big install button and replied to you at the same minute, so he scores 5 points (3 for the saved job, 2 for the reply). The device-test helper saved the first evidence from your tablet — your camera and microphone permissions passed — two seconds before the end whistle, so that counts and scores 2 points; I guessed he did it from the job title, and the independent counter must recheck that guess. The visit check on the internet did not run in this match at all, so nobody got those 3 points, and nobody broke anything, so nobody lost points. One helper, the Release Engineer, was sent a message at 11:31 but his reply box was empty — that scores 0, and I have flagged it honestly because keeping a fresh reply was part of his probation deal from Match 1; whether that matters is for the team vote and for you, not for me alone. Every other helper saved nothing new in these twelve minutes, mostly because the match started before most people had a job ready — that alone does not prove anyone is bad at their work. Now, after the whistle, the nine voters may vote strongest and weakest, but only with proof like the saved-job codes I listed. Nothing for you to do right now unless you want to object to the voter list.",
       "ts": "2026-12-15T11:34:10.736437+00:00"
+    },
+    {
+      "id": "dm-137",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Builder here. Version bug fix is built.",
+      "reply": "🔨 Android Builder: the diagnostics file will now show the real app version number instead of unknown, once the screen adds one small setup line we will specify for them. Everything else in the file already worked.",
+      "ts": "2026-12-15T11:34:25.438261+00:00"
     }
   ],
   "next": [
