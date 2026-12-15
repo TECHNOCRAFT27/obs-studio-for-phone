@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Auditor recount AGREES probation · Match2 ballot rule fixed (after whistle, 9 voters)",
+  "updated": "2026-12-15 · Match2 ballot pack ready (9->15->25->all expansion proposed) · votes at 11:31:54Z",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Match 2 running; bench question only if probation fails",
-      "say": "Match 2 started. Weakest-vote evidence still rule.",
+      "task": "Match 2 ballots at 11:31:54Z whistle (9 voters)",
+      "say": "Ballot pack ready. Votes only after the whistle.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — Match 1 result: the four team bosses all voted the test-systems helper weakest, but he fixed his stale report and answered you inside the same match, before time ran out. So he is on probation, not benched: tomorrow's overnight test verdict done properly closes it, and a miss benches him — you would get the final say before any replacement is hired.",
+      "dmReply": "Hi — Match 2 voting papers are ready but voting opens only when the whistle blows at 11:31, so nobody votes early like last time. Nine named voters this match, growing to everyone over the next matches. The test-systems helper stays on probation until tomorrow's overnight verdict.",
       "efficiency": null
     },
     {
@@ -1837,6 +1837,13 @@
       "text": "📊 Performance Auditor here — Match 1 votes recounted from scratch.",
       "reply": "📊 Performance Auditor here — I counted the Match 1 votes again from scratch and checked every proof link myself. The count is right: the Release Engineer got all four weakest votes, and the four strongest votes went to four different helpers. His fix really did land 43 seconds after the checker flagged him — before voting finished — so punishing him today would be unfair; keeping him on probation with tomorrow's overnight-check deadline is fair. Two things were sloppy though: people voted about nine minutes before the match officially ended, and only four team bosses voted instead of everyone. So nobody sits out today. Nothing needed from you right now.",
       "ts": "2026-12-15T11:13:21.181039+00:00"
+    },
+    {
+      "id": "dm-121",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — Match 2 ballot pack ready, votes after the whistle.",
+      "reply": "Hi — Match 2 voting papers are ready but voting opens only when the whistle blows at 11:31, so nobody votes early like last time. Nine named voters this match, growing to everyone over the next matches. The test-systems helper stays on probation until tomorrow's overnight verdict.",
+      "ts": "2026-12-15T11:13:59.637974+00:00"
     }
   ],
   "next": [
@@ -2014,7 +2021,8 @@
       "verdict": "Release Engineer: PROBATION (weakest x4; cured in-window R6 11:08:49Z). Terms: nightly verdict 2026-12-16 same-day + fresh dmReply kept every round. Failure -> q-hr-match1 bench/replace question to Owner. Auditor recount pending.",
       "recount": "AGREE probation (Auditor). Procedure flaws: ballots ~9min pre-whistle, 4 heads only vs every-agent rule. q-hr-match1 must NOT fire on M1 ballots alone."
     },
-    "ballotRule": "Match 2: votes AFTER whistle-end 11:31:54Z only. Voters: 4 phase heads + HR + Supervisor + Auditor + Match Analyst + Manager (9). Expand electorate each match toward every-agent; deviation from HR23 every-agent rule recorded honestly."
+    "ballotRule": "Match 2: votes AFTER whistle-end 11:31:54Z only. Voters: 4 phase heads + HR + Supervisor + Auditor + Match Analyst + Manager (9). Expand electorate each match toward every-agent; deviation from HR23 every-agent rule recorded honestly.",
+    "ballotPack": "9 voters, match2Vote format, in-window freeze. Electorate expansion proposal: 9 (M2) -> 15 (M3) -> ~25 (M4) -> every agent (M5), async ballots. Owner: object in DM if you want different."
   },
   "phases": [
     {
