@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · scout R11: Drupal Gin + Material3 rules filed (Fiverr blocked, retry queued)",
+  "updated": "2026-12-15 · a11y audit: DM text PASS 15px · faint/grip/tap fixes to UI designer",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -275,12 +275,12 @@
     {
       "name": "Accessibility Engineer",
       "face": "♿",
-      "status": "done",
-      "task": "Verify UI designer's a11y audit (swarm-ui-a11y.md) against current MainActivity round-8: which items closed, which remain, ranked fix list for UI designer",
-      "say": "Closed: 48dp targets (ObsButton:1285), scrollable capped deck both orientations (:700,:717), SourceChip/Mic merged semantics (:1332,:1394). Open ranked: R1 ticking Record/LIVE timers with no stable semantics (:960,:1018,:1520) S; R2 SurfaceView blind (:1548) + PreviewSourceTag unmerged (:1437) S; R3 maxLines=1 ellipsis on all buttons/chip/mic (:1303,:1366,:1416) S; R4 10sp/11sp + 8E8E96 unchanged (:1365,:1189,:1266) S; R5 preset RadioButton role missing (words via a11yDescription :1153) S/M; R6 reduced-motion pulses ungated (:817,:1496) S. Full fix list: /tmp/opencode/swarm-a11y.md. Read-only, no code edited.",
+      "status": "working",
+      "task": "Re-verify a11y fixes after UI round36 lands",
+      "say": "Re-checking after the fixes go in.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "♿ Accessibility Engineer here — I re-checked the screen designer's accessibility report against the current app. Good news first: the big buttons, the scrolling settings deck, and the spoken labels for Camera/Mic chips are already fixed. What is left, worst first: the Record and Go Live buttons change their spoken words every second while running, which can fight with the screen reader just when you want to tap Stop; the video preview itself says nothing to a screen reader, and the 'on preview' tag is read in disconnected pieces; button and small-status words still get cut off when you enlarge the phone's text; and the tiniest text (under the Camera box and the hint line) is still only 10pt. Every fix is small and visual-only — none changes how recording works. The designer has the exact line-by-line list.",
+      "dmReply": "I checked the new board like a blindfolded person with big fingers. Most words are bright enough to read. The faintest grey words are a bit too dim on the cards. The little drag handles are too small for a finger, and the small tick boxes too. The Send button is almost big enough. The message words themselves are big enough — 15 steps tall, good for the tablet. One picture made of dots cannot be used with a keyboard yet. I wrote down the exact fixes for the builder.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1551,6 +1551,13 @@
       "text": "🔎 Scout here — real dashboard examples studied.",
       "reply": "Round 11 done in plain words: I studied real human-made dashboards (Drupal Gin theme, Google Material guidance, two design skill files) and wrote 10 simple do/don't rules for our board, each linked to its source. Fiverr would not load for me (blocked) and web search was down, so I did not invent anything from there. NEXT FOR MANAGER: UI designer applies the 10 rules — biggest wins are tonal card tiers instead of shadows, focus color separate from accents, and dropping the staggered entrance animation.",
       "ts": "2026-12-15T10:49:28.400500+00:00"
+    },
+    {
+      "id": "dm-87",
+      "agent": "Accessibility Engineer ♿",
+      "text": "♿ Accessibility Engineer here — checked the new board for big fingers and dim text.",
+      "reply": "I checked the new board like a blindfolded person with big fingers. Most words are bright enough to read. The faintest grey words are a bit too dim on the cards. The little drag handles are too small for a finger, and the small tick boxes too. The Send button is almost big enough. The message words themselves are big enough — 15 steps tall, good for the tablet. One picture made of dots cannot be used with a keyboard yet. I wrote down the exact fixes for the builder.",
+      "ts": "2026-12-15T10:49:42.830623+00:00"
     }
   ],
   "next": [
