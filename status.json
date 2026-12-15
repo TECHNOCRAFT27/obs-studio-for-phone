@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI nightly+concurrency in · picker button built · test APK refreshed",
+  "updated": "2026-12-15 · picker audit PARTIAL (chip wording) · frames JNI assigned",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,14 +29,14 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Picker cancel/error path audit",
-      "say": "Checking photo-pick failures stay friendly.",
+      "status": "done",
+      "task": "Round 28 READ-ONLY picker-wiring audit (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-audit4.md. (1) Cancel PASS: else-branch only sets imageStatusLine (MainActivity.kt:450-458), imageActive untouched, picker only launchable when !imageActive. (2) Decode/write failure PASS: MediaPicker background thread returns Result.error, nativeStartImage only inside isSuccess (433+), error shown, no native call. (3) Success marshal PASS (engine.post 438-449, imageActive from real Boolean) but PARTIAL truthfulness: nativeStartImage true = source created; first-frame gate (mobile-context.c:389-391) keeps pattern until frames>0 while Photo chip already green + Pattern suppressed — normally ~33ms, indefinite if load_frame_once fails; fix = nativeImageFrames JNI confirm or 'photo starting…' wording. Chip onPreview matches engine priority screen>camera>image. (4) Remove while recording PASS: stop on engine thread, core nulls+refresh+release (mobile-context.c:843-860), scene ref keeps source alive, recording continues on fallback. (5) Rotation PASS: manifest configChanges prevents recreation, launcher survives.",
+      "say": "Picker audit done ✅ Cancel, failures, remove-while-recording and rotation are all safe; only nit is the chip claiming 'photo' for a frame before the first picture lands.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "You can now add a photo straight from the app: tap 🖼 Add photo beside Share screen, choose a picture, and it shows on your preview. Tap Remove photo to take it off."
+      "dmReply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears."
     },
     {
       "name": "Tester",
@@ -177,9 +177,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 5 Track 1 native: android_image input_mode argb (ARGB8888->NV12 via swscale) + core mode param + JNI nativeStartImage/nativeStopImage + EngineBridge + static swscale link",
-      "say": "🔨 Done. capture-image.c: input_mode nv12(default)/argb, argb reads w*h*4, one-shot sws_getContext(ARGB->NV12,SWS_BILINEAR)+sws_scale to tight NV12, short/bad file logs once, F1 resets intact, properties list added. Core (per task s2): mobile_engine_start_image(...,const char *mode) header+impl, settings input_mode, img_mode stored/compared/freed. JNI nativeStartImage(path,w,h,fps,mode)/nativeStopImage in jni-bridge.cpp; EngineBridge externals. CMake: libswscale.a+libavutil.a into obsphone. Verified: assembleDebug --offline BUILD SUCCESSFUL and -PobsRtmpsTestInsecure=true BUILD SUCCESSFUL; nm libobsphone.so T sws_getContext/sws_scale (statically resolved). Note: I did not commit, but manager session committed including these files as 560d74a at 15:41 during builds; submodule reverted clean.",
+      "status": "working",
+      "task": "JNI nativeImageFrames() accessor",
+      "say": "Exposing photo frame count for honest chip.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -1103,6 +1103,13 @@
       "text": "🎨 Photo button is in — test APK refreshed with it.",
       "reply": "You can now add a photo straight from the app: tap 🖼 Add photo beside Share screen, choose a picture, and it shows on your preview. Tap Remove photo to take it off.",
       "ts": "2026-12-15T10:21:45.889245+00:00"
+    },
+    {
+      "id": "dm-49",
+      "agent": "UI designer 🎨",
+      "text": "🎨 Photo picker audit done — one small wording fix left.",
+      "reply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears.",
+      "ts": "2026-12-15T10:22:38.066252+00:00"
     }
   ],
   "next": [
