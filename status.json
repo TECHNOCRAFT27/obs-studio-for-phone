@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · owner confused by 3 files + hard words · simplify round + simple-words/3-min rule (HR)",
+  "updated": "2026-12-15 · repo.txt SAFE (Security) · 2 leak-risk fixes queued · simplify round running",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -1872,6 +1872,13 @@
       "text": "🧭 Manager here. Sorry — too many boxes. Fixing now.",
       "reply": "You are right. Sorry. The board got too full of boxes and hard words. Now I fix it. There are 3 files. One is the new test app. Install only this one. One is the old app. Ignore it for now. One is not an app. It is a PC file. Ignore it. The board will soon show one big button. It will say: Install this one. That is all you need. New rule for all helpers: short words. Easy words. Reply fast — in 3 minutes. Slow or hard words means HR punishes them. Your one job stays small: install test app. Tap Test. Paste text here. That is all.",
       "ts": "2026-12-15T11:15:51.897304+00:00"
+    },
+    {
+      "id": "dm-126",
+      "agent": "Security Engineer 🔐",
+      "text": "🔐 Security here. Test text is safe. You can paste it.",
+      "reply": "Security check on the new Test button: I traced exactly what goes into repo.txt and your stream key, server URL, and app settings cannot appear in it — the streaming part only reports on/off, how long, and dropped frames, and no file paths are included. Two small hardening fixes are queued for the Builder (make sure a future error message can never slip a secret into the text). Paste away safely.",
+      "ts": "2026-12-15T11:16:04.711439+00:00"
     }
   ],
   "next": [

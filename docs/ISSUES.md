@@ -161,3 +161,89 @@ Per bug, also:
    and say if the video plays in Gallery.
 4. **Screen share:** screenshot after consent, before switching apps.
 5. **Rotation:** say exactly which quarter-turn it broke at.
+
+## 6. repo.txt safety (Test diagnostics) — audited 2026-12-15
+
+**Verdict: SAFE today, with two structural LEAK-RISKs to fix (below). No stream
+key, RTMP URL, preference value, token, or filesystem path can reach repo.txt
+through any current field.** The owner pastes repo.txt into chat and it is also
+copied to the clipboard (`MainActivity.kt:556`) and written to app-specific
+external files (`:540-550`), so treat its contents as public.
+
+### What's collected (per field)
+
+Kotlin header — `EngineBridge.collectDiag()` (`EngineBridge.kt:112-133`):
+
+| Field | Lines | Verdict |
+| --- | --- | --- |
+| timestamp | `:119-121` | SAFE |
+| app versionName/versionCode | `:122` | SAFE (public build info) |
+| device manufacturer/model/device | `:123` | SAFE (fingerprintable, not secret; intended) |
+| Android release/SDK, ABI | `:124-125` | SAFE |
+| heap used/max MB | `:126` | SAFE |
+
+Test handler — `runTestDiagnostics()` (`MainActivity.kt:508-562`):
+
+| Field | Lines | Verdict |
+| --- | --- | --- |
+| camera/mic permission granted/denied; record/screen-notification `unknown` | `:513-525` | SAFE (booleans only; no values) |
+| catch-block `error: ${e.message}` (+ same message in toast/status) | `:530-538` | **LEAK-RISK (low, future)** — verbatim exception text; today `collectDiag()` does no I/O so messages are generic, but a future I/O/native throw could embed an absolute path or URL |
+| save location / clipboard destination | `:540-556` | SAFE — the path itself is never written into the content |
+
+Native block — `mobile_engine_diag()` (`core/mobile-context.c:1316-1407`), fed
+by `nativeDiag` (`platform/android/jni-bridge.cpp:883-905`):
+
+| Field | Lines | Verdict |
+| --- | --- | --- |
+| `engine: created`, uptime | `:1357-1359` | SAFE (literal + elapsed) |
+| canvas size/fps, `not configured` sizes | `:1360-1369` | SAFE (integers) |
+| display source name | `:1370` (derived `:1346-1355`) | SAFE (fixed literals only) |
+| pattern/camera/screen/image/video/mic active + frame counts | `:1372-1387` | SAFE (counts only; `img_path`/`vid_path` in ctx are never emitted) |
+| recording on/off + elapsed | `:1388-1394` | SAFE (recording path never emitted) |
+| streaming on/off + elapsed + dropped frames | `:1395-1403` | SAFE — **no URL, key, or service settings are read at all** |
+| `last_error: %s` (caller string) | `:1404-1405` | **LEAK-RISK (structural)** — printed verbatim, unsanitised; see below |
+
+Direct answers:
+
+- **Stream key / RTMP URL (incl. URL-with-key): cannot appear.** `nativeStartStreaming`
+  (`jni-bridge.cpp:662-668`) passes url+key only to `mobile_engine_start_streaming`;
+  on failure it sets the literal `"streaming start failed"`. The diag reads only
+  `streaming_output` presence/elapsed/dropped (`mobile-context.c:1395-1403`) and
+  never queries the RTMP service (`rtmp-service.c` `get_url`/`get_key`).
+- **User-entered URLs: not included.** `serverUrl`/`streamKey` state
+  (`MainActivity.kt:103-104`, persisted server_url `:569,:1271`; key cleared
+  `:1221`, password-masked `:1293`) are never passed to `collectDiag()`,
+  `nativeDiag()`, or `runTestDiagnostics()`. Prefs (`:144`, `MODE_PRIVATE`) are
+  never read by the diag path — no token/pref value can leak.
+- **Filesystem paths with username: none emitted.** No path field exists in any
+  diag format string. All 15 `set_error()` call sites in `jni-bridge.cpp` are
+  fixed literals (`:96,:110,:162,:321,:394,:408,:423,:492,:609,:668,:740,:813,:859`)
+  or the EGL error (`:124,:144`), whose formats are fixed text + hex codes/sizes
+  (`gfx/egl-context.c:50-57,103-105,119,131,138,158,168,182,281,316,345`).
+
+### The two LEAK-RISKs
+
+1. **`last_error` passthrough** (`mobile-context.c:1404-1405` ←
+   `jni-bridge.cpp:890-902` from `g_last_error` `:55,:64-68`): printed/logged
+   verbatim. Safe today only because every current writer uses a literal. Any
+   future `set_error(url/key/path…)` silently lands in repo.txt + clipboard.
+2. **Kotlin catch-block `e.message`** (`MainActivity.kt:532,537`): verbatim
+   exception text in repo.txt and on screen. Same future-proofing concern.
+
+### Rule (banned from repo.txt, permanently)
+
+Never add: stream key, RTMP/server URL (or any user-typed text), prefs values,
+tokens/passwords, file paths, or source/output/service settings dumps.
+Diag may carry only: literals, enums, booleans, counts, sizes, elapsed times,
+version/device strings, and fixed-format error codes.
+
+### Fix list (Coordinator: assign Builder next match — no code changed in this audit)
+
+- [ ] Sanitise/allowlist `last_error` before it enters repo.txt (e.g. fixed
+  whitelist of known literals, or strip `://`, `/`, and long tokens) — do not
+  print the raw caller string.
+- [ ] Replace catch-block `e.message` in the diag text with a fixed
+  `"error: diagnostics failed"` (keep detail, if needed, only as an error-code
+  class name, never the message).
+- [ ] Add a guard comment at `collectDiag()` / `mobile_engine_diag()` stating
+  the banned-fields rule above so future fields get reviewed before merging.
