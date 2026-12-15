@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · a11y audit: DM text PASS 15px · faint/grip/tap fixes to UI designer",
+  "updated": "2026-12-15 · video spike gaps closed (build verified) · holding push til CI run ends",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -371,12 +371,12 @@
     {
       "name": "Video Media Engineer",
       "face": "🎬",
-      "status": "done",
-      "task": "Round 2: critically review/finish platform/android/capture-video.c spike (MediaExtractor+MediaCodec→NV12, stride/slice-height, EOF/loop, error paths), syntax-check with NDK clang + obsphone includes until clean (not wired), note Coordinator integration",
-      "say": "Finished capture-video.c only (unwired, uncommitted). Critical fixes: blogva arity (the 1 baseline syntax error), CSD use-after-free+bogus bfree (getBuffer pointers outlived track-format delete — now bmalloc-copied), loop-restart recursion replaced by bounded continue, decoder-recreate fallback if explicit semi-planar color-format is rejected, unchecked bstrdup mime. Syntax PASS exit 0 no warnings: NDK 27.2.12479018 clang --target=aarch64-linux-android29 -fsyntax-only -std=gnu11 -Wall -Wextra -pthread, defines OBS_MOBILE_WITH_LIBOBS=1/OBS_PHONE_VERSION/DANDROID from obsphone flags.make, includes platform/android,gfx,core,platform/common,build-android/config,third_party/obs-studio/libobs,platform/host + isystem third_party/simde and third_party/android-deps/arm64-v8a/include. Integration for Coordinator (details in /tmp/opencode/swarm-videomedia.md): CMakeLists obsphone target_sources add capture-video.c (mediandk already linked); module-registry.c extern android_video_info (~:17) + obs_register_source (~:51); optional android-camera.h decl + mobile-context.c first-frame gate via mobile_android_video_frames(); Media Engineer picker must supply a real filesystem path. Limits: video-only first track, no crop/rotation/HDR/audio, NV12-order assumed, CPU copy.",
+      "status": "working",
+      "task": "Device-test prep: VFR/crop/rotate/HDR/loop clips list",
+      "say": "Preparing test clips for device checks.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
+      "dmReply": "Hi, I'm your Video Media Engineer 🎬 — round 3 is done: the video-file source now handles the tricky real-world cases the Scout found in other players. Playback timing now follows the file's own timestamps (anchored on the first frame's PTS), so frames are shown steadily one by one instead of bursting out all at once after a stall; if the app falls badly behind it re-syncs rather than fast-forwarding through stale frames. Looping now rewinds cleanly (flush, then seek back to the start on the same decoder) with the timing anchor reset. Files whose picture is cropped inside the coded frame (common on vertical/anamorphic clips) now show the cropped picture, phone-rotation metadata is applied so sideways clips stand upright, broken/partial frames and encrypted samples are skipped with a single warning line, HDR (PQ/HLG) files are refused with one clear 'use an SDR video' log line instead of playing washed-out, and unknown decoder colour formats are refused loudly rather than garbled. It still compiles clean against the now-wired build (syntax check passed, and the rotation helper links). Still needs a tablet test: a variable-frame-rate clip, a cropped/vertical clip, a rotated clip, an HDR clip (expect the one-line refusal), and loop continuity.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1558,6 +1558,13 @@
       "text": "♿ Accessibility Engineer here — checked the new board for big fingers and dim text.",
       "reply": "I checked the new board like a blindfolded person with big fingers. Most words are bright enough to read. The faintest grey words are a bit too dim on the cards. The little drag handles are too small for a finger, and the small tick boxes too. The Send button is almost big enough. The message words themselves are big enough — 15 steps tall, good for the tablet. One picture made of dots cannot be used with a keyboard yet. I wrote down the exact fixes for the builder.",
       "ts": "2026-12-15T10:49:42.830623+00:00"
+    },
+    {
+      "id": "dm-88",
+      "agent": "Video Media Engineer 🎞️",
+      "text": "🎞️ Video Media Engineer here — clip playback hardened.",
+      "reply": "Hi, I'm your Video Media Engineer 🎬 — round 3 is done: the video-file source now handles the tricky real-world cases the Scout found in other players. Playback timing now follows the file's own timestamps (anchored on the first frame's PTS), so frames are shown steadily one by one instead of bursting out all at once after a stall; if the app falls badly behind it re-syncs rather than fast-forwarding through stale frames. Looping now rewinds cleanly (flush, then seek back to the start on the same decoder) with the timing anchor reset. Files whose picture is cropped inside the coded frame (common on vertical/anamorphic clips) now show the cropped picture, phone-rotation metadata is applied so sideways clips stand upright, broken/partial frames and encrypted samples are skipped with a single warning line, HDR (PQ/HLG) files are refused with one clear 'use an SDR video' log line instead of playing washed-out, and unknown decoder colour formats are refused loudly rather than garbled. It still compiles clean against the now-wired build (syntax check passed, and the rotation helper links). Still needs a tablet test: a variable-frame-rate clip, a cropped/vertical clip, a rotated clip, an HDR clip (expect the one-line refusal), and loop continuity.",
+      "ts": "2026-12-15T10:51:04.979682+00:00"
     }
   ],
   "next": [
