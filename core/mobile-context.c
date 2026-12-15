@@ -1313,6 +1313,32 @@ static void diag_append(char *buf, size_t buf_size, size_t *off,
 	*off = ((size_t)n >= buf_size - *off) ? buf_size - 1 : *off + (size_t)n;
 }
 
+/* repo.txt is pasted into chat, so it is public by design (ISSUES §6):
+ * never let a future error string smuggle a URL or stream key into it.
+ * Safe default: any error mentioning a URL ("://") or a "key"
+ * (case-insensitive) is hidden whole; short plain errors like
+ * "camera busy" still show. */
+static bool diag_error_is_sensitive(const char *s)
+{
+	size_t i;
+
+	if (strstr(s, "://") != NULL)
+		return true;
+	for (i = 0; s[i] && s[i + 1] && s[i + 2]; i++) {
+		char a = s[i], b = s[i + 1], c = s[i + 2];
+
+		if (a >= 'A' && a <= 'Z')
+			a = (char)(a - 'A' + 'a');
+		if (b >= 'A' && b <= 'Z')
+			b = (char)(b - 'A' + 'a');
+		if (c >= 'A' && c <= 'Z')
+			c = (char)(c - 'A' + 'a');
+		if (a == 'k' && b == 'e' && c == 'y')
+			return true;
+	}
+	return false;
+}
+
 int mobile_engine_diag(mobile_ctx_t *ctx, char *buf, size_t buf_size,
 		       const char *last_error)
 {
@@ -1402,7 +1428,10 @@ int mobile_engine_diag(mobile_ctx_t *ctx, char *buf, size_t buf_size,
 		diag_append(buf, buf_size, &off, "streaming: off\n");
 	}
 	diag_append(buf, buf_size, &off, "last_error: %s\n",
-		    (last_error && last_error[0]) ? last_error : "(none)");
+		    (last_error && last_error[0])
+			    ? (diag_error_is_sensitive(last_error) ? "<hidden>"
+								   : last_error)
+			    : "(none)");
 	return (int)off;
 }
 

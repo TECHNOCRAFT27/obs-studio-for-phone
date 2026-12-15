@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · naming rule landed (PLAINWORDS)",
+  "updated": "2026-12-15 · repo.txt leak fixes in (core sanitize + generic error) · Match2 freeze next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,14 +31,14 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Owner: tap Test on tablet, paste repo.txt in chat",
-      "say": "Test button ready — paste beats screenshots now.",
+      "status": "done",
+      "task": "Micro round (MainActivity.kt Test fallback only, uncommitted): repo.txt fallback no longer writes raw e.message (paths/URLs leak risk, ISSUES §6) — writes generic 'error: engine' category; toast/status arg likewise 'engine'. Exception class simpleName only goes to logcat (Log.e ObsPhoneTest, tag-only). Verified assembleDebug --offline BUILD SUCCESSFUL (1m20s).",
+      "say": "Done ✅ If the Test button hits an error, the saved file now just says 'error: engine' — no private paths or links can leak into what you paste.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "There's a new Test button: tap it and the app gathers its diagnostics with the real camera/mic permission states, saves them, and copies them so you can paste them straight into chat.",
+      "dmReply": "Small safety fix: if the Test button ever fails, the saved file just says there was an engine error — no private details can slip into what you paste.",
       "efficiency": 88
     },
     {
@@ -192,13 +192,13 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "Diag backend done; Test button UI next (UI round40)",
-      "say": "Diagnostics engine ready for the Test button.",
+      "status": "done",
+      "task": "Round 11 security fix: hide last_error in diag output when it contains '://' or 'key' (case-insensitive), per ISSUES.md s6",
+      "say": "🔨 Done, not committed, diag section only (core/mobile-context.c). Safe default: sensitive error strings print '<hidden>' whole in repo.txt; normal short errors ('camera busy') still show. assembleDebug --offline BUILD SUCCESSFUL on rerun (first attempt transient fail, second full green, fresh libobsphone.so T mobile_engine_diag); host ctest 7/7. Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "dmReply": "🔨 Android Builder: the diagnostics collector is ready — tapping Test (once the UI wires it next round) will produce one paste-ready text file with phone, app and live engine details including per-source frame counts and the last native error.",
+      "dmReply": "🔨 Android Builder: the diagnostics file can no longer accidentally leak a web address or a secret key — if an error message mentions one, it just says hidden instead. Normal short error notes still show so problems stay easy to explain.",
       "efficiency": 68
     },
     {
@@ -1930,6 +1930,20 @@
       "text": "🗣️ Explainer here. Naming rule is written.",
       "reply": "Hi, I am Explainer. I added the naming rule in simple words. Please tell me: are the names easy now?",
       "ts": "2026-12-15T11:18:25.384184+00:00"
+    },
+    {
+      "id": "dm-130",
+      "agent": "Android Builder 🔨",
+      "text": "🔨 Android Builder here — safety fix done.",
+      "reply": "🔨 Android Builder: the diagnostics file can no longer accidentally leak a web address or a secret key — if an error message mentions one, it just says hidden instead. Normal short error notes still show so problems stay easy to explain.",
+      "ts": "2026-12-15T11:18:45.150820+00:00"
+    },
+    {
+      "id": "dm-131",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — safety fix done.",
+      "reply": "Small safety fix: if the Test button ever fails, the saved file just says there was an engine error — no private details can slip into what you paste.",
+      "ts": "2026-12-15T11:18:45.150929+00:00"
     }
   ],
   "next": [

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.pm.PackageManager
+import android.util.Log
 import android.widget.Toast
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -527,15 +528,14 @@ class MainActivity : ComponentActivity() {
                     .replace("Permissions: <filled by UI next round>", permText)
                 note = getString(R.string.status_test_copied)
             } catch (e: Exception) {
+                // Exception text can carry paths/URLs — keep it out of repo.txt.
+                Log.e("ObsPhoneTest", "collectDiag failed: ${e.javaClass.simpleName}")
                 text = buildString {
                     appendLine("=== OBS Studio for Phone diagnostics — paste this whole block into chat ===")
-                    appendLine("error: ${e.message ?: "unknown"}")
+                    appendLine("error: engine")
                     appendLine("=== end diagnostics ===")
                 }
-                note = getString(
-                    R.string.status_test_error_format,
-                    e.message ?: getString(R.string.common_unknown),
-                )
+                note = getString(R.string.status_test_error_format, "engine")
             }
             val dir = getExternalFilesDir(null) ?: cacheDir
             var saved = false
