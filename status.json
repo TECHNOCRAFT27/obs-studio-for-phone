@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · evidence log + APEX wording saved · backlog order next",
+  "updated": "2026-12-15 · CA patch provenance PASS (clean-room) · checklist next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -63,9 +63,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 5: append §9 release legal conditions (version+hash pins, in-app licence placement, Play Data-safety paste text for RTMPS) to docs/PLAYSTORE.md",
-      "say": "Appended docs/PLAYSTORE.md §9 only (uncommitted): (1) Pin checklist — mbedTLS via tools/android-deps/build-mbedtls.sh as-is (VERSION 3.6.8, PINNED_SHA 82e69999f91126589a28b70dd75b69fbcabe2711, FRAMEWORK_SHA ced31491c5ec907a6be533512f19dc1779230ac1; script refuses mismatch, save its verified line) + flagged ROADMAP's stale '3.6.4' mismatch; obs-studio submodule f2aa9ce69caa7239ef26660b5889de4f53d9880e (33.0.3); FFmpeg placeholder completion from NOTICE §5 (planner said §7 — corrected: §5 placeholder, §7 RTMPS gate) incl. no --enable-gpl/--enable-nonfree quote, LGPL text+source+relink objects; librtmp CRYPTO switch/mbedTLS notices/3rdparty check. (2) In-app placement: About→'Open-source licenses' single scrollable plain-text screen, build-generated assets/licenses/NOTICE.txt (NOTICE.md+LICENSE+Apache+LGPL+FFmpeg+mbedTLS texts, never stale), exact About one-liner quoted. (3) Paste-ready quotes for collected=no, transmitted=video/audio+stream key only to user-configured server on Go Live, encryption=Yes only for rtmps:// verified builds, deletion=on-device only/no account. Consistent with existing §4/§6.",
+      "status": "working",
+      "task": "Keee7 per-file SPDX checklist into NOTICE.md",
+      "say": "Writing the borrow-safely checklist.",
       "blessings": 4
     },
     {
