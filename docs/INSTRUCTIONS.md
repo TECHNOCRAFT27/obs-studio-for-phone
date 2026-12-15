@@ -106,6 +106,12 @@ Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no pict
 👉 Tell me: `Camera failed evidence: under-Camera-box text: "…" · top status-bar text: "…" · screenshot attached: yes · portrait/landscape: … · logcat file: sent/not available`
 
 **Name your evidence files like this:** `camera-chip-YYYYMMDD-HHMM.png` (screenshot) · `logcat-camera.txt` (log) · `recording-playback.mp4` (screen recording of the playback) — so evidence from different rounds doesn’t overwrite or get mixed up in chat.
+RTMPS proof files (Security session):
+- `bad-cert-5s.png` — ~5 seconds after tapping **Go live** to the bad-certificate server.
+- `bad-cert-60s.png` — at 60 seconds on that same bad-certificate attempt (still in the app, hands off).
+- `good-cert-30s.png` — ~30 seconds into the good-certificate live stream.
+- `good-cert-60s.png` — at 60 seconds of the good-certificate stream.
+- `kill-mid-stream.txt` — logcat excerpt the tester captures when the good server is killed mid-stream (the disconnect/drop proof).
 
 ### 🔍 If camera still fails — logcat lines to send (computer + USB only)
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · roster dedup synced in dashboard fallback · device script in instructions",
+  "updated": "2026-12-15 · HR dm-7 answered · Tester/Critic/Security threads seeded",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,14 +29,14 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Sync Advisor face fallback to 🗺️",
-      "say": "One-line roster polish.",
+      "status": "done",
+      "task": "Round 25 tiny sync (dashboard.html only, +1/-1, uncommitted): embedded AGENTS fallback Advisor face 🧭→🗺️ to match Coordinator's status.json flip (verified status Advisor=🗺️, Coordinator keeps 🧭). Nothing else changed. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103745 bytes, 🗺️ served x1 in embedded fallback).",
+      "say": "Done ✅ Advisor is 🗺️ everywhere now (Coordinator keeps 🧭) — offline copy matches live.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Roster cleaned up: I'm now just 'UI designer', my predecessor shows as a retired history line in the table (stars kept), and the team-size number counts the 19 active people."
+      "dmReply": "Advisor now has the map emoji 🗺️ so you can tell them apart from the Coordinator 🧭 at a glance — even when the page is offline."
     },
     {
       "name": "Tester",
@@ -119,13 +119,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 14: verify roster dedup (19+1) — status landed, UI fallback sync pending",
-      "say": "Verified in /tmp/opencode/swarm-hr14.md: status.json dedup ✅ (19+1, retired ⭐5 kept). ⏳ Pending UI sync: dashboard fallback still says ‘UI designer (new)’, no retired label yet, Advisor face still 🧭 not 🗺️.",
+      "task": "Round 15: DM-reply compliance audit (32 threads) + enforcement flags",
+      "say": "Audit in /tmp/opencode/swarm-hr15.md: 31/32 threads answered (Advisor dm-3 fixed ✅). Missing: Tester/Critic/Security no thread + no dmReply; Builder/RelEng lines written not posted; HR dm-7 only unanswered — answer drafted in report.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — the team list is fixed on the live board (19 helpers + 1 retired, old designer's stars kept). One last tidy-up is still in flight so the offline board matches — I will confirm when it lands."
+      "dmReply": "Hi — your dashboard question (my missing reply, sorry) is answered in my report for the board to post: the new UI designer (plain ‘UI designer’ 🎨) owns the dashboard now. I also checked every agent: 31 of 32 messages answered; five still owe you a first reply line, and I have named them."
     },
     {
       "name": "Project Manager",
@@ -141,13 +141,13 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "Evidence filenames for bad/good screenshots",
-      "say": "Naming convention for test proof files.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 23: RTMPS proof filenames",
+      "say": "Evidence naming block extended with RTMPS proof filenames (bad-cert 5s/60s, good-cert 30s/60s, kill-mid-stream.txt).",
       "blessings": 2,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
-      "dmReply": "✍️ Instructions: for the locked-streaming security test we added the exact tap order — check the padlock label first, use only the test canary key, bad padlock must refuse for a full minute, Stop and retype the key, good padlock must stream a full minute, then the server is killed and LIVE should drop within about a second; please follow it exactly and send the screenshots listed."
+      "dmReply": "✍️ Instructions: for the locked-streaming proof, please name screenshots bad-cert-5s.png and bad-cert-60s.png for the bad-padlock attempt, good-cert-30s.png and good-cert-60s.png for the good one, and send kill-mid-stream.txt for the log excerpt when the server is killed."
     },
     {
       "name": "GitHub reporter",
@@ -789,7 +789,7 @@
       "id": "dm-7",
       "agent": "🧑‍💼 HR",
       "text": "which agent work on dashboard I have improvement. Where is new question asked by all other agents? Second, to UI agent, you are doing good but remember, good is not enough. First of all, the message DM section, I am not able to read messages because the due size is very small. So you can increase side of beat that can I can read text.",
-      "reply": "",
+      "reply": "The dashboard is the new UI designer's job (plain 'UI designer' 🎨, ⭐5). The old designer is retired on the board. Tell me what looks wrong and I will put it in front of them today. — HR 🧑‍💼",
       "ts": "2026-12-15T09:43:32.994757+00:00"
     },
     {
@@ -973,6 +973,27 @@
       "text": "🎨 UI designer here — latest done.",
       "reply": "Roster cleaned up: I'm now just 'UI designer', my predecessor shows as a retired history line in the table (stars kept), and the team-size number counts the 19 active people.",
       "ts": "2026-12-15T10:12:38.984157+00:00"
+    },
+    {
+      "id": "dm-34",
+      "agent": "Tester 🧪",
+      "text": "🧪 Tester here — run your device tests with me in this thread.",
+      "reply": "",
+      "ts": "2026-12-15T10:13:47.690266+00:00"
+    },
+    {
+      "id": "dm-35",
+      "agent": "Critic 🧐",
+      "text": "🧐 Critic here — I check every fix before it ships. Ask me anything.",
+      "reply": "",
+      "ts": "2026-12-15T10:13:47.690291+00:00"
+    },
+    {
+      "id": "dm-36",
+      "agent": "Security 🔐",
+      "text": "🔐 Security here — I guard your keys and certificates. Ask me anything.",
+      "reply": "",
+      "ts": "2026-12-15T10:13:47.690302+00:00"
     }
   ],
   "next": [
