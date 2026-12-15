@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR DM compliance: Advisor owes dm-3 reply · policy: dmReply every round",
+  "updated": "2026-12-15 · plain-words glossary linked · explainer expanding terms",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -155,18 +155,19 @@
       "name": "Advisor",
       "face": "🧭",
       "status": "done",
-      "task": "Round 2: one-page v0.4.1 ship order (planner assignment)",
-      "say": "Ship order: RTMPS+CI verified done → build test APK → owner retest ISSUES #1-#5 with q2/q-trust in parallel → RTMPS good/bad smoke → fix loop → bump 0.4.1, tag, release.",
+      "task": "Reply to owner DM dm-3: what is RTMPS",
+      "say": "Answered owner's RTMPS question in plain words in swarm-advisor-dm.md / dmReply for Coordinator to paste into dm-3.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: nothing — standby"
+      "wants": "Wants: nothing — standby",
+      "dmReply": "🧭 Advisor: RTMPS is the padlocked version of our “Go live” live streaming: your video and your secret stream key (the password-like code word for your channel) travel locked, so nobody passing by on the same Wi-Fi can read or steal them. We are adding it because the app today only uses the unlocked version, which is okay at home but not safe for public streaming. For testing, we will use a test-only switch so only test builds trust our test server’s self-made certificate (its ID card), while the normal app still refuses fake certificates. What you need to do is approve that test switch, and when we are ready tap Go live to our test address for 60 seconds and then to the bad-certificate address, so we can prove locked streaming works and fakes are refused."
     },
     {
       "name": "Android Builder",
       "face": "🔨",
       "status": "done",
-      "task": "Round 2 verification: prove both librtmp patches apply from PRISTINE submodule pin f2aa9ce (fresh CI simulation), /tmp only, no repo edits",
-      "say": "🔨 Round2 PASS in /tmp/opencode/fresh-obs (file:// shallow clone, checkout f2aa9ce69caa7239ef26660b5889de4f53d9880e, status clean). git apply --check OK both patches (cacerts + test-insecure, tested pre-apply and in order); APPLIED both in build order; reverse-check OK both (CMake already-applied path proven); diff stat: rtmp.c +17. Patched rtmp.c: __ANDROID__ branch L342, conf_ca_chain L363, #ifdef OBS_RTMPS_TEST_INSECURE L364, MBEDTLS_SSL_VERIFY_OPTIONAL L372 — sane. Repo untouched this round.",
+      "task": "Round 3 Track 1 spike: android_image still-image obs source (raw .nv12 file, async NV12, loads once, error-once/no-crash on bad file), registered under __ANDROID__",
+      "say": "🔨 Done, not committed. New platform/android/capture-image.c (per-instance mutex, path/width/height/fps, tight-stride NV12 output via obs_source_output_video2 every tick, os_gettime_ns; missing/short file logs once, outputs nothing); decl in android-camera.h; obs_register_source in core/module-registry.c Android branch; capture-image.c added in CMakeLists obsphone sources. assembleDebug --offline BUILD SUCCESSFUL. nm arm64 libobsphone.so: 'D android_image_info' + strings 'android_image' (also in APK arm64). Note armeabi/x86 remain preview-only by existing design (no camera/screen/registry there either). Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -185,10 +186,21 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 18 (dashboard.html only, +14/-4, uncommitted): DM autoscroll refined — renderDM captures wasNearBottom (<80px from bottom) + prevScroll before rebuild; on new content (thread key change) scrolls to bottom only if wasNearBottom OR justSwitched (dmLastSeenAgent tracking) OR dmForceBottom (set on own DM send and inline question-answer send); otherwise restores prevScroll so manual scroll-up is never fought. Sig guards/poll unchanged. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (95998 bytes).",
-      "say": "Done ✅ New messages follow the reader only when they're at the bottom, just switched thread, or just sent one — scrolling up to read history is never interrupted.",
+      "task": "Round 20 (dashboard.html only, +3/-3, uncommitted): applied swarm-ui-audit3 item 4 — .dmThread scroll-behavior:smooth -> auto (DM restores/bottom-jumps now instant, no glide fighting touch momentum; html smooth kept elsewhere); DM focus restores use focus({preventScroll:true}) x2 (question textarea + dmInput) so focus never overrides the autoscroll decision. Grip keyboard focus intentionally untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (96036 bytes).",
+      "say": "Done ✅ DM thread restores are instant now and focus restores can't yank the scroll position. Momentum scrolling during polls should feel clean.",
       "wants": "",
       "blessings": 5,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Explainer",
+      "face": "🗣️",
+      "status": "working",
+      "task": "Cover newest jargon (watchdog/APEX/relink)",
+      "say": "Glossary live. Adding the newest words.",
+      "wants": "warming up…",
+      "blessings": 0,
+      "dmReply": "",
       "updatedAt": "2026-12-15"
     }
   ],
@@ -802,5 +814,8 @@
     "⚠️ Overloaded: Coordinator (easing — build/CI handed off), Tester (easing — CI piece handing off).",
     "💤 Standby pool: Explorer, Critic, Legal/Play, GitHub reporter, Advisor — triggers in swarm-hr5.md round 6.",
     "New since v1: Builder reviewed ⭐4 provisional · Release Engineer building jansson script · 18th card = UI designer Round 16."
-  ]
+  ],
+  "links": {
+    "plainwords": "https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md"
+  }
 }
