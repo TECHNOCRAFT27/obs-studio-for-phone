@@ -404,6 +404,8 @@ treated below as **unanswered**, defaults apply. Statuses:
 
 | Gate | Evidence | Date | Filed by |
 |---|---|---|---|
+| Gates 1–5 — owner retests | **Test APK refreshed on the v0.4.0 release** (watchdog + MediaStore + DM + rotation + false-LIVE fixes); owner tablet retest still pending on this build | 2026-12-15 | Coordinator 🧭 |
+| Legal/release condition — FFmpeg linked libs | **Proof filed:** avfilter is NOT shipped in the app; linked-libs evidence recorded in `NOTICE.md` §5 (Legal round 9) | 2026-12-15 | Coordinator 🧭 (Legal round 9) |
 | RTMPS legal gate (precondition for gates 6–7 Block 2 claim) | **OPEN** — licence check passed, GPL election written in `NOTICE.md` §7; trial may proceed, release conditions still owed | 2026-12-15 | Legal/Play ⚖️ |
 | Gates 6–7 host half — RTMPS TLS good/bad | **PASS (host only)** — good test server completes TLS handshake; bad-hostname certificate refused on host; device half still OPEN | 2026-12-15 | Tester 🧪 |
 | Gate 10 — CI Option B | **PASS-evidenced, live** — ELF audit step in CI (`llvm-readelf`: library names, 16 KB rule, preview-only warning) | 2026-12-15 | Tester 🧪 / CI |
