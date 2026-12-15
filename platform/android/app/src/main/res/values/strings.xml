@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OBS Phone — owner-visible UI strings (English defaults).
+  Extracted verbatim from MainActivity.kt (buttons, chips, labels,
+  status prefixes). NOT wired yet: MainActivity still uses literals;
+  UI designer wires R.string / stringResource next round.
+  Placeholders (%1$s, %1$d, ...) are positional — Hindi file must
+  keep the same placeholders.
+  Internal logic literals intentionally NOT extracted (localising them
+  would break startsWith/contains checks): "camera live", "failed",
+  "denied", "error", "screen ", pref keys, hevc/h264 codec ids.
+-->
+<resources>
+
+    <!-- Formats used with a version / timer argument -->
+    <string name="app_title_version_format">OBS Phone %1$s</string>
+    <string name="timer_rec_format">REC %1$s</string>
+    <string name="timer_live_format">LIVE %1$s</string>
+    <string name="control_stop_timer_format">■ Stop %1$s</string>
+
+    <!-- Status lines -->
+    <string name="status_starting">starting…</string>
+    <string name="status_permission_denied">permission denied</string>
+    <string name="status_camera_mic_permission_denied_format">camera/mic permission denied — %1$s</string>
+    <string name="status_engine_start_failed">engine start failed (see logcat)</string>
+    <string name="status_camera_stopped_background">stopped (background)</string>
+    <string name="common_unknown">unknown</string>
+
+    <!-- Photo overlay -->
+    <string name="status_photo_overlay_format">photo overlay: %1$s %2$dx%3$d</string>
+    <string name="status_photo_failed_to_start">photo failed to start</string>
+    <string name="status_photo_picker_cancelled">photo picker cancelled</string>
+    <string name="status_photo_error_format">photo error: %1$s</string>
+    <string name="status_photo_removed">photo removed</string>
+
+    <!-- Recording destinations (inserted into *_saved_format strings) -->
+    <string name="recording_dest_gallery">Gallery &gt; OBS Phone</string>
+    <string name="recording_dest_movies">Movies/recordings</string>
+
+    <!-- Recording / streaming status -->
+    <string name="status_recording_saved_format">Recording… saved to %1$s</string>
+    <string name="status_recording_stopped_saved_format">Recording stopped — saved to %1$s</string>
+    <string name="status_recording_failed_err">Recording failed — see status ERR line</string>
+    <string name="status_recording_stopped_err">Recording stopped — see status ERR line</string>
+    <string name="status_you_are_live">You are live — streaming now</string>
+    <string name="status_live_stopped">Live stopped</string>
+    <string name="status_go_live_failed_err">Go live failed — see status ERR line</string>
+    <string name="status_go_live_stopped_err">Go live stopped — see status ERR line</string>
+
+    <!-- Preview source tag -->
+    <string name="preview_source_screen_share">SCREEN SHARE</string>
+    <string name="preview_source_camera">CAMERA</string>
+    <string name="preview_source_test_pattern">TEST PATTERN</string>
+    <string name="preview_on_preview_format">ON PREVIEW · %1$s</string>
+    <string name="preview_detail_sharing_screen">sharing screen</string>
+    <string name="preview_detail_capturing">capturing</string>
+    <string name="preview_detail_not_attached_format">⚠ preview not attached — %1$s</string>
+    <string name="preview_build">preview build</string>
+    <string name="preview_detail_fallback_camera_screen_off">fallback — camera &amp; screen off</string>
+
+    <!-- Dock headers (upper-cased by DockHeader at runtime) -->
+    <string name="dock_sources">Sources</string>
+    <string name="dock_controls">Controls</string>
+    <string name="dock_stream_settings">Stream settings</string>
+
+    <!-- Source chips -->
+    <string name="chip_camera">Camera</string>
+    <string name="chip_screen">Screen</string>
+    <string name="chip_pattern">Pattern</string>
+    <string name="chip_photo">Photo</string>
+    <string name="chip_pattern_fallback">fallback</string>
+    <string name="chip_on_preview">on preview</string>
+    <string name="chip_on_preview_detail_format">on preview · %1$s</string>
+    <string name="chip_state_live">live</string>
+    <string name="chip_state_off">off</string>
+    <string name="chip_state_on_preview_suffix">", on preview"</string>
+    <string name="chip_a11y_format">%1$s, %2$s</string>
+
+    <!-- Mic mixer row -->
+    <string name="mic_label">MIC</string>
+    <string name="mic_a11y_format">Microphone, %1$s</string>
+    <string name="mic_off_preview_build">Mic off in preview build</string>
+    <string name="mic_permission_denied">Mic: permission denied</string>
+    <string name="mic_not_started_camera_problem">Mic: not started (camera problem)</string>
+    <string name="mic_with_camera_no_level_meter">Mic with camera · no level meter in app</string>
+    <string name="mic_stopped">Mic stopped</string>
+    <string name="mic_idle_starts_with_camera">Mic idle · starts with camera</string>
+
+    <!-- Controls dock: prompt + buttons -->
+    <string name="controls_camera_mic_off_prompt">Camera and mic are off. Tap below to turn them on.</string>
+    <string name="button_allow_camera_mic">Allow camera &amp; mic</string>
+    <string name="button_open_settings">Open Settings</string>
+    <string name="button_test_pattern">Test pattern</string>
+    <string name="button_restart_camera">Restart camera</string>
+    <string name="button_stop_share">Stop share</string>
+    <string name="button_share_screen">Share screen</string>
+    <string name="button_remove_photo">Remove photo</string>
+    <string name="button_add_photo">🖼 Add photo</string>
+    <string name="a11y_remove_photo_overlay">Remove photo overlay</string>
+    <string name="a11y_add_photo_overlay">Add photo overlay</string>
+    <string name="button_record">● Record</string>
+    <string name="button_go_live">Go live</string>
+
+    <!-- Stream settings dock -->
+    <string name="stream_server_url_secure">🔒 RTMP server URL (secure)</string>
+    <string name="stream_server_url_unencrypted">🔓 RTMP server URL (unencrypted)</string>
+    <string name="stream_key_label">Stream key</string>
+    <string name="stream_bitrate_note">Bitrate applies live · codec applies on next recording</string>
+    <string name="bitrate_selected_format">● %1$dM</string>
+    <string name="bitrate_format">%1$dM</string>
+    <string name="bitrate_a11y_selected_format">%1$d megabit bitrate, selected</string>
+    <string name="bitrate_a11y_not_selected_format">%1$d megabit bitrate, not selected</string>
+    <string name="codec_hevc">HEVC</string>
+    <string name="codec_h264">H.264</string>
+    <string name="codec_a11y_current_format">Video codec, currently %1$s</string>
+
+</resources>

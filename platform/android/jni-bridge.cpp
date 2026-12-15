@@ -834,6 +834,19 @@ Java_com_technocraft27_obsphone_EngineBridge_nativeStopImage(JNIEnv *, jobject)
 #endif
 }
 
+/* Frames handed to libobs by the still-image source so far; 0 = no
+ * image source live, none output yet, or the preview-build answer. */
+JNIEXPORT jlong JNICALL
+Java_com_technocraft27_obsphone_EngineBridge_nativeImageFrames(JNIEnv *,
+								       jobject)
+{
+#if OBS_MOBILE_WITH_LIBOBS
+	return (jlong)mobile_android_image_frames();
+#else
+	return 0;
+#endif
+}
+
 /*
  * On-device smoke test that does not need Camera2 or a stream target: render
  * the deterministic NV12 pattern into the attached surface. Used by the

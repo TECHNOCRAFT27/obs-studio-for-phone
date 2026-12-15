@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OBS Phone — Hindi (hi) translations of values/strings.xml.
+  MACHINE-TRANSLATED: simple, respectful Hindi; needs native-speaker
+  review before release. Keep the same keys and the same placeholders
+  (%1$s, %1$d, ...) as values/strings.xml. Brand/technical terms
+  (OBS Phone, RTMP, HEVC, H.264, REC, LIVE, ERR, logcat) kept as-is.
+-->
+<resources>
+
+    <!-- Formats used with a version / timer argument -->
+    <string name="app_title_version_format">OBS Phone %1$s</string>
+    <string name="timer_rec_format">REC %1$s</string>
+    <string name="timer_live_format">LIVE %1$s</string>
+    <string name="control_stop_timer_format">■ रोकें %1$s</string>
+
+    <!-- Status lines -->
+    <string name="status_starting">शुरू हो रहा है…</string>
+    <string name="status_permission_denied">अनुमति अस्वीकृत</string>
+    <string name="status_camera_mic_permission_denied_format">कैमरा/माइक की अनुमति अस्वीकृत — %1$s</string>
+    <string name="status_engine_start_failed">इंजन शुरू नहीं हो सका (logcat देखें)</string>
+    <string name="status_camera_stopped_background">रुका हुआ (पृष्ठभूमि)</string>
+    <string name="common_unknown">अज्ञात</string>
+
+    <!-- Photo overlay -->
+    <string name="status_photo_overlay_format">फ़ोटो ओवरले: %1$s %2$dx%3$d</string>
+    <string name="status_photo_failed_to_start">फ़ोटो शुरू नहीं हो सका</string>
+    <string name="status_photo_picker_cancelled">फ़ोटो चयन रद्द किया गया</string>
+    <string name="status_photo_error_format">फ़ोटो त्रुटि: %1$s</string>
+    <string name="status_photo_removed">फ़ोटो हटा दिया गया</string>
+
+    <!-- Recording destinations (inserted into *_saved_format strings) -->
+    <string name="recording_dest_gallery">गैलरी &gt; OBS Phone</string>
+    <string name="recording_dest_movies">फ़िल्में/रिकॉर्डिंग</string>
+
+    <!-- Recording / streaming status -->
+    <string name="status_recording_saved_format">रिकॉर्डिंग… %1$s में सहेजी गई</string>
+    <string name="status_recording_stopped_saved_format">रिकॉर्डिंग रुक गई — %1$s में सहेजी गई</string>
+    <string name="status_recording_failed_err">रिकॉर्डिंग विफल रही — स्थिति ERR पंक्ति देखें</string>
+    <string name="status_recording_stopped_err">रिकॉर्डिंग रुक गई — स्थिति ERR पंक्ति देखें</string>
+    <string name="status_you_are_live">आप लाइव हैं — अब स्ट्रीमिंग हो रही है</string>
+    <string name="status_live_stopped">लाइव प्रसारण रुक गया</string>
+    <string name="status_go_live_failed_err">लाइव नहीं हो सका — स्थिति ERR पंक्ति देखें</string>
+    <string name="status_go_live_stopped_err">लाइव प्रसारण रुक गया — स्थिति ERR पंक्ति देखें</string>
+
+    <!-- Preview source tag -->
+    <string name="preview_source_screen_share">स्क्रीन शेयर</string>
+    <string name="preview_source_camera">कैमरा</string>
+    <string name="preview_source_test_pattern">टेस्ट पैटर्न</string>
+    <string name="preview_on_preview_format">पूर्वावलोकन पर · %1$s</string>
+    <string name="preview_detail_sharing_screen">स्क्रीन साझा की जा रही है</string>
+    <string name="preview_detail_capturing">कैप्चर किया जा रहा है</string>
+    <string name="preview_detail_not_attached_format">⚠ पूर्वावलोकन जुड़ा नहीं है — %1$s</string>
+    <string name="preview_build">पूर्वावलोकन बिल्ड</string>
+    <string name="preview_detail_fallback_camera_screen_off">फ़ॉलबैक — कैमरा और स्क्रीन बंद हैं</string>
+
+    <!-- Dock headers (upper-cased by DockHeader at runtime; no-op for Hindi script) -->
+    <string name="dock_sources">स्रोत</string>
+    <string name="dock_controls">नियंत्रण</string>
+    <string name="dock_stream_settings">स्ट्रीम सेटिंग्स</string>
+
+    <!-- Source chips -->
+    <string name="chip_camera">कैमरा</string>
+    <string name="chip_screen">स्क्रीन</string>
+    <string name="chip_pattern">पैटर्न</string>
+    <string name="chip_photo">फ़ोटो</string>
+    <string name="chip_pattern_fallback">फ़ॉलबैक</string>
+    <string name="chip_on_preview">पूर्वावलोकन पर</string>
+    <string name="chip_on_preview_detail_format">पूर्वावलोकन पर · %1$s</string>
+    <string name="chip_state_live">लाइव</string>
+    <string name="chip_state_off">बंद</string>
+    <string name="chip_state_on_preview_suffix">", पूर्वावलोकन पर"</string>
+    <string name="chip_a11y_format">%1$s, %2$s</string>
+
+    <!-- Mic mixer row -->
+    <string name="mic_label">MIC</string>
+    <string name="mic_a11y_format">माइक्रोफ़ोन, %1$s</string>
+    <string name="mic_off_preview_build">पूर्वावलोकन बिल्ड में माइक बंद है</string>
+    <string name="mic_permission_denied">माइक: अनुमति अस्वीकृत</string>
+    <string name="mic_not_started_camera_problem">माइक: शुरू नहीं हुआ (कैमरे की समस्या)</string>
+    <string name="mic_with_camera_no_level_meter">कैमरे के साथ माइक · ऐप में लेवल मीटर नहीं है</string>
+    <string name="mic_stopped">माइक रुक गया</string>
+    <string name="mic_idle_starts_with_camera">माइक निष्क्रिय · कैमरे के साथ शुरू होगा</string>
+
+    <!-- Controls dock: prompt + buttons -->
+    <string name="controls_camera_mic_off_prompt">कैमरा और माइक बंद हैं। उन्हें चालू करने के लिए नीचे टैप करें।</string>
+    <string name="button_allow_camera_mic">कैमरा और माइक की अनुमति दें</string>
+    <string name="button_open_settings">सेटिंग्स खोलें</string>
+    <string name="button_test_pattern">टेस्ट पैटर्न</string>
+    <string name="button_restart_camera">कैमरा फिर से शुरू करें</string>
+    <string name="button_stop_share">शेयर रोकें</string>
+    <string name="button_share_screen">स्क्रीन शेयर करें</string>
+    <string name="button_remove_photo">फ़ोटो हटाएँ</string>
+    <string name="button_add_photo">🖼 फ़ोटो जोड़ें</string>
+    <string name="a11y_remove_photo_overlay">फ़ोटो ओवरले हटाएँ</string>
+    <string name="a11y_add_photo_overlay">फ़ोटो ओवरले जोड़ें</string>
+    <string name="button_record">● रिकॉर्ड करें</string>
+    <string name="button_go_live">लाइव जाएँ</string>
+
+    <!-- Stream settings dock -->
+    <string name="stream_server_url_secure">🔒 RTMP सर्वर URL (सुरक्षित)</string>
+    <string name="stream_server_url_unencrypted">🔓 RTMP सर्वर URL (असुरक्षित)</string>
+    <string name="stream_key_label">स्ट्रीम कुंजी</string>
+    <string name="stream_bitrate_note">बिट्रेट तुरंत लागू होता है · कोडेक अगली रिकॉर्डिंग पर लागू होगा</string>
+    <string name="bitrate_selected_format">● %1$dM</string>
+    <string name="bitrate_format">%1$dM</string>
+    <string name="bitrate_a11y_selected_format">%1$d मेगाबिट बिट्रेट, चुना गया</string>
+    <string name="bitrate_a11y_not_selected_format">%1$d मेगाबिट बिट्रेट, नहीं चुना गया</string>
+    <string name="codec_hevc">HEVC</string>
+    <string name="codec_h264">H.264</string>
+    <string name="codec_a11y_current_format">वीडियो कोडेक, वर्तमान में %1$s</string>
+
+</resources>

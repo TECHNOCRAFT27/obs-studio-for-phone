@@ -82,6 +82,9 @@ object EngineBridge {
 
     external fun nativeStopImage()
 
+    /** Frames the native image source has handed to libobs so far (0 = none yet / no engine). */
+    external fun nativeImageFrames(): Long
+
     /** Releases camera + mic (activity backgrounded). */
     external fun nativeStopCapture()
 
