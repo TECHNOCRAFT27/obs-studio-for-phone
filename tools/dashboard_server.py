@@ -27,6 +27,35 @@ class Handler(SimpleHTTPRequestHandler):
         sys.stderr.write("[dash] " + (fmt % args) + "\n")
 
     def do_POST(self):
+        if self.path.rstrip("/") == "/api/ask":
+            # DM-style owner->agent message: {"agent": "Tester", "text": "..."}
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_error(400, "bad json")
+                return
+            agent = str(body.get("agent", "")).strip()
+            text = str(body.get("text", "")).strip()
+            if not agent or not text:
+                self.send_error(400, "missing agent/text")
+                return
+            with LOCK:
+                with open(STATUS, encoding="utf-8") as f:
+                    data = json.load(f)
+                inbox = data.setdefault("inbox", [])
+                entry = {"id": f"dm-{len(inbox) + 1}", "agent": agent,
+                         "text": text, "reply": ""}
+                inbox.append(entry)
+                with open(STATUS, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2, ensure_ascii=False)
+            payload = json.dumps({"ok": True, "entry": entry}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if self.path.rstrip("/") != "/api/answer":
             self.send_error(404)
             return

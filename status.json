@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · final announcement copy blocks ready (gated)",
+  "updated": "2026-12-15 · owner retest: screen share works, camera/record failing · DM chat added",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -158,7 +158,7 @@
       "from": "Planner 📐",
       "text": "Do this now: approve locked streaming (RTMPS = padlocked live stream) for the next release, v0.4.1? The licence check is already open (allowed to proceed).",
       "note": "Reply: yes, no, or later.",
-      "answer": ""
+      "answer": "alloweed"
     },
     {
       "id": "q2",
@@ -231,28 +231,28 @@
       "owner": "UI designer 🎨",
       "stage": "quality",
       "priority": "P0",
-      "note": "Allow button + re-ask added. Waiting: your tablet retest."
+      "note": "Allow button seen by owner ✓. Camera start still fails — diagnostics next."
     },
     {
       "title": "Test pattern not visible (black preview)",
       "owner": "Coordinator 🧭",
-      "stage": "quality",
+      "stage": "working",
       "priority": "P0",
-      "note": "First-frame gate + attach retry + YUV sizes shipped. Retest: portrait + landscape."
+      "note": "Screen path proven OK; camera session still failing on tablet — watchdog + chip-detail next."
     },
     {
       "title": "Record: no stop/timer seen",
       "owner": "UI designer 🎨",
-      "stage": "quality",
+      "stage": "working",
       "priority": "P0",
-      "note": "REC badge + button timer + status line added. Retest: record 10s, play in Gallery."
+      "note": "Owner: no timer, file not playable/found. MediaStore (Gallery) fix queued + truthful states."
     },
     {
       "title": "Screen share preview black",
       "owner": "Coordinator 🧭",
-      "stage": "quality",
+      "stage": "served",
       "priority": "P0",
-      "note": "Screen first-frame gate added. Retest: share screen, switch apps."
+      "note": "Owner confirmed Dec 15: picture follows the screen ✓. Remaining: camera/record fixes."
     },
     {
       "title": "Green capture light (720p indicator)",
@@ -583,5 +583,13 @@
       "Record/LIVE timers on screen",
       "Secure-streaming code built in (testing now)"
     ]
-  }
+  },
+  "inbox": [
+    {
+      "id": "dm-0",
+      "agent": "Coordinator 🧭",
+      "text": "Welcome! Pick an agent on the left (DM list) or type below — your message lands here instantly.",
+      "reply": ""
+    }
+  ]
 }
