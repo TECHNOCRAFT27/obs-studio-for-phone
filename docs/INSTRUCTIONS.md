@@ -191,5 +191,17 @@ One row per batch of evidence the owner sends. The coordinator appends new rows 
 |---|---|---|---|
 | 2026-12-15 | Owner (tablet retest, v0.4.0) | Screen share works ✓ · camera preview failed (no green, no picture) · no REC timer seen | `docs/ISSUES.md` (camera + record issues) + “📷 Camera failed?” section above |
 
+## 📩 DM reply templates (for Coordinator to paste)
+
+_Dated 2026-12-15. When the owner DMs one of these, the coordinator pastes the matching reply into that message’s `status.json` `inbox[].reply` field._
+
+| When the owner says… | Paste this reply |
+|---|---|
+| Camera failed / no picture / no green | Sorry the camera picture didn’t come. Please send the small text under the Camera box and the top status line word-for-word, plus a whole-screen screenshot (see “📷 Camera failed?” above) — that exact wording tells us where it failed. |
+| Recording works, thanks | Great — thanks for checking! Please keep that test build for now, and if recording stays good after an update just reply “Record: still OK”. |
+| Timer question (no REC/LIVE timer seen, or “where is the timer?”) | The REC/LIVE timer only counts (top of the preview) while recording/streaming is really running. If you don’t see it counting, send a whole-screen screenshot and copy the status-line words underneath word-for-word. |
+| Screen-share question | After you tap “Start now”, your own screen should appear in the preview within a few seconds. If it stays on the test pattern or black, send a whole-screen screenshot and tell us the “ON PREVIEW” tag text word-for-word. |
+| General thanks | You’re welcome — thanks for testing! Just reply here with any “👉 Tell me:” line from your next check whenever you’re ready. |
+
 ---
 *Keeper: Instructions agent ✍️ — this file is the single list of owner tasks + questions. When the coordinator changes a task or question, update it here first, in simple words, with a “👉 Tell me:” template.*
