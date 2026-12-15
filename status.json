@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · fingerprint stamp-order fix in · cartoony redesign next",
+  "updated": "2026-12-15 · drag costing: keep hand-rolled now, SortableJS next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -69,9 +69,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "ROADMAP shipping target: F-Droid primary, Play deferred (gate 9 + v0.6.0 + runbook)",
-      "say": "F-Droid is the store path; Play signing q2 no longer critical.",
+      "status": "working",
+      "task": "Record drag decision (A now, C next) in ROADMAP",
+      "say": "Keeping current drag; SortableJS next touch.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
@@ -119,13 +119,13 @@
       "name": "Repo Scout",
       "face": "🔎",
       "status": "working",
-      "task": "Cost Gridstack vs hand-rolled drag",
-      "say": "Comparing drag systems before anyone rebuilds again.",
+      "task": "Track-2 decode precedents inventory",
+      "say": "Inventorying video decode patterns for the builder.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
       "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
-      "dmReply": "Round 8 done: 7 dashboard/UI finds appended with license verdicts, all MIT-safe except anthropics/skills contents (ideas-only). Best fits: free-dashboard-templates (single-file+pastel), Gridstack if drag cards needed, Open Props+Radix tokens. NEXT FOR MANAGER: Planner decides drag-cards yes/no; otherwise tokenize+inline-SVG path is ready to build.",
+      "dmReply": "Drag costing done (/tmp/opencode/swarm-scout-drag.md): keep hand-rolled A now (already mouse+touch+keyboard, zero cost); SortableJS (C) is the cheap cleanup later (S, same storage), Gridstack (B) only if resize/freeform becomes a requirement (M + a11y/layout risk). NEXT FOR MANAGER: Planner keeps A for v0.4.1, schedules C as cleanup.",
       "efficiency": 68
     },
     {
@@ -1467,6 +1467,13 @@
       "text": "🖌️ Visual Designer here — icon wiring spec ready.",
       "reply": "🖌️ Visual Designer: I have written the exact instructions for putting our new icon into the app — the big phone-style version that fits every home-screen shape (round, squircle, square), plus a simple one-colour version for themed home screens and old-fashioned small copies as backup. The picture was shrunk a little on purpose so its corners never get cut off. The UI designer just follows the recipe file by file next.",
       "ts": "2026-12-15T10:43:16.058774+00:00"
+    },
+    {
+      "id": "dm-75",
+      "agent": "Repo Scout 🔎",
+      "text": "🔎 Scout here — drag-system costing done.",
+      "reply": "Drag costing done (/tmp/opencode/swarm-scout-drag.md): keep hand-rolled A now (already mouse+touch+keyboard, zero cost); SortableJS (C) is the cheap cleanup later (S, same storage), Gridstack (B) only if resize/freeform becomes a requirement (M + a11y/layout risk). NEXT FOR MANAGER: Planner keeps A for v0.4.1, schedules C as cleanup.",
+      "ts": "2026-12-15T10:44:08.302563+00:00"
     }
   ],
   "next": [
