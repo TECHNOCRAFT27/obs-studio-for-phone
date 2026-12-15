@@ -3,6 +3,11 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'dashboard.html'
+      - 'status.json'
   pull_request:
   workflow_dispatch:
   schedule:
@@ -19,6 +24,7 @@ jobs:
   host:
     name: host build and tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -91,7 +97,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: third_party/android-deps/arm64-v8a
-          key: android-deps-arm64-v8a-ubuntu24-ndk27.2.12479018-api29-${{ hashFiles('tools/android-deps/build-ffmpeg.sh', 'tools/android-deps/build-jansson.sh', 'tools/android-deps/build-mbedtls.sh', '.github/workflows/ci.yml') }}
+          key: android-deps-arm64-v8a-ubuntu24-ndk27.2.12479018-api29-${{ hashFiles('tools/android-deps/build-ffmpeg.sh', 'tools/android-deps/build-jansson.sh', 'tools/android-deps/build-mbedtls.sh') }}
 
       - name: Build pinned Android deps (arm64-v8a, cache miss only)
         if: steps.deps-cache.outputs.cache-hit != 'true'
@@ -176,6 +182,7 @@ jobs:
   android-toolchain-check:
     name: android toolchain wiring
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 

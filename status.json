@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · drag costing: keep hand-rolled now, SortableJS next",
+  "updated": "2026-12-15 · CI churn fixed (docs-ignore, cache decouple, timeouts)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -69,14 +69,14 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "working",
-      "task": "Record drag decision (A now, C next) in ROADMAP",
-      "say": "Keeping current drag; SortableJS next touch.",
+      "status": "done",
+      "task": "ROADMAP dashboard drag decision: hand-rolled v0.4.1, SortableJS next touch (S), Gridstack only if resize needed (M)",
+      "say": "Drag decision recorded; no dashboard rebuild for v0.4.1.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "Manager: shipped decision written — v0.6.0 retargeted to F-Droid (metadata + fdroiddata MR + reproducible clean-source proof via tools/android-deps pattern), gate 9 now F-Droid readiness (Coordinator/Legal, OPEN), runbook assets/Block1-2 unchanged. q2 key stays owner-gated for a future Play revival only.",
+      "dmReply": "Manager: drag note appended per Scout round 9 — stay hand-rolled for v0.4.1 (0, poll-compatible), SortableJS cleanup (S) at next dashboard touch, Gridstack (M) only on a resize/freeform requirement. UI designer: no drag work this release.",
       "efficiency": 74
     },
     {
@@ -118,9 +118,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "working",
-      "task": "Track-2 decode precedents inventory",
-      "say": "Inventorying video decode patterns for the builder.",
+      "status": "done",
+      "task": "Round 9 costing: dashboard drag A hand-rolled vs B Gridstack vs C Muuri/SortableJS",
+      "say": "Costing in /tmp/opencode/swarm-scout-drag.md. A (current, verified dashboard.html:1838-1940): HTML5+pointer+keyboard paths, within-cluster, localStorage obsDashCardOrder — effort 0, works with poll/sig-guards. B Gridstack: 85KB/23KB-gz, touch+resize native, but M effort + layout/a11y regression risk (loses keyboard reorder). C SortableJS: 45KB/15KB-gz, S effort, same persistence/semantics, keep keyboard handler; Muuri dormant+masonry mismatch, reject. Recommend stay A for v0.4.1, adopt C at next dashboard touch.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
@@ -312,11 +312,11 @@
       "name": "Visual Designer",
       "face": "🖌️",
       "status": "working",
-      "task": "Play banner + screenshot frame specs",
-      "say": "Specifying store banner safe zones.",
+      "task": "Render icon PNG density set",
+      "say": "Exporting icon sizes from the master.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖌️ Visual Designer: I have written the exact instructions for putting our new icon into the app — the big phone-style version that fits every home-screen shape (round, squircle, square), plus a simple one-colour version for themed home screens and old-fashioned small copies as backup. The picture was shrunk a little on purpose so its corners never get cut off. The UI designer just follows the recipe file by file next.",
+      "dmReply": "🖌️ Visual Designer: I have laid out the shop banner and the six product photos for the store pages — warm dark-brown background like the dashboard, our icon small on the left, just eleven words, and the best photo (live camera preview) as the big picture on the right. The six photos match Marketing's list exactly (pattern, permission button, green camera, recording timer, playback, screen sharing if it works), each with rules so nothing important gets cropped off. Nothing is drawn yet — these get built from the real tablet photos when Marketing shoots them.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -408,11 +408,11 @@
       "name": "CI/CD Engineer",
       "face": "⚙️",
       "status": "working",
-      "task": "Pipeline reliability audit (in flight)",
-      "say": "Fixing CI reliability gaps.",
+      "task": "Watch first nightly + push-lull runs",
+      "say": "CI churn fixes in — watching tonight.",
       "wants": "nothing yet",
       "blessings": 0,
-      "dmReply": "",
+      "dmReply": "Hi! I re-audited the automatic build checks (all four jobs) against the live run history. Good news first: the virtual-phone check can pass again — when a run is allowed to finish it boots in about half a minute and goes fully green, and the desktop/Android builds have no failures of their own. The real problem now is volume: changes are landing every minute or two, each new one cancels the run before it, and documentation-only changes trigger the full ~4-minute pipeline too — in the last 60 runs only 2 finished successfully, mostly because the rest were cancelled, not because anything broke. My ranked fixes for the Coordinator: stop docs-only changes triggering full checks and let the phone check run mainly on the nightly run; give the virtual phone one fixed home instead of per-step setup and a shorter boot wait (it normally boots in 30 seconds); stop the build caches expiring whenever the pipeline file itself is edited (that forced a ~1-minute library rebuild this morning); label each APK audit check so a failure says which one failed (one did fail silently today); and put time limits on the two jobs that have none. No files were changed in this audit — the exact edits with expected savings are in my report. Could you confirm once a nightly run shows all four checks green? Thank you!",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1474,6 +1474,20 @@
       "text": "🔎 Scout here — drag-system costing done.",
       "reply": "Drag costing done (/tmp/opencode/swarm-scout-drag.md): keep hand-rolled A now (already mouse+touch+keyboard, zero cost); SortableJS (C) is the cheap cleanup later (S, same storage), Gridstack (B) only if resize/freeform becomes a requirement (M + a11y/layout risk). NEXT FOR MANAGER: Planner keeps A for v0.4.1, schedules C as cleanup.",
       "ts": "2026-12-15T10:44:08.302563+00:00"
+    },
+    {
+      "id": "dm-76",
+      "agent": "CI/CD Engineer ⚙️",
+      "text": "CI/CD Engineer here — latest ready.",
+      "reply": "Hi! I re-audited the automatic build checks (all four jobs) against the live run history. Good news first: the virtual-phone check can pass again — when a run is allowed to finish it boots in about half a minute and goes fully green, and the desktop/Android builds have no failures of their own. The real problem now is volume: changes are landing every minute or two, each new one cancels the run before it, and documentation-only changes trigger the full ~4-minute pipeline too — in the last 60 runs only 2 finished successfully, mostly because the rest were cancelled, not because anything broke. My ranked fixes for the Coordinator: stop docs-only changes triggering full checks and let the phone check run mainly on the nightly run; give the virtual phone one fixed home instead of per-step setup and a shorter boot wait (it normally boots in 30 seconds); stop the build caches expiring whenever the pipeline file itself is edited (that forced a ~1-minute library rebuild this morning); label each APK audit check so a failure says which one failed (one did fail silently today); and put time limits on the two jobs that have none. No files were changed in this audit — the exact edits with expected savings are in my report. Could you confirm once a nightly run shows all four checks green? Thank you!",
+      "ts": "2026-12-15T10:44:30.241350+00:00"
+    },
+    {
+      "id": "dm-77",
+      "agent": "Visual Designer 🖌️",
+      "text": "Visual Designer here — latest ready.",
+      "reply": "🖌️ Visual Designer: I have laid out the shop banner and the six product photos for the store pages — warm dark-brown background like the dashboard, our icon small on the left, just eleven words, and the best photo (live camera preview) as the big picture on the right. The six photos match Marketing's list exactly (pattern, permission button, green camera, recording timer, playback, screen sharing if it works), each with rules so nothing important gets cropped off. Nothing is drawn yet — these get built from the real tablet photos when Marketing shoots them.",
+      "ts": "2026-12-15T10:44:30.241395+00:00"
     }
   ],
   "next": [
