@@ -225,13 +225,33 @@ FFmpeg libraries are linked statically from
    `strings third_party/android-deps/<ABI>/lib/libavutil.a | grep -E "^--"`
    must show `--disable-gpl` + `--disable-nonfree` and no `--enable-gpl` /
    `--enable-nonfree` anywhere (current grep count for those strings: 0).
-4. [ ] [Coordinator] Ship texts in-app: full LGPL-2.1 text + FFmpeg's own
-   license files appended to the generated licences asset
-   (`docs/PLAYSTORE.md` §9.2); verify they are inside the built AAB.
-5. [ ] [Coordinator] Static-link duties (LGPL §6): publish the matching
-   FFmpeg source (repo tag / source offer per `docs/PLAYSTORE.md` §6) and
-   provide relinkable objects — the FFmpeg `.o`/`.a` files plus our link
-   inputs — so users can replace the LGPL libraries and relink.
+4. [x] **DONE (2026-12-15, Legal round 10)** [Coordinator] Texts ship
+   in-app: `docs/licenses/LGPL-2.1.txt` (full LGPL-2.1 text) and
+   `docs/licenses/FFMPEG-NOTICE.txt` (FFmpeg 8.0 + versions + flags +
+   source pointer) are in the repo and verified inside the current debug
+   APK at `assets/licenses/LGPL-2.1.txt` + `assets/licenses/FFMPEG-NOTICE.txt`
+   (`unzip -l`, independently re-checked). Older `dist/*.apk` builds
+   predate these assets — the release AAB re-check is TODO 6.
+5. [ ] [Coordinator] Static-link duties (LGPL §6) — ready-to-ship offer
+   text (publish verbatim with the release; brackets = fill at release):
+   > "FFmpeg 8.0 libraries in this app are LGPL-2.1-or-later and statically
+   > linked. Corresponding source: our repository
+   > https://github.com/TECHNOCRAFT27/obs-studio-for-phone at release tag
+   > [vX.Y.Z — must match the uploaded versionName], which pins every
+   > bundled component; FFmpeg itself from https://github.com/FFmpeg/FFmpeg
+   > tag n8.0, built with the configure flags recorded above. Relinkable
+   > object/library files (.o/.a) and build scripts are kept with that
+   > release so you can replace the FFmpeg libraries and relink.
+   > **This offer is valid for at least three years from the date of this
+   > release.** Application licences: About → Open-source licenses, or
+   > assets/licenses/FFMPEG-NOTICE.txt + assets/licenses/LGPL-2.1.txt."
+   Still missing before Play for TODO 5: ⚠️ no FFmpeg build script in
+   `tools/android-deps/` yet (only `build-mbedtls.sh` is there — FFmpeg
+   was built by hand); the deps prefix archives are a local, untracked
+   prefix (`CMakeLists.txt:212`) and must be published/kept with the
+   release as the relink inputs. Exact in-app line pointing to the
+   assets (use verbatim):
+   `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
    Only then delete this ⚠️ PLACEHOLDER marker.
