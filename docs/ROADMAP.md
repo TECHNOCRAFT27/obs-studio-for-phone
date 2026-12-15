@@ -265,11 +265,31 @@ tests locked streaming.
 - **Track 1 — picture/logo overlay (effort M, no blocker):** in
   simple words, add a button “Add media (picture)”, let the owner
   pick a photo or logo from the tablet, and show it on the preview
-  on top of the camera picture.
-  - **Done when (owner can test):** pick a logo/photo from Gallery →
-    it appears over your camera preview → Record 10 seconds → the
-    saved video has the logo in the corner → tap remove and it is
-    gone. Portrait + landscape both work.
+  on top of the camera picture. Plan adopted from Scout round 7
+  picker precedents (`docs/SCOUT-REPORT.md` R7.1–R7.4):
+  - **Steps + owners:** (1) **UI designer 🎨 — picker:** modern
+    photo picker, no gallery permission needed (technical:
+    `PickVisualMedia` contract, ImageOnly); (2) **Builder (native)
+    — decode + convert:** still picture → fit/cut to size →
+    picture format the engine uses (technical: Bitmap decode →
+    resize/crop → NV12 via in-tree `libswscale` — libyuv is
+    unnecessary for a still image; RootEncoder `YUVUtil` /
+    `BufferVideoSource`, Apache-2.0, as reference/fallback);
+    (3) **Builder — source:** show it as a picture source the
+    engine can mix (technical: new `android_image` obs source
+    feeding `obs_source_output_video`); (4) **Coordinator 🧭 —
+    core:** frame slot already wired (F1/F2); (5) **Legal ⚖️ —
+    borrow checklist:** if Keee7's `ObsStorageHost` file is
+    borrowed for keeping the picked picture's address after app
+    restart (technical: SAF persisted URIs, GPL-2.0-or-later
+    per-file SPDX — keep header, pin exact commit, NOTICE entry
+    before any copy).
+  - **Done when (owner can test):** tap “Add media (picture)” (no
+    permission pop-up) → pick a logo/photo → it appears over your
+    camera preview → Record 10 seconds → the saved video has the
+    logo in the corner → close and reopen the app → logo is still
+    there → tap remove and it is gone. Portrait + landscape both
+    work.
 - **Track 2 — video clip file (effort M, decision adopted):** play a
   saved clip (e.g. a 10-second phone video) as a source beside the
   camera. **Decision (Scout costing, 2026-12-15): Option B** —

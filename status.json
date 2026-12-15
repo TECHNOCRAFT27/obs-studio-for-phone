@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dashboard renumbered 1:1 · legal/marketing DMs posted",
+  "updated": "2026-12-15 · fresh default build verified (APEX strings present) · Track 1 build next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,9 +29,9 @@
     {
       "name": "UI designer (new)",
       "face": "🎨",
-      "status": "working",
-      "task": "Final dashboard QA checklist (1280 + 380px)",
-      "say": "Final check of every card at tablet + phone widths.",
+      "status": "done",
+      "task": "Round 22 (dashboard.html only, uncommitted): YOUR_TASKS rewritten to match INSTRUCTIONS.md Tasks 1-10 exactly (dashboard step N = Task N): REC timer merged back into Task 4 (was split 4+5), Go-live=5, Share=6, Rotation=7, Overall look=8, RTMPS gated=9 (GOOD :1933/BAD :1934 kept), NEW Task 10 kill-stream gated ('only with v0.4.1-test build + reachable server; skip if either missing') incl. background+turn check. Tick storage migrated (TASK_MIGRATE 5->4 merge, 6->5, 7->6, 8->7, 9->8, 9b->9; node-simulated, no cascade bug) in same localStorage key obsDashTaskChecks; header count now truly n/10 (YOUR_TASKS.length=10). Verified html.parser OK, node --check OK, numbers 1..10 parsed, LAN curl HTTP 200 (103025 bytes).",
+      "say": "Done ✅ Your task list now matches the guide step-for-step 1 to 10, timer back inside Task 4, kill-stream test added as Task 10 — ticks you already made moved to the right steps.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -74,9 +74,9 @@
     {
       "name": "Security",
       "face": "🔐",
-      "status": "done",
-      "task": "Round 7: verify RTMPS test-switch default-OFF in current test/debug APKs via strings/objdump, confirm no key material in log paths",
-      "say": "PASS (narrow), evidence in /tmp/opencode/swarm-security7.md. Current dist test APK == debug APK (sha dc9f36db..., replaced mid-audit 15:37): arm64 libobsphone.so has exactly ONE mbedtls_ssl_conf_authmode callsite with w1=2 (VERIFY_REQUIRED, TLS_client macro); RTMP_TLS_LoadCerts disasm shows parse_path->ca_chain->epilogue, ZERO authmode calls (VERIFY_OPTIONAL compiled out, as default OFF requires; symbol exists in mbedtls lib as expected). Source default OFF verified (CMake option OFF, Gradle opt-in only). No key material: CANARY count 0; playpath format strings present but double-gated by RTMP_LOGWARNING. CAVEATS: (A) stale ON-configured .cxx cache in build tree — clean before release; (B) current .so built WITHOUT cacerts patch (/etc/ssl/certs Linux branch only) — RTMPS will fail CA load on Android, rebuild clean+reverify; (C) only arm64 is full-engine.",
+      "status": "working",
+      "task": "Re-verify fresh default build (apex + authmode)",
+      "say": "Re-checking the rebuilt binary now.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: q2 signing decision (you said sure ✓)"
@@ -84,9 +84,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "Marker-removal commit message draft",
-      "say": "One-commit paperwork removal ready for AAB pass day.",
+      "status": "done",
+      "task": "Round 22: draft exact marker-removal commit (message, 4 verbatim edits, checklist line) for Coordinator to apply after Tester TODO6 PASS",
+      "say": "Drafted in /tmp/opencode/swarm-legal22.md (NOTICE untouched): commit message 'docs(legal): remove FFmpeg NOTICE §5 placeholder marker' with TODO6-PASS body; Edit1 heading 181 swap dropping '⚠️ PLACEHOLDER'; Edit2 TODO6 [ ]->[x] DONE stamp + drop final sentence; Edit3 delete checklist block lines300-322 verbatim (full block quoted); Edit4 fix two stale marker sentences (~263, ~293). Release checklist line checked off: marker-checklist 'Tester TODO 6 PASS (only open item)' item, persistent form = §5 TODO6 ticked DONE. Includes ready dmReply. Apply only after Tester TODO6 PASS on record.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -94,13 +94,13 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "Day-3 forum bump draft (gated)",
-      "say": "Writing the day-3 follow-up post.",
+      "status": "done",
+      "task": "Round 13: appended §17 to docs/MARKETING.md only (+56 lines) — Day-3 forum bump, gated on Day-0 forum post live + community bump rules/mods ok + at least one real reply/tester report + one true new-info item. Variant A (new-info-forward, short fenced post): references the real report (tester named only with OK) and one since-launch fix clause with truthful choice (fixed in build/commit only if shipped, else logged-issue clause), honest limits (Android 10+ arm64, foreground-only, unencrypted rtmp:// unless Block 2/Gate C shipped), thread+release links, one specific Camera-chip ask. Variant B (no-engagement close-out): polite one-time close when no replies/new info — no replies needed, no further bumps until a real update, limits+links retained, no nagging. No invented fix/replies/stats. Nothing committed/posted.",
+      "say": "📣 Round 13 done: §17 in MARKETING.md — gated Day-3 bump (real fix only) + no-engagement close-out variant, no invented engagement.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
-      "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in."
+      "dmReply": "Bumping with one real update since launch (thread: [thread URL]) — since posting, [tester/device with their OK] reported [the real issue in one line]; that's now [fixed in BUILD/COMMIT — retest welcome / logged as issue #…]. Unchanged limits: Android 10+, arm64, foreground only, rtmp:// unencrypted to your own server, no Play Store/iOS yet, independent not official OBS. Release: [release URL] — a Camera-chip report (green/grey + exact text) from an untested device helps most. Thank you!"
     },
     {
       "name": "Repo Scout",
@@ -173,9 +173,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 4 F1: reset android_image frames_out on settings reload/(re)open + export mobile_android_image_frames() singleton-pattern accessor (latest instance) for core gate",
-      "say": "🔨 Done, not committed. capture-image.c: frames_out=0 in apply_settings reload branch and on file (re)open in load_frame_once; g_image latest-instance pointer set in create/cleared in destroy (g_image_lock before instance lock); mobile_android_image_frames() added. android-camera.h: decl + most-recent-instance doc + picker file contract. assembleDebug --offline BUILD SUCCESSFUL; nm: T mobile_android_image_frames, D android_image_info. Submodule reverted clean.",
+      "status": "working",
+      "task": "ARGB→NV12 conversion + start-image JNI",
+      "say": "Building photo conversion (swscale).",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -923,6 +923,13 @@
       "text": "📣 Marketing here — tester welcome sequence ready.",
       "reply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in.",
       "ts": "2026-12-15T10:08:03.345374+00:00"
+    },
+    {
+      "id": "dm-27",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — latest report in thread.",
+      "reply": "For UI designer: Track 1 picker is yours — PickVisualMedia (no permission), then Builder converts via in-tree swscale to NV12 android_image source; Coordinator core F1/F2 already wired. Legal checklist applies before borrowing ObsStorageHost (GPL SPDX). Done-when now includes logo surviving app reopen.",
+      "ts": "2026-12-15T10:08:49.640339+00:00"
     }
   ],
   "next": [
