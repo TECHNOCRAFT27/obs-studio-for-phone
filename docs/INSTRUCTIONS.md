@@ -27,6 +27,8 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)
 
+> 🗺️ **Numbering map:** Dashboard “Your tasks” steps **1–4 = Tasks 1–4 here**; dashboard **step 5** (REC timer while recording) is part of **Task 4 here**; dashboard **steps 6–9 = Tasks 5–8 here**. The dashboard has **no RTMPS step** — secure-streaming good/bad is **Task 9 here** (steps 9a–9b below, gated), and Task 10 (kill-mid-stream) is likewise here-only, below Task 9.
+
 Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Install `obs-phone-v0.4.1-test.apk` first (see 📥 above; it updates in place). Steps 1–8 are the v0.4.1-test retest; **skip 9a–9b until the coordinator says the RTMPS test server is reachable.**
 
 1. **Open the app (Task 1):** open OBS Phone, wait 5 seconds (screenshot at ~2s and ~5s), then turn the tablet sideways and back.

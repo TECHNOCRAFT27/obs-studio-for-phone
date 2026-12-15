@@ -373,18 +373,32 @@ each one needs the evidence written next to it. (Gates A–C wording
 matches `docs/MARKETING.md` §9.1; this section adds the release
 steps after them.)
 
-| # | Gate | Who | Pass evidence needed |
-|---|---|---|---|
-| 1 | Owner retest #1 — permission (ISSUES #1) | Owner tests; Tester checks screenshots | Deny → **Allow camera & mic** shows → tap → pop-up returns; Allow → real camera preview. Whole-screen screenshot + INSTRUCTIONS Task 2 answers |
-| 2 | Owner retest #2 — test picture first, honest green (ISSUES #2) | Owner tests; Tester checks | Screenshot at ~2 s shows test pattern, by ~5 s real camera; Camera label green with readable size after real frames; Restart camera recovers (Task 3) |
-| 3 | Owner retest #3 — Record stop/timer (ISSUES #3) | Owner tests; Tester checks | Record 10 s: timer counts, plain status line shows; **Stop** works; saved clip plays in Gallery with picture **and** sound (Task 4) |
-| 4 | Owner retest #4 — screen share (ISSUES #4) | Owner tests; Tester checks | Preview follows your screen (not black/pattern only), tag says screen share only when true, still works after switching apps and back (Task 6) |
-| 5 | Owner retest #5 — full turn (rotation, ISSUES #5) | Owner tests; Critic reviews | Slow 360° turn (portrait → landscape → upside-down → portrait) live **and** while recording: no black/frozen/stuck frame, quarter-turn named if it breaks (Task 7). **Fail ⇒** keep release possible, but delete the rotation bullet from the release text and keep “rotation retest pending” (MARKETING §9.1 Gate B) |
-| 6 | RTMPS good smoke — locked stream works (sprint B step 4) | Tester 🧪 runs lab + Owner on tablet | 60 s LIVE to test locked server (`rtmps://…`), timer counting, server-side recording plays back picture+sound, plain unlocked `rtmp://` still works. Tester report with log + Owner “playback OK” |
-| 7 | RTMPS bad smoke — fake padlock refused (sprint B step 5) | Tester 🧪 + Security 🔐; Owner taps | Bad/self-made certificate server refused loudly (“Cert verify failed”), **never** shows LIVE/unlocked. Log line + Owner screenshot of the refusal |
-| 8 | q-trust answer — test trust choice | Owner picks (dashboard ❓ q-trust); Planner records | Answer present, **or** default applied: unanswered by build time ⇒ option 3 test-only switch, release stays strict. Which path was used is written in the test report |
-| 9 | Signing decision q2 — your secret app seal | **Owner only** (agents never make or hold your key) | Owner says yes + names the offline backup place. **Blocks Play Store only:** if unanswered, v0.4.1 can still ship on GitHub as a clearly labelled test-signed (debug-signed) download; Play waits |
-| 10 | CI note — which automatic check ran | Coordinator 🧭 / Tester 🧪 (agents) | CI log shows full-vs-preview mode + ELF audit result (CI Option B), **or** a dated accepted-risk note here saying CI built preview-only and the mbedTLS CI step is inert. No “CI tested the full app” claim without it |
+**Current evidence snapshot — 2026-12-15 (Planner round 13):**
+locked-streaming legal gate **OPEN** (allowed to proceed);
+RTMPS **host half proven** by Tester (test servers run on this
+computer: good locked server completes a TLS handshake, bad
+hostname is refused — device half still pending, gates 6–7);
+CI **Option B live** (automatic ELF audit in CI, gate 10);
+x86 preview slice **in flight** (UI designer; not a ship gate);
+gates 1–5 **awaiting your tablet retest on the v0.4.1-test build**;
+q-trust and signing q2 have only short dashboard replies so far
+(“ok” / “sure”) with no numbered pick / no key-made evidence —
+treated below as **unanswered**, defaults apply. Statuses:
+**OPEN** = not passed yet · **PASS-evidenced** = proof filed ·
+**WAITING-OWNER** = ball is with you.
+
+| # | Gate | Who | Status 2026-12-15 | Pass evidence needed |
+|---|---|---|---|---|
+| 1 | Owner retest #1 — permission (ISSUES #1) | Owner tests; Tester checks screenshots | **WAITING-OWNER** — retest on v0.4.1-test build | Deny → **Allow camera & mic** shows → tap → pop-up returns; Allow → real camera preview. Whole-screen screenshot + INSTRUCTIONS Task 2 answers |
+| 2 | Owner retest #2 — test picture first, honest green (ISSUES #2) | Owner tests; Tester checks | **WAITING-OWNER** — retest on v0.4.1-test build (agent side: stall watchdog landed, UI round 20) | Screenshot at ~2 s shows test pattern, by ~5 s real camera; Camera label green with readable size after real frames; Restart camera recovers (Task 3) |
+| 3 | Owner retest #3 — Record stop/timer (ISSUES #3) | Owner tests; Tester checks | **WAITING-OWNER** — retest on v0.4.1-test build | Record 10 s: timer counts, plain status line shows; **Stop** works; saved clip plays in Gallery with picture **and** sound (Task 4) |
+| 4 | Owner retest #4 — screen share (ISSUES #4) | Owner tests; Tester checks | **WAITING-OWNER** — retest on v0.4.1-test build (screen-following was owner-confirmed earlier; tag-truth fix still to verify) | Preview follows your screen (not black/pattern only), tag says screen share only when true, still works after switching apps and back (Task 6) |
+| 5 | Owner retest #5 — full turn (rotation, ISSUES #5) | Owner tests; Critic reviews | **WAITING-OWNER** — retest on v0.4.1-test build (Critic rotation code-risk audit done) | Slow 360° turn (portrait → landscape → upside-down → portrait) live **and** while recording: no black/frozen/stuck frame, quarter-turn named if it breaks (Task 7). **Fail ⇒** keep release possible, but delete the rotation bullet from the release text and keep “rotation retest pending” (MARKETING §9.1 Gate B) |
+| 6 | RTMPS good smoke — locked stream works (sprint B step 4) | Tester 🧪 runs lab + Owner on tablet | **OPEN** — host half PASS-evidenced (Tester: good server up, TLS 1.3 handshake OK); device half pending | 60 s LIVE to test locked server (`rtmps://…`), timer counting, server-side recording plays back picture+sound, plain unlocked `rtmp://` still works. Tester report with log + Owner “playback OK” |
+| 7 | RTMPS bad smoke — fake padlock refused (sprint B step 5) | Tester 🧪 + Security 🔐; Owner taps | **OPEN** — host half PASS-evidenced (Tester: bad hostname mismatch refused on host); in-app refusal still to prove | Bad/self-made certificate server refused loudly (“Cert verify failed”), **never** shows LIVE/unlocked. Log line + Owner screenshot of the refusal |
+| 8 | q-trust answer — test trust choice | Owner picks (dashboard ❓ q-trust); Planner records | **WAITING-OWNER** — only a short “ok” so far, no numbered pick; **default: option 3** test-only switch at build time, release stays strict | Numbered answer (1/2/3) present, **or** default applied as just stated. Which path was used is written in the test report |
+| 9 | Signing decision q2 — your secret app seal | **Owner only** (agents never make or hold your key) | **WAITING-OWNER** — short “sure” recorded, but no key-made / backup-place evidence yet; **default: GitHub-only ship**, Play waits | Owner confirms yes **and** names the offline backup place, then makes the key (owner only). **Blocks Play Store only:** while unanswered, v0.4.1 can still ship on GitHub as a clearly labelled test-signed (debug-signed) download |
+| 10 | CI note — which automatic check ran | Coordinator 🧭 / Tester 🧪 (agents) | **PASS-evidenced** — CI Option B live in `.github/workflows/ci.yml` (`llvm-readelf` ELF audit: no machine paths in `DT_NEEDED`, `libobs.so` SONAME/links, 16 KB `0x4000`; preview-only builds warned by name). Option A (full deps in CI) still future | CI log shows full-vs-preview mode + ELF audit result, **or** a dated accepted-risk note here. No “CI tested the full app” claim without it. (Legal gate for RTMPS: **OPEN**, evidence in `NOTICE.md` §7 — needed before any Block 2 claim) |
 
 ### Release steps — only after gates 1–10
 

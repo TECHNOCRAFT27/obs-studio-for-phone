@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · x86_64 preview slice built · emulator smoke next",
+  "updated": "2026-12-15 · ship gates tracked · owner retests are the bottleneck",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,17 +23,17 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Preview-leg sanity audit (x86_64 slice)",
-      "say": "Checking preview mode can never crash on missing engine.",
+      "status": "done",
+      "task": "Round 22: added x86_64 to abiFilters; CMake engine gate now requires real FFmpeg (lib/libavformat.a > 1MB) in addition to the libobs checkout, so the x86_64 stub prefix (8-byte .a files, real jansson) builds preview-only instead of failing at link; arm64 behaviour identical (2.4MB avformat). Verified APK: lib/x86_64/libobsphone.so present, DT_NEEDED = system libs only (no libobs.so, no absolute paths), arm64 libobs.so unchanged.",
+      "say": "Done ✅ The app now also installs on the computer test phone, in a light preview version — the real phone version is unchanged.",
       "blessings": 5
     },
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "working",
-      "task": "Boot x86_64 emulator + preview APK smoke",
-      "say": "Downloading x86 emulator image, then launch test.",
+      "status": "done",
+      "task": "Round8 planning: scope x86_64 preview slice + cost full x86_64 engine for emulator smoke tests",
+      "say": "Preview x86_64 is cheap (abiFilters + force preview branch; stub FFmpeg prefix must be bypassed) and enables launch/UI/pattern smoke only. Full x86_64 is closer than expected: jansson done, mbedTLS script exists, only FFmpeg x86_64 script/build is real work — and it unlocks RTMPS/record/kill-stream on emulator. Details swarm-x86slice.md.",
       "blessings": 4
     },
     {
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Maintain ship-gate statuses in ROADMAP",
-      "say": "Ship checklist written. Tracking gates as evidence lands.",
+      "task": "v0.4.1 release runbook in ROADMAP",
+      "say": "Writing exact ship steps for coordinator.",
       "blessings": 3
     },
     {
@@ -79,9 +79,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "working",
-      "task": "Hunt: CA bundle packaging examples",
-      "say": "Hunting how apps ship trusted certificates.",
+      "status": "done",
+      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
+      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
       "blessings": 4
     },
     {
@@ -104,8 +104,8 @@
       "name": "Instructions",
       "face": "✍️",
       "status": "working",
-      "task": "Align task numbering INSTRUCTIONS ↔ dashboard card",
-      "say": "Matching numbers so you can follow both.",
+      "task": "After-you-reply expectations section",
+      "say": "Explaining what happens after you answer.",
       "blessings": 2
     },
     {
