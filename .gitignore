@@ -48,6 +48,7 @@ tests/golden/out/
 
 # Documentation images are checked in
 !docs/images/*.png
+!platform/android/app/src/main/res/mipmap-*/ic_launcher*.png
 !docs/images/*.jpg
 !docs/images/*.svg
 
@@ -60,3 +61,5 @@ tests/golden/out/
 # Release signing (docs/SIGNING.md) — never commit keys
 *.jks
 keystore.properties
+
+platform/android/.kotlin/

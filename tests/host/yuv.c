@@ -154,6 +154,99 @@ out:
 	free(dst);
 }
 
+/* Scalar reference for the semi-planar (U == V) case: the pre-O1 per-sample
+ * loop, written out independently so a fast-path bug cannot hide behind
+ * shared code. Y is pixel_stride 1 in every case below. */
+static void scalar_ref_semiplanar(uint8_t *dst, size_t dst_stride,
+				  const uint8_t *y, size_t y_stride,
+				  const uint8_t *uv, size_t uv_stride,
+				  size_t uv_pixel_stride, uint32_t w,
+				  uint32_t h)
+{
+	uint32_t row, x;
+
+	for (row = 0; row < h; row++)
+		memcpy(dst + (size_t)row * dst_stride,
+		       y + (size_t)row * y_stride, w);
+	for (row = 0; row < h / 2; row++) {
+		const uint8_t *us = uv + (size_t)row * uv_stride;
+		uint8_t *out = dst + (size_t)(h + row) * dst_stride;
+
+		for (x = 0; x < w / 2; x++) {
+			size_t sx = (size_t)x * uv_pixel_stride;
+
+			out[x * 2] = us[sx];
+			out[x * 2 + 1] = us[sx + 1];
+		}
+	}
+}
+
+/* O1: the semi-planar memcpy fast path must be byte-identical to the scalar
+ * loop for every layout — padded rows, tight rows, odd width (only w/2
+ * chroma pairs exist), and pixel_stride != 2, where the fast path must NOT
+ * trigger and the scalar gather decides. Whole-buffer memcmp also proves
+ * row padding in dst stays untouched (both buffers start as 0xAA). */
+static void test_semiplanar_matches_scalar(void)
+{
+	static const struct {
+		uint32_t w, h;
+		size_t y_stride, uv_stride, dst_stride, uv_pixel_stride;
+	} cases[] = {
+		{8, 4, 11, 14, 13, 2},  /* padded rows (the HAL-usual case) */
+		{16, 6, 16, 16, 16, 2}, /* fully tight */
+		{7, 4, 10, 15, 9, 2},   /* odd width: floor(w/2) pairs */
+		{8, 4, 11, 20, 13, 4},  /* stride 4: scalar fallback, no memcpy */
+	};
+	size_t c;
+
+	for (c = 0; c < sizeof(cases) / sizeof(cases[0]); c++) {
+		uint32_t w = cases[c].w, h = cases[c].h;
+		size_t y_stride = cases[c].y_stride;
+		size_t uv_stride = cases[c].uv_stride;
+		size_t dst_stride = cases[c].dst_stride;
+		size_t dst_size = dst_stride * (h + h / 2);
+		uint8_t *y = malloc(y_stride * h);
+		uint8_t *uv = malloc(uv_stride * (h / 2));
+		uint8_t *dst_fast = malloc(dst_size);
+		uint8_t *dst_ref = malloc(dst_size);
+		size_t i;
+
+		CHECK(y && uv && dst_fast && dst_ref,
+		      "semiplanar-scalar buffers allocated");
+		if (!y || !uv || !dst_fast || !dst_ref) {
+			free(y);
+			free(uv);
+			free(dst_fast);
+			free(dst_ref);
+			continue;
+		}
+		/* Distinct deterministic junk everywhere (incl. padding), so
+		 * reading pad bytes or writing past a row cannot pass. */
+		for (i = 0; i < y_stride * h; i++)
+			y[i] = (uint8_t)(i * 37 + 11);
+		for (i = 0; i < uv_stride * (h / 2); i++)
+			uv[i] = (uint8_t)(i * 53 + 7);
+		memset(dst_fast, 0xAA, dst_size);
+		memset(dst_ref, 0xAA, dst_size);
+
+		mobile_yuv420_to_nv12(dst_fast, dst_stride, y, y_stride, 1, uv,
+				      uv_stride, cases[c].uv_pixel_stride, uv,
+				      uv_stride, cases[c].uv_pixel_stride, w,
+				      h);
+		scalar_ref_semiplanar(dst_ref, dst_stride, y, y_stride, uv,
+				      uv_stride, cases[c].uv_pixel_stride, w,
+				      h);
+
+		CHECK(memcmp(dst_fast, dst_ref, dst_size) == 0,
+		      "semiplanar fast path == scalar reference");
+
+		free(y);
+		free(uv);
+		free(dst_fast);
+		free(dst_ref);
+	}
+}
+
 /* NV12 rotation: luma values encode (y, x) so a wrong mapping shows up as a
  * wrong byte; UV pairs encode their chroma coordinates the same way. */
 static void check_rotate(uint32_t angle)
@@ -245,6 +338,7 @@ int main(void)
 {
 	test_interleaved();
 	test_planar();
+	test_semiplanar_matches_scalar();
 	check_rotate(0);
 	check_rotate(90);
 	check_rotate(180);

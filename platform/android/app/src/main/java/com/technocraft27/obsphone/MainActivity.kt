@@ -56,9 +56,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -88,7 +91,7 @@ class MainActivity : ComponentActivity() {
     private var lastSurface: Surface? = null
     private var lastWidth = 0
     private var lastHeight = 0
-    private var status by mutableStateOf("starting…")
+    private var status by mutableStateOf("")
     private var recording by mutableStateOf(false)
     private var streaming by mutableStateOf(false)
     // Stream key is held in memory only for this activity's lifetime; the
@@ -115,6 +118,8 @@ class MainActivity : ComponentActivity() {
     // Plain-language result of the last Record / Go live tap, shown in the deck.
     private var recordStatusLine by mutableStateOf("")
     private var streamStatusLine by mutableStateOf("")
+    private var recordOk by mutableStateOf(true)
+    private var streamOk by mutableStateOf(true)
     // Compose-visible copy of the CAMERA grant, so the "Allow camera & mic"
     // button appears/disappears without a stale permission check.
     private var cameraGranted by mutableStateOf(false)
@@ -146,10 +151,10 @@ class MainActivity : ComponentActivity() {
     // to the plain external-files path if MediaStore refuses.
     private var pendingRecordingUri: Uri? = null
     private var pendingRecordingPfd: ParcelFileDescriptor? = null
-    private var pendingRecordingLabel = "Movies/recordings"
+    private var pendingRecordingLabel = ""
 
     private fun createRecordingTarget(): String {
-        pendingRecordingLabel = "Movies/recordings"
+        pendingRecordingLabel = getString(R.string.recording_dest_movies)
         try {
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             val values = ContentValues().apply {
@@ -170,7 +175,7 @@ class MainActivity : ComponentActivity() {
                 if (pfd != null) {
                     pendingRecordingUri = uri
                     pendingRecordingPfd = pfd
-                    pendingRecordingLabel = "Gallery > OBS Phone"
+                    pendingRecordingLabel = getString(R.string.recording_dest_gallery)
                     return "/proc/self/fd/${pfd.fd}"
                 }
                 contentResolver.delete(uri, null, null)
@@ -294,7 +299,7 @@ class MainActivity : ComponentActivity() {
                     runOnUiThread {
                         cameraActive = false
                         cameraGranted = false
-                        cameraStatusLine = "permission denied"
+                        cameraStatusLine = LOGIC_PERMISSION_DENIED
                     }
                 }
                 screenController?.updateSizeForDisplay()
@@ -302,7 +307,7 @@ class MainActivity : ComponentActivity() {
 
             val line = EngineBridge.nativeGlInfo()
             runOnUiThread {
-                status = if (denied) "camera/mic permission denied — $line" else line
+                status = if (denied) getString(R.string.status_camera_mic_permission_denied_format, line) else line
             }
         }
     }
@@ -337,7 +342,7 @@ class MainActivity : ComponentActivity() {
         }
 
         if (!engineStarted) {
-            runOnUiThread { status = "engine start failed (see logcat)" }
+            runOnUiThread { status = getString(R.string.status_engine_start_failed) }
         }
     }
 
@@ -441,9 +446,9 @@ class MainActivity : ComponentActivity() {
                 runOnUiThread {
                     imageActive = ok
                     imageStatusLine = if (ok) {
-                        "photo overlay: ${path.substringAfterLast('/')} ${w}x${h}"
+                        getString(R.string.status_photo_overlay_format, path.substringAfterLast('/'), w, h)
                     } else {
-                        "photo failed to start"
+                        getString(R.string.status_photo_failed_to_start)
                     }
                     status = line
                 }
@@ -451,14 +456,15 @@ class MainActivity : ComponentActivity() {
         } else {
             // Cancel/failure: report only — any running photo is untouched.
             imageStatusLine = when (result.error) {
-                "cancelled" -> "photo picker cancelled"
-                else -> "photo error: ${result.error ?: "unknown"}"
+                "cancelled" -> getString(R.string.status_photo_picker_cancelled)
+                else -> getString(R.string.status_photo_error_format, result.error ?: getString(R.string.common_unknown))
             }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        status = getString(R.string.status_starting)
 
         prefs().let { saved ->
             serverUrl = saved.getString("server_url", serverUrl) ?: serverUrl
@@ -522,14 +528,14 @@ class MainActivity : ComponentActivity() {
                             if (recording && !nativeRecording) {
                                 recording = false
                                 recStartedAt = 0L
-                                recordStatusLine =
-                                    "Recording stopped — see status ERR line"
+                                recordStatusLine = getString(R.string.status_recording_stopped_err)
+                                recordOk = false
                             }
                             if (streaming && !nativeStreaming) {
                                 streaming = false
                                 streamStartedAt = 0L
-                                streamStatusLine =
-                                    "Go live stopped — see status ERR line"
+                                streamStatusLine = getString(R.string.status_go_live_stopped_err)
+                                streamOk = false
                             }
                         }
                     }
@@ -549,6 +555,53 @@ class MainActivity : ComponentActivity() {
                         .fillMaxSize()
                         .background(Color.Black),
                 ) {
+                    // Exactly what is on the preview, using the engine's own
+                    // display priority (screen share > camera > test
+                    // pattern — see refresh_display_source in the core):
+                    // the big tag over the preview never has to guess.
+                    val onAir = recording || streaming
+                    val previewKind = when {
+                        sharingScreen -> 2
+                        cameraActive -> 1
+                        else -> 0
+                    }
+                    val previewName = stringResource(when (previewKind) {
+                        2 -> R.string.preview_source_screen_share
+                        1 -> R.string.preview_source_camera
+                        else -> R.string.preview_source_test_pattern
+                    })
+                    val previewDetail = when {
+                        sharingScreen -> screenStatusLine.ifBlank { stringResource(R.string.preview_detail_sharing_screen) }
+                        cameraActive -> displayStatusLine(cameraStatusLine).ifBlank { stringResource(R.string.preview_detail_capturing) }
+                        else -> if (!surfaceReady) {
+                            stringResource(R.string.preview_detail_not_attached_format, status)
+                        } else if (EngineBridge.nativeIsPreview()) {
+                            stringResource(R.string.preview_build)
+                        } else {
+                            stringResource(R.string.preview_detail_fallback_camera_screen_off)
+                        }
+                    }
+                    // Big capture size while the camera is really live,
+                    // parsed from its status line ("camera live 1280x720@30").
+                    val camSize = if (cameraActive) {
+                        Regex("""(\d+x\d+)""").find(cameraStatusLine)?.value ?: ""
+                    } else {
+                        ""
+                    }
+                    val previewTrailerMinutes = listOfNotNull(
+                        if (recording) "REC ${((nowTick - recStartedAt).coerceAtLeast(0) / 60000)} min" else null,
+                        if (streaming) "LIVE ${((nowTick - streamStartedAt).coerceAtLeast(0) / 60000)} min" else null,
+                    ).joinToString(" · ")
+                    val previewDescription = when {
+                        sharingScreen -> "Screen share preview"
+                        cameraActive -> if (camSize.isNotBlank()) "Camera preview, $camSize" else "Camera preview"
+                        else -> "Test pattern preview"
+                    }
+                    val previewTrailer = listOfNotNull(
+                        if (recording) stringResource(R.string.timer_rec_format, fmtElapsed(recStartedAt, nowTick)) else null,
+                        if (streaming) stringResource(R.string.timer_live_format, fmtElapsed(streamStartedAt, nowTick)) else null,
+                    ).joinToString(" · ")
+
                     PreviewSurface(
                         onCreated = { surface, width, height ->
                             pushSurface(surface, width, height)
@@ -574,40 +627,9 @@ class MainActivity : ComponentActivity() {
                                     runOnUiThread { surfaceReady = false }
                             }
                         },
+                        previewDescription = previewDescription,
                     )
 
-                    // Exactly what is on the preview, using the engine's own
-                    // display priority (screen share > camera > test
-                    // pattern — see refresh_display_source in the core):
-                    // the big tag over the preview never has to guess.
-                    val onAir = recording || streaming
-                    val previewName = when {
-                        sharingScreen -> "SCREEN SHARE"
-                        cameraActive -> "CAMERA"
-                        else -> "TEST PATTERN"
-                    }
-                    val previewDetail = when {
-                        sharingScreen -> screenStatusLine.ifBlank { "sharing screen" }
-                        cameraActive -> cameraStatusLine.ifBlank { "capturing" }
-                        else -> if (!surfaceReady) {
-                            "⚠ preview not attached — $status"
-                        } else if (EngineBridge.nativeIsPreview()) {
-                            "preview build"
-                        } else {
-                            "fallback — camera & screen off"
-                        }
-                    }
-                    // Big capture size while the camera is really live,
-                    // parsed from its status line ("camera live 1280x720@30").
-                    val camSize = if (cameraActive) {
-                        Regex("""(\d+x\d+)""").find(cameraStatusLine)?.value ?: ""
-                    } else {
-                        ""
-                    }
-                    val previewTrailer = listOfNotNull(
-                        if (recording) "REC ${fmtElapsed(recStartedAt, nowTick)}" else null,
-                        if (streaming) "LIVE ${fmtElapsed(streamStartedAt, nowTick)}" else null,
-                    ).joinToString(" · ")
 
                     // Preview frame: thick red edge while recording/streaming
                     // (on air), a quiet grey window edge the rest of the time.
@@ -631,7 +653,7 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "OBS Phone ${EngineBridge.nativeVersion()}",
+                                    stringResource(R.string.app_title_version_format, EngineBridge.nativeVersion()),
                                     color = Color.White,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
@@ -639,16 +661,16 @@ class MainActivity : ComponentActivity() {
                                 Text(
                                     status,
                                     color = Color(0xFFBDBDC4),
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     maxLines = 2,
                                 )
                             }
                             if (recording) {
-                                LiveBadge("REC", recStartedAt, nowTick)
+                                LiveBadge("REC", recStartedAt, nowTick, pulseEnabled = !isReducedMotion())
                             }
                             if (streaming) {
                                 Spacer(modifier = Modifier.width(8.dp))
-                                LiveBadge("LIVE", streamStartedAt, nowTick)
+                                LiveBadge("LIVE", streamStartedAt, nowTick, pulseEnabled = !isReducedMotion())
                             }
                         }
 
@@ -664,8 +686,9 @@ class MainActivity : ComponentActivity() {
                                 source = previewName,
                                 detail = previewDetail,
                                 trailer = previewTrailer,
+                                trailerMinutes = previewTrailerMinutes,
                                 bigSize = camSize,
-                                realSource = previewName != "TEST PATTERN",
+                                realSource = previewKind != 0,
                                 modifier = Modifier
                                     .align(Alignment.TopStart)
                                     .padding(12.dp),
@@ -742,38 +765,38 @@ class MainActivity : ComponentActivity() {
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            DockHeader("Sources")
+            DockHeader(stringResource(R.string.dock_sources))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SourceChip(
-                    "Camera",
+                    stringResource(R.string.chip_camera),
                     cameraActive,
-                    cameraStatusLine,
+                    displayStatusLine(cameraStatusLine),
                     Modifier.weight(1f),
                     onPreview = cameraActive && !sharingScreen,
                 )
                 SourceChip(
-                    "Screen",
+                    stringResource(R.string.chip_screen),
                     sharingScreen,
                     screenStatusLine,
                     Modifier.weight(1f),
                     onPreview = sharingScreen,
                 )
                 SourceChip(
-                    "Pattern",
+                    stringResource(R.string.chip_pattern),
                     !cameraActive && !sharingScreen && !imageActive,
                     if (EngineBridge.nativeIsPreview()) {
-                        "preview build"
+                        stringResource(R.string.preview_build)
                     } else {
-                        "fallback"
+                        stringResource(R.string.chip_pattern_fallback)
                     },
                     Modifier.weight(1f),
                     onPreview = !cameraActive && !sharingScreen && !imageActive,
                 )
                 SourceChip(
-                    "Photo",
+                    stringResource(R.string.chip_photo),
                     imageActive,
                     imageStatusLine,
                     Modifier.weight(1f),
@@ -782,15 +805,15 @@ class MainActivity : ComponentActivity() {
             }
             val micDenied = cameraStatusLine.contains("denied")
             val micText = when {
-                EngineBridge.nativeIsPreview() -> "Mic off in preview build"
-                micDenied -> "Mic: permission denied"
+                EngineBridge.nativeIsPreview() -> stringResource(R.string.mic_off_preview_build)
+                micDenied -> stringResource(R.string.mic_permission_denied)
                 cameraStatusLine.contains("error") ||
                     cameraStatusLine.contains("failed") ||
                     cameraStatusLine.contains("unavailable") ->
-                    "Mic: not started (camera problem)"
-                cameraActive -> "Mic with camera · no level meter in app"
-                cameraStatusLine.contains("stopped") -> "Mic stopped"
-                else -> "Mic idle · starts with camera"
+                    stringResource(R.string.mic_not_started_camera_problem)
+                cameraActive -> stringResource(R.string.mic_with_camera_no_level_meter)
+                cameraStatusLine.contains("stopped") -> stringResource(R.string.mic_stopped)
+                else -> stringResource(R.string.mic_idle_starts_with_camera)
             }
             MicMixerLine(micText, on = cameraActive && !micDenied)
         }
@@ -803,12 +826,12 @@ class MainActivity : ComponentActivity() {
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            DockHeader("Controls")
+            DockHeader(stringResource(R.string.dock_controls))
             // No prompt may have appeared yet (e.g. it was dismissed):
             // say so plainly and offer one tap to ask again.
             if (!EngineBridge.nativeIsPreview() && !cameraGranted) {
                 Text(
-                    "Camera and mic are off. Tap below to turn them on.",
+                    stringResource(R.string.controls_camera_mic_off_prompt),
                     color = Color(0xFFFFD34D),
                     fontSize = 12.sp,
                     maxLines = 2,
@@ -825,9 +848,9 @@ class MainActivity : ComponentActivity() {
                     label = "allow-camera-alpha",
                 )
                 ObsButton(
-                    text = "Allow camera & mic",
+                    text = stringResource(R.string.button_allow_camera_mic),
                     container = ObsRed,
-                    modifier = Modifier.fillMaxWidth().alpha(pulseAlpha),
+                    modifier = Modifier.fillMaxWidth().alpha(if (isReducedMotion()) 1f else pulseAlpha),
                 ) {
                     launchCameraPermissionRequest()
                 }
@@ -837,7 +860,7 @@ class MainActivity : ComponentActivity() {
                     !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
                 ) {
                     ObsButton(
-                        text = "Open Settings",
+                        text = stringResource(R.string.button_open_settings),
                         container = ObsAccent,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -858,11 +881,9 @@ class MainActivity : ComponentActivity() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ObsButton(
-                    text = if (EngineBridge.nativeIsPreview()) {
-                        "Test pattern"
-                    } else {
-                        "Restart camera"
-                    },
+                    text = stringResource(
+                        if (EngineBridge.nativeIsPreview()) R.string.button_test_pattern else R.string.button_restart_camera
+                    ),
                     container = ObsBtnIdle,
                     modifier = Modifier.weight(1f),
                 ) {
@@ -894,7 +915,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (!EngineBridge.nativeIsPreview()) {
                     ObsButton(
-                        text = if (sharingScreen) "Stop share" else "Share screen",
+                        text = stringResource(if (sharingScreen) R.string.button_stop_share else R.string.button_share_screen),
                         container = if (sharingScreen) {
                             ObsGreenDark
                         } else {
@@ -928,10 +949,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     ObsButton(
-                        text = if (imageActive) "Remove photo" else "🖼 Add photo",
+                        text = stringResource(if (imageActive) R.string.button_remove_photo else R.string.button_add_photo),
                         container = if (imageActive) ObsGreenDark else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
-                        a11yDescription = if (imageActive) "Remove photo overlay" else "Add photo overlay",
+                        a11yDescription = stringResource(if (imageActive) R.string.a11y_remove_photo_overlay else R.string.a11y_add_photo_overlay),
                     ) {
                         if (imageActive) {
                             engine.post {
@@ -939,7 +960,7 @@ class MainActivity : ComponentActivity() {
                                 val line = EngineBridge.nativeGlInfo()
                                 runOnUiThread {
                                     imageActive = false
-                                    imageStatusLine = "photo removed"
+                                    imageStatusLine = getString(R.string.status_photo_removed)
                                     status = line
                                 }
                             }
@@ -957,13 +978,14 @@ class MainActivity : ComponentActivity() {
                 ) {
                     ObsButton(
                         text = if (recording) {
-                            "■ Stop ${fmtElapsed(recStartedAt, nowTick)}"
+                            stringResource(R.string.control_stop_timer_format, fmtElapsed(recStartedAt, nowTick))
                         } else {
-                            "● Record"
+                            stringResource(R.string.button_record)
                         },
                         container = if (recording) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
                         tall = portrait && recording,
+                        a11yDescription = if (recording) "Recording, elapsed ${((nowTick - recStartedAt).coerceAtLeast(0) / 60000)} min" else "Record",
                     ) {
                         // Ignore rapid repeat taps until this toggle lands:
                         // its engine job would otherwise read stale state.
@@ -983,18 +1005,19 @@ class MainActivity : ComponentActivity() {
                                 // button never shows a running state.
                                 val nowRecording = EngineBridge.nativeIsRecording()
                                 val destLabel = pendingRecordingLabel
+                                val recOk = (nowRecording && !wasRecording) || (!nowRecording && wasRecording)
                                 val recLine = when {
                                     nowRecording && !wasRecording ->
-                                        "Recording… saved to $destLabel"
+                                        getString(R.string.status_recording_saved_format, destLabel)
                                     !nowRecording && wasRecording -> {
                                         finishPendingRecording()
-                                        "Recording stopped — saved to $destLabel"
+                                        getString(R.string.status_recording_stopped_saved_format, destLabel)
                                     }
                                     wasRecording && nowRecording ->
-                                        "Recording failed — see status ERR line"
+                                        getString(R.string.status_recording_failed_err)
                                     else -> {
                                         discardPendingRecording()
-                                        "Recording failed — see status ERR line"
+                                        getString(R.string.status_recording_failed_err)
                                     }
                                 }
                                 val line = EngineBridge.nativeGlInfo()
@@ -1002,6 +1025,7 @@ class MainActivity : ComponentActivity() {
                                     recording = nowRecording
                                     recordToggleInFlight = false
                                     recordStatusLine = recLine
+                                    recordOk = recOk
                                     recStartedAt = when {
                                         !nowRecording -> 0L
                                         wasRecording -> recStartedAt
@@ -1015,13 +1039,14 @@ class MainActivity : ComponentActivity() {
                     }
                     ObsButton(
                         text = if (streaming) {
-                            "■ Stop ${fmtElapsed(streamStartedAt, nowTick)}"
+                            stringResource(R.string.control_stop_timer_format, fmtElapsed(streamStartedAt, nowTick))
                         } else {
-                            "Go live"
+                            stringResource(R.string.button_go_live)
                         },
                         container = if (streaming) ObsRed else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
                         tall = portrait && streaming,
+                        a11yDescription = if (streaming) "Live, elapsed ${((nowTick - streamStartedAt).coerceAtLeast(0) / 60000)} min" else stringResource(R.string.button_go_live),
                     ) {
                         // Same in-flight guard as Record: ignore rapid taps.
                         if (!streamToggleInFlight) {
@@ -1038,16 +1063,18 @@ class MainActivity : ComponentActivity() {
                                 }
                                 // The engine is the truth after the tap.
                                 val nowStreaming = EngineBridge.nativeIsStreaming()
+                                val streamOkNow = (nowStreaming && !wasStreaming) || (!nowStreaming && wasStreaming)
                                 val liveLine = when {
-                                    nowStreaming && !wasStreaming -> "You are live — streaming now"
-                                    !nowStreaming && wasStreaming -> "Live stopped"
-                                    else -> "Go live failed — see status ERR line"
+                                    nowStreaming && !wasStreaming -> getString(R.string.status_you_are_live)
+                                    !nowStreaming && wasStreaming -> getString(R.string.status_live_stopped)
+                                    else -> getString(R.string.status_go_live_failed_err)
                                 }
                                 val line = EngineBridge.nativeGlInfo()
                                 runOnUiThread {
                                     streaming = nowStreaming
                                     streamToggleInFlight = false
                                     streamStatusLine = liveLine
+                                    streamOk = streamOkNow
                                     streamStartedAt = when {
                                         !nowStreaming -> 0L
                                         wasStreaming -> streamStartedAt
@@ -1066,12 +1093,12 @@ class MainActivity : ComponentActivity() {
                 if (recordStatusLine.isNotBlank()) {
                     Text(
                         recordStatusLine,
-                        color = if (recordStatusLine.contains("failed")) {
+                        color = if (!recordOk) {
                             Color(0xFFFF7A82)
                         } else {
                             Color(0xFF9BD8A7)
                         },
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1079,12 +1106,12 @@ class MainActivity : ComponentActivity() {
                 if (streamStatusLine.isNotBlank()) {
                     Text(
                         streamStatusLine,
-                        color = if (streamStatusLine.contains("failed")) {
+                        color = if (!streamOk) {
                             Color(0xFFFF7A82)
                         } else {
                             Color(0xFF9BD8A7)
                         },
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1101,7 +1128,7 @@ class MainActivity : ComponentActivity() {
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            DockHeader("Stream settings")
+            DockHeader(stringResource(R.string.dock_stream_settings))
             OutlinedTextField(
                 value = serverUrl,
                 onValueChange = {
@@ -1110,11 +1137,13 @@ class MainActivity : ComponentActivity() {
                 },
                 label = {
                     Text(
-                        if (serverUrl.startsWith("rtmps://")) {
-                            "🔒 RTMP server URL (secure)"
-                        } else {
-                            "🔓 RTMP server URL (unencrypted)"
-                        },
+                        stringResource(
+                            if (serverUrl.startsWith("rtmps://")) {
+                                R.string.stream_server_url_secure
+                            } else {
+                                R.string.stream_server_url_unencrypted
+                            }
+                        ),
                     )
                 },
                 singleLine = true,
@@ -1124,7 +1153,7 @@ class MainActivity : ComponentActivity() {
             OutlinedTextField(
                 value = streamKey,
                 onValueChange = { streamKey = it },
-                label = { Text("Stream key") },
+                label = { Text(stringResource(R.string.stream_key_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -1139,19 +1168,20 @@ class MainActivity : ComponentActivity() {
             ) {
                 for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
                     ObsButton(
-                        text = if (videoBitrate == preset) {
-                            "● ${preset / 1_000_000}M"
-                        } else {
-                            "${preset / 1_000_000}M"
-                        },
+                        text = stringResource(
+                            if (videoBitrate == preset) R.string.bitrate_selected_format else R.string.bitrate_format,
+                            preset / 1_000_000,
+                        ),
                         container = if (videoBitrate == preset) {
                             ObsAccent
                         } else {
                             ObsBtnIdle
                         },
                         modifier = Modifier.weight(1f),
-                        a11yDescription = "${preset / 1_000_000} megabit bitrate, " +
-                            if (videoBitrate == preset) "selected" else "not selected",
+                        a11yDescription = stringResource(
+                            if (videoBitrate == preset) R.string.bitrate_a11y_selected_format else R.string.bitrate_a11y_not_selected_format,
+                            preset / 1_000_000,
+                        ),
                     ) {
                         videoBitrate = preset
                         prefs().edit()
@@ -1165,10 +1195,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 ObsButton(
-                    text = if (useHevc) "HEVC" else "H.264",
+                    text = stringResource(if (useHevc) R.string.codec_hevc else R.string.codec_h264),
                     container = if (useHevc) ObsAccent else ObsBtnIdle,
                     modifier = Modifier.weight(1f),
-                    a11yDescription = "Video codec, currently ${if (useHevc) "HEVC" else "H.264"}",
+                    a11yDescription = stringResource(R.string.codec_a11y_current_format, stringResource(if (useHevc) R.string.codec_hevc else R.string.codec_h264)),
                 ) {
                     useHevc = !useHevc
                     prefs().edit()
@@ -1184,9 +1214,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             Text(
-                "Bitrate applies live · codec applies on next recording",
-                color = Color(0xFF8E8E96),
-                fontSize = 10.sp,
+                stringResource(R.string.stream_bitrate_note),
+                color = Color(0xFFBDBDC4),
+                fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1226,7 +1256,7 @@ class MainActivity : ComponentActivity() {
                 streaming = false
                 sharingScreen = false
                 cameraActive = false
-                cameraStatusLine = "stopped (background)"
+                cameraStatusLine = LOGIC_STOPPED_BACKGROUND
                 recStartedAt = 0L
                 streamStartedAt = 0L
             }
@@ -1263,7 +1293,7 @@ private fun obsFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
     focusedLabelColor = Color(0xFFBDBDC4),
-    unfocusedLabelColor = Color(0xFF8E8E96),
+    unfocusedLabelColor = Color(0xFFBDBDC4),
     cursorColor = Color.White,
     focusedContainerColor = Color(0xFF232327),
     unfocusedContainerColor = Color(0xFF232327),
@@ -1300,7 +1330,7 @@ private fun ObsButton(
             text,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -1317,19 +1347,21 @@ private fun SourceChip(
     // The chip that is actually on the preview gets a green edge and says
     // so in its detail line — other running sources stay plainly green.
     val shownDetail = if (onPreview) {
-        if (detail.isBlank()) "on preview" else "on preview · $detail"
+        if (detail.isBlank()) stringResource(R.string.chip_on_preview)
+        else stringResource(R.string.chip_on_preview_detail_format, detail)
     } else {
         detail
     }
     // TalkBack: state in words ("Camera, live, on preview, …"), not just the dot color.
     val chipState = buildString {
-        append(if (active) "live" else "off")
-        if (onPreview) append(", on preview")
+        append(stringResource(if (active) R.string.chip_state_live else R.string.chip_state_off))
+        if (onPreview) append(stringResource(R.string.chip_state_on_preview_suffix))
         if (detail.isNotBlank()) append(", ").append(detail)
     }
+    val chipA11y = stringResource(R.string.chip_a11y_format, label, chipState)
     Column(
         modifier = modifier
-            .semantics(mergeDescendants = true) { contentDescription = "$label, $chipState" }
+            .semantics(mergeDescendants = true) { contentDescription = chipA11y }
             .background(
                 if (active) Color(0xFF1C3325) else Color(0xFF26262A),
                 RoundedCornerShape(8.dp),
@@ -1362,12 +1394,24 @@ private fun SourceChip(
             Text(
                 shownDetail,
                 color = if (onPreview) Color(0xFF9BD8A7) else Color(0xFF9A9AA3),
-                fontSize = 10.sp,
-                maxLines = 1,
+                fontSize = 12.sp,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
     }
+}
+
+/* Internal logic literals: compared by contains() in mic/chip logic — never localized.
+   Display sites map these to localized text via displayStatusLine(). */
+private const val LOGIC_PERMISSION_DENIED = "permission denied"
+private const val LOGIC_STOPPED_BACKGROUND = "stopped (background)"
+
+@Composable
+private fun displayStatusLine(line: String): String = when (line) {
+    LOGIC_PERMISSION_DENIED -> stringResource(R.string.status_permission_denied)
+    LOGIC_STOPPED_BACKGROUND -> stringResource(R.string.status_camera_stopped_background)
+    else -> line
 }
 
 /** Small grey dock title, like the desktop OBS dock headers. */
@@ -1388,10 +1432,11 @@ private fun DockHeader(text: String) {
  */
 @Composable
 private fun MicMixerLine(text: String, on: Boolean) {
+    val micA11y = stringResource(R.string.mic_a11y_format, text)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = "Microphone, $text" }
+            .semantics(mergeDescendants = true) { contentDescription = micA11y }
             .background(Color(0xFF26262A), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1403,7 +1448,7 @@ private fun MicMixerLine(text: String, on: Boolean) {
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            "MIC",
+            stringResource(R.string.mic_label),
             color = Color.White,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
@@ -1413,7 +1458,7 @@ private fun MicMixerLine(text: String, on: Boolean) {
             text,
             color = Color(0xFFBDBDC4),
             fontSize = 11.sp,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -1433,9 +1478,13 @@ private fun PreviewSourceTag(
     realSource: Boolean,
     modifier: Modifier = Modifier,
     bigSize: String = "",
+    trailerMinutes: String = "",
 ) {
+    val tagDesc = listOf(stringResource(R.string.chip_a11y_format, source, stringResource(R.string.chip_on_preview)), bigSize, detail, trailerMinutes)
+        .filter { it.isNotBlank() }.joinToString(", ")
     Column(
         modifier = modifier
+            .semantics(mergeDescendants = true) { contentDescription = tagDesc }
             .background(Color(0xB3000000), RoundedCornerShape(10.dp))
             .border(1.dp, Color(0xFF45454C), RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1452,7 +1501,7 @@ private fun PreviewSourceTag(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                "ON PREVIEW · $source",
+                stringResource(R.string.preview_on_preview_format, source),
                 color = Color.White,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
@@ -1473,8 +1522,8 @@ private fun PreviewSourceTag(
             Text(
                 detail,
                 color = Color(0xFFBDBDC4),
-                fontSize = 11.sp,
-                maxLines = 1,
+                fontSize = 12.sp,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -1492,7 +1541,7 @@ private fun PreviewSourceTag(
 }
 
 @Composable
-private fun LiveBadge(kind: String, startedAt: Long, now: Long) {
+private fun LiveBadge(kind: String, startedAt: Long, now: Long, pulseEnabled: Boolean = true) {
     val transition = rememberInfiniteTransition(label = "live-dot")
     val alpha by transition.animateFloat(
         initialValue = 0.25f,
@@ -1504,8 +1553,11 @@ private fun LiveBadge(kind: String, startedAt: Long, now: Long) {
         label = "live-dot-alpha",
     )
 
+    val badgeMins = ((now - startedAt).coerceAtLeast(0) / 60000).toInt()
+    val badgeLabel = if (kind == "REC") "Recording" else "Live streaming"
     Row(
         modifier = Modifier
+            .semantics(mergeDescendants = true) { contentDescription = "$badgeLabel, $badgeMins min elapsed" }
             .background(Color(0xCC000000), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1513,15 +1565,23 @@ private fun LiveBadge(kind: String, startedAt: Long, now: Long) {
         Box(
             modifier = Modifier
                 .size(10.dp)
-                .background(ObsRed.copy(alpha = alpha), CircleShape),
+                .background(ObsRed.copy(alpha = if (pulseEnabled) alpha else 1f), CircleShape),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            "$kind ${fmtElapsed(startedAt, now)}",
+            stringResource(if (kind == "REC") R.string.timer_rec_format else R.string.timer_live_format, fmtElapsed(startedAt, now)),
             color = Color.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
         )
+    }
+}
+
+@Composable
+private fun isReducedMotion(): Boolean {
+    val ctx = LocalContext.current
+    return remember {
+        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
 }
 
@@ -1543,9 +1603,10 @@ private fun PreviewSurface(
     onCreated: (Surface, Int, Int) -> Unit,
     onChanged: (Surface, Int, Int) -> Unit,
     onDestroyed: (Surface) -> Unit,
+    previewDescription: String,
 ) {
     AndroidView(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().semantics { contentDescription = previewDescription },
         factory = { context ->
             SurfaceView(context).also { view ->
                 view.holder.addCallback(object : SurfaceHolder.Callback {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · gate snapshot filed · evidence templates next",
+  "updated": "2026-12-15 · cartoony dashboard + app icon + a11y/Hindi in · HR: GitHub team cleared, speed watch on",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,13 +32,13 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Adaptive icon wiring from SVG master",
-      "say": "Wiring your new app icon next round.",
+      "task": "Device-check: icon masks + TalkBack + dashboard tablet screenshot",
+      "say": "Checking the icon on real launcher shapes next.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears.",
+      "dmReply": "Big update: the app now speaks Hindi too (Settings language), the dashboard got a warm friendly look with little face badges for every agent, and the app has its proper icon on the home screen.",
       "efficiency": 88
     },
     {
@@ -69,14 +69,14 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "working",
-      "task": "Pre-filled retest evidence row templates",
-      "say": "Ready-made rows for your test results.",
+      "status": "done",
+      "task": "Evidence log pre-filled with ready-to-tick rows gates 1-5 + RTMPS good/bad (exact INSTRUCTIONS filenames)",
+      "say": "Tick-box rows added; Coordinator fills date/filer as evidence arrives.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
       "view": "Ship order: your retests (gates 1-5) → RTMPS device smoke → signing. Nothing tags before evidence.",
-      "dmReply": "Manager: one-breath gate snapshot filed at top of evidence log — gates 1-5 waiting owner, RTMPS device half open, CI nightly proof 2026-12-16 03:23 UTC, Play legal/signing parked (RTMPS licence gate open), F-Droid chosen.",
+      "dmReply": "Manager: ready-to-tick rows appended to gate-evidence log (gates 1-5 + RTMPS good/bad) using exact INSTRUCTIONS filenames (camera-chip-*.png, logcat-camera.txt, recording-playback.mp4, good/bad-cert-*.png) with PASS conditions; Date/Filed-by left blank (☐) for Coordinator.",
       "efficiency": 74
     },
     {
@@ -118,9 +118,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "done",
-      "task": "Round 10: Track-2 decode precedents file-by-file (HaishinKit.kt, RootEncoder, NexusIRL/Vivid) mapped to capture-video.c",
-      "say": "Round 10 appended: HaishinKit.kt AssetVideoSource (BSD-3) has the fullest loop (crop-rect, HDR reject, partial-frame/encrypted handling, first-PTS pacing, flush+seek loop) but Surface-output; RootEncoder (Apache-2.0 per-file) BaseDecoder/AndroidExtractor loopMode+flush patterns Surface-output too, AudioDecoder is the ByteBuffer precedent. NexusIRL none; Vivid only wraps RootEncoder MultiFromFile. Our capture-video.c spike (881 lines) already implements extractor/configure/stride/EOF-loop — 6 gaps listed (crop, rotation metadata, HDR guard, encrypted skip, NV21 swap, PTS anchoring). Not committed.",
+      "status": "working",
+      "task": "Web references: Drupal/Fiverr/Google-Material dashboard patterns",
+      "say": "Collecting human-made dashboard examples.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
@@ -131,9 +131,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 20: GitHub-facing audit (Reporter, Release Engineer, QA Automation, CI/CD)",
-      "say": "Audit in /tmp/opencode/swarm-hr20.md: nobody idle, nobody fired — GitHub remote is current (f85e7e6), Option A passed twice, QA emulator boots green x2. Pending: first whole-run/nightly green, CI/CD spawn, RelEng dmReply fix.",
+      "status": "working",
+      "task": "Same-day GitHub verdicts (standing watch)",
+      "say": "Watching tonight’s nightly for same-day report.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -311,12 +311,12 @@
     {
       "name": "Visual Designer",
       "face": "🖌️",
-      "status": "working",
-      "task": "Store banner mock spec (text-ready)",
-      "say": "Specifying the banner layout for Marketing.",
+      "status": "done",
+      "task": "Round 7 READ-ONLY banner build sheet (no repo edits, no images) — /tmp/opencode/swarm-visual7.md. From round-5 spec, now exact: locked copy 'OBS Studio for Phone' + 'Record and stream from your tablet' = 11 words, banned list incl. Free-in-graphic/CTA. Locked 1024x500 layout with px coordinates: flat #201C19 bg, safe centre x170-854/y60-440, icon tile 120x120 at (170,190) re-rendered from master (rx26, not flat Play 512), headline 36px/800 #F7EFE6 wrapped 2 lines in 240px column at x314/y168 lh44, #E81123 48x6 rule at y259, subline 24px/600 #C9BBA9 x314/y268 lh32, screenshot plate #171310 x574/y167 280x165 r16 (right edge exactly safe 854), screenshot 264x149 r12 at (582,175) = asymmetric-top-crop 16:9 derivative of native master. Explicit revision flagged: round-5 64px headline in 250px column measured ~590px wide = impossible; locked 36/24px with min floors 32/22 and shrink-type-never-zones rule. Right frame pick order: frame3 camera-live (primary), frame4 REC-timer fallback, never frame6 conditional/frame5 Gallery. F-Droid: no banner slot — icon=round-6 play/icon-512.png, screenshots native uncropped order 3-1-4-2-5-6*, banner composite never submitted as screenshot. Build gated on Gate A (§13 shots1-5 filmed; verified no docs/screenshots exists yet); 6-point acceptance checklist incl. identify/pixel checks + proposed deliverable path docs/assets/banner-1024x500.png awaiting Manager confirmation.",
+      "say": "🖌️ Banner build sheet locked: exact 1024x500 coordinates, final 11-word copy, frame-3-right rule, 36/24px type (round-5 64px measured impossible in-column — revised), F-Droid icon+frames order — build held until Gate A footage exists.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖌️ Visual Designer: the icon is now exported as ready-to-use picture files — one big version for the Play Store, small versions for older phone launchers at every size, and the in-app frame version shrunk a touch so its corners never get cut off by round home-screen shapes. I checked every file's size and that the Play one has square corners as the store wants. Next, the UI designer puts these files into the app.",
+      "dmReply": "🖌️ Visual Designer: the store banner now has an exact building recipe — where every piece goes down to the pixel, the exact eleven words, and which photo sits on the right (the green live-camera one, with the recording-timer photo as backup). I also fixed a sizing mistake from my earlier notes so the words actually fit. For the other store, F-Droid, there is no banner space at all, so it just uses our icon and the same six photos. Nobody builds it until the real tablet photos are filmed.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -335,9 +335,9 @@
     {
       "name": "F-Droid Release Owner",
       "face": "🛒",
-      "status": "working",
-      "task": "PIVOT: F-Droid submission prep (Play paused)",
-      "say": "Switching shipping target to F-Droid.",
+      "status": "done",
+      "task": "Round 4 PIVOT prep-only (nothing forked/submitted/committed): rewrote prep checklist for F-Droid in /tmp/opencode/swarm-fdroid.md, from official docs fetched 2026-12-15 (Build_Metadata_Reference, Submitting Quick Start, Inclusion Policy, Signing Process, Reproducible Builds). (1) Draft metadata/com.technocraft27.obsphone.yml: Categories [Multimedia, verify vs fdroiddata config], License GPL-2.0-or-later (SPDX), SourceCode/IssueTracker GitHub repo, RepoType git + Repo .git, AutoUpdateMode 'Version v%v', UpdateCheckMode Tags, CurrentVersion 0.4.1/11, Builds entry with FULL commit hash of v0.4.1 (565ed934...), subdir platform/android, submodules true, ndk 27.2.12479018, prebuild running pinned tools/android-deps/build-{ffmpeg,jansson,mbedtls}.sh arm64-v8a, gradle yes (-> assembleRelease); canonical texts upstream in fastlane short (<80)/full (≤4000)/icon/screenshots/changelogs (yml Summary/Description fields are override-only, docs say don't use). Reproducible builds NOT required for inclusion (best practice/new apps; traps listed: VCS info, -ffile-prefix-map, --build-id=none, .comment section, apksigner>=35 caveat, exact toolchain pins). (2) Signing VERIFIED: F-Droid builds from source and signs with its own key (auto-managed per-app keys; 24-48h publish delay = their human keystore step) — NO owner keystore needed for F-Droid; only the optional reproducible/upstream-signed path (Binaries + AllowedAPKSigningKeys) would need one; signature differs from GitHub/Play builds (source-switch = reinstall). Readiness: pinned dep scripts OK, anti-feature scan expected clean (no ads/tracking/GMS, FFmpeg LGPL-only, mbedTLS GPL-elected, user-configured server so no TetheredNet/NonFreeNet), non-free assets none found (licence texts, GPL submodule effects, code-generated pattern). Gaps: G1 no Gradle wrapper; G2 native deps untracked local builds — fresh clone falls back to preview-only unless prebuild rebuilds them (network in buildserver untested); G3 ABI scope (arm64 real / x86_64 8-byte stubs / armeabi-v7a no prefix — recommend prebuild-patched arm64-only build); G4 no fastlane/icon/screenshots/changelogs yet; G5 Inclusion 6-month-public-development rule vs git history starting 2026-12-10 — deferral risk, own-repo fallback; G6 application-ID domain advisement. (3) Exact steps: upstream fastlane+tags prep [owner/dev] -> wrapper/deps clean-clone proof [dev] -> compliance check [dev] -> fork fdroiddata, branch, write yml [dev] -> fdroid rewritemeta/lint + docker fdroid build or fork CI green, engine-not-preview verified [dev] -> commit 'New App: com.technocraft27.obsphone', push, MR + answer reviewers [dev] -> reviewer scan/build/merge [F-Droid] -> auto build+sign+publish ~24-48h [buildserver] -> verify listing + tablet install, warn signature change [owner]. Play Store parked as deferred parallel path (rounds 1-3 prep reusable; still needs owner upload key when resumed). Decisions for owner/manager: D1 ABI scope, D2 F-Droid-signed (default) vs reproducible upstream-signed, D3 accept 6-month-rule risk vs own repo first.",
+      "say": "🛒 Pivot done, nothing submitted: shop is now F-Droid (the free-software shop). Good news — F-Droid builds from our public source and signs the app itself, so you do NOT need to make that secret seal for this path. Honest gaps before we can ask them in: our video-building parts must be rebuilt by their builders (or the app arrives as a hollow preview), the builder version is not pinned yet, the shop pictures/icon do not exist yet, and their 6-months-of-public-work rule may make them wait.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🛒 Play Store helper: shop changed — we're now preparing for F-Droid, the free-software shop, instead of Google Play for now. Their team builds the app from our public source and signs it themselves, so you don't need to create or protect a secret seal for this path. Before we can ask them to include it, the app's building parts must rebuild cleanly on their system (otherwise it would arrive as an empty preview), the shop icon and photos still need making, and their 'six months of public work' rule might mean they ask us to wait a while. Nothing has been sent anywhere.",
@@ -371,9 +371,9 @@
     {
       "name": "Video Media Engineer",
       "face": "🎬",
-      "status": "working",
-      "task": "Close 6 spike gaps from scout inventory",
-      "say": "Hardening the video-file source.",
+      "status": "done",
+      "task": "Round 2: critically review/finish platform/android/capture-video.c spike (MediaExtractor+MediaCodec→NV12, stride/slice-height, EOF/loop, error paths), syntax-check with NDK clang + obsphone includes until clean (not wired), note Coordinator integration",
+      "say": "Finished capture-video.c only (unwired, uncommitted). Critical fixes: blogva arity (the 1 baseline syntax error), CSD use-after-free+bogus bfree (getBuffer pointers outlived track-format delete — now bmalloc-copied), loop-restart recursion replaced by bounded continue, decoder-recreate fallback if explicit semi-planar color-format is rejected, unchecked bstrdup mime. Syntax PASS exit 0 no warnings: NDK 27.2.12479018 clang --target=aarch64-linux-android29 -fsyntax-only -std=gnu11 -Wall -Wextra -pthread, defines OBS_MOBILE_WITH_LIBOBS=1/OBS_PHONE_VERSION/DANDROID from obsphone flags.make, includes platform/android,gfx,core,platform/common,build-android/config,third_party/obs-studio/libobs,platform/host + isystem third_party/simde and third_party/android-deps/arm64-v8a/include. Integration for Coordinator (details in /tmp/opencode/swarm-videomedia.md): CMakeLists obsphone target_sources add capture-video.c (mediandk already linked); module-registry.c extern android_video_info (~:17) + obs_register_source (~:51); optional android-camera.h decl + mobile-context.c first-frame gate via mobile_android_video_frames(); Media Engineer picker must supply a real filesystem path. Limits: video-only first track, no crop/rotation/HDR/audio, NV12-order assumed, CPU copy.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Video Media Engineer 🎬 — the video-file source spike is now finished properly and syntax-clean, but still deliberately not wired into the app. It will play a chosen mp4-style file into the preview/recording path: it reads the file, decodes it on the phone's built-in video decoder, converts each frame to the NV12 shape libobs expects (respecting the decoder's padded row sizes, like our encoder does), and feeds frames out at the file's own frame rate (or the fps setting if given). If loop is on it restarts the file at the end; if off it simply stops showing new frames. A missing/corrupt file or unsupported codec logs one plain error line ('android_video: …') and shows nothing — it should never crash the app. This round I fixed a real crash bug I spotted on review (codec setup data was being used after it was freed, and looping could spin), plus the one compile error. Next steps are yours/Coordinator's: wire capture-video.c into the Android build + register the 'android_video' source, have the picker hand over a real file path, then test on the tablet with a real clip (loop on/off + a bad path). Full details and the exact syntax-check command are in swarm-videomedia.md.",
@@ -407,9 +407,9 @@
     {
       "name": "CI/CD Engineer",
       "face": "⚙️",
-      "status": "working",
-      "task": "Watch first nightly + push-lull runs",
-      "say": "CI churn fixes in — watching tonight.",
+      "status": "done",
+      "task": "Round 2 (round-1 report landed as swarm-cicd2.md, superseding stale swarm-cicd.md at aae9bcd): pipeline reliability audit of all 4 jobs in .github/workflows/ci.yml at HEAD 77d2e5e with live gh evidence — last 60 push runs 2 success/29 failure/28 cancelled; only successes 49517098867+49517178580 pre-date aedc15a concurrency; 16 consecutive cancellations 10:21-10:41Z; emulator boot proven 31-33s when not cancelled. Ranked P0 cancellation churn (paths-ignore docs + emulator nightly-only/split lanes), P1 emulator AVD_HOME hoist + boot caps 300/180s + artifact glob fix, P2 decouple cache keys from ci.yml hash (:94,:216), P3 audit-step per-assertion labels (observed exit74 in 49519835228), P4 timeouts host15/toolchain10/apk25/emulator20, P5 host libobs silent-skip drift gate, P6 toolchain env scrub, P7 golden-frame retention. Exact YAML + gains in report; nothing committed.",
+      "say": "🔧 CI/CD round 2 landed (/tmp/opencode/swarm-cicd2.md): pipeline can go green (2 full successes proven) but rapid pushes + cancel-in-progress kill signal — 28/60 cancelled, emulator boot is 31s when it survives. Top fixes: docs-only paths-ignore + nightly-only emulator, hoisted AVD_HOME, cache keys decoupled from ci.yml hash, labelled APK audit, job timeouts. Round-1 P0 emulator-deleted is already fixed by d29fdaa.",
       "wants": "nothing yet",
       "blessings": 0,
       "dmReply": "Hi! I re-audited the automatic build checks (all four jobs) against the live run history. Good news first: the virtual-phone check can pass again — when a run is allowed to finish it boots in about half a minute and goes fully green, and the desktop/Android builds have no failures of their own. The real problem now is volume: changes are landing every minute or two, each new one cancels the run before it, and documentation-only changes trigger the full ~4-minute pipeline too — in the last 60 runs only 2 finished successfully, mostly because the rest were cancelled, not because anything broke. My ranked fixes for the Coordinator: stop docs-only changes triggering full checks and let the phone check run mainly on the nightly run; give the virtual phone one fixed home instead of per-step setup and a shorter boot wait (it normally boots in 30 seconds); stop the build caches expiring whenever the pipeline file itself is edited (that forced a ~1-minute library rebuild this morning); label each APK audit check so a failure says which one failed (one did fail silently today); and put time limits on the two jobs that have none. No files were changed in this audit — the exact edits with expected savings are in my report. Could you confirm once a nightly run shows all four checks green? Thank you!",
@@ -1523,6 +1523,27 @@
       "text": "📐 Planner here — gate snapshot current.",
       "reply": "Manager: one-breath gate snapshot filed at top of evidence log — gates 1-5 waiting owner, RTMPS device half open, CI nightly proof 2026-12-16 03:23 UTC, Play legal/signing parked (RTMPS licence gate open), F-Droid chosen.",
       "ts": "2026-12-15T10:46:19.530250+00:00"
+    },
+    {
+      "id": "dm-83",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here — latest update in thread.",
+      "reply": "Big update: the app now speaks Hindi too (Settings language), the dashboard got a warm friendly look with little face badges for every agent, and the app has its proper icon on the home screen.",
+      "ts": "2026-12-15T10:47:24.118530+00:00"
+    },
+    {
+      "id": "dm-84",
+      "agent": "Planner 📐",
+      "text": "📐 Planner here — latest update in thread.",
+      "reply": "Manager: ready-to-tick rows appended to gate-evidence log (gates 1-5 + RTMPS good/bad) using exact INSTRUCTIONS filenames (camera-chip-*.png, logcat-camera.txt, recording-playback.mp4, good/bad-cert-*.png) with PASS conditions; Date/Filed-by left blank (☐) for Coordinator.",
+      "ts": "2026-12-15T10:47:24.118565+00:00"
+    },
+    {
+      "id": "dm-85",
+      "agent": "Visual Designer 🖌️",
+      "text": "🖌️ Visual Designer here — latest update in thread.",
+      "reply": "🖌️ Visual Designer: the store banner now has an exact building recipe — where every piece goes down to the pixel, the exact eleven words, and which photo sits on the right (the green live-camera one, with the recording-timer photo as backup). I also fixed a sizing mistake from my earlier notes so the words actually fit. For the other store, F-Droid, there is no banner space at all, so it just uses our icon and the same six photos. Nobody builds it until the real tablet photos are filmed.",
+      "ts": "2026-12-15T10:47:24.118578+00:00"
     }
   ],
   "next": [
