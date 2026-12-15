@@ -134,3 +134,14 @@ Rules (plain words, paste under the table):
 > Please don't retry streaming/recorded Go Live until we've had a look. We'll
 > reply here when a new test build is ready and ask only for this one recheck —
 > no promised date, but you won't have to explain it twice. Thank you!
+
+## Owner device proof — repo.txt paste (2026-12-15 17:01 IST)
+
+Owner tapped Test on Xiaomi 23073RPBFG (xun), Android 15, SDK 35, arm64-v8a and pasted the full block (first successful repo.txt paste).
+
+- Permissions: camera granted ✓, microphone granted ✓ (record/screen = unknown by design v1).
+- Engine: not created at tap time, last_error none — Test handler does not call ensureEngine first (UI fix queued: start engine, then collect). Re-tap after app fully opens / camera asked.
+- App version fields: unknown/unknown — reflective BuildConfig fallback broken (Builder fix queued: PackageManager version).
+- Heap healthy (5MB used / 256MB max).
+
+Verdict: Test button + paste path PROVEN on real device. Gates 1-5 still need camera frames > 0 evidence via re-tap after engine start.

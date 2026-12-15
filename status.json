@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · board simplified live (one install button) · Match2 freeze running",
+  "updated": "2026-12-15 · FIRST repo.txt paste received (device proof) · 2 faults filed, fixes queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,9 +31,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Micro round (MainActivity.kt Test fallback only, uncommitted): repo.txt fallback no longer writes raw e.message (paths/URLs leak risk, ISSUES §6) — writes generic 'error: engine' category; toast/status arg likewise 'engine'. Exception class simpleName only goes to logcat (Log.e ObsPhoneTest, tag-only). Verified assembleDebug --offline BUILD SUCCESSFUL (1m20s).",
-      "say": "Done ✅ If the Test button hits an error, the saved file now just says 'error: engine' — no private paths or links can leak into what you paste.",
+      "status": "working",
+      "task": "Test tap: start engine first, then collect",
+      "say": "Fixing fast-tap: engine starts first now.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
@@ -192,9 +192,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "done",
-      "task": "Round 11 security fix: hide last_error in diag output when it contains '://' or 'key' (case-insensitive), per ISSUES.md s6",
-      "say": "🔨 Done, not committed, diag section only (core/mobile-context.c). Safe default: sensitive error strings print '<hidden>' whole in repo.txt; normal short errors ('camera busy') still show. assembleDebug --offline BUILD SUCCESSFUL on rerun (first attempt transient fail, second full green, fresh libobsphone.so T mobile_engine_diag); host ctest 7/7. Submodule reverted clean.",
+      "status": "working",
+      "task": "Fix diag version (PackageManager) — owner paste showed unknown",
+      "say": "Version fix started. Your paste found the bug.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -1951,6 +1951,20 @@
       "text": "🖥️ Dashboard Engineer here. Board is simple now.",
       "reply": "🖥️ Dashboard Engineer here. I made the board much simpler. The app card now has one big red button. It says: New test app. Tap it and you get the right file. The old files are small and closed. You can ignore them. The Do this now card shows one thing only, in big words. Tick it, and the next thing shows. All the long words are now short. I checked the page. It works. I took a picture at 1280 wide. The big button is easy to spot. You can pick it in 5 seconds. I did not commit. The file is ready for the manager.",
       "ts": "2026-12-15T11:20:40.650225+00:00"
+    },
+    {
+      "id": "dm-133",
+      "agent": "🚀 Release Engineer",
+      "text": "i have paste in opencode",
+      "reply": "",
+      "ts": "2026-12-15T11:31:45.127582+00:00"
+    },
+    {
+      "id": "dm-134",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here. Your paste worked. Thank you.",
+      "reply": "It worked. Thank you. Your phone is Xiaomi. Android 15. Camera permission: yes. Mic: yes. Good. Two small faults found. One: app version says unknown. Our bug. Builder fixes it. Two: engine says not created. You tapped Test too fast, before the app woke up. UI helper fixes it. Next time: open app. Wait 5 seconds. See camera picture. Then tap Test. Paste again. Then we see camera numbers. That proves camera works.",
+      "ts": "2026-12-15T11:31:52.217328+00:00"
     }
   ],
   "next": [
