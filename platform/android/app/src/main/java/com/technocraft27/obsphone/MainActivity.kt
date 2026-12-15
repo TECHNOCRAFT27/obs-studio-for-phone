@@ -96,6 +96,9 @@ class MainActivity : ComponentActivity() {
     private var useHevc by mutableStateOf(false)
     // Capture-state indicators for the UI deck.
     private var cameraActive by mutableStateOf(false)
+    // Last attach/resize result: false = nothing is actually drawn on the
+    // preview surface, so the tag must warn instead of claiming a source.
+    private var surfaceReady by mutableStateOf(false)
     private var cameraStatusLine by mutableStateOf("")
     private var screenStatusLine by mutableStateOf("")
     private var recStartedAt by mutableStateOf(0L)
@@ -261,6 +264,7 @@ class MainActivity : ComponentActivity() {
                 attachRetries++
                 engine.postDelayed({ pushSurface(surface, width, height) }, 300L)
             }
+            runOnUiThread { surfaceReady = ready }
 
             if (ready && EngineBridge.nativeIsPreview())
                 scheduleDraws()
@@ -520,12 +524,16 @@ class MainActivity : ComponentActivity() {
                                 // Only forget the surface that was actually
                                 // detached; a stale destroy belongs to the old
                                 // window and must not detach the new one.
+                                val wasCurrentSurface =
+                                    surface === attachedSurface || surface === lastSurface
                                 if (surface === attachedSurface)
                                     attachedSurface = null
                                 // Same guard for the re-push cache: a destroyed
                                 // surface must never be pushed again later.
                                 if (surface === lastSurface)
                                     lastSurface = null
+                                if (wasCurrentSurface)
+                                    runOnUiThread { surfaceReady = false }
                             }
                         },
                     )
@@ -543,7 +551,9 @@ class MainActivity : ComponentActivity() {
                     val previewDetail = when {
                         sharingScreen -> screenStatusLine.ifBlank { "sharing screen" }
                         cameraActive -> cameraStatusLine.ifBlank { "capturing" }
-                        else -> if (EngineBridge.nativeIsPreview()) {
+                        else -> if (!surfaceReady) {
+                            "⚠ preview not attached — $status"
+                        } else if (EngineBridge.nativeIsPreview()) {
                             "preview build"
                         } else {
                             "fallback — camera & screen off"
@@ -715,6 +725,7 @@ class MainActivity : ComponentActivity() {
             }
             val micDenied = cameraStatusLine.contains("denied")
             val micText = when {
+                EngineBridge.nativeIsPreview() -> "Mic off in preview build"
                 micDenied -> "Mic: permission denied"
                 cameraStatusLine.contains("error") ||
                     cameraStatusLine.contains("failed") ||

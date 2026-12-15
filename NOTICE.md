@@ -274,3 +274,28 @@ GPL-2.0-or-later option only, as recorded in NOTICE.md §7 (legal gate,
 2026-12-15). The full GPL-2.0 text ships with this app (see LICENSE);
 the full dual-license text ships with the Mbed TLS sources.
 ```
+
+## 8. Borrowing from Keee7/OBS-for-Android — per-file checklist
+
+Keee7/OBS-for-Android (https://github.com/Keee7/OBS-for-Android): its
+repo-root `LICENSE` is bare GPLv2 text, so the "or later" grant comes only
+from per-file SPDX headers (verified examples: `ObsForegroundService.java:1`,
+`ObsCameraHost.java:1` carry `SPDX-License-Identifier: GPL-2.0-or-later`).
+**Before copying any file from there, all five steps, in order:**
+
+1. **Verify the header in that exact file** at the pinned commit:
+   `SPDX-License-Identifier: GPL-2.0-or-later` present in the file itself.
+   No header → do not copy (step 5).
+2. **Keep the header** (SPDX line + copyright notice) at the top of our
+   copy, and add a change note: `Modified from Keee7/OBS-for-Android
+   @ <commit>; see NOTICE.md §8.`
+3. **Pin the commit**: record the full upstream commit hash in our tree
+   (commit message and/or the file's change note) — no floating branch copies.
+4. **NOTICE credit**: add one line here per borrowed file, e.g.
+   `` `ObsForegroundService.java` — portions from Keee7/OBS-for-Android
+   @ <commit>, GPL-2.0-or-later (SPDX header retained in-file). ``
+5. **Headerless = ideas-only, never copy** — this includes all of
+   `deps-android/*.sh` (flags/versions there are build facts; reimplement
+   any script ourselves). Same for Keee7's librtmp Android branch/comments:
+   we ship our own clean-room patch (legal round 6, 2026-12-15), do not
+   copy theirs verbatim.

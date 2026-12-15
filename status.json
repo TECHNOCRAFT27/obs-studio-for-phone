@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · DM reply templates ready · welcome reply posted in thread",
+  "updated": "2026-12-15 · planner order B→C→A→D · cosmetic fixes in · evidence log next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 23 audit (report only, /tmp/opencode/swarm-ui-audit2.md): every preview-reachable EngineBridge call traced to its JNI preview branch — all safe (false/no-op/null-guarded), gated calls verified, UI truthful in preview; 2 Low cosmetic items (mic-row wording, pattern tag on failed attach). Round 24: YOUR_TASKS gained gated 9b RTMPS step mirroring INSTRUCTIONS Task 9 good (:1933/bad :1934) with matching Tell-me lines; step 9 unchanged. No commits.",
-      "say": "Done ✅ The audit found no crash risks in the light test version, and your task list now has the locked-streaming test step for when the server is ready.",
+      "status": "working",
+      "task": "Restart also re-pushes surface when not attached",
+      "say": "Recovery path: Restart fixes a lost preview.",
       "blessings": 5
     },
     {
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Post-v0.4.1 backlog order decision note",
-      "say": "Ordering background streaming vs media photo feature.",
+      "task": "Gate evidence log table in ROADMAP",
+      "say": "Tracking every gate proof in one table.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Keee7 per-file SPDX checklist into NOTICE.md",
-      "say": "Writing the borrow-safely checklist.",
+      "task": "FFmpeg LGPL placeholder completion list (NOTICE §5)",
+      "say": "Listing exactly what Play launch still needs.",
       "blessings": 4
     },
     {
@@ -103,9 +103,9 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "One-liner camera-failure ask at INSTRUCTIONS top",
-      "say": "Making the evidence ask impossible to miss.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 14: camera-failed line under title",
+      "say": "High-visibility camera-diagnostic line added under the title, linked to evidence section.",
       "blessings": 2
     },
     {

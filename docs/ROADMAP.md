@@ -458,3 +458,22 @@ with its evidence; do not skip ahead.
 - [ ] 14. **Pin first comment:** paste `docs/MARKETING.md` §14 comment immediately, streaming line chosen *before* pasting, then pin it — Coordinator 🧭
 - [ ] 15. **Dashboard update:** set `latestRelease` in `status.json` to v0.4.1 (version, release URL, fixed list) + refresh `updated` line — Coordinator 🧭
 - [ ] 16. **Notify:** tell the Owner 🙋 the release is live (link + “test it on your tablet”); forum/announcement posts only after step 14 — Coordinator 🧭
+
+## Post-v0.4.1 order — decision note (2026-12-15)
+
+In simple words: after v0.4.1 ships, four candidate jobs compete.
+Pick the order by what you can see and use soonest, with the
+riskiest/biggest job not blocking the quick wins:
+
+| Order | Job | Owner-visible payoff | Risk / effort |
+|---|---|---|---|
+| **1st — B. Media image (Track 1)** | Photo/logo overlay on the picture | You see it immediately: logo in recordings and live streams; you asked for “add media” | **Low risk, M.** Still pictures only; also builds the shared frame slot Track 2 needs |
+| **2nd — C. Media video (Track 2, Option B decoder)** | Play a saved clip as a source | You see it immediately: clip beside camera, recorded together | **Medium risk, M.** Builds directly on B; watch decoder picture-format quirks and hardware sharing on weak tablets (technical: MediaCodec stride/crop, encoder contention) |
+| **3rd — A. Background streaming** | Keep streaming/recording with the app closed (technical: foreground service) | Biggest single payoff: press Home / pocket the phone and the stream keeps going | **Highest risk, L.** Android version rules for keep-running services, battery/heat, store permission declarations; needs a careful security + store review first |
+| **4th — D. CI Option A (full parts in CI)** | Automatic checker builds the real full app (technical: FFmpeg + jansson + mbedTLS + engine deps, cached) | **None directly** — you never see it; fewer broken releases reach your tablet | **L, flaky-CI risk.** No build scripts exist yet; slow/cache-miss runs can block every save. Do the caching groundwork opportunistically in parallel, but it must not block features |
+
+**Recommendation: B → C → A → D.** B is a fast, visible win that
+unblocks C; A is valuable but big and policy-sensitive, so it goes
+after the media pair; D is worthwhile insurance, never a blocker —
+Option B's cheap ELF guard (already live) covers the worst silent
+failures until D lands.
