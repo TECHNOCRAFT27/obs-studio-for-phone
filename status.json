@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · F2 fixes verified · shutdown free added",
+  "updated": "2026-12-15 · departments formed (5) · GitHub reporter promoted ⭐4",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -121,14 +121,14 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 15: DM-reply compliance audit (32 threads) + enforcement flags",
-      "say": "Audit in /tmp/opencode/swarm-hr15.md: 31/32 threads answered (Advisor dm-3 fixed ✅). Missing: Tester/Critic/Security no thread + no dmReply; Builder/RelEng lines written not posted; HR dm-7 only unanswered — answer drafted in report.",
+      "status": "working",
+      "task": "Dept failure-trigger watch (standing)",
+      "say": "Watching department health weekly.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — your dashboard question (my missing reply, sorry) is answered in my report for the board to post: the new UI designer (plain ‘UI designer’ 🎨) owns the dashboard now. I also checked every agent: 31 of 32 messages answered; five still owe you a first reply line, and I have named them."
+      "dmReply": "Hi — your team now works in five departments, each with a boss who assigns the work: Builder leads the app builders, Release Engineer leads quality and CI, the UI designer leads design, Planner leads product and safety checks, and the Coordinator runs the office. The two new hires (picture picker and test automation) are confirmed and starting now."
     },
     {
       "name": "Project Manager",
@@ -158,7 +158,7 @@
       "status": "done",
       "task": "Watch first Option A CI run + annotate (docs/GITHUB.md)",
       "say": "Option A Android full job passed twice (cache miss 2m41s, hit 1m43s, <<45m), ELF audit passed; whole runs not green yet — preview-only caveat stays",
-      "blessings": 3,
+      "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
       "dmReply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green."
@@ -1011,6 +1011,13 @@
       "text": "🧐 Critic here — photo wiring verified FIXED. Rotation evidence is what I need next.",
       "reply": "Hi! Good news: the two still-image fixes I asked for are already in — the status text now follows the same order as the picture (screen > camera > still image > test pattern), and picking a new still image now really does swap the picture, even at the same size. So when you retest, anything odd you see is new information, not those two bugs. Please still send the rotation check (picture live all the way around? recording made while rotating — does it look stretched on playback?) plus a whole-screen screenshot, dated filenames like rotation-20261215-1430.mp4 if you can. Thank you!",
       "ts": "2026-12-15T10:15:27.043481+00:00"
+    },
+    {
+      "id": "dm-39",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — departments formed, GitHub reporter promoted ⭐4.",
+      "reply": "Hi — your team now works in five departments, each with a boss who assigns the work: Builder leads the app builders, Release Engineer leads quality and CI, the UI designer leads design, Planner leads product and safety checks, and the Coordinator runs the office. The two new hires (picture picker and test automation) are confirmed and starting now.",
+      "ts": "2026-12-15T10:16:08.296386+00:00"
     }
   ],
   "next": [
