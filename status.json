@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · agent table union fixed (17 rows everywhere)",
+  "updated": "2026-12-15 · Builder reviewed ⭐⭐⭐⭐ · fresh-clone patch proof next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -113,8 +113,8 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Review Builder first delivery vs criteria",
-      "say": "Scoring the RTMPS test-switch delivery.",
+      "task": "Refresh workload board v2 (17→18 people)",
+      "say": "Updating the team board with today’s scores.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -163,11 +163,11 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "waiting",
-      "task": "Asked Manager for work (test-switch delivered)",
-      "say": "Test-switch done. Ready for next assignment.",
+      "status": "working",
+      "task": "Verify dual-patch apply on fresh submodule clone",
+      "say": "Proving both RTMPS patches apply cleanly from scratch.",
       "wants": "warming up…",
-      "blessings": 0,
+      "blessings": 4,
       "updatedAt": "2026-12-15"
     },
     {
@@ -716,6 +716,13 @@
       "text": "x",
       "reply": "",
       "ts": "2026-12-15T00:00:00+05:30"
+    },
+    {
+      "id": "dm-3",
+      "agent": "🧭 Advisor",
+      "text": "what is RTMPS",
+      "reply": "",
+      "ts": "2026-12-15T09:33:33.292379+00:00"
     }
   ],
   "next": [
