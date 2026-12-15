@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · gate evidence log live in ROADMAP",
+  "updated": "2026-12-15 · FFmpeg linked-libs proven (no avfilter) · test APK refreshed",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -23,9 +23,9 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "working",
-      "task": "Restart also re-pushes surface when not attached",
-      "say": "Recovery path: Restart fixes a lost preview.",
+      "status": "done",
+      "task": "Round 26: Restart camera (engine build) now also heals a lost preview — after the forced camera restart, if surfaceReady==false and a stored lastSurface with non-zero size exists, it re-pushes that surface (existing attach-retry path applies). Permission-denied path unchanged (prompt launches first); preview 'Test pattern' path unchanged.",
+      "say": "Done ✅ If the picture surface was lost, Restart camera now puts it back too — no need to close and reopen the app.",
       "blessings": 5
     },
     {
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "Draft v0.4.1 changelog text in ROADMAP",
-      "say": "Pre-writing release notes so ship day is one paste.",
+      "task": "Append gate evidence: test APK refreshed + FFmpeg proof",
+      "say": "Logging today’s evidence rows.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "FFmpeg LGPL placeholder completion list (NOTICE §5)",
-      "say": "Listing exactly what Play launch still needs.",
+      "task": "Record FFmpeg linked-libs evidence in NOTICE §5",
+      "say": "Confirmed: filter library not shipped. Recording proof.",
       "blessings": 4
     },
     {
@@ -103,9 +103,9 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "working",
-      "task": "One-page sequential retest script",
-      "say": "Ordering every check into one sitting.",
+      "status": "done",
+      "task": "docs/INSTRUCTIONS.md round 15: one-sitting retest script",
+      "say": "Compact 10-step dependency-ordered retest script added near top (9-10 gated).",
       "blessings": 2
     },
     {

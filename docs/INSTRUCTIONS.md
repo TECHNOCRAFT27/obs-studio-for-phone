@@ -33,6 +33,19 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 4. **You retest** — install the new test build and repeat only the step(s) that changed, then send the same “👉 Tell me:” line again.
 5. **Honest timings:** simple fixes are often turned around the same day; camera work (preview/session problems) can take days, because it may need diagnosis, a fix, a new build, and sometimes one more evidence screenshot from you. If it will take longer, the order board will say so rather than leaving you guessing.
 
+## 🧭 One sitting retest script (~15 min, in order)
+
+1. **Install + open:** install `obs-phone-v0.4.1-test.apk` over the top, open the app, wait 5s (pattern first, then real camera). 👉 Tell me: `Open: pattern@2s y/n · camera@5s y/n · text: …`
+2. **Allow:** tap **Allow camera & mic** if shown → **Allow** on the pop-up. 👉 Tell me: `Popup: y/n · preview changed y/n · text: …`
+3. **Camera chip/picture:** Camera box green + size? Tap **Restart camera**, wait 5s, turn portrait↔landscape. 👉 Tell me: `Camera chip: green/grey "…" · back after Restart y/n`
+4. **Record + playback:** **Record** 10s (REC timer + status line?), **Stop**, play in Gallery (picture + sound?). 👉 Tell me: `Record: timer y/n · status: "…" · Gallery pic/sound y/n`
+5. **Go live:** private/local server only (key hidden), 1 minute, LIVE timer counting? 👉 Tell me: `Go live: LIVE y/n · timer y/n · stopped OK y/n`
+6. **Rotation while recording:** record while turning through all 4 ways, stop, play the file (shape OK?). 👉 Tell me: `Rotation: alive all 4 y/n · file shape OK/squashed · broke at: …`
+7. **Screen share:** **Share screen → Start now**, wait 5s, switch apps and back — preview still follows your screen? 👉 Tell me: `Screen share: follows y/n · stays pattern/black y/n`
+8. **Quick look:** whole-screen screenshot — purple gone? anything hard to tap/read? 👉 Tell me: `Look: purple gone y/n · hard to tap/read: …`
+9. **RTMPS — gated (Task 9, only when coordinator says server ready):** GOOD `rtmps://…:1933/live` LIVE 60s, then BAD `rtmps://…:1934/live` refused fast, never LIVE. 👉 Tell me: `RTMPS good: LIVE 60s y/n · RTMPS bad: refused fast y/n "…"`
+10. **Kill-stream — gated (Task 10, only when coordinator says server ready):** server killed mid-stream → LIVE drops ≤~1s + ERR line; then background+turn while recording → fresh preview. 👉 Tell me: `Kill: dropped in …s "…" · bg+turn: fresh/black/frozen`
+
 ---
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)

@@ -821,6 +821,14 @@ class MainActivity : ComponentActivity() {
                                 // Green waits for "camera live" from the
                                 // controller callback, not this start attempt.
                                 runOnUiThread { cameraGranted = true }
+                                // Lost preview too? Re-push the stored surface
+                                // so a failed attach heals without app restart.
+                                val storedSurface = lastSurface
+                                if (!surfaceReady && storedSurface != null &&
+                                    lastWidth > 0 && lastHeight > 0
+                                ) {
+                                    pushSurface(storedSurface, lastWidth, lastHeight)
+                                }
                             }
                             val line = EngineBridge.nativeGlInfo()
                             runOnUiThread { status = line }

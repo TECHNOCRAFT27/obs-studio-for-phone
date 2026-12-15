@@ -182,14 +182,47 @@ clean-room, never copy.**
 
 FFmpeg libraries are linked statically from
 `third_party/android-deps/<ABI>/`. FFmpeg's libraries are under the
-**LGPL-2.1-or-later** (some components GPL — verify the build flags).
+**LGPL-2.1-or-later** (verified in-repo: `libavcodec/version.h:6-8` header).
 
-TODO before any release (legal to finish, do not ship with this TODO):
-fill in exact FFmpeg version and library list; confirm the build was made
-without `--enable-gpl` / `--enable-nonfree`; ship the LGPL-2.1 text and
-FFmpeg's license files; provide the corresponding FFmpeg source and the
-object files (or a relinkable build) so users can replace the statically
-linked LGPL libraries and relink.
+**Verified from the shipped headers/archives (2026-12-15):**
+
+- Version: FFmpeg **8.x** — `libavutil 60.8.100`, `libavcodec 62.11.100`,
+  `libavformat 62.3.100`, `libswresample 6.1.100`, `libswscale 9.1.100`
+  (`include/<lib>/version.h` + `version_major.h`, both ABI prefixes;
+  `CMakeLists.txt` also calls the prefix "FFmpeg 8.x + jansson").
+- Libraries in the arm64-v8a prefix: `libavcodec.a`, `libavformat.a`,
+  `libavutil.a`, `libswresample.a`, `libswscale.a` — plus `libavfilter.a`,
+  which the x86_64 prefix does **not** have (see TODO 2).
+- Build flags ✅ verified already: the configure string embedded in
+  `libavutil.a` (`strings …/libavutil.a`) contains `--disable-gpl
+  --disable-nonfree --disable-everything --enable-avformat
+  --enable-avcodec --enable-avutil --enable-swscale --enable-swresample
+  --enable-pic` (static, cross-compiled; no avdevice/network/programs).
+
+**Remaining TODOs before release (do not ship with this marker):**
+
+1. [ ] [Coordinator] Record the exact upstream FFmpeg release tag that
+   these component versions came from (the prefix has no version file;
+   component versions above must match the tag 1:1) and pin it like
+   mbedTLS (cf. `docs/PLAYSTORE.md` §9.1).
+2. [ ] [Coordinator] Confirm from the actual link line which `.a` files
+   end up in the shipped `.so` — in particular whether `libavfilter.a`
+   (present in arm64-v8a, absent in x86_64, not in the configure string's
+   `--enable-` list) is linked or a leftover. List only linked libs here.
+3. [ ] [Tester] Re-run the flags check on the exact archives shipped:
+   `strings third_party/android-deps/<ABI>/lib/libavutil.a | grep -E "^--"`
+   must show `--disable-gpl` + `--disable-nonfree` and no `--enable-gpl` /
+   `--enable-nonfree` anywhere (current grep count for those strings: 0).
+4. [ ] [Coordinator] Ship texts in-app: full LGPL-2.1 text + FFmpeg's own
+   license files appended to the generated licences asset
+   (`docs/PLAYSTORE.md` §9.2); verify they are inside the built AAB.
+5. [ ] [Coordinator] Static-link duties (LGPL §6): publish the matching
+   FFmpeg source (repo tag / source offer per `docs/PLAYSTORE.md` §6) and
+   provide relinkable objects — the FFmpeg `.o`/`.a` files plus our link
+   inputs — so users can replace the LGPL libraries and relink.
+6. [ ] [Tester] Final check on the release AAB: licences screen shows the
+   FFmpeg/LGPL texts, version number here matches the built archives.
+   Only then delete this ⚠️ PLACEHOLDER marker.
 
 ### librtmp — LGPL-2.1
 

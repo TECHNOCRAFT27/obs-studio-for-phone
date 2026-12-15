@@ -470,6 +470,43 @@ with its evidence; do not skip ahead.
 - [ ] 15. **Dashboard update:** set `latestRelease` in `status.json` to v0.4.1 (version, release URL, fixed list) + refresh `updated` line — Coordinator 🧭
 - [ ] 16. **Notify:** tell the Owner 🙋 the release is live (link + “test it on your tablet”); forum/announcement posts only after step 14 — Coordinator 🧭
 
+### v0.4.1 changelog draft — paste-ready, no version bump yet (2026-12-15)
+
+Draft only, in `CHANGELOG.md` style. Coordinator: move this into
+`CHANGELOG.md` at runbook step 6. Delete the **[Gate C]** bullet
+unless the device smoke passes in full.
+
+#### Fixed
+
+- **Streaming could never connect:** the internet permission
+  (`INTERNET`) was missing, so live streaming could never reach a
+  server.
+- **Black preview:** camera sizes now come from the list the camera
+  reader really supports (YUV_420_888 sizes); the preview stays on
+  the test pattern until the first real picture arrives
+  (first-frame gate — never black by design); a watchdog notices a
+  stalled camera (no new pictures) and fails loudly instead of
+  hanging; turning the tablet (rotation) detaches and re-attaches
+  cleanly instead of leaving a black or frozen preview.
+- **Honest on-screen states:** the green camera dot and the
+  screen-share tag now mean real pictures are flowing — not just
+  “start was tapped”; Record/Go-live status lines say started,
+  saved, stopped, or failed in plain words.
+
+#### Added
+
+- **Findable recordings:** recordings are saved through the
+  phone's media library (MediaStore) into `Movies/recordings`, so
+  clips show up in Gallery/Photos apps with no file copying.
+- **Open Settings button:** if Android says “never ask again” for
+  camera/mic permission, a button opens the tablet's app settings
+  instead of leaving a dead end.
+- **[Gate C — delete this bullet if the device smoke fails] Locked
+  streaming built in:** `rtmps://` addresses now use the padlocked
+  connection (technical: mbedTLS in librtmp, Android certificate
+  stores) — claim “device-proven” only after the 60-second good
+  test plays back **and** the fake-certificate test is refused.
+
 ## Post-v0.4.1 order — decision note (2026-12-15)
 
 In simple words: after v0.4.1 ships, four candidate jobs compete.
