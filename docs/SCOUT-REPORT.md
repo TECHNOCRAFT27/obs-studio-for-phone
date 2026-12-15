@@ -424,3 +424,48 @@ Scope: gallery image → decode/resize/crop → NV12/YUV frame into an encoder/s
 - **libyuv** (upstream `chromium.googlesource.com/libyuv/libyuv`, BSD-3-Clause per upstream — *not* re-verified this round, no official GitHub mirror found; re-verify at vendoring time if ever adopted): NEON `ARGBToNV12`/`Scale`/`Crop` would be the fast option for per-frame conversion. ⚠️ **Unnecessary for Track 1:** a still image converts **once**.
 - **In-tree option (verified present):** `libswscale.a` already ships in `third_party/android-deps` (Round 4 costing) — `sws_scale` ARGB→NV12 with crop/scale in the same call, zero new deps, zero new license surface (FFmpeg LGPL posture unchanged). Use swscale for Track 1; revisit libyuv only if a future *animated* image/GIF source needs per-frame conversion.
 - **Verdict:** Track 1 conversion = swscale (in-tree) with R7.1's Java as fallback reference for odd sizes; picker = R7.2 contract + R7.3 `ObsStorageHost` URI persistence (both safe-license).
+
+---
+
+# ROUND 8 (2026-12-15) — dashboard/UI reuse hunt (templates, drag, SKILL.md, pastel tokens)
+
+Scope: reusable dashboard/UI assets for the team (scratch clones only in `/tmp/opencode/scout2/` were not needed — licenses/mechanisms verified via GitHub API + raw file heads). Nothing copied/built/committed. Context: our dashboard is a single-file HTML page (`dashboard.html`/`dashboard/`), so single-file + zero-build assets score highest.
+
+## R8.1 Gridstack.js — drag/resize dashboard grid (hunt 1)
+- **URL:** https://github.com/gridstack/gridstack.js · ★9,271 · pushed 2026-12-10 · JS
+- **LICENSE (verified file):** `LICENSE` = **MIT** ©2019-2026 Alain Dumesny → ✅ **SAFE TO BORROW** (MIT notice).
+- **Borrowable:** the widget-grid engine itself — drag to move, resize handles, 12-col layout, `save()`/`load()` widget state as JSON (persistable into our dashboard settings). This is the standard answer to "draggable dashboard cards" and drops into a single HTML file (CDN or vendored+minified).
+- **Fit:** if the dashboard grows card widgets (stream stats, audio meters, scene list), Gridstack is the lowest-risk drag implementation; its layout JSON also matches our settings-store shape.
+
+## R8.2 Muuri / SortableJS — lighter drag alternatives (hunt 1)
+- **Muuri** — https://github.com/haltu/muuri · ★10,938 · MIT (GitHub license detection) → ✅ SAFE. Draggable masonry grid with sort/filter/remove animations; last push 2024-05 (dormant — pin a release, vendor it). **SortableJS** — https://github.com/SortableJS/Sortable · ★31,207 · MIT → ✅ SAFE; drag-reorder for lists (cards/tabs), tiny, no framework, actively maintained (2026-03).
+- **Verdict:** prefer SortableJS for simple reorder (scene/card lists), Gridstack (R8.1) only if free-form grid+resize is actually wanted; Muuri only if masonry animation matters. All three are single-lib drops — no build step needed.
+
+## R8.3 free-dashboard-templates — true single-file dashboards, one pastel (hunts 1+3)
+- **URL:** https://github.com/kmlm0035/free-dashboard-templates · ★1 · single HTML files, inline SVG charts
+- **LICENSE (verified file):** `LICENSE` = **MIT** ©2026 getdashboardtemplates.com → ✅ **SAFE TO BORROW** (MIT notice; tiny/new repo — inspect before adopting, claims are author's).
+- **Mechanisms (verified in README):** six complete single-file dashboards, **no build/framework/CDN** (one Google Fonts request), charts hand-drawn **inline SVG** (no chart lib), real interactivity (sortable tables, filter chips, tabs, dark mode), accessible defaults (focus styles, reduced-motion, ARIA on charts). Includes **"Vantage" — a soft-pastel e-commerce dashboard** (hunt-3 crossover) and dark house-style themes in others.
+- **Fit:** closest match to our `dashboard.html` constraints — steal chart/table/tab code wholesale into our single file; Vantage's palette is a ready pastel system (R8.5/R8.6 give the tokenized version).
+
+## R8.4 SB Admin 2 (StartBootstrap) — full admin theme reference (hunt 1)
+- **URL:** https://github.com/StartBootstrap/startbootstrap-sb-admin-2 · ★9,851 · Bootstrap/jQuery
+- **LICENSE (verified file):** `LICENSE` = **MIT** ©2013-2021 Start Bootstrap LLC → ✅ **SAFE TO BORROW** (MIT notice).
+- **Borrowable:** mature admin shell patterns — sidebar/topbar layout, stat cards, Chart.js area/bar/donut wiring, data-table pages. **Not single-file** (multi-asset Bootstrap build) → for us it's a parts bin (card markup, chart configs) rather than a drop-in; only worth it if the dashboard outgrows single-file.
+
+## R8.5 Open Props — CSS design tokens (hunt 3)
+- **URL:** https://github.com/argyleink/open-props · ★5,607 · CSS custom properties
+- **LICENSE (verified file):** `LICENSE` = **MIT** ©2021 Adam Argyle → ✅ **SAFE TO BORROW** (MIT notice; it's a tokens-only CSS file, import or copy subsets).
+- **Borrowable:** fluid color/font/radius/shadow scales as CSS variables (incl. pastel-friendly hues and playful radii/shadows that suit a cartoon dashboard), dark-mode media handling, easings. Drop-in `:root` token layer under our existing stylesheet — zero JS.
+
+## R8.6 Radix Colors — pastel-capable color ramps (hunt 3)
+- **URL:** https://github.com/radix-ui/colors · ★1,776 · pushed 2025-12-17
+- **LICENSE:** GitHub-detected **MIT** → ✅ SAFE (spot-check `LICENSE` at vendoring).
+- **Borrowable:** 12-step accessible scales per hue (steps 3–5 are the soft/pastel fills, 9–10 solid accents) as CSS variables/classes, light/dark pairs. Pair with R8.5: Open Props for type/radius/shadow/spacing, Radix for semantic color ramps → a complete pastel token system under MIT.
+
+## R8.7 Agent Skills patterns for dashboard work (hunt 2)
+- **anthropics/skills** — https://github.com/anthropics/skills · ★208,249 · **no root LICENSE file** (root listing verified: README, `spec/`, `template/`, `skills/`, THIRD_PARTY_NOTICES) → ⚠️ **IDEAS ONLY for contents** (per-skill licenses vary; legal check per skill). Value is the **format**: `SKILL.md` frontmatter (`name`, `description`, optional license/scripts) + progressive-disclosure folders — the template our subagent skills already follow. Borrow the *structure*, not the skill texts, without per-skill license checks.
+- **ui-design-brain** — https://github.com/carmahhawwari/ui-design-brain · ★921 · `LICENSE.txt` = **MIT** ©2026 UI Design Brain Contributors (verified head; frontmatter declares `license: Complete terms in LICENSE.txt`) → ✅ **SAFE TO BORROW**. Mechanism (verified `SKILL.md` head): triggers on "build dashboards/UI", requires consulting a `components.md` knowledge base (60+ component patterns) *before* writing UI code — a good pattern for a future team `dashboard-design` skill: small SKILL.md router + reference files, MIT-licensed so we can adapt/copy with notice.
+- **shadcnspace** — https://github.com/shadcnspace/shadcnspace · ★901 · MIT (API) → ✅ SAFE. React/shadcn block registry shipping its own `SKILL.md`; relevant only if we adopt shadcn-style components (currently our dashboard is vanilla HTML — noted, not recommended now).
+- **ComposioHQ/awesome-claude-skills** (★81,676, no license detected) — discovery index only, ideas-only.
+
+**Round-8 recommendation for the dashboard:** keep single-file; borrow R8.3's inline-SVG chart/table code (MIT), add R8.1 Gridstack *only if* draggable cards become a requirement (else R8.2 SortableJS for list reorder), and tokenize colors/type with R8.5+R8.6 (Open Props + Radix, both MIT) for the cartoon/pastel look. If the team later writes a `dashboard-design` skill, model it on R8.7's ui-design-brain (MIT) shape.
