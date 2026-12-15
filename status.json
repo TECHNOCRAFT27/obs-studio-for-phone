@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · roster deduped (19 working + 1 retired) · asset naming clarified",
+  "updated": "2026-12-15 · dedup verified · Advisor face fixed · DM compliance sweep next",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -119,13 +119,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Verify dedup applied (19+1 retired)",
-      "say": "Checking the roster reads honestly.",
+      "task": "DM-reply compliance sweep (all agents)",
+      "say": "Auditing who replied to you and who didn’t.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — you had two UI designers on the board, which is confusing. I recommend keeping the old one's stars and work history, marking it ‘replaced’, and leaving one clear UI designer working — 19 helpers plus 1 retired."
+      "dmReply": "Hi — the team list is fixed on the live board (19 helpers + 1 retired, old designer's stars kept). One last tidy-up is still in flight so the offline board matches — I will confirm when it lands."
     },
     {
       "name": "Project Manager",
@@ -162,7 +162,7 @@
     },
     {
       "name": "Advisor",
-      "face": "🧭",
+      "face": "🗺️",
       "status": "done",
       "task": "Round 3: bench-activation addendum (10 idle agents tasked, duplication flags)",
       "say": "Bench addendum filed: one ship-gate duty per idle agent, GitHub/RelEng + Advisor/Coordinator/Planner flagged as duplication candidates under a 2-round evidence bar.",
@@ -952,6 +952,13 @@
       "text": "⚖️ Legal here — relink versioning rule written.",
       "reply": "Legal round 23: relink-zip versioning rule now in NOTICE §5 TODO5 (one frozen zip per tag, validity from that tag's publication date, old bundles stay). Marker/checklist untouched — Tester TODO6 still gates removal.",
       "ts": "2026-12-15T10:09:51.059493+00:00"
+    },
+    {
+      "id": "dm-31",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — roster verified 19+1, Advisor face fixed.",
+      "reply": "Hi — the team list is fixed on the live board (19 helpers + 1 retired, old designer's stars kept). One last tidy-up is still in flight so the offline board matches — I will confirm when it lands.",
+      "ts": "2026-12-15T10:12:23.050669+00:00"
     }
   ],
   "next": [
