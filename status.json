@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · simple-words texts ready (Explainer) · DashEng copies as-is",
+  "updated": "2026-12-15 · ALL release names simple+unique now · dashboard syncs new names",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -950,39 +950,69 @@
   },
   "releases": [
     {
-      "v": "v0.1.0",
-      "commits": 1,
-      "note": "study & plan"
-    },
-    {
-      "v": "v0.2.0",
-      "commits": 2,
-      "note": "skeleton + test picture"
-    },
-    {
-      "v": "v0.3.0",
-      "commits": 5,
-      "note": "first installable app"
-    },
-    {
-      "v": "v0.3.5",
-      "commits": 10,
-      "note": "works on a real tablet"
-    },
-    {
-      "v": "v0.4.0-rc.1",
-      "commits": 19,
-      "note": "camera, record, stream"
-    },
-    {
-      "v": "v0.4.0-rc.2",
-      "commits": 22,
-      "note": "new UI + crash fix"
+      "v": "v0.4.1",
+      "commits": 0,
+      "note": "New test app inside. Install this one."
     },
     {
       "v": "v0.4.0",
       "commits": 25,
-      "note": "stable release 🎉"
+      "note": "Old app. Do not install."
+    },
+    {
+      "v": "v0.4.0-rc.2",
+      "commits": 22,
+      "note": "Old test 2. Do not install."
+    },
+    {
+      "v": "v0.4.0-rc.1",
+      "commits": 19,
+      "note": "Old test 1. Do not install."
+    },
+    {
+      "v": "v0.3.5",
+      "commits": 10,
+      "note": "Very old. Do not install."
+    },
+    {
+      "v": "v0.3.4",
+      "commits": 0,
+      "note": "Very old too. Do not install."
+    },
+    {
+      "v": "v0.3.3",
+      "commits": 0,
+      "note": "Very old. Do not install."
+    },
+    {
+      "v": "v0.3.2",
+      "commits": 0,
+      "note": "Very old. Do not install."
+    },
+    {
+      "v": "v0.3.1",
+      "commits": 0,
+      "note": "Very old. Do not install."
+    },
+    {
+      "v": "v0.3.0",
+      "commits": 5,
+      "note": "First app. Very old."
+    },
+    {
+      "v": "v0.2.1",
+      "commits": 0,
+      "note": "Very old copy."
+    },
+    {
+      "v": "v0.2.0",
+      "commits": 2,
+      "note": "Study copy. Very old."
+    },
+    {
+      "v": "v0.1.0",
+      "commits": 1,
+      "note": "First copy. Very old."
     }
   ],
   "latestRelease": {
