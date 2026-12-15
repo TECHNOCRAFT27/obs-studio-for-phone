@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Builder reviewed ⭐⭐⭐⭐ · fresh-clone patch proof next",
+  "updated": "2026-12-15 · relative-time ticker live · CI emulator still booting",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -29,8 +29,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "Relative-time refresh every 30s (no stale labels)",
-      "say": "Timestamps will tick even without new data.",
+      "task": "DM auto-scroll to newest message",
+      "say": "Chats will jump to the latest bubble.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",

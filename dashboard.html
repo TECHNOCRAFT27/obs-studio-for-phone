@@ -888,7 +888,7 @@ function relTime(ts){
   if(diffDays===1) return hasTime?("yesterday "+hh+":"+mm):"yesterday";
   return hasTime?(day+" "+hh+":"+mm):day;
 }
-function tsSpan(ts){ const sp=document.createElement("span"); sp.className="ts"; sp.textContent=relTime(ts); return sp; }
+function tsSpan(ts){ const sp=document.createElement("span"); sp.className="ts"; sp.dataset.relTs=ts||""; sp.textContent=relTime(ts); return sp; }
 
 /* ---- questions: normalized list from status.json (fallback embedded), rendered as opening bubbles in DM threads ---- */
 function questionItems(data){
@@ -963,7 +963,7 @@ function renderActivity(data){
   box.innerHTML="";
   items.forEach(it=>{
     const row=document.createElement("div"); row.className="actRow";
-    const ts=document.createElement("span"); ts.className="actTs"; ts.textContent=relTime(it&&it.ts);
+    const ts=document.createElement("span"); ts.className="actTs"; ts.dataset.relTs=(it&&it.ts)||""; ts.textContent=relTime(it&&it.ts);
     const tx=document.createElement("span"); tx.textContent=((""+(it&&it.text||"")).trim());
     row.appendChild(ts); row.appendChild(tx); box.appendChild(row);
   });
@@ -991,7 +991,7 @@ function renderOffice(live,updated){
     const isWork=st==="working", isDone=st==="done", isBlocked=st==="blocked";
     const stCls=isWork?"work":isDone?"done":isBlocked?"blocked":"";
     const stTxt=isWork?"⌨️ working…":isDone?"✓ done":isBlocked?"⚠ blocked":(a.status||"waiting");
-    const stLine=stTxt+(a.updatedAt?(" · "+relTime(a.updatedAt)):"");
+    // status word + relative updated time as its own [data-rel-ts] node (30s ticker refreshes it)
     const badge=isDone?`<span class="officeBadge done" aria-label="done">✓</span>`
       :isBlocked?`<span class="officeBadge blocked" aria-label="blocked">⚠</span>`
       :isWork?`<span class="officeBadge work" aria-label="working">⌨</span>`:"";
@@ -1002,7 +1002,8 @@ function renderOffice(live,updated){
       `<div class="who"></div><div class="say"></div><div class="st"></div>`;
     d.querySelector(".who").textContent=a.name;
     d.querySelector(".say").textContent=shortSay(a.bubble);
-    d.querySelector(".st").textContent=stLine;
+    const stEl=d.querySelector(".st"); stEl.textContent=stTxt;
+    if(a.updatedAt){ const sp=document.createElement("span"); sp.dataset.relTs=a.updatedAt; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(a.updatedAt); stEl.appendChild(sp); }
     box.appendChild(d);
   });
   const up=document.getElementById("officeUpdated");
@@ -1395,7 +1396,8 @@ function renderDM(data,live){
     const head=document.createElement("div"); head.className="pinHead";
     const dot=document.createElement("span"); dot.className="dot "+dotCls; head.appendChild(dot);
     const nm=document.createElement("b"); nm.textContent=selAgent.face+" "+selAgent.name; head.appendChild(nm);
-    const meta=document.createElement("span"); meta.className="tsLine"; meta.textContent=stTxt+(selAgent.updatedAt?(" · "+relTime(selAgent.updatedAt)):""); head.appendChild(meta);
+    const meta=document.createElement("span"); meta.className="tsLine"; meta.textContent=stTxt; head.appendChild(meta);
+    if(selAgent.updatedAt){ const sp=document.createElement("span"); sp.dataset.relTs=selAgent.updatedAt; sp.dataset.relPrefix=" · "; sp.textContent=" · "+relTime(selAgent.updatedAt); meta.appendChild(sp); }
     pin.appendChild(head);
     if(selAgent.task){ const tk=document.createElement("div"); tk.className="pinTask"; tk.textContent="🧰 "+selAgent.task; pin.appendChild(tk); }
     if(selAgent.say){ const sy=document.createElement("div"); sy.className="pinSay"; sy.textContent="“"+selAgent.say+"”"; pin.appendChild(sy); }
@@ -1547,7 +1549,7 @@ function renderAgents(data){
       const hr=document.createElement("div"); hr.className="hrNote"; hr.textContent="HR: "+hit.hrNote; cJob.appendChild(hr);
     }
     if(hit&&hit.updatedAt){
-      const tsd=document.createElement("div"); tsd.className="tsLine"; tsd.textContent="Updated "+relTime(hit.updatedAt); cJob.appendChild(tsd);
+      const tsd=document.createElement("div"); tsd.className="tsLine"; tsd.textContent="Updated "; const tsp=document.createElement("span"); tsp.dataset.relTs=hit.updatedAt; tsp.textContent=relTime(hit.updatedAt); tsd.appendChild(tsp); cJob.appendChild(tsd);
     }
     const cStatus=document.createElement("td");
     const dot=document.createElement("span"); dot.className="dot "+dotCls;
@@ -1575,6 +1577,12 @@ function renderAgents(data){
 let liveStatus=null;
 fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{});
 setInterval(()=>{ fetch("status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ if(j){liveStatus=j; renderAgents(j);} }).catch(()=>{}); },3000);
+/* relative-time ticker: refresh ONLY [data-rel-ts] labels every 30s — no layout/scroll/sig-guard impact */
+setInterval(()=>{
+  document.querySelectorAll("[data-rel-ts]").forEach(el=>{
+    el.textContent=(el.dataset.relPrefix||"")+relTime(el.dataset.relTs||"");
+  });
+},30000);
 // initial render from embedded fallback if fetch has not landed yet
 renderAgents(null);
 
