@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · audited efficiency scores applied (HR self-score excluded)",
+  "updated": "2026-12-15 · Play prep ready · owner asks: key timing/backup place + trust pick number",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -335,9 +335,9 @@
     {
       "name": "Play Store Release Owner",
       "face": "🛒",
-      "status": "done",
-      "task": "Prep-only (no key created, no gradle/docs edited, nothing submitted): exact pre-submission checklist in order from docs/SIGNING.md + docs/PLAYSTORE.md + docs/PRIVACY.md — (0) version/minify/16KB gates, (1) [OWNER ONLY] keytool creates ~/.obs-phone-signing/obs-phone-release.jks (alias obsphone, RSA2048, 10000d) + 2-place offline backup + Play App Signing enrolment, (2) [OWNER ONLY] platform/android/keystore.properties with placeholders only, never commit (already git-ignored :30/:61/:62), (3) [AGENT future round] exact signingConfigs snippet spec (file-absent = unsigned fallback; current build.gradle.kts:78-82 has none), (4) :app:bundleRelease AAB (app/build/outputs/bundle/release/app-release.aab), RTMPS test switch confirmed off, (5) internal-testing install on clean device + PLAYSTORE §8 smoke + Tester TODO6 licence-screen check in the release AAB, (6) [OWNER account, agent drafts] Console fields filled from drafts: hosted PRIVACY.md (effective date + monitored email TODO), Data safety (§4, superseded for RTMPS builds by §9.3 paste-ready text), MediaProjection/FGS + foreground-only camera/mic declarations, review notes, IARC questionnaire, assets/descriptions, GPL source offer ≥3 years, no official-OBS wording. Blockers: (1) q2 — owner said 'sure' but no key-made/backup-place evidence (ROADMAP gate 9: treated unanswered, Play waits; create key when + name backup place?); (2) q-trust — owner said 'ok', no numbered pick (gate 8 default option 3 test-only switch, release strict); NO proven-RTMPS claim in listing/Data safety until device gates 6-7 pass — PRIVACY.md wording 'built in but not yet device-proven, do not rely on it'; (3) TODO6 — Tester release-AAB licence/version check is the only open NOTICE §5 item (parity rebuild + relink zip c89a5de2… done; ⚠️ marker stays until PASS); (4) icon/screenshots — Visual Designer specs in /tmp/opencode/swarm-visual.md (viewfinder+REC-dot icon, no icon exists in repo today; 6 core + 2 conditional screenshots; 1024x500 feature graphic, no RTMPS claim); Marketing shoots first, UI draws, owner approves. Report: /tmp/opencode/swarm-playstore-owner.md.",
-      "say": "🛒 Play Store prep done, nothing submitted: checklist written in order (your secret seal → private settings file never shared → builder wiring spec → app-shop kit → clean-tablet try-out → shop page from our privacy notes). Blocked on you making the seal when you're ready, the padlock-trust pick, the Tester's app-shop kit licence check, and the icon/photos still to be drawn and shot.",
+      "status": "working",
+      "task": "Console listing drafts (honest, no RTMPS claim)",
+      "say": "Drafting store listing text for your approval.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🛒 Play Store helper: nothing sent to the shop and no secret seal made yet — that seal is yours alone to create and back up somewhere safe offline, and its secret must never be shared or saved online. When you're ready, say when you'll make it and where the backup lives (not the secret itself), and we can then pack the app-shop version and try it on a clean tablet. We won't claim locked streaming works until the padlock test passes on your tablet, and the shop icon and photos still need making from the designer's notes.",
@@ -520,6 +520,14 @@
       "from": "Marketing 📣",
       "text": "Demo film: after v0.4.1 passes your tablet tests, OK to film the 30-second REC-timer clip then?",
       "note": "Default: yes, film after fixes proven.",
+      "answer": "",
+      "askedAt": "2026-12-15"
+    },
+    {
+      "id": "q-trust-fu",
+      "from": "Planner 📐",
+      "text": "Padlock-trust pick (number please): 1 = install test certificate on tablet, 2 = app pinning, 3 = test-only switch (recommended, release stays strict).",
+      "note": "Default if silent: option 3.",
       "answer": "",
       "askedAt": "2026-12-15"
     }
@@ -1291,6 +1299,13 @@
       "text": "🔨 Builder here — photo color order verified end-to-end.",
       "reply": "⏳ Android Builder: queued behind the performance fix in the colour-conversion code — it hasn't landed yet, so I'm standing by rather than starting the texture-copy change out of order.",
       "ts": "2026-12-15T10:25:34.912851+00:00"
+    },
+    {
+      "id": "dm-59",
+      "agent": "Play Store Release Owner 🛒",
+      "text": "🛒 Play Store helper here — prep checklist ready, nothing submitted.",
+      "reply": "🛒 Play Store helper: nothing sent to the shop and no secret seal made yet — that seal is yours alone to create and back up somewhere safe offline, and its secret must never be shared or saved online. When you're ready, say when you'll make it and where the backup lives (not the secret itself), and we can then pack the app-shop version and try it on a clean tablet. We won't claim locked streaming works until the padlock test passes on your tablet, and the shop icon and photos still need making from the designer's notes.",
+      "ts": "2026-12-15T10:26:53.113154+00:00"
     }
   ],
   "next": [

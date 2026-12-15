@@ -87,7 +87,7 @@ void mobile_nv12_rotate(uint8_t *dst, size_t dst_stride, const uint8_t *src,
 {
 	uint32_t angle = degrees_cw % 360;
 	uint32_t row, x;
-	uint32_t out_w, out_h;
+	uint32_t out_h;
 
 	if (!dst || !src || width == 0 || height == 0)
 		return;
@@ -107,13 +107,10 @@ void mobile_nv12_rotate(uint8_t *dst, size_t dst_stride, const uint8_t *src,
 		return;
 	}
 
-	if (angle == 90 || angle == 270) {
-		out_w = height;
+	if (angle == 90 || angle == 270)
 		out_h = width;
-	} else {
-		out_w = width;
+	else
 		out_h = height;
-	}
 
 	/* Luma. */
 	for (row = 0; row < height; row++) {
