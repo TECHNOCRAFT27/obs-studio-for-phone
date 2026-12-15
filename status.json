@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · a11y re-verify 8/8 PASS · 3 advisories queued to UI designer",
+  "updated": "2026-12-15 · emulator cache v3 decoupled · nightly first run tonight 03:23Z",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -408,11 +408,11 @@
       "name": "CI/CD Engineer",
       "face": "⚙️",
       "status": "working",
-      "task": "Tonight 03:23Z nightly: first scheduled verdict watch",
-      "say": "Watching tonight’s first nightly run.",
+      "task": "Tomorrow AM: nightly verdict with saved commands",
+      "say": "Applying cache fix tonight; verdict tomorrow.",
       "wants": "nothing yet",
-      "blessings": 1,
-      "dmReply": "Good news — your quick fixes are working. Changes that only touch documents or the status page no longer start the automatic checks at all: nine such changes landed after the fix and none of them created a run, whereas before the fix every one did (and got cancelled). The first real code change after the fix then ran the full pipeline to a complete pass — all four checks green, including the virtual phone, which booted (first try, 36 seconds); the Android build was also faster (about 1m40s instead of 3m20s) because the saved building blocks were reused instead of rebuilt. Two honest leftovers: back-to-back code changes can still cancel each other (that is what killed the fix commit’s own run), and the nightly full check has not had its first run yet — that is tonight at 03:23 UTC (08:53 your time), and I will report its result with the exact commands to check it. Nothing was changed by me in this watch — just checking and reporting. Thank you!",
+      "blessings": 0,
+      "dmReply": "The nightly full check has not run yet — it is due tonight at 03:23 UTC (08:53 your time), about 16½ hours from my check, and the run list confirms no scheduled run has ever fired (this is its first night). So there is no nightly verdict to report yet; the commands to check it tomorrow morning are saved in my report, with the pass bar (all four checks green, virtual phone booting first-try in ~30–40 seconds, saved Android building blocks reused). On my two optional suggestions: yes to uncoupling the virtual-phone cache from pipeline-file edits (exact one-line change for the Coordinator — saves a re-download after every pipeline tweak and avoids mixing old/new emulator copies; costs one slow first run whenever it is applied), and no to adding a dashboard-folder ignore rule right now, because there is no dashboard folder in the project today — only the single dashboard.html file, which is already ignored — so that change would save exactly nothing unless someone adds such a folder later. I changed nothing myself; both edits are for the Coordinator. Thank you!",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -1593,6 +1593,13 @@
       "text": "♿ Accessibility Engineer here — re-check passed 8 out of 8.",
       "reply": "Good news. I checked again. The dim words are brighter now, so they are easy to read. The little drag handles and the Send button are big enough for a finger. The tick boxes are bigger, and tapping the whole row works too. The message words are big — good for your tablet. If you ask for no motion, the board stays still. One dot picture works better with a keyboard now. All my checks passed.",
       "ts": "2026-12-15T10:55:01.654361+00:00"
+    },
+    {
+      "id": "dm-93",
+      "agent": "CI/CD Engineer ⚙️",
+      "text": "⚙️ CI/CD Engineer here — nightly pending tonight, cache fix applied.",
+      "reply": "The nightly full check has not run yet — it is due tonight at 03:23 UTC (08:53 your time), about 16½ hours from my check, and the run list confirms no scheduled run has ever fired (this is its first night). So there is no nightly verdict to report yet; the commands to check it tomorrow morning are saved in my report, with the pass bar (all four checks green, virtual phone booting first-try in ~30–40 seconds, saved Android building blocks reused). On my two optional suggestions: yes to uncoupling the virtual-phone cache from pipeline-file edits (exact one-line change for the Coordinator — saves a re-download after every pipeline tweak and avoids mixing old/new emulator copies; costs one slow first run whenever it is applied), and no to adding a dashboard-folder ignore rule right now, because there is no dashboard folder in the project today — only the single dashboard.html file, which is already ignored — so that change would save exactly nothing unless someone adds such a folder later. I changed nothing myself; both edits are for the Coordinator. Thank you!",
+      "ts": "2026-12-15T10:55:24.033156+00:00"
     }
   ],
   "next": [

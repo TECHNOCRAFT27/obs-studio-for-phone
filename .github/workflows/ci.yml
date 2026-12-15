@@ -220,9 +220,9 @@ jobs:
           path: |
             ${{ env.ANDROID_HOME }}/emulator
             ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
-          key: sdk-emulator-x86_64-api35-v2-${{ hashFiles('.github/workflows/ci.yml') }}
-          restore-keys: |
-            sdk-emulator-x86_64-api35-
+          key: sdk-emulator-x86_64-api35-v3
+          # literal key (no ci.yml hash): pipeline edits must not bust the cache.
+          # Bump v3->v4 when emulator package / API35 image / NDK changes.
 
       - name: Install x86_64 system image (if cache missed)
         run: |
