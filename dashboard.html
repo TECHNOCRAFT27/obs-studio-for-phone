@@ -579,9 +579,16 @@ const FALLBACK_QUESTIONS = [
 ];
 const forumDrafts={};
 const forumSent={};
+const forumSending={};
+const forumFailed={};
+let lastQuestionsData=null;
 function renderQuestions(data){
   const box=document.getElementById("questions"); if(!box) return;
-  const activeId=(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("forumInput"))?document.activeElement.dataset.qid:null;
+  lastQuestionsData=data;
+  const ae=document.activeElement;
+  const wasActive=(ae&&ae.classList&&ae.classList.contains("forumInput"))?ae:null;
+  const activeId=wasActive?wasActive.dataset.qid:null;
+  const activeSel=wasActive?{start:wasActive.selectionStart,end:wasActive.selectionEnd}:null;
   let raw=(data && Array.isArray(data.questions) && data.questions.length)?data.questions:FALLBACK_QUESTIONS;
   const items=raw.map((q,i)=>{
     if(typeof q==="string") return {id:"q"+(i+1), text:q.trim(), from:"Team", answer:""};
@@ -610,18 +617,33 @@ function renderQuestions(data){
       inp.addEventListener("input",()=>{ forumDrafts[it.id]=inp.value; });
       const btn=document.createElement("button"); btn.type="button"; btn.className="forumBtn"; btn.textContent="Send answer";
       const done=document.createElement("div"); done.className="small forumDone"; done.hidden=true; done.textContent="✓ Saved — thanks!";
-      const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=true; fail.textContent="⚠ server offline — answer in chat instead";
+      const fail=document.createElement("div"); fail.className="small forumFail"; fail.hidden=!forumFailed[it.id]; fail.textContent="⚠ server offline — answer in chat instead";
+      if(forumSending[it.id]){ inp.disabled=true; btn.disabled=true; btn.textContent="Sending…"; }
       async function sendAnswer(){
-        const answer=inp.value.trim(); if(!answer) return;
-        btn.disabled=true; btn.textContent="Sending…";
+        const answer=inp.value.trim(); if(!answer||forumSending[it.id]) return;
+        forumSending[it.id]=true; delete forumFailed[it.id];
+        btn.disabled=true; btn.textContent="Sending…"; inp.disabled=true;
         try{
           const r=await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:it.id,answer})});
           if(!r.ok) throw new Error("bad status "+r.status);
           forumSent[it.id]=answer; delete forumDrafts[it.id];
+          delete forumSending[it.id];
           inp.value="";
-          done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
+          if(inp.isConnected){
+            done.hidden=false; fail.hidden=true; inp.disabled=true; btn.textContent="Saved ✓";
+          } else {
+            /* a 3s poll rebuilt this row mid-POST: re-render so the saved answer shows now */
+            renderQuestions(lastQuestionsData);
+          }
         }catch(e){
-          btn.disabled=false; btn.textContent="Send answer"; done.hidden=true; fail.hidden=false;
+          delete forumSending[it.id];
+          forumFailed[it.id]=true;
+          if(inp.isConnected){
+            btn.disabled=false; btn.textContent="Send answer"; inp.disabled=false; done.hidden=true; fail.hidden=false;
+          } else {
+            /* detached by a poll: re-render restores draft + offline note */
+            renderQuestions(lastQuestionsData);
+          }
         }
       }
       btn.addEventListener("click",sendAnswer);
@@ -633,7 +655,14 @@ function renderQuestions(data){
   });
   if(activeId){
     const ni=box.querySelector('.forumInput[data-qid="'+activeId+'"]');
-    if(ni){ ni.focus(); try{ const v=ni.value.length; ni.setSelectionRange(v,v); }catch(e){} }
+    if(ni){
+      ni.focus();
+      try{
+        const s=Math.min(activeSel?activeSel.start:ni.value.length, ni.value.length);
+        const en=Math.min(activeSel?activeSel.end:ni.value.length, ni.value.length);
+        ni.setSelectionRange(s,en);
+      }catch(e){}
+    }
   }
 }
 

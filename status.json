@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · RTMPS hardening verified · stale labels swept",
+  "updated": "2026-12-15 · forum caret/duplicate-send fixes live",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 9 simplicity audit (text only): 67 replacements — action-style headings (Do this now / Answer these / Test the new app / See who is doing what), jargon removed or explained same-line (libobs, bitrate, dropped frames, Xcode, commits, local server gone), short sentences in hints, Today/Issues/Next lists, chart note, try-it steps, graph labels, planner fallback; layout/drag/polling/forum logic untouched",
-      "say": "Done ✅ Plain words everywhere now: your jobs say 'Do this now', buttons say what happens, and tech words are gone or explained right there.",
+      "task": "Round 10 forum draft-loss audit: draft-on-input + restore + focus already sound; fixed real bugs — caret/selection now preserved across 3s re-renders (was reset to end), in-flight POST state (forumSending) blocks duplicate Enter/click sends and disables the input, poll-detached success/failure now re-renders immediately (saved answer thread or restored draft + offline note via forumFailed) instead of updating invisible detached nodes; success still clears only that input + shows ✓ Saved — thanks!",
+      "say": "Done ✅ Your typed answers are safe now, even if the page refreshes mid-send. Sending twice by accident is blocked too.",
       "blessings": 5
     },
     {
