@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · relink versioning rule in · asset-naming review next",
+  "updated": "2026-12-15 · fresh RTMPS verify PASS · emulator boot patch in",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -75,8 +75,8 @@
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Round 7: verify RTMPS test-switch default-OFF in current test/debug APKs via strings/objdump, confirm no key material in log paths",
-      "say": "PASS (narrow), evidence in /tmp/opencode/swarm-security7.md. Current dist test APK == debug APK (sha dc9f36db..., replaced mid-audit 15:37): arm64 libobsphone.so has exactly ONE mbedtls_ssl_conf_authmode callsite with w1=2 (VERIFY_REQUIRED, TLS_client macro); RTMP_TLS_LoadCerts disasm shows parse_path->ca_chain->epilogue, ZERO authmode calls (VERIFY_OPTIONAL compiled out, as default OFF requires; symbol exists in mbedtls lib as expected). Source default OFF verified (CMake option OFF, Gradle opt-in only). No key material: CANARY count 0; playpath format strings present but double-gated by RTMP_LOGWARNING. CAVEATS: (A) stale ON-configured .cxx cache in build tree — clean before release; (B) current .so built WITHOUT cacerts patch (/etc/ssl/certs Linux branch only) — RTMPS will fail CA load on Android, rebuild clean+reverify; (C) only arm64 is full-engine.",
+      "task": "Asked Manager for work (fresh verify PASS)",
+      "say": "Fresh build PASS all checks. Device session next.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: q2 signing decision (you said sure ✓)"
@@ -84,9 +84,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "v0.4.1 asset naming/claims review",
-      "say": "Checking release page names can’t mislead testers.",
+      "status": "done",
+      "task": "Round 23: add relink-zip versioning rule to NOTICE §5 TODO5 area",
+      "say": "Added versioning rule to NOTICE.md §5 TODO5 (only §5 touched, uncommitted, marker/checklist intact): one relink-<tag>-arm64-v8a.zip per tagged release as GitHub Release asset on that tag; contents frozen at tag time (5 FFmpeg + 3 mbedTLS .a matching that tag's shipped .so, both build scripts at tag, licenses/, README 3-year validity from THAT tag's publication date); superseded bundles stay untouched on old releases, never overwrite published bundle (wrong pre-announcement upload: replace only with Legal digest re-verify, r18 precedent). dmReply: Legal r23 — versioning rule added to NOTICE §5 TODO5; marker+checklist untouched, TODO6 still gates removal.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -95,13 +95,13 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "Launch-day execution sequence (§18)",
-      "say": "Writing the exact ship-hour order.",
+      "status": "done",
+      "task": "Round 14: appended §18 to docs/MARKETING.md only (+67 lines, verified at EOF after §17) — Day 0 hour-by-hour execution sequence in manager order: 07:00 gates verified (A/B pass-fail recorded, C decides variant; A fail stops day) -> 08:00 Coordinator tags/publishes v0.4.1 (tag+verified APK, Block-2 legal/pin checks if C passed) -> 09:00 owner films §8 shots 1-6 on release build if not already (fail = no paste) -> 10:00 lock Block 1 vs Block 2 decision -> 11:00 paste chosen §10 block (+§13 screenshot blocks, Gate D links) -> 12:00 verify live page verbatim + pin §14 comment -> 13:00 DM welcome to volunteered tester (§16 DM1) -> afternoon monitor first comments with §12 replies (Reply 3 RTMPS only if Block 2, else fallback) -> 18:00 close-out into §11 Day 1-7. Every step: who, gate condition, exact paste source. Honest limits retained throughout (Android 10+ arm64, foreground-only, unencrypted RTMP unless Gate C/Block 2, independent not official). Nothing committed/posted.",
+      "say": "📣 Round 14 done: §18 in MARKETING.md — Day 0 sequence 07:00 gates → 08:00 publish → 09:00 film → 11:00 paste Block 1/2 → pin §14 → tester DM → §12-monitored replies, each step who/gate/paste-source.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
-      "dmReply": "Bumping with one real update since launch (thread: [thread URL]) — since posting, [tester/device with their OK] reported [the real issue in one line]; that's now [fixed in BUILD/COMMIT — retest welcome / logged as issue #…]. Unchanged limits: Android 10+, arm64, foreground only, rtmp:// unencrypted to your own server, no Play Store/iOS yet, independent not official OBS. Release: [release URL] — a Camera-chip report (green/grey + exact text) from an untested device helps most. Thank you!"
+      "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in."
     },
     {
       "name": "Repo Scout",
@@ -119,13 +119,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 12: HR-BOARD.md promotion/relegation table + SKILLS.md matrix created",
-      "say": "Boards written: docs/HR-BOARD.md (20 people, ⭐ ladder + triggers) and docs/SKILLS.md (learn-next from GitHub thresholds + Scout borrowables). Not committed.",
+      "task": "Round 13: roster duplication audit — retired-marker cleanup for old UI designer",
+      "say": "Roster fix ready in /tmp/opencode/swarm-hr13.md: mark old UI designer ‘(replaced)/retired’ (keep ⭐5 history), rename active to plain UI designer in same edit. Final: 19 working + 1 retired.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — your people board and skills plan are ready: every helper now has a star score, a clear way to earn the next star, and one new skill to practise in their next job."
+      "dmReply": "Hi — you had two UI designers on the board, which is confusing. I recommend keeping the old one's stars and work history, marking it ‘replaced’, and leaving one clear UI designer working — 19 helpers plus 1 retired."
     },
     {
       "name": "Project Manager",
@@ -186,8 +186,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Diagnose CI emulator boot timeout",
-      "say": "Full CI proven. Fixing emulator boot steps.",
+      "task": "Watch emulator retry run after boot patch",
+      "say": "Boot patch in — watching the retry run.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -196,12 +196,12 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 22 READ-ONLY final QA (no code edited, git diff empty) — report /tmp/opencode/swarm-ui-qa.md. Per-card PASS at 1280+380 except 2 fix-needed: (1) P1 DM pinned card: full say/task up to 1360ch (Camera Specialist) / 866ch (Security) makes sticky pin ~230px at 1280 and >430px (taller than 262px thread) at 380, hiding messages — fix: cap .pinSay/.pinTask max-height+overflow auto. (2) P2 graph at 380: svg scales to 320px -> 4px tap targets/5px labels — fix: min-width 640px + overflow-x auto pan ≤760. Also noted: status has both 'UI designer' and 'UI designer (new)' (20 agents, board renders both faithfully). Drag/poll-flicker/ticker all PASS. LAN HTTP 200 (103025 bytes), status.json parses.",
-      "say": "QA sign-off done ✅ All cards pass at tablet and phone widths except two: very long agent reports overflow their DM pinned card, and the graph gets too small on phones. Fixes specced in swarm-ui-qa.md.",
+      "task": "Round 23 QA fixes (dashboard.html only, +4/-2, uncommitted): P1 pinned card capped — .pinTask max-height:62px and .pinSay max-height:84px with overflow-y:auto (full text reachable by scrolling inside the pin, thread messages never covered; chose scrollable cap over ellipsis so nothing is lost). P2 graph pan: #graphBox{overflow-x:auto} + @media≤760 .graphSvg{min-width:560px} (nodes ~7px radius/9px labels at 380px, pan instead of shrink). Drag/poll/sig-guards untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103149 bytes).",
+      "say": "Done ✅ Long agent reports now scroll inside their pinned card instead of swamping the chat, and the team graph pans sideways on phones so dots stay tappable.",
       "wants": "",
       "blessings": 5,
       "updatedAt": "2026-12-15",
-      "dmReply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix."
+      "dmReply": "Fixed both spots from the final check: long agent reports scroll within their little card at the top of the chat, and the team-brain graph can be swiped sideways on your phone so the dots stay big enough to tap."
     },
     {
       "name": "Explainer",
