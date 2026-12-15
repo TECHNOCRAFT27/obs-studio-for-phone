@@ -245,10 +245,14 @@ FFmpeg libraries are linked statically from
    > **This offer is valid for at least three years from the date of this
    > release.** Application licences: About → Open-source licenses, or
    > assets/licenses/FFMPEG-NOTICE.txt + assets/licenses/LGPL-2.1.txt."
-   Still missing before Play for TODO 5: ⚠️ no FFmpeg build script in
-   `tools/android-deps/` yet (only `build-mbedtls.sh` is there — FFmpeg
-   was built by hand); the deps prefix archives are a local, untracked
-   prefix (`CMakeLists.txt:212`) and must be published/kept with the
+   Status (2026-12-15, Legal round 12): ⚠️ `tools/android-deps/build-ffmpeg.sh`
+   now **exists** (FFmpeg 8.0 pinned to commit `140fd653…`,
+   `--disable-gpl --disable-nonfree`, `--enable-pic`, `file,pipe`
+   protocols only, clean-prefix guard) but is **unexecuted** — the shipped
+   prefix archives still predate it (hand-built), so the ⚠️ PLACEHOLDER
+   marker stays until a clean rebuild with the script + Tester TODO 6.
+   Still missing before Play for TODO 5: publish/keep the deps prefix
+   archives (local, untracked prefix — `CMakeLists.txt:212`) with the
    release as the relink inputs. Exact in-app line pointing to the
    assets (use verbatim):
    `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`

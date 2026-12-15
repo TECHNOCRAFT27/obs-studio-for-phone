@@ -31,7 +31,7 @@ case "${ABI}" in
     *) echo "only arm64-v8a is scripted today (x86_64 = planner Option A)" >&2; exit 1 ;;
 esac
 SRC="${FFMPEG_SRC:-$(mktemp -d)/FFmpeg-n${VERSION}}"
-PREFIX="${ROOT}/third_party/android-deps/${ABI}"
+PREFIX="${FFMPEG_PREFIX:-${ROOT}/third_party/android-deps/${ABI}}"
 
 if [ ! -d "${SRC}/configure" ]; then
     echo "cloning FFmpeg n${VERSION}..."
@@ -61,6 +61,11 @@ echo "building FFmpeg ${VERSION} for ${ABI} -> ${PREFIX}"
         --arch="${ARCH}" \
         --sysroot="${SYSROOT}" \
         --cross-prefix="${CROSS}" \
+        --cc="${CROSS}clang" \
+        --cxx="${CROSS}clang++" \
+        --nm="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" \
+        --ar="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar" \
+        --ranlib="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib" \
         --enable-static --disable-shared \
         --disable-gpl --disable-nonfree --disable-version3 \
         --disable-programs --disable-doc --disable-debug \
