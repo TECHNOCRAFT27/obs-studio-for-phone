@@ -228,26 +228,37 @@ tests locked streaming.
 - **Effort: L** (large — background running touches the whole app;
   technical: foreground-service lifecycle).
 
-### v0.6.0 — "Ready to put in a public app store"
+### v0.6.0 — "Ready for F-Droid (the free-software store); Play deferred"
 
-- **Goal (one sentence):** a signed, privacy-checked build that either
-  store (Google Play, or the free-software F-Droid store) could accept.
+- **Shipping target (owner decided 2026-12-15): F-Droid first,
+  Google Play deferred.** F-Droid rebuilds the app themselves from
+  our public source, so anyone can check the shipped app matches
+  the code we publish.
+- **Goal (one sentence):** a privacy-checked, rebuildable-from-source
+  release that F-Droid can accept and ship.
 - **Tasks:**
-  - [ ] Real release signing, kept secret and never put in GitHub
-    (technical: upload keystore in CI secrets, `signingConfigs`,
-    signed AAB for Play).
+  - [ ] F-Droid metadata draft (the listing file: app name, source
+    link, licence, build steps) and submit it as a merge request
+    to F-Droid's app-list repository (technical: `fdroiddata` MR).
+  - [ ] Reproducible builds: a clean build from public source only,
+    using the repo's own dependency scripts (`tools/android-deps/`
+    pattern — remaining engine/FFmpeg/jansson build scripts still
+    to be added, overlaps CI Option A), proven by rebuilding and
+    getting the same file fingerprint (checksum).
   - [ ] Privacy page matches what the app really does (what leaves the
     phone, what stays) (technical: `docs/PRIVACY.md` vs manifest).
-  - [ ] F-Droid listing prep: reproducible build notes, licence files
-    for borrowed code (technical: `docs/PLAYSTORE.md`, metadata).
   - [ ] Store assets: icon, screenshots, short description.
-  - [ ] Owner decision: try Play first, F-Droid first, or both.
-- **Done when (owner can test this):** install the store-style signed
-  build on the tablet over the old one — it opens, records, and goes
-  live exactly as before, and the privacy wording matches what the
-  owner sees the app do.
+- **Play deferred — blockers parked, not forgotten:** your secret
+  signing key (dashboard q2, still owner-only — agents never make
+  or hold it) is **no longer on the critical path**; Play app
+  enrolment, signed bundle upload, and Play's data-safety forms
+  wait until you choose to revive Play.
+- **Done when (owner can test this):** install the clean-source
+  (F-Droid-style) build on the tablet over the old one — it opens,
+  records, and goes live exactly as before, and the privacy
+  wording matches what the owner sees the app do.
 - **Effort: M** (medium — half paperwork, half build settings;
-  technical: release signing + store metadata).
+  technical: F-Droid metadata + reproducible-build proof).
 
 ## Paused / backlog — parked until the blocker is gone
 
@@ -417,7 +428,7 @@ treated below as **unanswered**, defaults apply. Statuses:
 | 6 | RTMPS good smoke — locked stream works (sprint B step 4) | Tester 🧪 runs lab + Owner on tablet | **OPEN** — host half PASS-evidenced (Tester: good server up, TLS 1.3 handshake OK); device half pending | 60 s LIVE to test locked server (`rtmps://…`), timer counting, server-side recording plays back picture+sound, plain unlocked `rtmp://` still works. Tester report with log + Owner “playback OK” |
 | 7 | RTMPS bad smoke — fake padlock refused (sprint B step 5) | Tester 🧪 + Security 🔐; Owner taps | **OPEN** — host half PASS-evidenced (Tester: bad hostname mismatch refused on host); in-app refusal still to prove | Bad/self-made certificate server refused loudly (“Cert verify failed”), **never** shows LIVE/unlocked. Log line + Owner screenshot of the refusal |
 | 8 | q-trust answer — test trust choice | Owner picks (dashboard ❓ q-trust); Planner records | **WAITING-OWNER** — only a short “ok” so far, no numbered pick; **default: option 3** test-only switch at build time, release stays strict | Numbered answer (1/2/3) present, **or** default applied as just stated. Which path was used is written in the test report |
-| 9 | Signing decision q2 — your secret app seal | **Owner only** (agents never make or hold your key) | **WAITING-OWNER** — short “sure” recorded, but no key-made / backup-place evidence yet; **default: GitHub-only ship**, Play waits | Owner confirms yes **and** names the offline backup place, then makes the key (owner only). **Blocks Play Store only:** while unanswered, v0.4.1 can still ship on GitHub as a clearly labelled test-signed (debug-signed) download |
+| 9 | F-Droid readiness — public source + rebuild proof (was: Play signing q2) | Coordinator 🧭 + Legal ⚖️ on evidence; Owner only for the deferred Play key | **OPEN** — shipping target is now F-Droid (owner decision 2026-12-15); q2 signing key still **WAITING-OWNER** but **no longer critical-path** (Play deferred); **default: F-Droid path** | Evidence: build recipe in repo from public source only (`tools/android-deps/` scripts + remaining engine/FFmpeg/jansson steps), clean rebuild proof (same APK fingerprint), F-Droid metadata draft + `fdroiddata` merge request ready. Key-made/backup evidence needed **only if Play is revived**; until then v0.4.1 ships on GitHub/F-Droid path as a clearly labelled test-signed download |
 | 10 | CI note — which automatic check ran | Coordinator 🧭 / Tester 🧪 (agents) | **PASS-evidenced** — CI Option B live in `.github/workflows/ci.yml` (`llvm-readelf` ELF audit: no machine paths in `DT_NEEDED`, `libobs.so` SONAME/links, 16 KB `0x4000`; preview-only builds warned by name). Option A (full deps in CI) still future | CI log shows full-vs-preview mode + ELF audit result, **or** a dated accepted-risk note here. No “CI tested the full app” claim without it. (Legal gate for RTMPS: **OPEN**, evidence in `NOTICE.md` §7 — needed before any Block 2 claim) |
 
 ### Gate-evidence log — dated proof filed (newest first)
@@ -460,8 +471,10 @@ treated below as **unanswered**, defaults apply. Statuses:
    `[repo URL]` (Gate D) before publishing.
 6. **Publish:** `gh release create v0.4.1 --title "<chosen title>"`
    with the chosen block as the body and the APK attached.
-   Never attach signing keys. If gate 9 is still open, the release
-   text must keep its “test-signed / not on Play Store” limits.
+   Never attach signing keys. If gate 9 (F-Droid readiness) is
+   still open, the release text must keep its “GitHub download,
+   F-Droid pending, not on Play Store (deferred)” limits — the
+   Play signing key (q2) does not block this ship.
 7. **Pin the first comment immediately** (`docs/MARKETING.md` §14):
    paste the §14 comment right after the release goes live, with
    the streaming line chosen *before* pasting (Block 2 wording if
@@ -475,7 +488,7 @@ In simple words: when every ship gate above has passed, the
 Coordinator runs these steps top to bottom. Tick each line off
 with its evidence; do not skip ahead.
 
-- [ ] 1. **Verify gates 1–10 evidence is filed** (screenshots, RTMPS logs, q-trust path used, q2 state, CI mode) — Coordinator 🧭
+- [ ] 1. **Verify gates 1–10 evidence is filed** (screenshots, RTMPS logs, q-trust path used, gate-9 F-Droid state, CI mode) — Coordinator 🧭
 - [ ] 2. **Bump version — place 1 of 4:** `CMakeLists.txt` project `VERSION 0.4.0 → 0.4.1` — Coordinator 🧭
 - [ ] 3. **Bump version — place 2 of 4:** `core/mobile-context.c:15` `MOBILE_VERSION "0.4.1"` — Coordinator 🧭
 - [ ] 4. **Bump version — place 3 of 4:** `platform/android/app/build.gradle.kts` `versionName "0.4.1"` — Coordinator 🧭
@@ -487,7 +500,7 @@ with its evidence; do not skip ahead.
 - [ ] 10. **Tag:** `git tag -a v0.4.1 -m "…"` on `main` only — Coordinator 🧭
 - [ ] 11. **Push:** `git push origin main --tags` — Coordinator 🧭
 - [ ] 12. **Pick variant:** Gate C (RTMPS good+bad) passed in full ⇒ Block 2 (WITH RTMPS); anything less ⇒ Block 1 (WITHOUT claim, default) — Coordinator 🧭 (Owner 🙋 only if Gate C evidence is disputed)
-- [ ] 13. **Publish release:** `gh release create v0.4.1 --title "<chosen §10 title>"` with the chosen block as body (links filled) + APK asset attached; never attach signing keys — Coordinator 🧭
+- [ ] 13. **Publish release:** `gh release create v0.4.1 --title "<chosen §10 title>"` with the chosen block as body (links filled) + APK asset attached; never attach signing keys (assets and Block 1/2 variant unchanged — store path is F-Droid, Play deferred) — Coordinator 🧭
 - [ ] 14. **Pin first comment:** paste `docs/MARKETING.md` §14 comment immediately, streaming line chosen *before* pasting, then pin it — Coordinator 🧭
 - [ ] 15. **Dashboard update:** set `latestRelease` in `status.json` to v0.4.1 (version, release URL, fixed list) + refresh `updated` line — Coordinator 🧭
 - [ ] 16. **Notify:** tell the Owner 🙋 the release is live (link + “test it on your tablet”); forum/announcement posts only after step 14 — Coordinator 🧭

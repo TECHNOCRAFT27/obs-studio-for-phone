@@ -1819,8 +1819,8 @@ function pollStatus(){
        Local edits (DM select/send, forum POST) still render via their own direct renderDM calls. */
     if(!t||t===lastStatusText) return;
     let j=null; try{ j=JSON.parse(t); }catch(e){ return; }
-    lastStatusText=t;
     if(j){ liveStatus=j; renderAgents(j); }
+    lastStatusText=t; /* stamp AFTER successful render, so a throwing render can't poison the fingerprint (next poll retries) */
   }).catch(()=>{});
 }
 pollStatus();
