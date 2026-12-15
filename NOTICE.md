@@ -190,9 +190,10 @@ FFmpeg libraries are linked statically from
   `libavformat 62.3.100`, `libswresample 6.1.100`, `libswscale 9.1.100`
   (`include/<lib>/version.h` + `version_major.h`, both ABI prefixes;
   `CMakeLists.txt` also calls the prefix "FFmpeg 8.x + jansson").
-- Libraries in the arm64-v8a prefix: `libavcodec.a`, `libavformat.a`,
-  `libavutil.a`, `libswresample.a`, `libswscale.a` — plus `libavfilter.a`,
-  which the x86_64 prefix does **not** have (see TODO 2).
+- Libraries shipped (evidence in TODO 2): `libavcodec`, `libavformat`,
+  `libavutil`, `libswresample`, `libswscale` only. The arm64-v8a prefix
+  also contains a `libavfilter.a` that is **not linked or shipped**
+  (absent from the x86_64 prefix too).
 - Build flags ✅ verified already: the configure string embedded in
   `libavutil.a` (`strings …/libavutil.a`) contains `--disable-gpl
   --disable-nonfree --disable-everything --enable-avformat
@@ -201,14 +202,25 @@ FFmpeg libraries are linked statically from
 
 **Remaining TODOs before release (do not ship with this marker):**
 
-1. [ ] [Coordinator] Record the exact upstream FFmpeg release tag that
-   these component versions came from (the prefix has no version file;
-   component versions above must match the tag 1:1) and pin it like
-   mbedTLS (cf. `docs/PLAYSTORE.md` §9.1).
-2. [ ] [Coordinator] Confirm from the actual link line which `.a` files
-   end up in the shipped `.so` — in particular whether `libavfilter.a`
-   (present in arm64-v8a, absent in x86_64, not in the configure string's
-   `--enable-` list) is linked or a leftover. List only linked libs here.
+1. [x] **DONE (2026-12-15, Legal round 9)** [Coordinator] Exact versions
+   recorded from `third_party/android-deps/arm64-v8a/include/`
+   (`libavutil/version.h`, `libavcodec/version.h`, `libavformat/version.h`
+   + `version_major.h` files): **libavutil 60.8.100, libavcodec 62.11.100,
+   libavformat 62.3.100, libswresample 6.1.100, libswscale 9.1.100** —
+   FFmpeg **8.0** (build log: `found suitable version "8.0"`). If the deps
+   prefix is ever rebuilt, re-record these numbers before shipping.
+2. [x] **DONE (2026-12-15, Legal round 9)** [Coordinator] Linked-library
+   check: shipped set is only the five libraries above. Evidence:
+   `third_party/obs-studio/libobs/CMakeLists.txt:15`
+   `find_package(FFmpeg 8.0 REQUIRED avformat avutil swscale swresample
+   OPTIONAL_COMPONENTS avcodec)`; same file `:253-257` links
+   `FFmpeg::avcodec/avformat/avutil/swscale/swresample` (no avfilter;
+   `tools/libobs-android/CMakeLists.txt:11` lists the same five); build
+   log `configure_stdout.txt` found components `avformat avutil swscale
+   swresample avcodec`; and `strings` on the arm64 `libobs.so` from
+   `dist/obs-phone-v0.4.1-test.apk` gives **0 avfilter matches**
+   (independently re-verified). So `libavfilter.a` in the prefix is an
+   unlinked leftover — not shipped, no FFmpeg-avfilter duties.
 3. [ ] [Tester] Re-run the flags check on the exact archives shipped:
    `strings third_party/android-deps/<ABI>/lib/libavutil.a | grep -E "^--"`
    must show `--disable-gpl` + `--disable-nonfree` and no `--enable-gpl` /

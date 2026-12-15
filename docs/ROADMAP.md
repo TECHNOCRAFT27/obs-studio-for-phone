@@ -509,6 +509,34 @@ unless the device smoke passes in full.
   stores) — claim “device-proven” only after the 60-second good
   test plays back **and** the fake-certificate test is refused.
 
+### Block 1 vs Block 2 decision criteria — when may we claim RTMPS? (2026-12-15)
+
+In simple words: Block 2 (release text that claims locked
+streaming works) is allowed **only** when all of this proof is
+filed — anything less means Block 1 (no RTMPS claim), which is
+always the safe default:
+
+- **Block 2 allowed iff ALL pass:** owner retests #1–#4 PASS
+  (gates 1–4); device good smoke PASS — 60 s locked LIVE, timer
+  counting, recording plays back picture+sound, plain unlocked
+  streaming still works (gate 6); device bad smoke PASS — fake
+  certificate refused loudly, never LIVE (gate 7); legal/pin
+  release checks done (exact version + hash pinned, licence texts
+  shipped); release links/version ready. Both smoke halves are
+  required — one half alone is not enough.
+- **Block 1 (default) if anything above is pending, partial, or
+  failed** — including “code is built” or “host test passed”:
+  that never counts as device proof.
+- **Rotation bullet:** the “360° turn verified” line survives in
+  either block **only if** gate 5's full-turn tablet test passes;
+  if it fails, delete that bullet (and keep the “rotation retest
+  pending” limit line) — this alone does not change Block 1 vs 2.
+
+**Who decides:** the Coordinator 🧭, on filed evidence only — no
+owner vote is needed, and an RTMPS claim never ships on a vote;
+the Owner 🙋 is asked only if the Gate C evidence itself is
+disputed.
+
 ## Post-v0.4.1 order — decision note (2026-12-15)
 
 In simple words: after v0.4.1 ships, four candidate jobs compete.

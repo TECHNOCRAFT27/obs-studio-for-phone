@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · gate evidence log current · ship-variant criteria next",
+  "updated": "2026-12-15 · LGPL texts ship in APK · FFmpeg TODO4 done",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -31,9 +31,9 @@
     {
       "name": "Tester",
       "face": "🧪",
-      "status": "done",
-      "task": "Round8 planning: scope x86_64 preview slice + cost full x86_64 engine for emulator smoke tests",
-      "say": "Preview x86_64 is cheap (abiFilters + force preview branch; stub FFmpeg prefix must be bypassed) and enables launch/UI/pattern smoke only. Full x86_64 is closer than expected: jansson done, mbedTLS script exists, only FFmpeg x86_64 script/build is real work — and it unlocks RTMPS/record/kill-stream on emulator. Details swarm-x86slice.md.",
+      "status": "working",
+      "task": "FFmpeg strings re-check (TODO3)",
+      "say": "Re-checking binary for forbidden flags.",
       "blessings": 4
     },
     {
@@ -47,9 +47,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "working",
-      "task": "v0.4.1 Block 1 vs 2 decision criteria",
-      "say": "Writing exactly which announcement unlocks when.",
+      "status": "done",
+      "task": "ROADMAP Block1/2 criteria: Block2 iff gates1-4+device good/bad+legal all PASS",
+      "say": "Block criteria written: proof decides, Coordinator calls it.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Record FFmpeg linked-libs evidence in NOTICE §5",
-      "say": "Confirmed: filter library not shipped. Recording proof.",
+      "task": "§5 TODO5 source-offer text + mark TODO4 done",
+      "say": "Licence texts now ship in the app. Writing source offer.",
       "blessings": 4
     },
     {
@@ -590,6 +590,12 @@
       "agent": "Coordinator 🧭",
       "text": "Welcome! Pick an agent on the left (DM list) or type below — your message lands here instantly.",
       "reply": "Welcome! Pick an agent on the left and type below — I relay answers into this thread. Tablet stuck? Send the small text under the Camera box."
+    },
+    {
+      "id": "dm-2",
+      "agent": "🧭 Coordinator",
+      "text": "x",
+      "reply": ""
     }
   ]
 }

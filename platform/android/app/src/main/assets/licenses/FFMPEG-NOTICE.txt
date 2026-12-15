@@ -1,0 +1,12 @@
+FFmpeg notice
+=============
+This app includes FFmpeg 8.0 libraries (libavutil 60.8.100, libavcodec
+62.11.100, libavformat 62.3.100, libswresample 6.1.100, libswscale
+9.1.100), built with --disable-gpl --disable-nonfree and linked
+statically into libobs.so. FFmpeg is licensed under the GNU Lesser
+General Public License version 2.1 or later (see LGPL-2.1.txt in this
+folder). Source code: https://github.com/FFmpeg/FFmpeg (tag n8.0) and
+the exact build configuration used is recorded in NOTICE.md section 5
+of the app repository. You may relink the app with a modified FFmpeg
+using the object/library files produced by our documented build
+(tools/android-deps/).

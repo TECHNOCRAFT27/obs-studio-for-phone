@@ -54,7 +54,7 @@ android {
             // libobs reads its effects from disk during obs_reset_video().
             // Pack them as assets; MainActivity copies them into filesDir and
             // registers that directory with obs_add_data_path().
-            assets.srcDirs("../../../third_party/obs-studio/libobs/data")
+            assets.srcDirs("../../../third_party/obs-studio/libobs/data", "src/main/assets")
         }
     }
 
