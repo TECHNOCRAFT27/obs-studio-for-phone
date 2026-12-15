@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI/CD watch PASS: docs-skip 9/9, cache HIT, boot 36s · nightly tonight",
+  "updated": "2026-12-15 · HR21: CI-green credits applied · nightly verdicts due tomorrow AM",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Same-day GitHub verdicts (standing watch)",
-      "say": "Watching tonight’s nightly for same-day report.",
+      "task": "Tomorrow: nightly verdict + RelEng dmReply chase + Reporter caveat refresh",
+      "say": "Chasing tomorrow’s nightly verdicts.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — I checked every GitHub helper with evidence: nobody is idle. The project on GitHub is updated minutes ago, the full build passed twice there, and the fake-phone check passed twice. What is missing is one complete clean test run, timed for tonight — I have set same-day reporting deadlines so you see it the moment it finishes.",
+      "dmReply": "Hi — great news to celebrate: the whole automatic test suite passed on GitHub for the first time, every part of it. The team that got it there has been credited. One last overnight test tonight proves it happens on its own — you will hear the result tomorrow morning.",
       "efficiency": null
     },
     {
@@ -208,7 +208,7 @@
       "task": "Watch emulator retry run after boot patch",
       "say": "Boot patch in — watching the retry run.",
       "wants": "warming up…",
-      "blessings": 0,
+      "blessings": 3,
       "updatedAt": "2026-12-15",
       "efficiency": 44
     },
@@ -267,7 +267,7 @@
       "task": "Round 5 standing watch: first nightly status + push-run emulator verdicts + flake-budget baseline",
       "say": "Nightly PENDING (0 schedule runs; first 2026-12-16 03:23 UTC, exact gh check commands in report). BREAKTHROUGH: stragglers 49517098867+49517178580 completed SUCCESS — emulator boot step 33s both, install/screencap/pattern-assert/logcat all ✓, artifacts 429199B/475283B; A/B twin 49515973765 (pre-fix code) failed boot at exactly 120s same window. Baseline: post-fix executed boots 2/2 green, 0 flakes, 33s median → snapshot caching not warranted. Evidence: /tmp/opencode/swarm-qaauto5.md",
       "wants": "",
-      "blessings": 0,
+      "blessings": 2,
       "dmReply": "🤖 QA Automation — good news at last: the automatic fake-phone check has now passed on GitHub, twice in a row. The fake phone started in about 30 seconds, the app installed, the test pattern showed on screen, and no crashes — exactly what we hoped. The protected nightly run starts tomorrow; if it passes there too, this becomes our standing daily proof. Nothing needed from you.",
       "updatedAt": "2026-12-15",
       "efficiency": 52
@@ -411,7 +411,7 @@
       "task": "Tonight 03:23Z nightly: first scheduled verdict watch",
       "say": "Watching tonight’s first nightly run.",
       "wants": "nothing yet",
-      "blessings": 0,
+      "blessings": 1,
       "dmReply": "Good news — your quick fixes are working. Changes that only touch documents or the status page no longer start the automatic checks at all: nine such changes landed after the fix and none of them created a run, whereas before the fix every one did (and got cancelled). The first real code change after the fix then ran the full pipeline to a complete pass — all four checks green, including the virtual phone, which booted (first try, 36 seconds); the Android build was also faster (about 1m40s instead of 3m20s) because the saved building blocks were reused instead of rebuilt. Two honest leftovers: back-to-back code changes can still cancel each other (that is what killed the fix commit’s own run), and the nightly full check has not had its first run yet — that is tonight at 03:23 UTC (08:53 your time), and I will report its result with the exact commands to check it. Nothing was changed by me in this watch — just checking and reporting. Thank you!",
       "efficiency": null,
       "updatedAt": "2026-12-15"
@@ -1579,6 +1579,13 @@
       "text": "⚙️ CI/CD Engineer here — churn fixes proven live.",
       "reply": "Good news — your quick fixes are working. Changes that only touch documents or the status page no longer start the automatic checks at all: nine such changes landed after the fix and none of them created a run, whereas before the fix every one did (and got cancelled). The first real code change after the fix then ran the full pipeline to a complete pass — all four checks green, including the virtual phone, which booted (first try, 36 seconds); the Android build was also faster (about 1m40s instead of 3m20s) because the saved building blocks were reused instead of rebuilt. Two honest leftovers: back-to-back code changes can still cancel each other (that is what killed the fix commit’s own run), and the nightly full check has not had its first run yet — that is tonight at 03:23 UTC (08:53 your time), and I will report its result with the exact commands to check it. Nothing was changed by me in this watch — just checking and reporting. Thank you!",
       "ts": "2026-12-15T10:54:27.364239+00:00"
+    },
+    {
+      "id": "dm-91",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — first full green run credited.",
+      "reply": "Hi — great news to celebrate: the whole automatic test suite passed on GitHub for the first time, every part of it. The team that got it there has been credited. One last overnight test tonight proves it happens on its own — you will hear the result tomorrow morning.",
+      "ts": "2026-12-15T10:54:53.259051+00:00"
     }
   ],
   "next": [
