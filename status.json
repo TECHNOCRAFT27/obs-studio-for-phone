@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR review criteria set for both new hires",
+  "updated": "2026-12-15 · narrow DM fixes in · full-board sweep next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -28,8 +28,8 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "DM pinned card narrow-width check",
-      "say": "Checking chat headers fit small portrait screens.",
+      "task": "Full-board regression sweep vs status.json shapes",
+      "say": "Checking every card renders with today’s data.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look."
