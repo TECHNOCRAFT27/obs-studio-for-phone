@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · dashboard template hunt filed · drag-system costing next",
+  "updated": "2026-12-15 · icon wiring spec filed · adaptive icon build queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -311,12 +311,12 @@
     {
       "name": "Visual Designer",
       "face": "🖌️",
-      "status": "done",
-      "task": "Round 3 READ-ONLY dashboard visual spec (no dashboard.html touched, no commit, no images) — /tmp/opencode/swarm-visual2.md. Owner brief: human-made, cartoony, simpler. Grounded in current dashboard.html cold tokens (gradients/radial glow/uppercase eyebrows/hover-lift, lines 23-84) + DEPARTMENTS.md roster. (1) Palette: warm charcoal bg #201C19 flat, well #171310, card #2B2622/#342E29, line #453D36, text #F7EFE6 (13.1:1 on card), muted #C9BBA9 (8:1), faint #9A8A78 (5.1:1, meta only) — all contrast ratios computed+verified via python WCAG luminance. Dept hues text-safe/deep-tint pairs: Office slate #93A9BF/#2E3B47, Engineering orange #FF9E57/#57331A, Quality teal #45C4B0/#17463F, Design pink #FF8FA3/#5A2733, Product blue #6BB8FF/#1E405F (6.2-7.3:1 on card); HR stone neutral outside depts; status leaf #7BC96F/amber #FFC24D/coral #FF6B6B kept distinct from dept hues, brand #E81123 large-only, focus #FFD166; no purple anywhere. (2) Avatars: circle chip 40px (head 48/table 28/desk 56), dept deep-tint bg + 2.5px dept ring, roster emoji face ~50% size centred, 12px status dot bottom-right with --bg notch (amber bob only, reduced-motion off), name 16px/700 + muted one-liner, dept by ring+emoji never eyebrow text; header mark reuses round-2 app-icon.svg. (3) Shape/type: radius 8/14/20/28/999 (kills mixed 10-16-20), ONE soft warm shadow + border, no hover lift, buttons solid+0 3px 0 press, ZERO gradients rule, system-ui 800 headings 28/20/16, body 16px/1.55, sentence-case labels (delete uppercase tracked eyebrows), no negative tracking, emoji-as-icons (✅⏳🚧), 8px spacing rhythm, tinted rows replace dashed hairlines, reduced-motion rules. (4) Three before/after card examples in words (KPI card, agent card, progress bar) + global don'ts.",
-      "say": "🖌️ Dashboard restyle spec done: warm charcoal palette with 5 dept hues (verified contrast), emoji circle-chip avatars with dept rings, chunky radii + flat/one-shadow rules, bigger sentence-case type — UI can implement straight from swarm-visual2.md.",
+      "status": "working",
+      "task": "Play banner + screenshot frame specs",
+      "say": "Specifying store banner safe zones.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖌️ Visual Designer: I have written the new look for the dashboard — warm dark-brown colours instead of cold blue-grey, each team gets its own friendly colour (orange for builders, teal for quality, pink for design and so on), people become round picture badges with their emoji faces, and everything gets rounder corners, bigger words and no shiny gradients. It should feel hand-made and a bit cartoony, like a friendly noticeboard instead of a robot control panel. The UI designer just follows my written recipe next.",
+      "dmReply": "🖌️ Visual Designer: I have written the exact instructions for putting our new icon into the app — the big phone-style version that fits every home-screen shape (round, squircle, square), plus a simple one-colour version for themed home screens and old-fashioned small copies as backup. The picture was shrunk a little on purpose so its corners never get cut off. The UI designer just follows the recipe file by file next.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -1460,6 +1460,13 @@
       "text": "🔎 Scout here — dashboard template finds ready.",
       "reply": "Round 8 done: 7 dashboard/UI finds appended with license verdicts, all MIT-safe except anthropics/skills contents (ideas-only). Best fits: free-dashboard-templates (single-file+pastel), Gridstack if drag cards needed, Open Props+Radix tokens. NEXT FOR MANAGER: Planner decides drag-cards yes/no; otherwise tokenize+inline-SVG path is ready to build.",
       "ts": "2026-12-15T10:42:46.498606+00:00"
+    },
+    {
+      "id": "dm-74",
+      "agent": "Visual Designer 🖌️",
+      "text": "🖌️ Visual Designer here — icon wiring spec ready.",
+      "reply": "🖌️ Visual Designer: I have written the exact instructions for putting our new icon into the app — the big phone-style version that fits every home-screen shape (round, squircle, square), plus a simple one-colour version for themed home screens and old-fashioned small copies as backup. The picture was shrunk a little on purpose so its corners never get cut off. The UI designer just follows the recipe file by file next.",
+      "ts": "2026-12-15T10:43:16.058774+00:00"
     }
   ],
   "next": [
