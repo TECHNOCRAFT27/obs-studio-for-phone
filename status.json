@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · plain-words glossary linked · explainer expanding terms",
+  "updated": "2026-12-15 · Advisor DM reply posted to dm-3 (what is RTMPS)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -154,9 +154,9 @@
     {
       "name": "Advisor",
       "face": "🧭",
-      "status": "done",
-      "task": "Reply to owner DM dm-3: what is RTMPS",
-      "say": "Answered owner's RTMPS question in plain words in swarm-advisor-dm.md / dmReply for Coordinator to paste into dm-3.",
+      "status": "working",
+      "task": "Ship-order tracking (dm-3 answered)",
+      "say": "Answered your RTMPS question in DM. Ask me anything else there.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -737,7 +737,7 @@
       "id": "dm-3",
       "agent": "🧭 Advisor",
       "text": "what is RTMPS",
-      "reply": "",
+      "reply": "🧭 Advisor: RTMPS is the padlocked version of our “Go live” live streaming: your video and your secret stream key (the password-like code word for your channel) travel locked, so nobody passing by on the same Wi-Fi can read or steal them. We are adding it because the app today only uses the unlocked version, which is okay at home but not safe for public streaming. For testing, we will use a test-only switch so only test builds trust our test server’s self-made certificate (its ID card), while the normal app still refuses fake certificates. What you need to do is approve that test switch, and when we are ready tap Go live to our test address for 60 seconds and then to the bad-certificate address, so we can prove locked streaming works and fakes are refused.",
       "ts": "2026-12-15T09:33:33.292379+00:00"
     }
   ],
