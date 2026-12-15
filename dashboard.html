@@ -219,33 +219,33 @@
   <div class="logo">●</div>
   <div>
     <h1>OBS Phone — Project Dashboard</h1>
-    <div class="sub">Your phone streaming studio, explained simply. Updated <span id="today"></span>.</div>
+    <div class="sub">Turn your phone into a live studio. Plain words. Updated <span id="today"></span>.</div>
   </div>
   <span class="badge rc">Version 0.4.0</span>
-  <span class="badge" id="testsBadge">Tests: 13 / 13 passing</span>
-  <span class="badge" id="ciBadge">GitHub CI: green</span>
+  <span class="badge" id="testsBadge">Checks: 13 of 13 passed</span>
+  <span class="badge" id="ciBadge">Auto-checks on GitHub: all green</span>
 </header>
 
 <main>
   <section class="card wide" id="card-you-team" style="border:2px solid var(--amber)">
-    <h2>🙋 You + Team</h2>
-    <p class="hint">Drag the ⠿ grip on a card title to move cards. Your jobs are left. Team questions are right.</p>
+    <h2>🙋 You + Team — do these first</h2>
+    <p class="hint">Drag ⠿ on a title to move a card. Left: your jobs. Right: team questions.</p>
     <div class="youTeam">
       <div class="youCol">
-        <h3>🙋 Your tasks</h3>
-        <p class="hint">Try these on your tablet. Then type what you saw. A screenshot is perfect.</p>
+        <h3>👉 Do this now</h3>
+        <p class="hint">Try these. Then type what you saw. A screenshot helps.</p>
         <ul class="check" id="yourTasks"></ul>
       </div>
       <div class="youCol">
-        <h3>❓ Questions for you</h3>
-        <p class="hint">Answer in the chat. Short answers are fine.</p>
+        <h3>❓ Answer these</h3>
+        <p class="hint">Short answers are fine. Or reply in the chat.</p>
         <ul class="check" id="questions"><li class="qItem">Loading questions…</li></ul>
       </div>
     </div>
   </section>
   <section class="card wide" id="card-office">
-    <h2>🏢 Virtual office — watch the team work</h2>
-    <p class="hint">Bobbing and typing = working now. ✓ = done. ⚠ = stuck. The bubble is what they are doing right now.</p>
+    <h2>🏢 Watch the team work</h2>
+    <p class="hint">Bobbing = working. ✓ done. ⚠ stuck. The bubble says what they do now.</p>
     <div class="office"><div class="floor" id="office"></div></div>
     <p class="small" id="officeUpdated" style="margin-top:10px"></p>
   </section>
@@ -253,11 +253,11 @@
     <h2>🧠 Planner is thinking…</h2>
     <p class="hint">Reply to any agent by name in chat, e.g. 'Planner: …'</p>
     <div class="thinkLines" id="plannerThink"><p>Planner has not shared thoughts yet. Check back soon.</p></div>
-    <h3 style="margin:16px 0 4px">What each agent thinks</h3>
+    <h3 style="margin:16px 0 4px">Each agent's view, in their words</h3>
     <div id="plannerViews"><div class="small">No agent views yet.</div></div>
   </section>
   <section class="card" id="card-release" style="border:2px solid var(--green)">
-    <h2>🚀 Latest release — test this</h2>
+    <h2>🚀 Test the new app — download it</h2>
     <p class="hint">Version <b>v0.4.0</b>. One tap gets the newest app.</p>
     <a class="dlBtn" href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/releases/latest" target="_blank" rel="noopener">⬇️ Download v0.4.0</a>
     <h3>What's fixed</h3>
@@ -274,11 +274,11 @@
       <li>3. Record 10 seconds. Play it back.</li>
       <li>4. Turn the tablet while recording.</li>
     </ul>
-    <p class="small">Older test builds, like rc.2, are in the release history on GitHub.</p>
+    <p class="small">Older test versions are in the GitHub release list.</p>
   </section>
   <section class="card wide teamCluster" id="card-agents">
-    <h2>🧑‍🤝‍🧑 Agent table — who does what</h2>
-    <p class="hint">Team cluster, next to your card above. A worker finishes → asks the manager → Planner finds the next job.</p>
+    <h2>🧑‍🤝‍🧑 See who is doing what</h2>
+    <p class="hint">A worker finishes, then asks the manager. The manager asks Planner. Planner finds the next job.</p>
     <div class="tableWrap">
       <table class="agents">
         <thead><tr><th>Agent</th><th>Job</th><th>Status</th><th>What they do next</th></tr></thead>
@@ -288,80 +288,80 @@
     <p class="small" id="agentUpdated" style="margin-top:10px"></p>
   </section>
   <section class="card wide" id="card-graph">
-    <h2>🕸️ Team brain — who connects to what</h2>
+    <h2>🕸️ Team brain — tap a dot</h2>
     <p class="hint">Tap a dot. Lit-up dots and lines are its neighbours.</p>
     <div id="graphBox"></div>
     <p class="small graphDetail" id="graphDetail">Tap a dot to see what it connects to.</p>
   </section>
   <section class="card" id="card-what">
-    <h2>📺 What is this app?</h2>
-    <p class="hint">OBS Phone turns your Android phone or tablet into a small live-streaming studio — like OBS Studio on a computer, but made for touch screens. It can show your camera, your mic, or your whole screen, record it as a video file, or send it live to the internet.</p>
+    <h2>📺 What this app does</h2>
+    <p class="hint">This app makes your phone or tablet a small live studio. Show your camera, your screen, or your voice. Save it as a video. Or send it live on the internet.</p>
     <div class="flow">
       <div class="box"><b>📷 Camera</b><span>your face / the room</span></div>
-      <div class="box"><b>🖥️ Screen</b><span>whatever is on the tablet</span></div>
+      <div class="box"><b>🖥️ Screen</b><span>everything on your screen</span></div>
       <div class="box"><b>🎙️ Mic</b><span>your voice</span></div>
       <div class="arr">➜</div>
-      <div class="box engine"><b>⚙️ OBS engine inside</b><span>the real OBS brain (libobs), rebuilt for phones</span></div>
+      <div class="box engine"><b>⚙️ Video engine inside</b><span>the part that mixes video, made for phones</span></div>
       <div class="arr">➜</div>
       <div class="box"><b>💾 Record</b><span>a video file on your device</span></div>
-      <div class="box live"><b>🔴 Go live</b><span>stream to YouTube / Twitch / any server</span></div>
+      <div class="box live"><b>🔴 Go live</b><span>send live to YouTube, Twitch, or the internet</span></div>
     </div>
   </section>
 
   <section class="card wide" id="card-journey">
-    <h2>🏁 How far we have got</h2>
+    <h2>🏁 See how far we got</h2>
     <p class="hint">We build step by step. Here is how far each step got.</p>
     <h3 style="margin:14px 0 2px">📊 Tap a bar — see that step</h3>
     <p class="hint">Tap or hover a bar. Its card lights up below.</p>
-    <div class="phaseChart" id="phaseChart" role="group" aria-label="Progress chart. Tap a bar to highlight its card."></div>
-    <p class="small" id="phaseChartNote" style="margin-top:8px">Tap a bar to highlight its card.</p>
+    <div class="phaseChart" id="phaseChart" role="group" aria-label="Progress chart. Tap a bar. Its card lights up below."></div>
+    <p class="small" id="phaseChartNote" style="margin-top:8px">Tap a bar. Its card lights up below.</p>
     <div class="grid cols2" id="phases" style="margin-top:14px"></div>
     <div style="margin-top:18px">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <b>All steps together</b><span class="pnum" id="pnum">0%</span>
+        <b>Whole project so far</b><span class="pnum" id="pnum">0%</span>
       </div>
       <div class="pbar"><i id="pfill"></i></div>
-      <p class="small" style="margin:8px 0 0">The phone app works. We still need a final check on a real phone. The iPhone app waits for a Mac.</p>
+      <p class="small" style="margin:8px 0 0">The phone app works. We still check it on a real phone. iPhone waits for a Mac.</p>
     </div>
   </section>
 
   <section class="card wide" id="card-timeline">
-    <h2>🕐 Timeline + tracker</h2>
-    <p class="hint">How far each step got, and every release on the way.</p>
+    <h2>🕐 See every release</h2>
+    <p class="hint">Each step's score, then every release in order.</p>
     <div id="tracker"></div>
     <ol class="tl" id="timeline"></ol>
   </section>
   <section class="card" id="card-today">
-    <h2>✅ What you can do today (rc.2)</h2>
+    <h2>✅ Ready to use today</h2>
     <ul class="check" id="todayList"></ul>
   </section>
 
   <section class="card" id="card-issues">
-    <h2>⚠️ Known issues right now</h2>
+    <h2>⚠️ Problems we know about</h2>
     <div id="issues"></div>
   </section>
 
   <section class="card" id="card-growth">
-    <h2>📈 Growth tracker — releases over time</h2>
-    <p class="hint">Each bar is a public release. Taller = more total work done up to that release (number = commits saved in version control).</p>
+    <h2>📈 Watch us grow, release by release</h2>
+    <p class="hint">Each bar is one release. Taller bar = more work done by then. Number on top = saved versions.</p>
     <div class="chart" id="chart"></div>
     <p class="small" id="chartNote"></p>
   </section>
 
   <section class="card" id="card-next">
-    <h2>👉 What happens next</h2>
+    <h2>👉 What we do next</h2>
     <ol class="next" id="nextSteps"></ol>
   </section>
 
   <section class="card" id="card-try">
-    <h2>⬇️ Try it yourself</h2>
-    <p style="margin:0 0 8px">1. Download <code>obs-phone-0.4.0-rc.2.apk</code> from the GitHub release.</p>
-    <p style="margin:0 0 8px">2. Install it, open <b>OBS Phone</b>, allow camera + microphone.</p>
-    <p style="margin:0">3. Green <b>Camera</b> chip = it's capturing. Red <b>Record</b> / <b>Go live</b> buttons include on-screen timers while working.</p>
-    <p class="small" style="margin-top:12px">Plain-English project notes: <code>docs/PROJECT.md</code> · Settings &amp; build commands: <code>docs/CONFIG.md</code> · This dashboard: just open this file in any browser.</p>
+    <h2>⬇️ Try it in 3 steps</h2>
+    <p style="margin:0 0 8px">1. Download <code>obs-phone-0.4.0-rc.2.apk</code>.</p>
+    <p style="margin:0 0 8px">2. Install it. Open <b>OBS Phone</b>. Allow camera and microphone.</p>
+    <p style="margin:0">3. Green <b>Camera</b> box = camera works. Red <b>Record</b> and <b>Go live</b> buttons show a timer while they run.</p>
+    <p class="small" style="margin-top:12px">Simple guide: <code>docs/PROJECT.md</code> · Settings help: <code>docs/CONFIG.md</code> · This page works offline too.</p>
   </section>
 </main>
-<footer>Built by the OBS Phone agent team · Data snapshot <span id="snapdate"></span> · Open <code>dashboard.html</code> in a browser any time — no internet needed.</footer>
+<footer>Made by the agent team · Page date <span id="snapdate"></span> · Works offline too.</footer>
 
 <script>
 const PHASES = [
@@ -380,7 +380,7 @@ const AGENTS = [
   {face:"🧪", name:"Tester", job:"Tests the app. Tries to break it before you do.", status:"working", next:"Reports what passed and what failed.", blessings:4},
   {face:"🧐", name:"Critic", job:"Reads the code hard. Hunts for bugs.", status:"done", next:"Sends the bug list to the manager.", blessings:4},
   {face:"📐", name:"Planner", job:"Finds the next job for each agent.", status:"done", next:"Reads finished reports, then gives new jobs.", blessings:3},
-  {face:"🔐", name:"Security", job:"Keeps your stream key and data safe.", status:"done", next:"Waits. Called again before any public release.", blessings:3},
+  {face:"🔐", name:"Security", job:"Keeps your secret live key and data safe.", status:"done", next:"Waits. Called again before any public release.", blessings:3},
   {face:"⚖️", name:"Legal/Play", job:"Handles store rules, privacy and release checks.", status:"done", next:"Waits. Needed before the Play Store release.", blessings:4},
   {face:"📣", name:"Marketing", job:"Writes posts. Tells people about the app.", status:"done", next:"Waits for the manager to say when to post.", blessings:3},
   {face:"🔎", name:"Repo Scout", job:"Watches the project files. Finds loose ends.", status:"done", next:"Reports loose ends to the Planner.", blessings:4},
@@ -392,37 +392,37 @@ const AGENTS = [
 ];
 
 const TODAY = [
-  ["ok","Open the app and grant camera + mic — the Camera chip turns green when capturing."],
-  ["ok","Record video to a file (Movies folder) with a red REC timer on screen."],
-  ["ok","Go live to any RTMP server (YouTube/Twitch/local) with a LIVE timer and dropped-frame counter."],
-  ["ok","Share your screen via Android's capture prompt."],
-  ["ok","Choose quality: 1.5M / 2.5M / 5M bitrate and H.264 or HEVC."],
-  ["no","iPhone version — code exists but needs a Mac to build and test."],
-  ["no","Background streaming (app closed) — stops safely when you leave the app for now."],
+  ["ok","Open the app. Allow camera and mic. The Camera box turns green when it works."],
+  ["ok","Record a video. It saves in the Movies folder. A red timer shows on screen."],
+  ["ok","Go live to YouTube, Twitch, or your own server. A LIVE timer counts up."],
+  ["ok","Share your screen. Android asks first — tap Allow."],
+  ["ok","Pick quality: 1.5M, 2.5M, or 5M. Bigger number = clearer picture, uses more internet."],
+  ["no","iPhone app: the code is saved. It needs a Mac to build."],
+  ["no","App closed = stream stops. For now."],
 ];
 
 const ISSUES = [
-  ["p0","Black preview on Redmi Pad SE (rc.1 screenshot)","App launches and engine runs, but the picture stayed black in landscape. Critic + tester are investigating; new Camera chip will show the exact reason on screen."],
-  ["p1","Final device check pending","Milestones 4–7 are code-complete; the official all-clear needs a full run-through on the tablet (camera → record → playback → stream)."],
-  ["info","iPhone build blocked on hardware","Needs a Mac with Xcode. Code is staged and waiting."],
+  ["p0","Black screen on tablet","Fixes are in. Please retest. Turn the tablet both ways."],
+  ["p1","Last check on a real phone is still pending","We need one full run on your tablet: camera, record, play it back, go live."],
+  ["info","iPhone app is paused","It needs a Mac. The code is saved and waiting."],
 ];
 
 const RELEASES = [
   {v:"v0.1.0", commits:1, note:"study & plan"},
-  {v:"v0.2.0", commits:2, note:"skeleton + test picture"},
+  {v:"v0.2.0", commits:2, note:"first test picture"},
   {v:"v0.3.0", commits:5, note:"first installable app"},
   {v:"v0.3.5", commits:10, note:"works on a real tablet"},
   {v:"v0.4.0-rc.1", commits:19, note:"camera, record, stream"},
-  {v:"v0.4.0-rc.2", commits:22, note:"new UI + crash fix"},
+  {v:"v0.4.0-rc.2", commits:22, note:"new look + crash fix"},
 ];
 
 const NEXT = [
-  "Fix the black preview (critic + tester findings, then a new rc build for your tablet).",
-  "You: install rc.2+, tap Restart camera, screenshot the Camera chip line — that one line tells us the exact fault if any.",
-  "Full device pass: 30-second recording played back, 5-minute live stream to a local server.",
-  "Cut v0.4.0 final once the device pass is green.",
-  "Mac day: build the iPhone version, fix compile errors, test on a real iPhone.",
-  "Store prep: icons, screenshots from this new UI, privacy page, signing.",
+  "Fix the black screen, then send you a new test version.",
+  "You: install it, tap Restart camera, send a screenshot of the Camera box.",
+  "Full test: record 30 seconds and play it back. Go live for 5 minutes.",
+  "Release the final v0.4.0 when the tests pass.",
+  "Mac day: build the iPhone app and test it on a real iPhone.",
+  "Store prep: app pictures, privacy page, and signing papers so the store accepts the app.",
 ];
 
 function el(html){ const d=document.createElement("div"); d.innerHTML=html; return d.firstElementChild; }
@@ -502,7 +502,7 @@ if(trackerBox){
 }
 
 document.getElementById("chartNote").textContent =
-  "22 saved versions (commits) in total · latest = v0.4.0-rc.2 · every release is tagged in GitHub so nothing is ever lost.";
+  "22 saved versions in total. Newest: v0.4.0-rc.2. Every release is saved on GitHub, so nothing is lost.";
 
 const nextBox=document.getElementById("nextSteps");
 NEXT.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; nextBox.appendChild(li); });
@@ -672,7 +672,7 @@ function renderOffice(live,updated){
   if(up) up.textContent=updated2Text(updated);
 }
 function updated2Text(updated){
-  return updated?("Updated: "+updated):"Saved snapshot — open via the local server for live updates.";
+  return updated?("Updated: "+updated):"Saved copy — open the live page for fresh news.";
 }
 
 /* ---- planner thinking panel: status.json plannerThink + agents[].view ---- */
@@ -694,7 +694,7 @@ function renderPlanner(data,live){
 }
 
 /* ---- node graph ("brain"): status.json graph, embedded fallback offline ---- */
-const FALLBACK_PLANNER_THINK = "Planner thinking (latest):\n• DONE: v0.4.0 shipped + confirmed on your tablet.\n• NOW: leftover critic fixes (screen gate, failStop) into v0.4.1.\n• NEXT: RTMPS secure streaming (legal gate OPEN) → signing prep → background streaming.\n• PAUSED: iPhone (no Mac at home).\n• Your move: retest list on YOUR TASKS card. One line from you unblocks the next release.";
+const FALLBACK_PLANNER_THINK = "Planner thinking (latest):\n• Done: v0.4.0 shipped. It works on your tablet.\n• Now: fix the last camera and screen bugs for v0.4.1.\n• Next: secure live video (called RTMPS), then signing, then background streaming.\n• Paused: iPhone. We need a Mac.\n• Your move: use the task list above. One line from you unblocks the next release.";
 const FALLBACK_GRAPH = {
   "nodes": [
     {
@@ -719,22 +719,22 @@ const FALLBACK_GRAPH = {
     },
     {
       "id": "engine",
-      "label": "⚙️ OBS engine (libobs)",
+      "label": "⚙️ Video engine",
       "type": "core"
     },
     {
       "id": "rec",
-      "label": "💾 Record MP4",
+      "label": "💾 Save video",
       "type": "out"
     },
     {
       "id": "live",
-      "label": "🔴 Go Live RTMP",
+      "label": "🔴 Go live",
       "type": "out"
     },
     {
       "id": "rtmps",
-      "label": "🔐 RTMPS (v0.4.1)",
+      "label": "🔐 Secure live (RTMPS)",
       "type": "out"
     },
     {
@@ -964,7 +964,7 @@ function renderGraph(data){
     const nbs=neighbours(id);
     nbs.forEach(nb=>nodeEls[nb.id]&&nodeEls[nb.id].classList.add("nb"));
     edgeEls.forEach(l=>{ if(l.dataset.a===id||l.dataset.b===id) l.classList.add("hl"); });
-    if(detail) detail.textContent="🔗 "+byId[id].label+" ("+byId[id].type+") — connected to: "+(nbs.length?nbs.map(n=>n.label).join(", "):"nothing yet");
+    if(detail) detail.textContent="🔗 "+byId[id].label+" connects to: "+(nbs.length?nbs.map(n=>n.label).join(", "):"nothing yet");
   }
   nodes.forEach(n=>{
     const grp=nodeEls[n.id];
@@ -1019,8 +1019,8 @@ function renderAgents(data){
   });
   const up=document.getElementById("agentUpdated");
   if(up) up.textContent=data&&data.updated
-    ? "Updated: "+data.updated+" · Tests: "+(data.tests||"-")+" · "+(data.ci||"")
-    : "Saved snapshot — open via the local server for live updates.";
+    ? "Updated: "+data.updated+" · Checks: "+(data.tests||"-")+" · "+(data.ci||"")
+    : "Saved copy — open the live page for fresh news.";
   if(data&&data.progress!=null){ const pf=document.getElementById("pfill"); if(pf) pf.style.width=data.progress+"%"; }
 }
 let liveStatus=null;
