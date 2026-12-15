@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · FFmpeg build script written (reproduction TODO) · legal review next",
+  "updated": "2026-12-15 · FFmpeg script hardened (pin/pic/clean-guard) · legal F1 next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Review FFmpeg script config vs NOTICE §5 claims",
-      "say": "Checking the build script matches the paperwork.",
+      "task": "NOTICE §5 F1 stale-text fix",
+      "say": "Updating paperwork: script exists now (unexecuted).",
       "blessings": 4
     },
     {
