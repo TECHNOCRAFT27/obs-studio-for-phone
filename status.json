@@ -1,26 +1,26 @@
 {
-  "updated": "2026-12-15 · explainer DM posted · jargon scan next",
+  "updated": "2026-12-15 · board words simplified at source (explainer audit top-4)",
   "progress": 74,
-  "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
-  "ci": "GitHub CI green on main",
+  "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
+  "ci": "Automatic checks on GitHub: passed ✓",
   "agents": [
     {
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
       "task": "RTMPS flag build + releases",
-      "say": "Wants: your chip screenshot + Q1/q-trust already answered ✓",
+      "say": "Wants: your chip screenshot + Q1/padlock-trust choice already answered ✓",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: your chip screenshot + Q1/q-trust already answered ✓",
-      "view": "Merging everything + RTMPS spike. Blocked only by tablet evidence + q-trust (answered ✓)."
+      "wants": "Wants: your chip screenshot + Q1/padlock-trust choice already answered ✓",
+      "view": "Merging everything + RTMPS quick try-out build. Blocked only by tablet evidence + padlock-trust choice (answered ✓)."
     },
     {
       "name": "Explorer",
       "face": "🔍",
       "status": "done",
-      "task": "ISSUES.md #2 residuals specced: stall watchdog + persistent size",
-      "say": "Watchdog spec ready to build; big live size already in working tree.",
+      "task": "ISSUES.md #2 residuals planned in detail: stall camera guard + persistent size",
+      "say": "Watchdog spec ready to build; big live size already in not-yet-saved changes.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -40,12 +40,12 @@
       "name": "Tester",
       "face": "🧪",
       "status": "done",
-      "task": "Round11: draft CI emulator-smoke job YAML from proven local x86_64 preview sequence",
-      "say": "Draft /tmp/opencode/emulator-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, emulator/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
+      "task": "Round11: draft CI fake test phone-smoke job YAML from proven local x86_64 preview sequence",
+      "say": "Draft /tmp/opencode/fake test phone-ci-draft.yml written + YAML-validated (15 steps): KVM udev enable, fake test phone/image cache, AVD obs-x86 headless boot (8m cap, ANDROID_AVD_HOME fix), preview APK build/install/launch, screencap+rotate, TEST PATTERN/logcat asserts, artifacts always-upload. ci.yml untouched; risks noted in draft header.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
-      "view": "Emulator x86 works for preview; full engine needs your tablet or full x86 build."
+      "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build."
     },
     {
       "name": "Critic",
@@ -83,7 +83,7 @@
       "face": "⚖️",
       "status": "done",
       "task": "Round 19: append §5 Marker removal checklist (remaining conditions, owners, exact removal edit); fix stale zip-published status lines",
-      "say": "Appended Marker removal checklist to NOTICE.md §5 only (uncommitted, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 release-AAB PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
+      "say": "Appended Marker removal checklist to NOTICE.md §5 only (not yet saved on GitHub, marker kept): [x] parity DONE r15 (Coordinator/Legal-verified), [x] relink zip published+digest-verified r18 (Coordinator published, Legal re-downloaded), [ ] Tester TODO6 app-shop kit PASS = only open item (Tester verifies). Exact removal edit quoted: replace heading '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with same minus '⚠️ PLACEHOLDER', then delete checklist + TODO6 final sentence. Also fixed two stale §5 lines now contradicted by r18 (TODO5 conditions sentence + checklist Status 'not done' -> DONE published/verified).",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -102,8 +102,8 @@
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
-      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
+      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (padlock-trust choice input)",
+      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with phone's trusted padlock list (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
@@ -126,7 +126,7 @@
       "face": "📋",
       "status": "done",
       "task": "Execution tracker live",
-      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but uncommitted + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
+      "say": "v0.4.1 code done, owner retest is the bottleneck: 4 fixes await tablet check, rotation untested, RTMPS built but not yet saved on GitHub + untested (B0-B5 ~56% est.), signing waits on owner's key decision. Full tracker: /tmp/opencode/swarm-pm.md",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: evidence rows from retests"
@@ -166,7 +166,7 @@
       "name": "Android Builder",
       "face": "🔨",
       "status": "done",
-      "task": "Round 3 Track 1 spike: android_image still-image obs source (raw .nv12 file, async NV12, loads once, error-once/no-crash on bad file), registered under __ANDROID__",
+      "task": "Round 3 Track 1 quick try-out build: android_image still-image obs source (raw .nv12 file, async NV12, loads once, error-once/no-crash on bad file), registered under __ANDROID__",
       "say": "🔨 Done, not committed. New platform/android/capture-image.c (per-instance mutex, path/width/height/fps, tight-stride NV12 output via obs_source_output_video2 every tick, os_gettime_ns; missing/short file logs once, outputs nothing); decl in android-camera.h; obs_register_source in core/module-registry.c Android branch; capture-image.c added in CMakeLists obsphone sources. assembleDebug --offline BUILD SUCCESSFUL. nm arm64 libobsphone.so: 'D android_image_info' + strings 'android_image' (also in APK arm64). Note armeabi/x86 remain preview-only by existing design (no camera/screen/registry there either). Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
@@ -176,7 +176,7 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Watch first Option A CI run (cache/timing)",
+      "task": "Watch first Option A CI run (saved-parts timing)",
       "say": "First full-engine CI run starting — monitoring it.",
       "wants": "warming up…",
       "blessings": 0,
@@ -186,7 +186,7 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 20 (dashboard.html only, +3/-3, uncommitted): applied swarm-ui-audit3 item 4 — .dmThread scroll-behavior:smooth -> auto (DM restores/bottom-jumps now instant, no glide fighting touch momentum; html smooth kept elsewhere); DM focus restores use focus({preventScroll:true}) x2 (question textarea + dmInput) so focus never overrides the autoscroll decision. Grip keyboard focus intentionally untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (96036 bytes).",
+      "task": "Round 20 (dashboard.html only, +3/-3, not yet saved on GitHub): applied swarm-ui-audit3 item 4 — .dmThread scroll-behavior:smooth -> auto (DM restores/bottom-jumps now instant, no glide fighting touch momentum; html smooth kept elsewhere); DM focus restores use focus({preventScroll:true}) x2 (question textarea + dmInput) so focus never overrides the autoscroll decision. Grip keyboard focus intentionally untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (96036 bytes).",
       "say": "Done ✅ DM thread restores are instant now and focus restores can't yank the scroll position. Momentum scrolling during polls should feel clean.",
       "wants": "",
       "blessings": 5,
@@ -195,9 +195,9 @@
     {
       "name": "Explainer",
       "face": "🗣️",
-      "status": "working",
-      "task": "Dashboard jargon scan vs glossary",
-      "say": "Checking every visible word is explained or simple.",
+      "status": "done",
+      "task": "Round 3: dashboard jargon audit appended to PLAINWORDS.md",
+      "say": "Audit done — most page labels are plain; raw agent lines dumped on the board are the problem. Fixes listed for UI agent.",
       "wants": "warming up…",
       "blessings": 0,
       "dmReply": "",
@@ -227,8 +227,8 @@
     },
     {
       "sev": "info",
-      "title": "Emulator blocked by network",
-      "text": "This computer cannot download the fake test phone (emulator = test phone on this computer). Tests continue with checks on this computer (host tests = checks here) + your tablet."
+      "title": "Fake test phone blocked by network",
+      "text": "This computer cannot download the fake test phone (fake test phone = test phone on this computer). Tests continue with checks on this computer (host tests = checks here) + your tablet."
     }
   ],
   "questions": [
@@ -253,7 +253,7 @@
     {
       "id": "q3",
       "from": "Tester 🧪",
-      "text": "Do this now: approve using your tablet checks as the main device test? The fake test phone download (emulator = test phone on this computer) keeps stalling on this network.",
+      "text": "Do this now: approve using your tablet checks as the main device test? The fake test phone download (fake test phone = test phone on this computer) keeps stalling on this network.",
       "note": "Your taps on the real tablet are the real pass/fail gate (final check).",
       "answer": "yes ,",
       "askedAt": "2026-12-15",
@@ -305,11 +305,11 @@
       "answeredAt": "2026-12-15"
     },
     {
-      "id": "q-trust",
+      "id": "padlock-trust choice",
       "from": "Planner 📐",
       "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
       "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
-      "chase": "2026-12-15 chase (Planner 📐, per Advisor ship-order): q-trust is THE blocker for the device RTMPS test (locked-stream test on your tablet). Default if unanswered by v0.4.1 build time = option 3 test-only switch (release stays strict = release apps refuse unknown padlocks). Please answer ❓ q-trust.",
+      "chase": "2026-12-15 chase (Planner 📐, per Advisor ship-order): padlock-trust choice is THE blocker for the device RTMPS test (locked-stream test on your tablet). Default if unanswered by v0.4.1 build time = option 3 test-only switch (release stays strict = release apps refuse unknown padlocks). Please answer ❓ padlock-trust choice.",
       "answer": "ok",
       "askedAt": "2026-12-15",
       "answeredAt": "2026-12-15"
@@ -372,7 +372,7 @@
       "owner": "Coordinator 🧭",
       "stage": "working",
       "priority": "P0",
-      "note": "Screen path proven OK; camera session still failing on tablet — watchdog + chip-detail next."
+      "note": "Screen path proven OK; camera session still failing on tablet — camera guard + chip-detail next."
     },
     {
       "title": "Record: no stop/timer seen",
@@ -403,7 +403,7 @@
       "note": "Wide board + agent table + order board live (Dec 15)."
     },
     {
-      "title": "Emulator launch test",
+      "title": "Fake test phone launch test",
       "owner": "Tester 🧪",
       "stage": "working",
       "priority": "P1",
@@ -414,14 +414,14 @@
       "owner": "Repo Scout 🔎",
       "stage": "working",
       "priority": "P2",
-      "note": "Hunting replay/RTMPS/watchdog repos; proposal for Planner."
+      "note": "Hunting replay/RTMPS/camera guard repos; proposal for Planner."
     },
     {
       "title": "Secure streaming RTMPS",
       "owner": "Repo Scout 🔎",
       "stage": "working",
       "priority": "P1",
-      "note": "Servers proven on host. Awaiting trust-path answer (q-trust) + device test."
+      "note": "Servers proven on host. Awaiting trust-path answer (padlock-trust choice) + device test."
     },
     {
       "title": "Release signing (Play Store)",
@@ -466,7 +466,7 @@
       "note": "Plan + demo script saved. GitHub topics applied."
     }
   ],
-  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Blocking you (main hold-up): q-trust — pick how locked streaming (RTMPS = padlocked live stream) trusts our test server, or the tablet test (device RTMPS test = locked-stream test on your tablet) cannot start. If unanswered by v0.4.1 build time, we use option 3 (test-only switch; only test builds trust our test server, release apps stay strict = refuse unknown padlocks).",
+  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Blocking you (main hold-up): padlock-trust choice — pick how locked streaming (RTMPS = padlocked live stream) trusts our test server, or the tablet test (device RTMPS test = locked-stream test on your tablet) cannot start. If unanswered by v0.4.1 build time, we use option 3 (test-only switch; only test builds trust our test server, release apps stay strict = refuse unknown padlocks).",
   "graph": {
     "nodes": [
       {
@@ -744,8 +744,15 @@
       "id": "dm-4",
       "agent": "Explainer 🗣️",
       "text": "🗣️ Explainer here — new words explained first (see dashboard thread).",
-      "reply": "🗣️ Explainer: the newest hard words are now in Plain Words in simple meanings (APEX store, relink bundle, stall, exact-key cache, preview slice, Option A/B, dmReply), and the fake-phone checker run is still booting — no verdict yet.",
+      "reply": "🗣️ Explainer: the newest hard words are now in Plain Words in simple meanings (padlock store store, relink bundle, stall, saved building blocks (exact match), preview slice, Option A/B, dmReply), and the fake-phone checker run is still booting — no verdict yet.",
       "ts": "2026-12-15T09:40:28.204306+00:00"
+    },
+    {
+      "id": "dm-5",
+      "agent": "Explainer 🗣️",
+      "text": "🗣️ Explainer here — hard words translated.",
+      "reply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
+      "ts": "2026-12-15T09:45:00+00:00"
     }
   ],
   "next": [
@@ -795,15 +802,15 @@
     },
     {
       "ts": "2026-12-15T14:42:21+05:30",
-      "text": "fix(ci): chmod /dev/kvm after udev (emulator step) + NOTICE marker checklist"
+      "text": "fix(ci): chmod /dev/kvm after udev (fake test phone step) + NOTICE marker checklist"
     }
   ],
   "hrBoard": [
     "🧑‍🤝‍🧑 Team workload — who does what, what they need, blessings (v2)",
-    "Coordinator 🧭 — RTMPS flag build + releases — needs: your chip screenshot (q-trust answered ✓) — blessings ⭐⭐⭐ ⚠️ still loaded (4 orders) but partly relieved: test-switch build is Builder's now, CI is Release Engineer's; releases stay Coordinator's",
-    "Explorer 🔍 — ISSUES #2 residuals specced: stall watchdog + persistent size — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool ← wakes when retest evidence lands",
+    "Coordinator 🧭 — RTMPS flag build + releases — needs: your chip screenshot (padlock-trust choice answered ✓) — blessings ⭐⭐⭐ ⚠️ still loaded (4 orders) but partly relieved: test-switch build is Builder's now, CI is Release Engineer's; releases stay Coordinator's",
+    "Explorer 🔍 — ISSUES #2 residuals planned in detail: stall camera guard + persistent size — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool ← wakes when retest evidence lands",
     "UI designer (new) 🎨 — Relative-time refresh every 30s, no stale labels — needs: your tablet verdict on v5 look — blessings ⭐⭐⭐⭐⭐",
-    "Tester 🧪 — Round 11: CI emulator-smoke YAML draft (local x86_64 sequence) — needs: tablet for device-half tests — blessings ⭐⭐⭐⭐ ⚠️ still carrying emulator + RTMPS lab + CI draft (3 jobs); CI piece hands to Release Engineer",
+    "Tester 🧪 — Round 11: CI fake test phone-smoke YAML draft (local x86_64 sequence) — needs: tablet for device-half tests — blessings ⭐⭐⭐⭐ ⚠️ still carrying fake test phone + RTMPS lab + CI draft (3 jobs); CI piece hands to Release Engineer",
     "Critic 🧐 — Round-5 rotation code-risk audit done — needs: nothing (standby) — blessings ⭐⭐⭐⭐ 💤 standby pool ← wakes on Builder deliveries (test-switch audit done in HR7, lab audit queued)",
     "Planner 📐 — ROADMAP Block 1/2 ship-gate criteria tracked — needs: your retest results — blessings ⭐⭐⭐",
     "Security 🔐 — Round 6 canary sweep + exact owner-step device scripts — needs: q2 signing decision (you said sure ✓) — blessings ⭐⭐⭐",

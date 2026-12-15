@@ -227,3 +227,68 @@ Last updated: **2026-12-15**
 - **Recording and picture-rotation checks are queued next.** The team is sorting why recordings can be hard to find/play in Gallery (they must be properly catalogued) and will ask you to turn the tablet all four ways — upright, sideways, upside-down — while recording, to be sure files never come out squashed or black.
 
 *Ask me any hard word — “What does ___ mean?” — and I'll add it above.*
+
+---
+
+## Dashboard jargon audit (2026-12-15)
+
+**How I checked:** every visible string in `dashboard.html` (161 text/label strings, code hidden) plus the `status.json` texts the page shows word-for-word (agent job/status lines, issues, questions, orders, HR board, recent activity, planner panel, picture labels).
+**Headline:** the page's own labels are mostly plain already. The hard words arrive because agents' raw `status.json` sentences are pasted onto the page untouched. Code-only names (CSS/JS variable names) the owner never sees are not listed.
+
+For the UI agent: “Covered?” = whether this file already explains the word. “Say instead” = one-line plain replacement to show the owner (details can stay in a “show technical details” fold).
+
+| Hard word | Where the owner hits it | Covered here? | Say instead |
+|---|---|---|---|
+| watchdog | `status.json` Explorer job line; orders (“watchdog + chip-detail next”); HR board | ✅ Yes — *Watchdog* | “camera guard” |
+| APEX / conscrypt store | Repo Scout's status line (“APEX conscrypt store → system fallback”) | ✅ Yes — *APEX store* | “phone's trusted padlock list” |
+| stall / stalling | Explorer line; Tester question (“keeps stalling on this network”) | ✅ Yes — *Stall* (note: download-stuck sense here, camera sense there) | “stuck / stopped moving” |
+| cache / exact-key cache | Tester line (“emulator/image cache”); Release Engineer job (“Option A CI run (cache/timing)”) | ✅ Yes — *Cache*, *Exact-key cache* | “saved building blocks” |
+| emulator | Top tests line (“Emulator blocked…”); Tester lines; orders; issues card | ✅ Yes — *Emulator* (issues card already glosses it inline — keep that habit) | “fake test phone” |
+| AAB | Legal line: “Tester TODO6 release-AAB PASS” | ✅ Yes — *AAB* | “app-shop kit check passed” |
+| widget | Nowhere visible in dashboard/status (2026-12-15 scan) | ❌ No entry | If a widget is added: “small box on this page” |
+| CI / “GitHub CI green on main” | Top badge — live text overwrites the plain offline label (“Auto-checks on GitHub: all green”) | ✅ Yes — *CI*, but the badge itself shows the raw code | Badge should always read “Automatic checks on GitHub: passed ✓” |
+| host (“Host tests 13/13”, “host checks”) | Top line + progress tile subtitle | ✅ Yes — *Host test*, but no gloss on the page itself | “checks on this computer” |
+| RTMP / RTMPS / chip / MediaStore / engine (libobs) / MP4 / permission / stream key / signing / certificate / relink bundle / Option A·B / dmReply / preview slice | Picture labels, issues, questions, orders, agent lines throughout | ✅ Yes — all have glossary entries | Keep as-is; add “(see Plain Words)” link on first use per card |
+| q-trust | Coordinator line (“q-trust already answered”), secure-streaming order, Planner question | ❌ No — it's a code-name; the question card explains it, the chips don't | “padlock-trust choice” |
+| spike | Coordinator view (“RTMPS spike”); Android Builder job (“Track 1 spike”) | ❌ No | “quick try-out build” |
+| specced / persistent | Explorer job (“residuals specced: stall watchdog + persistent size”) | ❌ No | “planned in detail / size stays shown” |
+| working tree / uncommitted | Explorer, Legal, Project Manager, Builder, UI lines (“not yet filed”, “uncommitted”) | ⚠️ Partly — *Dirty tree* covers “uncommitted” | “made here, not yet saved on GitHub” |
+| smooth-scroll fight / momentum / poll | UI designer job + status lines (“DM smooth-scroll fight fix”, “Momentum scrolling during polls”) | ❌ No (the page's own “refreshed every 3 seconds” is the good example) | “page gliding while you scroll” / “auto-refresh” |
+| YAML, KVM, udev, AVD, headless, screencap, logcat | One long Tester status sentence (15 steps…) shown in the table/DM | ❌ None covered | Show only “fake-phone test steps written”; hide the rest under “technical details” |
+| x86_64 / device-half / full-engine | Tester job/view, HR board, Release Engineer line | ⚠️ Partly — *Engine* yes; the phrases no | “this computer's fake phone / real-tablet half / whole real app” |
+| SurfaceView / swapchain / canvas staleness / driver-dependent | Critic job + status (rotation audit) | ⚠️ Partly — *Shader/GLES/EGL* yes; these no | “drawing window / picture area / phone's drawing helper” |
+| Block 1/2, iff, gates, PASS | Planner job (“Block2 iff gates1-4 … all PASS”) | ❌ No | “release group 1/2 — only if every check passes” |
+| ship order / smoke / evidence | Planner view, Project Manager wants (“evidence rows”), orders (“tablet evidence”) | ⚠️ Partly — *tag* yes (in *GitHub release/tag*); smoke/evidence no | “release order / quick try-out on your tablet / proof screenshots” |
+| canary sweep / grep / playpath / pass-through | Security job + status (secret-leak check report) | ❌ No (*JNI* in that sentence is covered) | “secret-leak check / search — nothing found” |
+| Marker / parity / digest-verified / TODO6 | Legal status line (longest sentence on the board) | ⚠️ Partly — *Relink bundle* yes; these no | “warning label / rebuild matches / fingerprint checked” |
+| § / gated / pinned comment | Marketing status (“§14 … pinned-first-comment”); Instructions status (“9-10 gated”) | ⚠️ Partly — *Hash/pinned* yes, but “pinned comment” is a different sense | “section 14 / waits until ready / stuck-on-top comment” |
+| CA trust bundle, mbedTLS, librtmp, LGPL, fork, Track 1, decoder route B | Repo Scout job/status/wants/view | ⚠️ Partly — *Certificate/APEX* yes; the rest no | “padlock ID list / lock library / copied version / first job” |
+| standby (×12), probation, triggers, clear bars | HR view + HR board rows (“Standby pool wakes on triggers”) | ❌ No — “standby” is used everywhere, defined nowhere | “waiting helpers / new helpers on trial / wake-up signs” |
+| bottleneck, B0–B5, est., tracker | Project Manager status (“retest is the bottleneck … B0-B5 ~56% est.”) | ❌ No | “waiting on your tablet test / about halfway” |
+| dependency-ordered | Instructions status | ❌ No | “in the right order” |
+| PRs / thresholds | GitHub reporter status; HR board (“Watch list + thresholds”) | ❌ No | “change requests / alarm levels” |
+| async, mutex, stride, NV12, tick, obs_source names | Android Builder job + status (file/function names) | ❌ No | Show only “new still-picture source built”; hide the rest |
+| P0 / P1 / P2 / P3 | Orders board priority chips | ❌ No (defined in `docs/ISSUES.md`, not here) | “blocks everything / important / later / whenever” |
+| served / quality / received (order stages) | Orders board stage words | ❌ No | “done and sent / being polished / just arrived” |
+| SONAME | Orders title (“Startup crash SONAME fix”) | ❌ No | “startup name-tag fix” |
+| 720p | Orders title (“Green capture light (720p indicator)”) | ❌ No | “picture-size light (720p)” |
+| diagnostics / truthful states | Orders notes (permission order, record order) | ❌ No | “fault-finding tests / honest labels” |
+| YUV, 0x4000, LAN, rc.1 | Known-issues cards (YUV and LAN are glossed inline ✓; `0x4000` and `rc.1` are not) | ⚠️ Partly — *rc* yes (in *GitHub release/tag*); YUV/LAN/hex no | Keep inline glosses; write “16 KB spacing rule (Play Store)” with no hex code |
+| background (streaming) | Planner question (“stream or record while the app is closed”) | ⚠️ Partly — glossed inline in the question; no glossary entry | Keep the inline gloss “while the app is closed” |
+| debug key | Signing question (“public test seal (debug key = test key anyone can copy)”) | ⚠️ Partly — *Signing key* yes; glossed inline ✓ | “public test seal anyone can copy” |
+| blessings ⭐ | Page hint (“stars (⭐ blessings)”), every HR-board row, agent table | ❌ No | “praise stars ⭐” |
+| verdict / stale | “your tablet verdict on v5 look” (UI wants, HR board); “no stale labels” | ❌ No | “your decision / out-of-date” |
+| fallback / union | HR board (“offline fallback names fixed”, “agent-table union”) | ❌ No (dashboard code words named “fallback” are not visible — ignored) | “backup copy / combined list” |
+| submodule / clone / dual-patch | HR board Android Builder row | ❌ No | “borrowed copy / exact copy / two small repair changes” |
+| SPDX | HR board Legal row (“release conditions + SPDX checklist”) | ❌ No | “licence checklist” |
+| a11y / 48dp / TalkBack semantics / KPI / ELF / chmod / udev | Recent-activity feed (commit-style lines) | ❌ No | “buttons big enough to tap / screen-reader labels / score boxes / checker inspects the app file” |
+| skeleton / UI | Release timeline notes (“skeleton + test picture”, “new UI + crash fix”); “UI designer” name everywhere | ❌ No | “basic frame + test picture / new screen look”; spell out “screen designer” in notes |
+| offline | Page footer/hints (“Works offline too”, “server offline — answer in chat instead”) | ⚠️ Everyday word, but never glossed | “works without internet / the page's saved copy” |
+
+**Biggest wins for the UI agent (no new glossary needed):**
+1. Stop copying raw agent `say` sentences onto the board — shorten each to one plain line (the `dmReply` style) and fold the full text under “technical details”. This alone fixes the YAML/KVM, SurfaceView, canary, mbedTLS and async rows.
+2. Keep the top badge/offline labels plain: live `status.json` text (“GitHub CI green on main”, “Host tests 13/13”) overwrites friendlier built-in labels.
+3. Add a “Plain Words” link on first use of covered terms (watchdog, APEX, emulator…) per card, instead of relying on the owner opening this file separately.
+4. Replace the uncovered code-words above in `status.json` authoring (q-trust → “padlock-trust choice”, P0 → “blocks everything”, blessings → “praise stars”) so future boards are plain at the source.
+
+*Ask me any hard word — “What does ___ mean?” — and I'll add it above.*
