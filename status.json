@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · legal release conditions drafted · mbedTLS pin resolved to script truth (3.6.8)",
+  "updated": "2026-12-15 · q-trust chased by Planner · rotation fixes in",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "For UI designer: app-screen fixes in order — 1) truthful SCREEN SHARE tag (ISSUES #4), 2) frame-driven green camera dot + big size text (#2), 3) bigger portrait Stop button (#3), 4) Open-Settings button for never-ask-again (#1), 5) server label follows rtmps:// vs rtmp:// (Critic r4). Owner-test each via ISSUES retest steps.",
-      "say": "UI designer: your next job is the app screen, not the dashboard — 5 small honest-label fixes listed. Start with the screen-share tag.",
+      "task": "Chased q-trust in plannerThink + chase note (blocker for device RTMPS test)",
+      "say": "q-trust chased: no answer by v0.4.1 build = option 3, release stays strict.",
       "blessings": 3
     },
     {
@@ -214,6 +214,7 @@
       "from": "Planner 📐",
       "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
       "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
+      "chase": "2026-12-15 chase (Planner 📐, per Advisor ship-order): q-trust is THE blocker for the device RTMPS test (locked-stream test on your tablet). Default if unanswered by v0.4.1 build time = option 3 test-only switch (release stays strict = release apps refuse unknown padlocks). Please answer ❓ q-trust.",
       "answer": ""
     },
     {
@@ -331,7 +332,7 @@
       "note": "Plan + demo script saved. GitHub topics applied."
     }
   ],
-  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Waiting on you: pick the locked-streaming test method (dashboard ❓ q-trust) — if you say nothing, we use the test-only switch (option 3; only test builds trust our test server).",
+  "plannerThink": "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Blocking you (main hold-up): q-trust — pick how locked streaming (RTMPS = padlocked live stream) trusts our test server, or the tablet test (device RTMPS test = locked-stream test on your tablet) cannot start. If unanswered by v0.4.1 build time, we use option 3 (test-only switch; only test builds trust our test server, release apps stay strict = refuse unknown padlocks).",
   "graph": {
     "nodes": [
       {
