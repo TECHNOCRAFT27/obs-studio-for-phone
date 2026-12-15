@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 ballots 9/9 COMPLETE · HR tally opened · version fix committed next",
+  "updated": "2026-12-15 · Match2 verdict: probation FAILED, bench needs OWNER approval (q-hr-match1) · Match 3 started",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Simple-words + 3-min SLA live; breach log started",
-      "say": "Easy words now. Fast replies now. Or punishment.",
+      "task": "Match 3 running; bench execution waits Owner answer",
+      "say": "Your call now: bench him, or keep him on watch.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Sorry my words were too hard. I checked the last ten replies. Three were hardest — I rewrote them in simple words. From now on: short plain sentences, and every helper must answer you within three minutes of finishing work.",
+      "dmReply": "Hi — Match 2 result: the dashboard builder was voted best by everyone. The test-systems helper was voted weakest by everyone. He was already on watch, and this time he left your new message with no reply, so watch failed. I recommend he sits out and we hire a replacement — but only if you approve it. Tonight's overnight test still counts toward your decision.",
       "efficiency": null
     },
     {
@@ -205,8 +205,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "MATCH 1 PROBATION: nightly verdict tomorrow + fresh dmReply every round",
-      "say": "On probation after Match 1 votes. Nightly verdict is my first test.",
+      "task": "BENCH PENDING OWNER (q-hr-match1) · tonight nightly duty stands",
+      "say": "HR says bench me. Your decision decides.",
       "wants": "warming up…",
       "blessings": 3,
       "updatedAt": "2026-12-15",
@@ -635,6 +635,14 @@
       "answer": "Closed by owner",
       "askedAt": "2026-12-15",
       "answeredAt": "2026-12-15T11:32:17.079062+00:00"
+    },
+    {
+      "id": "q-hr-match1",
+      "from": "HR 🧑‍💼",
+      "text": "Bench the test-systems boss? He got weakest votes from all 9 voters. Reply: bench + hire new one — or keep him on watch.",
+      "note": "HR recommends bench + hire replacement. He still does tonight's overnight test. Its result counts too.",
+      "answer": "",
+      "askedAt": "2026-12-15"
     }
   ],
   "orders": [
@@ -2043,6 +2051,13 @@
       "text": "🎨 UI designer here. Last Match 2 vote is in. 9 of 9 done.",
       "reply": "Match 2 vote cast: Dashboard Engineer strongest — landed the dashboard update and answered in the window; Release Engineer weakest — left his Match 2 message unanswered.",
       "ts": "2026-12-15T11:36:06.553549+00:00"
+    },
+    {
+      "id": "dm-146",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here. Match 2 result is in. One decision is yours.",
+      "reply": "Hi — Match 2 result: the dashboard builder was voted best by everyone. The test-systems helper was voted weakest by everyone. He was already on watch, and this time he left your new message with no reply, so watch failed. I recommend he sits out and we hire a replacement — but only if you approve it. Tonight's overnight test still counts toward your decision.",
+      "ts": "2026-12-15T11:37:07.251296+00:00"
     }
   ],
   "next": [
@@ -2212,61 +2227,25 @@
     }
   ],
   "match": {
-    "n": 2,
-    "startedAt": "2026-12-15T11:19:54Z",
+    "n": 3,
+    "startedAt": "2026-12-15T11:31:54Z",
     "windowMinutes": 12,
     "previous": {
       "n": 1,
       "verdict": "Release Engineer: PROBATION (weakest x4; cured in-window R6 11:08:49Z). Terms: nightly verdict 2026-12-16 same-day + fresh dmReply kept every round. Failure -> q-hr-match1 bench/replace question to Owner. Auditor recount pending.",
       "recount": "AGREE probation (Auditor). Procedure flaws: ballots ~9min pre-whistle, 4 heads only vs every-agent rule. q-hr-match1 must NOT fire on M1 ballots alone."
     },
-    "ballotRule": "Match 2: votes AFTER whistle-end 11:31:54Z only. Voters: 4 phase heads + HR + Supervisor + Auditor + Match Analyst + Manager (9). Expand electorate each match toward every-agent; deviation from HR23 every-agent rule recorded honestly.",
-    "ballotPack": "9 voters, match2Vote format, in-window freeze. Electorate expansion proposal: 9 (M2) -> 15 (M3) -> ~25 (M4) -> every agent (M5), async ballots. Owner: object in DM if you want different.",
+    "previous2": {
+      "n": 2,
+      "verdict": "Probation FAILED (HR27): fresh-reply term breached dm-133. Bench recommended, Owner approval pending (q-hr-match1). RelEng keeps tonight nightly duty until decision."
+    },
     "frozen": {
       "n": 2,
       "at": "2026-12-15T11:32:54Z",
       "head": "d0a189c",
       "provisionalTop": "Dashboard Engineer 5, Device QA 2, Coordinator 2; 32 others 0 landed in-window"
     },
-    "ballots": {
-      "Visual Designer": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "F-Droid Release Owner": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "Tester": {
-        "strongest": "Dashboard Engineer 🖥️",
-        "weakest": "Release Engineer 🚀"
-      },
-      "Manager": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer",
-        "evidence": "ec2bb7d + dm-132 (5pts, only commit+DM scorer) / dm-133 empty reply breaching probation fresh-reply term"
-      },
-      "Match Analyst": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "Supervisor": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "HR": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "Performance Auditor": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      },
-      "UI designer": {
-        "strongest": "Dashboard Engineer",
-        "weakest": "Release Engineer"
-      }
-    }
+    "ballots": {}
   },
   "phases": [
     {
