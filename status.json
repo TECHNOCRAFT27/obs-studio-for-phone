@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · DM pinned agent cards live (task + wants per thread)",
+  "updated": "2026-12-15 · HR review criteria set for both new hires",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -108,8 +108,8 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Round 3: formalised Android Builder + Release Engineer hires; workload audit; card accountability check",
-      "say": "🔨🚀 Both hires formalised in /tmp/opencode/swarm-hr3.md — review after first delivery. No more hires now: bottleneck is owner retest evidence. Cards: 13/17 clear, new UI wants blank, hires still 'warming up…'.",
+      "task": "Round 4: first-delivery pass/fail criteria + blessings for Android Builder and Release Engineer",
+      "say": "🔨🚀 Bar set in /tmp/opencode/swarm-hr4.md: Builder builds both ways + default-off proof; Release Engineer full CI build inside cache/time budget. 3/3 = ⭐⭐⭐⭐, safety/core fail = ⭐0 + flag (Owner decides replacement). 5 standby agents named as review pool.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look"
