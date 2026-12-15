@@ -1241,6 +1241,7 @@ void mobile_shutdown(mobile_ctx_t *ctx)
 	}
 
 	obs_shutdown();
+	free(ctx->img_path);
 	free(ctx->graphics_module);
 	free(ctx->data_path);
 	free(ctx->video_codec);

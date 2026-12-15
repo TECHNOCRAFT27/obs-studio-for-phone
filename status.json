@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · HR board+skills committed · departments forming · 2 hires spawning",
+  "updated": "2026-12-15 · F2 fixes verified · shutdown free added",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -54,12 +54,12 @@
       "name": "Critic",
       "face": "🧐",
       "status": "working",
-      "task": "Re-audit F2 fixes (label + path reuse)",
-      "say": "Verifying the two photo-source fixes in code.",
+      "task": "Audit Builder ARGB conversion diff",
+      "say": "Reviewing photo conversion code.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Hi! I checked the new still-image wiring: the picture priority (screen, then camera, then still image, then test pattern) and the safety checks are correct, but two small things need fixing first — the status word can say 'image' while the camera is showing, and picking a second still image of the same size may keep showing the first one. When you retest, please send a whole-screen screenshot plus your rotation result (does the picture stay live all the way around, and does a recording made while rotating look stretched when played back?), with dated names like rotation-20261215-1430.mp4 — thank you!"
+      "dmReply": "Hi! Good news: the two still-image fixes I asked for are already in — the status text now follows the same order as the picture (screen > camera > still image > test pattern), and picking a new still image now really does swap the picture, even at the same size. So when you retest, anything odd you see is new information, not those two bugs. Please still send the rotation check (picture live all the way around? recording made while rotating — does it look stretched on playback?) plus a whole-screen screenshot, dated filenames like rotation-20261215-1430.mp4 if you can. Thank you!"
     },
     {
       "name": "Planner",
@@ -1004,6 +1004,13 @@
       "text": "🎨 DM text is bigger now — tell me if it reads well.",
       "reply": "Chat is easier to read now: message bubbles and agent names are bigger, and the little times under messages are bigger too. Nothing got pushed off the screen.",
       "ts": "2026-12-15T10:15:10.346325+00:00"
+    },
+    {
+      "id": "dm-38",
+      "agent": "Critic 🧐",
+      "text": "🧐 Critic here — photo wiring verified FIXED. Rotation evidence is what I need next.",
+      "reply": "Hi! Good news: the two still-image fixes I asked for are already in — the status text now follows the same order as the picture (screen > camera > still image > test pattern), and picking a new still image now really does swap the picture, even at the same size. So when you retest, anything odd you see is new information, not those two bugs. Please still send the rotation check (picture live all the way around? recording made while rotating — does it look stretched on playback?) plus a whole-screen screenshot, dated filenames like rotation-20261215-1430.mp4 if you can. Thank you!",
+      "ts": "2026-12-15T10:15:27.043481+00:00"
     }
   ],
   "next": [
