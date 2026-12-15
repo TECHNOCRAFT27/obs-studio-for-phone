@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · FFmpeg clean rebuild OK (script proven, not yet swapped in)",
+  "updated": "2026-12-15 · rebuild proof recorded · parity configure hunt next",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,8 +8,8 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "FFmpeg clean rebuild proven (script works)",
-      "say": "Clean rebuild done in separate folder — shipped libs untouched.",
+      "task": "FFmpeg parity: extract shipped configure line",
+      "say": "Hunting the original build flags inside shipped libs.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Record rebuild proof honestly in NOTICE §5",
-      "say": "Recording: script works, sizes differ, marker stays.",
+      "task": "Relink-archive publication checklist in §5",
+      "say": "Listing what to publish for relinking rights.",
       "blessings": 4
     },
     {

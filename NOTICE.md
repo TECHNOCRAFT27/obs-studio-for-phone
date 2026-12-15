@@ -245,20 +245,27 @@ FFmpeg libraries are linked statically from
    > **This offer is valid for at least three years from the date of this
    > release.** Application licences: About → Open-source licenses, or
    > assets/licenses/FFMPEG-NOTICE.txt + assets/licenses/LGPL-2.1.txt."
-   Status (2026-12-15, Legal round 12): ⚠️ `tools/android-deps/build-ffmpeg.sh`
-   now **exists** (FFmpeg 8.0 pinned to commit `140fd653…`,
-   `--disable-gpl --disable-nonfree`, `--enable-pic`, `file,pipe`
-   protocols only, clean-prefix guard) but is **unexecuted** — the shipped
-   prefix archives still predate it (hand-built), so the ⚠️ PLACEHOLDER
-   marker stays until a clean rebuild with the script + Tester TODO 6.
-   Still missing before Play for TODO 5: publish/keep the deps prefix
-   archives (local, untracked prefix — `CMakeLists.txt:212`) with the
-   release as the relink inputs. Exact in-app line pointing to the
+   Status (2026-12-15, Legal rounds 12–13): ⚠️ `tools/android-deps/build-ffmpeg.sh`
+   exists and now **builds**: clean-prefix run completed to
+   `/tmp/opencode/ffmpeg-clean/arm64-v8a` (FFmpeg 8.0 pinned
+   `140fd653…`; clang names fixed; libavutil major 60 verified) —
+   ✅ **script-execution proof DONE, as a minimal documented
+   configuration only**. It is **not** parity with the shipped archives:
+   clean archives are much smaller (libswscale 1.25 MB clean vs 6.66 MB
+   shipped; libavutil 1.12 MB vs 4.46 MB) because the script's component
+   lists are narrower, and the shipped prefix still predates the script
+   (hand-built). ⚠️ PLACEHOLDER marker therefore stays. Still missing
+   before Play: [Coordinator] **parity rebuild** — adjust the script
+   until its output matches the shipped prefix (or replace the shipped
+   prefix with script output and re-verify TODOs 1–2), and publish/keep
+   the archives (local, untracked prefix — `CMakeLists.txt:212`) with
+   the release as the relink inputs. Exact in-app line pointing to the
    assets (use verbatim):
    `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
-   Only then delete this ⚠️ PLACEHOLDER marker.
+   Precondition: the TODO 5 parity rebuild is done (script output =
+   shipped archives). Only then delete this ⚠️ PLACEHOLDER marker.
 
 ### librtmp — LGPL-2.1
 
