@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · chart source-driven · latestRelease wired",
+  "updated": "2026-12-15 · RTMPS host-half proven · device half pending your q-trust answer",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -32,8 +32,8 @@
       "name": "Tester",
       "face": "🧪",
       "status": "working",
-      "task": "RTMPS server smoke (Docker TLS handshakes)",
-      "say": "CI audit proven both ways. Now proving test servers speak TLS.",
+      "task": "Emulator boot + RTMPS device-half prep",
+      "say": "Servers proven: good cert OK, bad cert rejected. Emulator next.",
       "blessings": 4
     },
     {
@@ -279,7 +279,7 @@
       "owner": "Repo Scout 🔎",
       "stage": "working",
       "priority": "P1",
-      "note": "Plan ready. Legal gate first, then Tester Docker servers + build."
+      "note": "Servers proven on host. Awaiting trust-path answer (q-trust) + device test."
     },
     {
       "title": "Release signing (Play Store)",
