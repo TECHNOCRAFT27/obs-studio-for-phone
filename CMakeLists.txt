@@ -219,7 +219,22 @@ if(OBS_MOBILE_ANDROID)
         endif()
     endif()
 
+    # Real-deps gate: an ABI prefix whose FFmpeg archives are stubs (the
+    # x86_64 placeholder .a files are 8 bytes each) must not flip the build
+    # into engine mode and fail at link time. A real libavformat.a is
+    # megabytes (arm64: ~2.4MB); stubs are tiny by construction, so size
+    # is the marker. Engine stays ON only for a real prefix.
+    set(_obs_engine_ffmpeg_real OFF)
     if(OBS_ANDROID_DEPS_DIR AND EXISTS
+       "${OBS_ANDROID_DEPS_DIR}/lib/libavformat.a")
+        file(SIZE "${OBS_ANDROID_DEPS_DIR}/lib/libavformat.a"
+             _obs_avformat_size)
+        if(_obs_avformat_size GREATER 1048576)
+            set(_obs_engine_ffmpeg_real ON)
+        endif()
+    endif()
+
+    if(_obs_engine_ffmpeg_real AND EXISTS
        "${CMAKE_CURRENT_SOURCE_DIR}/third_party/obs-studio/libobs/CMakeLists.txt")
         add_subdirectory(tools/libobs-android)
         set(OBS_ANDROID_ENGINE ON)
@@ -247,10 +262,11 @@ if(OBS_MOBILE_ANDROID)
                        "(deps: ${OBS_ANDROID_DEPS_DIR})")
     else()
         message(STATUS
-            "Android: libobs deps not found at "
-            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/android-deps/${ANDROID_ABI}; "
-            "building the preview-only APK. Set OBS_ANDROID_DEPS_DIR to the "
-            "arm64-v8a FFmpeg/jansson prefix to build the engine.")
+            "Android: real libobs deps not found at "
+            "${CMAKE_CURRENT_SOURCE_DIR}/third_party/android-deps/${ANDROID_ABI} "
+            "(missing, or FFmpeg libavformat.a is a <1MB stub); "
+            "building the preview-only APK. Set OBS_ANDROID_DEPS_DIR to a "
+            "prefix with real FFmpeg/jansson libs to build the engine.")
     endif()
 
     add_subdirectory(platform/android)

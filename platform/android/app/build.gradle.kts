@@ -23,7 +23,7 @@ android {
         ndk {
             // Some 2016-2018 devices — including the Samsung J7 Prime — run a
             // 32-bit userspace on a 64-bit chip, so ship both.
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
 
         externalNativeBuild {
