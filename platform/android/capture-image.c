@@ -1,0 +1,265 @@
+#include "android-camera.h"
+
+#include <errno.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <obs-module.h>
+#include <util/bmem.h>
+#include <util/platform.h>
+
+/*
+ * android_image — still picture source.
+ *
+ * The "path" setting names a raw tight-stride NV12 file (width*height
+ * luma bytes followed by half that many interleaved chroma bytes). The
+ * file is read once, on the first video_tick after create/update, into
+ * a frame buffer with width-sized strides, and that same frame is handed
+ * to libobs on every tick so it behaves like a frozen async source. A
+ * missing, unreadable or undersized file only logs one error per
+ * settings change and outputs nothing; it never crashes the tick.
+ *
+ * Unlike the camera/screen sources there is no singleton and no window:
+ * instances are independent, so each carries its own mutex. update() and
+ * video_tick() run on different libobs threads and share the buffer, and
+ * the lock is held across obs_source_output_video2() (which copies the
+ * frame synchronously) so destroy() cannot free it mid-copy.
+ */
+
+struct android_image {
+	obs_source_t *source;
+	pthread_mutex_t lock;
+	char *path;
+	uint32_t width;
+	uint32_t height;
+	uint32_t fps;
+	uint8_t *frame;
+	size_t y_stride;
+	/* True once `frame` holds the file contents. `error_logged` keeps a
+	 * bad file from spamming the log on every tick; both reset whenever
+	 * the settings change. */
+	bool loaded;
+	bool error_logged;
+	uint64_t frames_out;
+};
+
+static const char *android_image_name(void *unused)
+{
+	(void)unused;
+	return "Android Image (NV12 file)";
+}
+
+static void android_image_defaults(obs_data_t *settings)
+{
+	obs_data_set_default_int(settings, "width", 1280);
+	obs_data_set_default_int(settings, "height", 720);
+	obs_data_set_default_int(settings, "fps", 30);
+	obs_data_set_default_string(settings, "path", "");
+}
+
+/* Caller holds scr->lock (or is still in create). */
+static void apply_settings(struct android_image *scr, obs_data_t *settings)
+{
+	uint32_t width = (uint32_t)obs_data_get_int(settings, "width");
+	uint32_t height = (uint32_t)obs_data_get_int(settings, "height");
+	const char *path = obs_data_get_string(settings, "path");
+	uint32_t fps;
+
+	if (width < 16 || height < 16) {
+		width = 1280;
+		height = 720;
+	}
+	width &= ~1u;
+	height &= ~1u;
+
+	fps = (uint32_t)obs_data_get_int(settings, "fps");
+	if (fps < 1)
+		fps = 30;
+
+	if (width != scr->width || height != scr->height || !path ||
+	    !scr->path || strcmp(path, scr->path) != 0) {
+		bfree(scr->frame);
+		scr->frame = NULL;
+		scr->loaded = false;
+		scr->error_logged = false;
+		scr->width = width;
+		scr->height = height;
+		scr->y_stride = width;
+		bfree(scr->path);
+		scr->path = bstrdup(path ? path : "");
+	}
+	scr->fps = fps;
+}
+
+/* Caller holds scr->lock. Reads the configured file exactly once per
+ * settings change; on any failure `frame` stays NULL and one error is
+ * logged. */
+static void load_frame_once(struct android_image *scr)
+{
+	FILE *fp;
+	size_t expected;
+	size_t got;
+
+	if (scr->loaded || scr->error_logged)
+		return;
+
+	if (!scr->path || !scr->path[0]) {
+		blog(LOG_ERROR, "android_image: no file path configured");
+		scr->error_logged = true;
+		return;
+	}
+
+	fp = fopen(scr->path, "rb");
+	if (!fp) {
+		blog(LOG_ERROR, "android_image: cannot open '%s': %s",
+		     scr->path, strerror(errno));
+		scr->error_logged = true;
+		return;
+	}
+
+	expected = scr->y_stride * (scr->height + scr->height / 2);
+	scr->frame = bzalloc(expected);
+	if (!scr->frame) {
+		blog(LOG_ERROR, "android_image: out of memory (%zu bytes)",
+		     expected);
+		scr->error_logged = true;
+		fclose(fp);
+		return;
+	}
+
+	got = fread(scr->frame, 1, expected, fp);
+	fclose(fp);
+	if (got != expected) {
+		blog(LOG_ERROR,
+		     "android_image: '%s' has %zu bytes, expected %zu for %ux%u NV12",
+		     scr->path, got, expected, scr->width, scr->height);
+		bfree(scr->frame);
+		scr->frame = NULL;
+		scr->error_logged = true;
+		return;
+	}
+
+	scr->loaded = true;
+}
+
+static void *android_image_create(obs_data_t *settings, obs_source_t *source)
+{
+	struct android_image *scr = bzalloc(sizeof(*scr));
+
+	if (!scr)
+		return NULL;
+	scr->source = source;
+	pthread_mutex_init(&scr->lock, NULL);
+	apply_settings(scr, settings);
+	return scr;
+}
+
+static void android_image_destroy(void *data)
+{
+	struct android_image *scr = data;
+
+	if (!scr)
+		return;
+	pthread_mutex_lock(&scr->lock);
+	bfree(scr->frame);
+	scr->frame = NULL;
+	bfree(scr->path);
+	scr->path = NULL;
+	pthread_mutex_unlock(&scr->lock);
+	pthread_mutex_destroy(&scr->lock);
+	bfree(scr);
+}
+
+static void android_image_update(void *data, obs_data_t *settings)
+{
+	struct android_image *scr = data;
+
+	pthread_mutex_lock(&scr->lock);
+	apply_settings(scr, settings);
+	pthread_mutex_unlock(&scr->lock);
+}
+
+static uint32_t android_image_width(void *data)
+{
+	struct android_image *scr = data;
+	uint32_t width;
+
+	pthread_mutex_lock(&scr->lock);
+	width = scr->width;
+	pthread_mutex_unlock(&scr->lock);
+	return width;
+}
+
+static uint32_t android_image_height(void *data)
+{
+	struct android_image *scr = data;
+	uint32_t height;
+
+	pthread_mutex_lock(&scr->lock);
+	height = scr->height;
+	pthread_mutex_unlock(&scr->lock);
+	return height;
+}
+
+static void android_image_tick(void *data, float seconds)
+{
+	struct android_image *scr = data;
+	struct obs_source_frame2 out;
+
+	(void)seconds;
+
+	pthread_mutex_lock(&scr->lock);
+	load_frame_once(scr);
+	if (!scr->frame)
+		goto done;
+
+	memset(&out, 0, sizeof(out));
+	out.data[0] = scr->frame;
+	out.data[1] = scr->frame + scr->y_stride * scr->height;
+	out.linesize[0] = (uint32_t)scr->y_stride;
+	out.linesize[1] = (uint32_t)scr->y_stride;
+	out.width = scr->width;
+	out.height = scr->height;
+	out.timestamp = os_gettime_ns();
+	out.format = VIDEO_FORMAT_NV12;
+	out.range = VIDEO_RANGE_PARTIAL;
+	video_format_get_parameters(VIDEO_CS_709, VIDEO_RANGE_PARTIAL,
+				    out.color_matrix, out.color_range_min,
+				    out.color_range_max);
+
+	obs_source_output_video2(scr->source, &out);
+	scr->frames_out++;
+
+done:
+	pthread_mutex_unlock(&scr->lock);
+}
+
+static obs_properties_t *android_image_properties(void *data)
+{
+	obs_properties_t *props = obs_properties_create();
+
+	(void)data;
+	obs_properties_add_path(props, "path", "NV12 image file",
+				OBS_PATH_FILE, "*.nv12", NULL);
+	obs_properties_add_int(props, "width", "Width", 16, 4096, 2);
+	obs_properties_add_int(props, "height", "Height", 16, 4096, 2);
+	obs_properties_add_int(props, "fps", "Frames per second", 1, 120, 1);
+	return props;
+}
+
+struct obs_source_info android_image_info = {
+	.id = "android_image",
+	.type = OBS_SOURCE_TYPE_INPUT,
+	.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_ASYNC_VIDEO |
+			OBS_SOURCE_DO_NOT_SELF_MONITOR,
+	.get_name = android_image_name,
+	.create = android_image_create,
+	.destroy = android_image_destroy,
+	.get_width = android_image_width,
+	.get_height = android_image_height,
+	.get_defaults = android_image_defaults,
+	.get_properties = android_image_properties,
+	.update = android_image_update,
+	.video_tick = android_image_tick,
+};

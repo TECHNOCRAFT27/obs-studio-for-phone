@@ -14,6 +14,7 @@ extern struct obs_source_info mobile_fake_camera_info;
 extern struct obs_source_info android_camera_info;
 extern struct obs_source_info android_mic_info;
 extern struct obs_source_info android_screen_info;
+extern struct obs_source_info android_image_info;
 extern struct obs_encoder_info mediacodec_h264_info;
 extern struct obs_encoder_info mediacodec_hevc_info;
 extern struct obs_encoder_info mediacodec_aac_info;
@@ -47,6 +48,7 @@ void obs_mobile_register_modules(void)
 	obs_register_source(&android_camera_info);
 	obs_register_source(&android_mic_info);
 	obs_register_source(&android_screen_info);
+	obs_register_source(&android_image_info);
 	obs_register_encoder(&mediacodec_h264_info);
 	obs_register_encoder(&mediacodec_hevc_info);
 	obs_register_encoder(&mediacodec_aac_info);

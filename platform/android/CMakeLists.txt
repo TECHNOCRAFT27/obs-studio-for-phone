@@ -49,6 +49,7 @@ if(TARGET mobile_core)
     target_sources(obsphone PRIVATE
         capture-camera.c
         capture-screen.c
+        capture-image.c
         audio-mic.c
         encoder-mediacodec.c
         rtmp-service.c

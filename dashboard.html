@@ -146,7 +146,7 @@
   .dmAgent:hover{border-color:var(--line2)}
   .dmAgent.sel{border-color:var(--green);background:var(--green-t)}
   .dmUnread{width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:auto;flex:0 0 auto;animation:pulse 1.2s infinite}
-  .dmThread{background:#0a0c0f;border:1px solid var(--line);border-radius:var(--r);padding:14px;height:262px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+  .dmThread{background:#0a0c0f;border:1px solid var(--line);border-radius:var(--r);padding:14px;height:262px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:auto}
   .bubble{max-width:78%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;animation:cardIn .3s ease both}
   .bubble.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:5px}
   .bubble.them{align-self:flex-start;background:var(--panel3);border:1px solid var(--line);border-bottom-left-radius:5px}
@@ -1461,10 +1461,10 @@ function renderDM(data,live){
   let qRestored=false;
   if(qSelInfo){
     const ni=thread.querySelector('.forumInput[data-qid="'+qSelInfo.id+'"]');
-    if(ni){ ni.focus(); qRestored=true; try{ const s=Math.min(qSelInfo.s||0,ni.value.length); const en=Math.min(qSelInfo.e||0,ni.value.length); ni.setSelectionRange(s,en); }catch(e){} }
+    if(ni){ ni.focus({preventScroll:true}); qRestored=true; try{ const s=Math.min(qSelInfo.s||0,ni.value.length); const en=Math.min(qSelInfo.e||0,ni.value.length); ni.setSelectionRange(s,en); }catch(e){} }
   }
   if(!qRestored&&wasActive){
-    inp.focus();
+    inp.focus({preventScroll:true});
     try{
       const s=Math.min(sel?sel.s:inp.value.length,inp.value.length);
       const en=Math.min(sel?sel.e:inp.value.length,inp.value.length);
