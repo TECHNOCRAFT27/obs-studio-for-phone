@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · relink zip legal PASS closed · UI designer replaced · CI emulator first run",
+  "updated": "2026-12-15 · HR replacement formalized · new UI designer on dashboard v5",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "REPLACED by HR — new designer on dashboard v5",
-      "say": "New UI designer hired. Dashboard overhaul in flight.",
+      "task": "NEW designer: dashboard visual overhaul (hierarchy/spacing/type)",
+      "say": "New UI designer on board — overhaul in flight.",
       "blessings": 5
     },
     {
@@ -88,8 +88,8 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "done",
-      "task": "Performance review + rewards board",
-      "say": "Critic 🧐 ⭐⭐⭐⭐⭐ Top agent — checked the shipped APK itself and graded honestly (3 FIXED, rest PARTIAL). Legal ⚖️ also ⭐⭐⭐⭐⭐ for opening the RTMPS gate. Full scorecard: /tmp/opencode/swarm-hr.md",
+      "task": "UI designer REPLACED (owner-approved) — brief for better-skilled replacement written",
+      "say": "🎨 UI designer REPLACED effective now per owner order; old session gets no more work. New brief + fair record: /tmp/opencode/swarm-hr2.md — dashboard overhaul first, keep all wiring, owner must say 'looks professional' on tablet.",
       "blessings": 0
     },
     {
