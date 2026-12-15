@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · clip bug found: image blocks video (core priority) · Builder fix queued",
+  "updated": "2026-12-15 · REC indicator+timer fixed · clip core fix running · camera diag running",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -31,14 +31,14 @@
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "done",
-      "task": "Micro round 3 (MainActivity.kt onCreate only, +1 line, uncommitted): EngineBridge.bindContext(applicationContext) right after super.onCreate (before status/collectDiag uses), per Builder R12 (EngineBridge.kt:118 bindContext verified in tree). Nothing else touched. Verified assembleDebug --offline BUILD SUCCESSFUL (32s); git diff MainActivity.kt = 1 insertion.",
-      "say": "Done ✅ The app now hands its context to the engine right at startup, as the builder asked — one line, builds clean.",
+      "status": "working",
+      "task": "REC fix in; owner device re-tap check next",
+      "say": "Tap Record. Red sign. Timer counts.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "One tiny startup line added so the engine can find the app properly — done in one line.",
+      "dmReply": "Fixed: tapping Record now shows a big red REC timer immediately, counting up every second. If recording can't really start, it stops right away and shows the error.",
       "efficiency": 88
     },
     {
@@ -2111,6 +2111,13 @@
       "text": "🎞️ Video Media here. Found why clips do not play.",
       "reply": "Hi, I'm your Video Media Engineer 🎬 — I found why clips don't play when an image was loaded before. The clip button, file copy and starting code are all working; the problem is the order the app chooses what to show: a still-open image quietly outranks the clip, so the clip never gets shown (and may never even get asked to play). I can't fix that part in my file — the exact fix for the Builder is: when a clip starts, close the image source first (and the other way round when an image starts), so whichever you picked last is the one on screen. I did fix my part: if the clip file or decoder is refused for any reason, the app now logs a clear error line, and if the clip opens but no picture comes out after 5 seconds it logs that too, instead of silently saying 'Playing'. The code compiles clean. Next: Builder applies the show-order fix, then retest the clip right after loading an image.",
       "ts": "2026-12-15T11:52:46.086996+00:00"
+    },
+    {
+      "id": "dm-152",
+      "agent": "UI designer 🎨",
+      "text": "🎨 UI designer here. Record sign and timer fixed.",
+      "reply": "Fixed: tapping Record now shows a big red REC timer immediately, counting up every second. If recording can't really start, it stops right away and shows the error.",
+      "ts": "2026-12-15T11:53:51.605300+00:00"
     }
   ],
   "next": [

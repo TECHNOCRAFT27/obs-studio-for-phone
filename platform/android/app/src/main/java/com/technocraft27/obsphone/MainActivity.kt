@@ -1133,19 +1133,30 @@ class MainActivity : ComponentActivity() {
                         // its engine job would otherwise read stale state.
                         if (!recordToggleInFlight) {
                             recordToggleInFlight = true
+                            val wasRecording = recording
+                            if (!wasRecording) {
+                                // Optimistic REC: badge/button/trailer all read `recording`,
+                                // so light them NOW; the engine result below downgrades
+                                // instantly (recording=false + error line) if start failed.
+                                recording = true
+                                recStartedAt = SystemClock.elapsedRealtime()
+                                nowTick = recStartedAt
+                                recordStatusLine = ""
+                            }
                             engine.post {
-                                val wasRecording = recording
-                                if (wasRecording) {
+                                val startedOk = if (wasRecording) {
                                     EngineBridge.nativeStopRecording()
+                                    true
                                 } else {
                                     EngineBridge.nativeStartRecording(
                                         createRecordingTarget(),
                                     )
                                 }
+                                val nativeNow = startedOk && EngineBridge.nativeIsRecording()
                                 // The engine is the truth after the tap: a
                                 // failed start leaves recording=false, so the
                                 // button never shows a running state.
-                                val nowRecording = EngineBridge.nativeIsRecording()
+                                val nowRecording = nativeNow
                                 val destLabel = pendingRecordingLabel
                                 val recOk = (nowRecording && !wasRecording) || (!nowRecording && wasRecording)
                                 val recLine = when {
@@ -1170,8 +1181,7 @@ class MainActivity : ComponentActivity() {
                                     recordOk = recOk
                                     recStartedAt = when {
                                         !nowRecording -> 0L
-                                        wasRecording -> recStartedAt
-                                        else -> SystemClock.elapsedRealtime()
+                                        else -> recStartedAt // keep optimistic tap time (start path) / original (stop ignored)
                                     }
                                     nowTick = recStartedAt
                                     status = line
@@ -1240,7 +1250,7 @@ class MainActivity : ComponentActivity() {
                         } else {
                             Color(0xFF9BD8A7)
                         },
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1253,7 +1263,7 @@ class MainActivity : ComponentActivity() {
                         } else {
                             Color(0xFF9BD8A7)
                         },
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         maxLines = 2,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -1673,7 +1683,7 @@ private fun PreviewSourceTag(
             Text(
                 trailer,
                 color = Color(0xFFFF7A82),
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1706,14 +1716,14 @@ private fun LiveBadge(kind: String, startedAt: Long, now: Long, pulseEnabled: Bo
     ) {
         Box(
             modifier = Modifier
-                .size(10.dp)
+                .size(12.dp)
                 .background(ObsRed.copy(alpha = if (pulseEnabled) alpha else 1f), CircleShape),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             stringResource(if (kind == "REC") R.string.timer_rec_format else R.string.timer_live_format, fmtElapsed(startedAt, now)),
             color = Color.White,
-            fontSize = 13.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
         )
     }
