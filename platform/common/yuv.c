@@ -10,6 +10,12 @@ void mobile_yuv420_to_nv12(uint8_t *dst, size_t dst_stride, const uint8_t *y,
 			   uint32_t width, uint32_t height)
 {
 	uint32_t row, x;
+	/* Semi-planar: U/V alias one interleaved buffer with pixel_stride 2,
+	 * so each chroma row's first `width` bytes are already NV12 UV
+	 * pairs and can be copied wholesale (O1). Masking to an even width
+	 * keeps odd widths byte-identical to the scalar path below, which
+	 * writes only width/2 pairs. */
+	const int semiplanar = (v == u && u_pixel_stride == 2);
 
 	if (!dst || !y || !u || !v || width == 0 || height == 0)
 		return;
@@ -31,6 +37,11 @@ void mobile_yuv420_to_nv12(uint8_t *dst, size_t dst_stride, const uint8_t *y,
 		const uint8_t *vs =
 			(v == u) ? us : v + (size_t)row * v_stride;
 		uint8_t *out = dst + (size_t)(height + row) * dst_stride;
+
+		if (semiplanar) {
+			memcpy(out, us, (size_t)(width & ~1u));
+			continue;
+		}
 
 		for (x = 0; x < width / 2; x++) {
 			size_t sx = (size_t)x * u_pixel_stride;

@@ -10,6 +10,12 @@
 > live. The developer of this app is the maintainer of the
 > `obs-studio-for-phone` GitHub repository (see `README.md`).
 
+> **Publishing TODOs (owner to fill):** Effective date:
+> _\<YYYY-MM-DD\>_ · Contact: _\<email or GitHub contact\>_ · Host this
+> policy at a stable public URL **before Play submission** (GitHub Pages
+> or a raw-file link), then link that URL in Play Console. Do not link
+> this draft as the live policy until hosted.
+
 In plain English: **OBS Phone collects nothing. Capture happens only
 while you are using the app, stays on your device, and leaves the
 device only when — and exactly where — you press "Go live".**

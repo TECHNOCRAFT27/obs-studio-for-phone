@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">OBS Studio for Phone app icon</title>
+  <desc id="desc">White viewfinder corner brackets with a red recording dot on a charcoal background</desc>
+
+  <!-- Background: app deck charcoal, rounded square master tile.
+       Play Store export: flatten corners (Play applies its own 30% radius mask). -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#1A1A1C"/>
+
+  <!-- Viewfinder brackets: four white corners, 36px stroke, 80px arms.
+       Centerline box 138..374 (236px); outer extent 120..392 (272px).
+       Group id="glyph" so the adaptive-icon wiring can rescale it into the 66dp safe zone. -->
+  <g id="glyph" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="butt">
+    <path d="M138 218 V138 H218"/>
+    <path d="M294 138 H374 V218"/>
+    <path d="M374 294 V374 H294"/>
+    <path d="M218 374 H138 V294"/>
+  </g>
+
+  <!-- REC dot: solid red, slightly right of centre inside the brackets.
+       Centre (296,256) = 40px right of canvas centre; diameter 60px (~22% of bracket box). -->
+  <circle id="rec-dot" cx="296" cy="256" r="30" fill="#E81123"/>
+</svg>

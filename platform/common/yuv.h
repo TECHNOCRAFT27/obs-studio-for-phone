@@ -15,7 +15,9 @@ extern "C" {
  *   - Y plane:   pixel_stride 1, row stride >= width;
  *   - UV planes: YUV_420_888 gives three planes, but U and V may alias one
  *     buffer with pixel_stride 2 (semi-planar / NV12 variant) or be separate
- *     planar buffers with pixel_stride 1 (I420).
+ *     planar buffers with pixel_stride 1 (I420). Semi-planar chroma rows are
+ *     already NV12 UV pairs and are copied with memcpy; the planar path
+ *     interleaves U/V sample by sample.
  *
  * `dst` must have room for `height + height / 2` rows of `dst_stride` bytes
  * (the NV12 Y plane followed by the interleaved chroma plane). Chroma rows are

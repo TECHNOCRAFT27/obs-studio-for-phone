@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · ARGB contract audit PASS · O2 assigned to Builder",
+  "updated": "2026-12-15 · audited efficiency scores applied (HR self-score excluded)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -26,7 +26,7 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
       "dmReply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS.",
-      "efficiency": 80
+      "efficiency": 68
     },
     {
       "name": "UI designer",
@@ -39,7 +39,7 @@
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
       "dmReply": "Photo picker checked: cancelling or a bad photo just shows a message (nothing breaks), removing mid-recording is safe, and turning the tablet while picking is fine. One tiny nit: the Photo label lights up a split-second before the picture itself appears.",
-      "efficiency": 92
+      "efficiency": 88
     },
     {
       "name": "Tester",
@@ -94,14 +94,14 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "PRIVACY hosting placeholder note",
-      "say": "Preparing the public privacy page note.",
+      "status": "done",
+      "task": "Round 26: add hosting/effective-date/contact header note to docs/PRIVACY.md",
+      "say": "Added short Publishing TODOs header note to docs/PRIVACY.md only (uncommitted, body intact): effective-date placeholder <YYYY-MM-DD>, contact placeholder <email or GitHub contact>, host at stable public URL (GitHub Pages or raw-file link) before Play submission then link in Play Console; do not link draft as live policy until hosted. Sits under existing DRAFT status block.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r25: PRIVACY.md RTMPS line fixed — now says rtmps code built in (mbedTLS) but not yet device-proven, plain rtmp unencrypted, prefer rtmps only after proof announced. Rest of file untouched.",
-      "efficiency": 84
+      "dmReply": "Legal r26: PRIVACY.md now carries explicit publishing TODOs at top — effective date + contact placeholders for owner, host at stable URL (Pages/raw link) before Play submission. Body otherwise untouched.",
+      "efficiency": 85
     },
     {
       "name": "Marketing",
@@ -113,7 +113,7 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
       "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in.",
-      "efficiency": 68
+      "efficiency": 60
     },
     {
       "name": "Repo Scout",
@@ -126,7 +126,7 @@
       "wants": "Wants: Planner to pick Track 1 start",
       "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
       "dmReply": "Round 7 done: report appended (4 candidates + Keee7 inventory), not committed. Top: RootEncoder NV12 utils (Apache), PhotoPicker sample (Apache), Keee7 ObsStorageHost (SPDX GPL-2-or-later). NEXT FOR MANAGER: Planner wires Track 1 picker as PickVisualMedia→decode→swscale NV12→obs_source.",
-      "efficiency": 82
+      "efficiency": 68
     },
     {
       "name": "HR",
@@ -139,7 +139,7 @@
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
       "dmReply": "Hi — your people department is now official: I lead it, with a talent scout, a performance checker, and a skills coach under me. I can ask for new helpers and propose removals, but nobody leaves without your approval. Two small label fixes are listed for the board.",
-      "efficiency": 75
+      "efficiency": null
     },
     {
       "name": "Project Manager",
@@ -163,7 +163,7 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: your filled Tell-me lines",
       "dmReply": "✍️ Instructions: for the locked-streaming proof, please name screenshots bad-cert-5s.png and bad-cert-60s.png for the bad-padlock attempt, good-cert-30s.png and good-cert-60s.png for the good one, and send kill-mid-stream.txt for the log excerpt when the server is killed.",
-      "efficiency": 52
+      "efficiency": 70
     },
     {
       "name": "GitHub reporter",
@@ -175,7 +175,7 @@
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
       "dmReply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green.",
-      "efficiency": 88
+      "efficiency": 76
     },
     {
       "name": "Advisor",
@@ -192,14 +192,14 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "O2: kill redundant stagesurf memcpy",
-      "say": "On the encoder-speed win next.",
+      "status": "waiting",
+      "task": "Round 7 QUEUED Perf O2 (kill stagesurf memcpy in graphics/obs-gles/gles-texture.c): BLOCKED waiting for Performance Engineer O1 in platform/common/yuv.c",
+      "say": "⏳ WAITING — O1 not landed: git log for yuv.c tops at de799c1 (phase2), working tree clean, chroma still scalar per-pair loop (yuv.c:35-48) with no row-memcpy fast path. Per queue instruction I made no edits and did not start O2. Ready to implement O2 in gles-texture.c only once O1 lands; perf report read (/tmp/opencode/swarm-perf.md:51).",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "dmReply": "⏳ Android Builder: queued behind the performance fix in the colour-conversion code — it hasn't landed yet, so I'm standing by rather than starting the texture-copy change out of order.",
-      "efficiency": 58
+      "efficiency": 68
     },
     {
       "name": "Release Engineer",
@@ -210,7 +210,7 @@
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
-      "efficiency": 38
+      "efficiency": 44
     },
     {
       "name": "UI designer (replaced)",
@@ -221,7 +221,8 @@
       "wants": "",
       "blessings": 5,
       "updatedAt": "2026-12-15",
-      "dmReply": "Fixed both spots from the final check: long agent reports scroll within their little card at the top of the chat, and the team-brain graph can be swiped sideways on your phone so the dots stay big enough to tap."
+      "dmReply": "Fixed both spots from the final check: long agent reports scroll within their little card at the top of the chat, and the team-brain graph can be swiped sideways on your phone so the dots stay big enough to tap.",
+      "efficiency": null
     },
     {
       "name": "Explainer",
@@ -233,7 +234,7 @@
       "blessings": 0,
       "dmReply": "🗣️ Explainer: I checked the page — its own labels are mostly simple, but helpers’ raw technical sentences get pasted straight onto the board (words like YAML, SONAME, 720p, P0, blessings). I listed every hard word, where it appears, and a simpler replacement for the screen designer — see the audit at the end of Plain Words.",
       "updatedAt": "2026-12-15",
-      "efficiency": 44
+      "efficiency": 64
     },
     {
       "name": "Camera Specialist",
@@ -245,7 +246,7 @@
       "blessings": 0,
       "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
       "updatedAt": "2026-12-15",
-      "efficiency": 60
+      "efficiency": 72
     },
     {
       "name": "Media Engineer",
@@ -257,7 +258,7 @@
       "blessings": 0,
       "dmReply": "🖼️ Media Engineer here — photo picking code is ready; the button appears next round after UI wiring.",
       "updatedAt": "2026-12-15",
-      "efficiency": 70
+      "efficiency": 58
     },
     {
       "name": "QA Automation",
@@ -269,7 +270,7 @@
       "blessings": 0,
       "dmReply": "🤖 QA Automation here — I now own making the automatic fake-phone check reliable. Honest status: that check on GitHub has never passed yet, but every failure so far is the test rig itself (the fake phone not starting / looking in the wrong folder), never your app — and on this computer the same sequence passes cleanly: app installs, the test pattern shows, screenshot looks right, no crashes. I've written the fix plan (a nightly automatic run, one automatic retry only for start-up hiccups, and tidier storage) for our coordinator to apply; after that, the first green run on GitHub is the proof. Nothing needed from you right now.",
       "updatedAt": "2026-12-15",
-      "efficiency": 65
+      "efficiency": 52
     },
     {
       "name": "Accessibility Engineer",
@@ -280,19 +281,19 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "♿ Accessibility Engineer here — I re-checked the screen designer's accessibility report against the current app. Good news first: the big buttons, the scrolling settings deck, and the spoken labels for Camera/Mic chips are already fixed. What is left, worst first: the Record and Go Live buttons change their spoken words every second while running, which can fight with the screen reader just when you want to tap Stop; the video preview itself says nothing to a screen reader, and the 'on preview' tag is read in disconnected pieces; button and small-status words still get cut off when you enlarge the phone's text; and the tiniest text (under the Camera box and the hint line) is still only 10pt. Every fix is small and visual-only — none changes how recording works. The designer has the exact line-by-line list.",
-      "efficiency": 0,
+      "efficiency": null,
       "updatedAt": "2026-12-15"
     },
     {
       "name": "Device QA Engineer",
       "face": "🔬",
       "status": "done",
-      "task": "Create docs/RETEST-LOG.md: append-only dated evidence table seeded with 2026-12-15 owner v0.4.0 results, local emulator preview PASS, RTMPS host-half PASS + how-to-send-evidence mini-guide (INSTRUCTIONS filenames)",
-      "say": "Created docs/RETEST-LOG.md only (not committed): rows 1-3 owner v0.4.0 screen share PASS / camera FAIL / record FAIL, row 4 local emulator preview PASS (explicitly not GitHub CI green), row 5 RTMPS host-half PASS (explicitly not tablet/device). No evidence filenames invented for seeded owner rows.",
+      "task": "Device QA round 2: add acceptance checklist to docs/RETEST-LOG.md — one row per gate for ISSUE #1-#5 + RTMPS good/bad, exact PASS criteria (screenshot/log proof from INSTRUCTIONS retest script + ISSUES.md), owner-tappable wording, existing log rows intact",
+      "say": "Appended 'Acceptance checklist — round 2' (7 gates) at the end of docs/RETEST-LOG.md only; the 5 existing log rows and mini-guide are byte-untouched (git diff to confirm). Each gate gives tap-by-tap steps plus an all-or-nothing PASS cell: #1 permission popup returns after Deny+red-button tap and preview changes after Allow; #2 pattern at 2s, real camera + green chip + big size in ON PREVIEW tag + 'camera live <size>' text at 5s, still green after 60s/turn/Restart; #3 REC timer counting at once+10s, exact Recording…/Recording stopped status words (red failed line = FAIL), Gallery picture+sound; #4 actual screen (not tag alone, known still-open) in preview after 5s and after app-switch back; #5 alive+upright all 4 quarter-turns (no black gap >1s, file shape OK not squashed); RTMPS good :1933 LIVE badge/timer at 30s and still LIVE at 60s with 🔒 label and 'You are live'; RTMPS bad :1934 refused fast never LIVE at 5s and still refused at 60s hands-off. Known still-opens noted so gates aren't failed unfairly (stall is a tester test, never-ask-again has no Settings button yet, small Stop text); kill-mid-stream stays a separate gated proof, not a row.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Device QA Engineer 🧾 — I started docs/RETEST-LOG.md and logged what we already know: on 2026-12-15 with v0.4.0, screen share passed, camera failed, and recording failed; the fake-phone preview passed here on this computer (that is not a green result on GitHub, and not your tablet); and the locked-streaming test passed only on our lab computer, not yet on your tablet. Next from you: please retest the refreshed v0.4.1-test build in one sitting, and send a whole-screen screenshot named camera-chip-20261215-HHMM.png with the tiny text under the Camera box copied exactly, plus recording-playback.mp4 if recording now works — and always hide your stream key. When the coordinator says the locked-stream test server is ready, I will also need bad-cert-5s.png, bad-cert-60s.png, good-cert-30s.png and good-cert-60s.png. I will add each file you send as a new dated row.",
-      "efficiency": 0,
+      "dmReply": "Hi, I'm your Device QA Engineer 🧾 — I've added a round-2 acceptance checklist at the end of docs/RETEST-LOG.md: same 7 gates, one row each, and a gate only counts as PASS when every item in its PASS box is visible in what you send. To tick them off on obs-phone-v0.4.1-test.apk: (1) turn Camera/Mic off in tablet Settings, reopen, tap Deny, then tap the red Allow camera & mic button — the pop-up must come back, and after Allow your real camera must appear. (2) Open the app hands-off: test pattern at 2s, your real camera at 5s with a green Camera chip, the size big in the top-left ON PREVIEW tag and 'camera live 1280x720@30'-style text under the Camera box — still green after 60s, turning, and Restart camera. (3) Record 10s: red REC timer counting in both shots, 'Recording… saved' then 'Recording stopped — saved…' after Stop (a red 'Recording failed' line fails it), and the Gallery clip plays with picture and sound. (4) Share screen → Start now: the preview itself must show your real screen at 5s and again after switching apps and back — the tag wording alone doesn't count. (5) Turn slowly all the way round (pause 2s each way), then again while recording: never black/stuck over ~1s, upright each way, and the saved file plays the right shape, not squashed. The two locked-stream rows are gated until the coordinator says the test server is ready: good server :1933 must show LIVE counting at 30s and still LIVE at 60s (good-cert-30s.png / good-cert-60s.png, hide the key), and changing only the port to :1934 must be refused fast with a certificate error, never LIVE, still refused at 60s hands-off (bad-cert-5s.png / bad-cert-60s.png). Send each truthful '👉 Tell me:' line word-for-word as you finish its gate, keep whole-screen shots uncropped, and I'll file each as a new dated row — old results are never rewritten.",
+      "efficiency": null,
       "updatedAt": "2026-12-15"
     },
     {
@@ -304,31 +305,67 @@
       "wants": "",
       "blessings": 0,
       "dmReply": "🎯 Talent Scout here — I've drafted the next three hires for the Manager to approve: a clip-video builder for Track 2, a Play Store release helper so the Coordinator stops doing every release step alone, and a background-streaming specialist for keeping you live with the app closed. A support/community helper waits until real users arrive, since Marketing already covers launch posts. Nothing for you to do right now.",
-      "efficiency": 0,
+      "efficiency": null,
       "updatedAt": "2026-12-15"
     },
     {
       "name": "Visual Designer",
       "face": "🖌️",
       "status": "done",
-      "task": "Launch asset specs only (no images generated, nothing committed) — report /tmp/opencode/swarm-visual.md. (1) GitHub release screenshots from MARKETING §8 shot-table: 6 core landscape native-res PNGs (01 live-preview hero, 02 pattern-first, 03 allow-camera, 04 REC-timer@5s, 05 gallery-playback, 06 go-live) + 2 conditional (07 screen-share, 08 rotation, publish only if filmed passing); exact filenames, must-be-legible elements, verbatim captions placed in release body under each image (never burned in, keeps frames Play-reusable), alt texts, Gate A/B dependencies, shot-1 no-resolution-claim honesty note per ISSUES #2. (2) App icon — one concept 'Viewfinder + REC dot': charcoal #1A1A1C field (app surface), white #FFFFFF corner brackets, single red #E81123 dot, no text/no OBS logo (trademark), green deliberately excluded; readability gated at 48/24/16px; production geometry for Play 512x512 full-bleed (no baked rounding/shadow) + adaptive 108dp/66dp safe zone + legacy mipmaps; flagged: repo currently has NO icon (no res/, no manifest android:icon) and PLAYSTORE.md §5 wrongly says 1024x1024. (3) Play feature graphic spec ready for store prep, verified vs Play Console Help fetched 2026-12-15: 1024x500 JPEG/24-bit PNG no alpha, full-bleed charcoal gradient, content inside central safe rect x170-854/y60-440, screenshot focal centre-right no device frame, text block = app name + one value line (<=64px/36px type), banned words incl. 'Free' in-graphic, no RTMPS claim until Gate C, alt text drafted; adjacent screenshot/icon/short-description specs noted.",
-      "say": "🖌️ Visual specs done: 6 core + 2 conditional release screenshots with filenames/captions/gates, one no-purple icon concept (white viewfinder + red REC dot on app charcoal), and a locked 1024x500 Play feature-graphic layout — ready for UI/Marketing to execute after the §8 film.",
+      "task": "Round 2: created the ONE owned file docs/assets/app-icon.svg (nothing else touched, not committed) — 512x512 viewBox master per round-1 spec: charcoal rounded-square rect #1A1A1C rx112, white #FFFFFF viewfinder brackets (4x 80px-arm paths, 36px stroke, centerline box 138..374, outer extent 120..392 = 272px), solid red REC dot #E81123 r30 at (296,256) i.e. 40px right of centre, no text/purple/OBS logo; glyph group id='glyph' + circle id='rec-dot' for UI reuse. Verified: python xml.etree parses OK (svg root, viewBox '0 0 512 512'; rect+glyph+4 paths+circle) and rsvg-convert renders at 512/48/24px — brackets+dot legible at 512 and 48, still distinguishable at 24 (check PNGs in /tmp/opencode/app-icon-check-*.png). Safe-zone note for UI adaptive wiring: adaptive safe circle = 66/108 of canvas = 313px diameter (r156.5, centre 256,256, ~99.5px edge margin); bracket corner tips at r~192 (136*sqrt2) exceed it by x1.23, so scale #glyph to <=0.81 (272px box -> ~221px) to fit a circular mask fully, or accept slight tip crop (arms/dot stay readable); dot sits well inside safe zone even scaled. Play export: flatten rx (Play applies own mask), 512px 32-bit PNG <=1024KB.",
+      "say": "🖌️ App icon master done: docs/assets/app-icon.svg (512x512, charcoal tile, white viewfinder brackets, red REC dot right of centre) — XML parses, renders clean at 512/48/24px; adaptive safe-zone scaling note left for UI in the record.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🖌️ Visual Designer: I have written down exactly which tablet photos to take for the release page (the green camera one first, then pattern, allow button, recording timer, playback and go-live — each with its caption), what the new app icon should look like (a white camera frame with one red recording dot on dark grey, readable even tiny), and the size and layout rules for the Play Store banner when that day comes. Nothing is drawn or posted yet — Marketing shoots the photos on the tablet first, then UI draws the icon from my notes.",
-      "efficiency": 0,
+      "dmReply": "🖌️ Visual Designer: the new app icon is drawn — a dark grey rounded square with a white camera-style frame and one red recording dot just right of the middle, no words on it. It stays clear even when shrunk tiny, like on a crowded home screen. Next step is for the UI designer to wire this picture into the app so phones actually show it.",
+      "efficiency": null,
       "updatedAt": "2026-12-15"
     },
     {
       "name": "Community Manager",
       "face": "💬",
       "status": "done",
-      "task": "First-tester welcome pack drafted (nothing posted/committed): 3-message sequence (exact-filename install logic for stable-vs-test APK page, 15-min Tasks 1-8 script, whole-screen chip-screenshot reporting with key covered), FAQ (free/GPL, no Play Store yet, no iPhone build/date, streaming privacy split app-collects-nothing vs plain rtmp unencrypted + RTMPS proof pending), thank-you/feedback-loop note. Full paste-ready pack with sources in /tmp/opencode/swarm-community.md.",
-      "say": "💬 Community Manager: welcome pack ready in swarm-community.md — owner fills [name/role/exact APK filename+link] (coordinator must name test-vs-stable file, page carries both), Msg2 covers 15-min test + Camera-chip screenshot, FAQ keeps honest limits (free/GPL, no Play/iPhone yet, rtmp unencrypted, RTMPS built-in but device proof pending — do not claim private locked streaming yet).",
+      "task": "Round 2: tester-feedback intake log format (tester | build | step | result | evidence file | filed issue) for Coordinator to keep in docs/RETEST-LOG.md later, plus 3 plain-words reply templates (works-thanks / camera-failed chip text received / crash-or-black). Nothing posted/committed. Full text in /tmp/opencode/swarm-community2.md.",
+      "say": "💬 Community Manager round 2: intake log + 3 reply templates ready in swarm-community2.md — append-only, one row per tester/step/report, never invent evidence filenames, never log a stream key; templates ask only for the one missing proof (screenshot / exact chip text / device + last-tap order) and promise no dates.",
       "wants": "Wants: owner/coordinator to verify exact APK link live + fill brackets before Msg 1; confirm RTMPS Tasks 9-10 only when test server ready.",
       "blessings": 0,
-      "dmReply": "💬 Community Manager here — first-tester pack is drafted and ready for you to send (nothing posted): Msg 1 welcomes + names the exact APK file/link to download (the release page has both stable and test files, so the coordinator fills in the one verified file + your role before sending), Msg 2 gives the 15-minute test (open/allow/camera chip/Record/Go live private-only/screen share/rotation/look) and asks for a whole-screen screenshot with the tiny text under the bottom-left Camera box copied word-for-word and any stream key covered, Msg 3 thanks them and explains the loop (log as issue -> fix in next test build that installs over the top -> retest only that step, no promised date). FAQ in plain words: yes free/open-source (GPL-2.0-or-later, no accounts/trackers, independent not official OBS); not on Play Store yet (GitHub APK install, signing not done, no date); no iPhone build/date (Android-first, iOS paused/unbuilt, needs Mac + legal check); streaming — app collects nothing and never saves your stream key, but plain rtmp:// is unencrypted so use private/home servers only, and locked rtmps:// is built in but its on-phone proof is still pending so don't rely on it publicly yet. Files: /tmp/opencode/swarm-community.md + this json.",
-      "efficiency": 0,
+      "dmReply": "Hi! Community Manager here, round 2 — nothing posted or committed. I've drafted the tester-feedback log format for the Coordinator to keep in docs/RETEST-LOG.md later: one row per tester, per step, per report, with columns Tester | Build (exact file/number, e.g. v0.4.1-test + date) | Step (one thing only) | Result (PASS / FAIL / BLOCKED / UNCLEAR, in plain words) | Evidence file (exact filename received, or \"none sent yet\" — never invented) | Filed issue (GitHub number/link, or \"not filed yet\"), append-only like the existing log, and a rule never to copy a stream key into it. Plus three paste-ready replies: (1) works-thanks — logs the pass, gently asks for the saved whole-screen screenshot with any key covered; (2) camera-failed — thanks them, quotes their exact chip text back word-for-word, asks for the whole-screen shot named camera-chip-YYYYMMDD-HHMM.png plus device model/Android version, no full retest; (3) crash-or-black — apologises, asks for device + Android version, what they tapped last in order, and exact last on-screen words or screenshot (optional logcat only if easy via USB), says don't retry Go Live yet and they'll only be asked to recheck that one step on the next test build, no date promised. Full text: /tmp/opencode/swarm-community2.md + agent-community.json.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Play Store Release Owner",
+      "face": "🛒",
+      "status": "done",
+      "task": "Prep-only (no key created, no gradle/docs edited, nothing submitted): exact pre-submission checklist in order from docs/SIGNING.md + docs/PLAYSTORE.md + docs/PRIVACY.md — (0) version/minify/16KB gates, (1) [OWNER ONLY] keytool creates ~/.obs-phone-signing/obs-phone-release.jks (alias obsphone, RSA2048, 10000d) + 2-place offline backup + Play App Signing enrolment, (2) [OWNER ONLY] platform/android/keystore.properties with placeholders only, never commit (already git-ignored :30/:61/:62), (3) [AGENT future round] exact signingConfigs snippet spec (file-absent = unsigned fallback; current build.gradle.kts:78-82 has none), (4) :app:bundleRelease AAB (app/build/outputs/bundle/release/app-release.aab), RTMPS test switch confirmed off, (5) internal-testing install on clean device + PLAYSTORE §8 smoke + Tester TODO6 licence-screen check in the release AAB, (6) [OWNER account, agent drafts] Console fields filled from drafts: hosted PRIVACY.md (effective date + monitored email TODO), Data safety (§4, superseded for RTMPS builds by §9.3 paste-ready text), MediaProjection/FGS + foreground-only camera/mic declarations, review notes, IARC questionnaire, assets/descriptions, GPL source offer ≥3 years, no official-OBS wording. Blockers: (1) q2 — owner said 'sure' but no key-made/backup-place evidence (ROADMAP gate 9: treated unanswered, Play waits; create key when + name backup place?); (2) q-trust — owner said 'ok', no numbered pick (gate 8 default option 3 test-only switch, release strict); NO proven-RTMPS claim in listing/Data safety until device gates 6-7 pass — PRIVACY.md wording 'built in but not yet device-proven, do not rely on it'; (3) TODO6 — Tester release-AAB licence/version check is the only open NOTICE §5 item (parity rebuild + relink zip c89a5de2… done; ⚠️ marker stays until PASS); (4) icon/screenshots — Visual Designer specs in /tmp/opencode/swarm-visual.md (viewfinder+REC-dot icon, no icon exists in repo today; 6 core + 2 conditional screenshots; 1024x500 feature graphic, no RTMPS claim); Marketing shoots first, UI draws, owner approves. Report: /tmp/opencode/swarm-playstore-owner.md.",
+      "say": "🛒 Play Store prep done, nothing submitted: checklist written in order (your secret seal → private settings file never shared → builder wiring spec → app-shop kit → clean-tablet try-out → shop page from our privacy notes). Blocked on you making the seal when you're ready, the padlock-trust pick, the Tester's app-shop kit licence check, and the icon/photos still to be drawn and shot.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "🛒 Play Store helper: nothing sent to the shop and no secret seal made yet — that seal is yours alone to create and back up somewhere safe offline, and its secret must never be shared or saved online. When you're ready, say when you'll make it and where the backup lives (not the secret itself), and we can then pack the app-shop version and try it on a clean tablet. We won't claim locked streaming works until the padlock test passes on your tablet, and the shop icon and photos still need making from the designer's notes.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Performance Auditor",
+      "face": "📊",
+      "status": "done",
+      "task": "Independent efficiency audit: recomputed 0-100 scores from landed commits (subject-keyword primary attribution, 182 commits @147d78e), reports delivered (/tmp/opencode/swarm-*.md + landed docs), review outcomes (merged/PASS/provisional/red), hygiene (dmReply/owner-blocked fairness). Full table + monthly method: /tmp/opencode/swarm-perfaudit.md. Audited: UI88 Legal85 Critic81 GitHub76 Security74 Tester72 Camera72 Instructions70 Planner68 Scout68 Builder68 Explainer64 Coordinator62 Advisor60 Marketing60 Media58 Explorer68 QA52 PM48 RelEng44 (HR=self excluded prov70; 5 new hires provisional 45-55, seed null not 0).",
+      "say": "📊 Audit done: HR top pick UI stands (88), but GitHub88/Scout82/Explorer80/MQI65/Media70 are inflated on plans+single cycles, while Instructions52/Explainer44/Camera60/Builder58 are deflated despite landed work. Five 0% placeholders + HR self-score distort the graph average.",
+      "wants": "Wants: Coordinator seeds null (not 0) for unreviewed hires + excludes HR self-score from average; HR adopts Inputs-not-just-outputs rule monthly",
+      "blessings": 0,
+      "dmReply": "📊 Performance Auditor here — I re-checked every helper's score from real evidence (finished work landed in the project, reports handed in, and whether reviews passed), not just stars. Good news: your top helper really is the screen designer. Three scores were too generous for plans with no finished result yet, and three were too harsh for work that did land — the full list with reasons is saved for the manager. One fix matters for the chart you see: five brand-new helpers currently show 0% (worst) before their first real job is judged, and my own team's boss scored themselves — both should show as blank until judged fairly. Nothing needed from you right now.",
+      "efficiency": null,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "name": "Skills Coach",
+      "face": "🎓",
+      "status": "done",
+      "task": "One learn-next skill per SKILLS.md agent (20) + one-file ≤1-round practice + evidence; priority Tester overloaded + UI replaced once. Full table: /tmp/opencode/swarm-coach.md. No commits, no repo edits.",
+      "say": "20 agents: one sourced skill + one-file practice + evidence each. PRIORITY Tester de-loaded (numbers-only done-when table in docs/device-test-report.md, no MediaMTX lab sprint, nightly watch handed to QA Automation); replaced UI read-only parity checklist + filled wants, zero dashboard.html edits (new UI owns it); new UI hierarchy pass only.",
+      "wants": "",
+      "blessings": 0,
+      "dmReply": "Hi, I'm your Skills Coach 🎓 — I gave every helper one small practice job for next round, each done in a single file so nobody sprawls. The tester's pile is deliberately lightened (numbers on paper only, the nightly fake-phone watch handed to the automation helper), and the designer we replaced gets a read-only checking job that cannot clash with the new designer. Next round each helper proves learning with one checkable thing: a count, a log line, or a screenshot size — no essays.",
+      "efficiency": null,
       "updatedAt": "2026-12-15"
     }
   ],
