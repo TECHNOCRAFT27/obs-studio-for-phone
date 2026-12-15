@@ -183,5 +183,13 @@ Answer in chat, short is fine. “Default if unanswered” = what we’ll safely
 - **2026-12-15 — iPhone version (Phase 3) paused:** no Mac available. Code is saved for later; nothing needed from you until a Mac exists.
 - **2026-12-15 — Purple rejected:** do not use purple anywhere. If you spot any in the new build, tell us via Task 8 / Q5.
 
+## 📥 Evidence received log
+
+One row per batch of evidence the owner sends. The coordinator appends new rows here (dated, newest last) and never edits old rows.
+
+| Date | From | What was sent | Filed to |
+|---|---|---|---|
+| 2026-12-15 | Owner (tablet retest, v0.4.0) | Screen share works ✓ · camera preview failed (no green, no picture) · no REC timer seen | `docs/ISSUES.md` (camera + record issues) + “📷 Camera failed?” section above |
+
 ---
 *Keeper: Instructions agent ✍️ — this file is the single list of owner tasks + questions. When the coordinator changes a task or question, update it here first, in simple words, with a “👉 Tell me:” template.*
