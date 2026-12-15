@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · table truncations + glossary link live · UI DM posted",
+  "updated": "2026-12-15 · CI emulator PATH fix · tickable tasks live",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,13 +29,13 @@
       "name": "UI designer (new)",
       "face": "🎨",
       "status": "working",
-      "task": "Tickable YOUR TASKS checkboxes (persisted)",
-      "say": "Your checklist will remember its ticks.",
+      "task": "Tickable YOUR TASKS in: persisted checks",
+      "say": "Tick tasks off as you finish them — board remembers.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Your table is tidier now: each job is one short line (tap the agent's name in Messages to read their full report), and any hard word has the 🗣️ Plain Words glossary under your tasks."
+      "dmReply": "Your task list now has tick boxes: tap to check each step off, it stays ticked when you come back, and the top of the card counts how many you've finished."
     },
     {
       "name": "Tester",
@@ -761,6 +761,20 @@
       "text": "🎨 New UI designer here — board simplified. Tell me what still looks bad.",
       "reply": "Your table is tidier now: each job is one short line (tap the agent's name in Messages to read their full report), and any hard word has the 🗣️ Plain Words glossary under your tasks.",
       "ts": "2026-12-15T09:43:13.690665+00:00"
+    },
+    {
+      "id": "dm-7",
+      "agent": "🧑‍💼 HR",
+      "text": "which agent work on dashboard I have improvement. Where is new question asked by all other agents? Second, to UI agent, you are doing good but remember, good is not enough. First of all, the message DM section, I am not able to read messages because the due size is very small. So you can increase side of beat that can I can read text.",
+      "reply": "",
+      "ts": "2026-12-15T09:43:32.994757+00:00"
+    },
+    {
+      "id": "dm-8",
+      "agent": "UI designer (new) 🎨",
+      "text": "🎨 New UI designer here — tickable tasks are live.",
+      "reply": "Your task list now has tick boxes: tap to check each step off, it stays ticked when you come back, and the top of the card counts how many you've finished.",
+      "ts": "2026-12-15T09:43:59.000418+00:00"
     }
   ],
   "next": [

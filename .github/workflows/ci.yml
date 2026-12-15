@@ -247,9 +247,9 @@ jobs:
           # avdmanager writes here on this image layout; emulator must agree.
           ANDROID_AVD_HOME: ${{ env.HOME }}/.config/.android/avd
         run: |
-          nohup emulator -avd obs-x86 -no-window -no-audio -no-boot-anim \
+          nohup "$ANDROID_HOME/emulator/emulator" -avd obs-x86 -no-window -no-audio -no-boot-anim \
             > emulator-boot.log 2>&1 &
-          adb wait-for-device
+          timeout 120 adb wait-for-device || { echo "::error::adb wait-for-device timed out"; tail -50 emulator-boot.log; exit 1; }
           for i in $(seq 1 96); do
             BC=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
             [ "$BC" = "1" ] && break

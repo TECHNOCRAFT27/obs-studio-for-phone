@@ -127,6 +127,12 @@
   .mini li{font-size:13.5px;padding:7px 0}
   .ok-ico{color:var(--green);font-weight:800} .no-ico{color:var(--red2);font-weight:800}
   .taskTell{margin:3px 0 0 22px;color:var(--muted);font-size:13px}
+  .taskCount{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);background:var(--panel3);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .taskItem{display:flex;gap:10px;align-items:flex-start}
+  .taskChk{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--green);cursor:pointer}
+  .taskBody{flex:1;min-width:0}
+  .taskItem.done .taskBody{opacity:.6}
+  .taskItem.done .taskMain{text-decoration:line-through}
   .qItem{font-size:15px;font-weight:600;line-height:1.4}
   .forumItem{padding:11px 0;border-bottom:1px dashed var(--line)} .forumItem:last-child{border-bottom:none}
   .forumFrom{margin-top:3px}
@@ -375,7 +381,7 @@
     </div>
     <div class="clusterGrid">
       <section class="card s12" id="card-tasks">
-        <h2><span class="ico">👉</span> Do this now</h2>
+        <h2><span class="ico">👉</span> Do this now <span class="taskCount" id="taskCount">0/10 done</span></h2>
         <p class="hint">Tick each step. Write what you saw — a screenshot helps.</p>
         <div class="scrollList"><ul class="check" id="yourTasks"></ul></div>
         <p class="small" style="margin-top:10px"><a href="https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/PLAINWORDS.md" target="_blank" rel="noopener">🗣️ Hard word? Plain Words glossary</a></p>
@@ -797,11 +803,30 @@ const YOUR_TASKS = [
   ["9b","RTMPS (after coordinator says server ready): GOOD — type rtmps://…:1933/live with the test key, tap Go live, count 60s. BAD — change only the port to :1934, tap Go live. It must fail fast, never LIVE.","RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no — then BAD (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …"],
 ];
 const yt=document.getElementById("yourTasks");
+/* tickable tasks: checked state persisted in localStorage (key obsDashTaskChecks) */
+let taskChecks={};
+try{ taskChecks=JSON.parse(localStorage.getItem("obsDashTaskChecks")||"{}")||{}; }catch(e){ taskChecks={}; }
+function saveTaskChecks(){ try{ localStorage.setItem("obsDashTaskChecks",JSON.stringify(taskChecks)); }catch(e){} }
+function updateTaskCount(){
+  const el=document.getElementById("taskCount"); if(!el) return;
+  const done=YOUR_TASKS.filter(([n])=>taskChecks[n]).length;
+  el.textContent=done+"/"+YOUR_TASKS.length+" done";
+}
 YOUR_TASKS.forEach(([n,t,tell])=>{
-  const li=document.createElement("li");
-  li.innerHTML=`<span class="ok-ico">${n}.</span> ${t}<div class="small taskTell">👉 Tell me: ${tell||t}</div>`;
+  const li=document.createElement("li"); li.className="taskItem"+(taskChecks[n]?" done":"");
+  const cb=document.createElement("input"); cb.type="checkbox"; cb.className="taskChk"; cb.dataset.task=n;
+  cb.checked=!!taskChecks[n]; cb.setAttribute("aria-label","Done: "+t);
+  cb.addEventListener("change",()=>{
+    if(cb.checked) taskChecks[n]=true; else delete taskChecks[n];
+    li.classList.toggle("done",cb.checked);
+    saveTaskChecks(); updateTaskCount();
+  });
+  const body=document.createElement("span"); body.className="taskBody";
+  body.innerHTML=`<span class="ok-ico">${n}.</span> <span class="taskMain">${t}</span><div class="small taskTell">👉 Tell me: ${tell||t}</div>`;
+  li.appendChild(cb); li.appendChild(body);
   yt.appendChild(li);
 });
+updateTaskCount();
 
 /* ---- questions for the owner: live from status.json, simple fallback offline ---- */
 const FALLBACK_QUESTIONS = [
