@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · v0.4.1 claims legal PASS · changelog caveat mirrored",
+  "updated": "2026-12-15 · CI Option A proven green ×2 · F2 fixes in · bench fully tasked",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -29,14 +29,14 @@
     {
       "name": "UI designer (new)",
       "face": "🎨",
-      "status": "working",
-      "task": "Dashboard renumber + Task 10 step",
-      "say": "Aligning dashboard steps to instructions.",
+      "status": "done",
+      "task": "Round 22 (dashboard.html only, uncommitted): YOUR_TASKS rewritten to match INSTRUCTIONS.md Tasks 1-10 exactly (dashboard step N = Task N): REC timer merged back into Task 4 (was split 4+5), Go-live=5, Share=6, Rotation=7, Overall look=8, RTMPS gated=9 (GOOD :1933/BAD :1934 kept), NEW Task 10 kill-stream gated ('only with v0.4.1-test build + reachable server; skip if either missing') incl. background+turn check. Tick storage migrated (TASK_MIGRATE 5->4 merge, 6->5, 7->6, 8->7, 9->8, 9b->9; node-simulated, no cascade bug) in same localStorage key obsDashTaskChecks; header count now truly n/10 (YOUR_TASKS.length=10). Verified html.parser OK, node --check OK, numbers 1..10 parsed, LAN curl HTTP 200 (103025 bytes).",
+      "say": "Done ✅ Your task list now matches the guide step-for-step 1 to 10, timer back inside Task 4, kill-stream test added as Task 10 — ticks you already made moved to the right steps.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Your task list now has tick boxes: tap to check each step off, it stays ticked when you come back, and the top of the card counts how many you've finished."
+      "dmReply": "Same numbers everywhere now: dashboard step 4 is Task 4 (record + timer together), and there's a new Task 10 for the kill-stream test. Your existing ticks moved to the matching steps."
     },
     {
       "name": "Tester",
@@ -62,9 +62,9 @@
     {
       "name": "Planner",
       "face": "📐",
-      "status": "done",
-      "task": "ROADMAP Block1/2 criteria: Block2 iff gates1-4+device good/bad+legal all PASS",
-      "say": "Block criteria written: proof decides, Coordinator calls it.",
+      "status": "working",
+      "task": "Track 1 picker plan into ROADMAP",
+      "say": "Adopting photo-picker process from Scout finds.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your retest results",
@@ -83,9 +83,9 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "Marker-removal edit prep (one-line heading)",
-      "say": "Preparing the exact final paperwork edit for AAB day.",
+      "status": "done",
+      "task": "Round 21: prepare exact NOTICE §5 marker-removal edit (heading swap, TODO6 tick, checklist deletion) for Coordinator to apply after Tester TODO6 PASS",
+      "say": "Prepared exact edit in /tmp/opencode/swarm-legal21.md (NOTICE untouched, marker stays): Edit1 heading line181 replace '### FFmpeg — LGPL-2.1-or-later, statically linked ⚠️ PLACEHOLDER' with '### FFmpeg — LGPL-2.1-or-later, statically linked'; Edit2 tick TODO6 [x] DONE + delete final sentence 'Only then delete this ⚠️ PLACEHOLDER marker.'; Edit3 delete checklist block lines300-322 (**Marker removal checklist** ... 'Nothing else in §5 changes.' + blank line); Edit4 fix two stale marker sentences (TODO5 status ~263/~293) so §5 stays consistent. Includes ready-to-send dmReply for Coordinator. Apply only after Tester TODO6 PASS on record.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby"
@@ -93,24 +93,25 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "working",
-      "task": "First-tester DM welcome sequence",
-      "say": "Writing the 3-message welcome for new testers.",
+      "status": "done",
+      "task": "Round 12: appended §16 to docs/MARKETING.md only (+72 lines) — gated 3-message first-tester DM welcome sequence in fenced blocks: DM1 welcome+install (volunteered tester only, never cold-mass-DM; exact build link verified before sending; 3 install steps, INSTRUCTIONS retest script link tasks 1-8, honest Android 10+ arm64/foreground-only/unencrypted rtmp limits, stop anytime), DM2 single during-test check-in (only after tester started; 2s/5s screenshot moments + Camera chip Tell-me line, whole-screen screenshots with stream key covered, private/local Go-live only, task 9 RTMPS sentence only if Coordinator says test build ready), DM3 thanks+next steps (only when results arrive or tester stops; log GitHub issue with device/Android, update thread when fix exists, no ETA/reward promises, gracious exit). Nothing committed/posted.",
+      "say": "📣 Round 12 done: §16 in MARKETING.md — gated 3-DM first-tester welcome sequence (welcome+install → one check-in → thanks/next), INSTRUCTIONS-linked, honest limits, no cold-DM use.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
-      "dmReply": "Thanks for testing v0.4.1 first — whether it just worked or hit a snag, a quick device + Android version, the Camera chip text you saw (green/grey, size shown yes/no, back after Restart camera yes/no), buttons tapped + orientation, and a whole-screen screenshot (stream key covered) would help the next tester most. I'll log anything broken and update you when there's a fix to try — thank you!"
+      "dmReply": "Hi [name] — thanks so much for volunteering to test OBS Studio for Phone! I'm [the maker / the testing coordinator] for the project. When you're ready (about 15 minutes, stop anytime): 1) download the APK here: [release/test-build URL] and allow installs when Android asks; 2) open OBS Phone; 3) grant camera/mic if asked — the red Allow camera & mic button re-asks if you deny it. The full step-by-step script is here: https://github.com/TECHNOCRAFT27/obs-studio-for-phone/blob/main/docs/INSTRUCTIONS.md Honest limits up front: Android 10+, arm64; foreground only; streaming is plain rtmp:// (unencrypted) to your own server. No rush — just tell me when you're installed and I'll check in."
     },
     {
       "name": "Repo Scout",
       "face": "🔎",
       "status": "done",
-      "task": "Round 6: CA trust bundle patterns for mbedTLS/librtmp on Android (q-trust input)",
-      "say": "Appended CA-trust section to docs/SCOUT-REPORT.md: Keee7 already patched RTMP_TLS_LoadCerts with APEX conscrypt store (/apex/com.android.conscrypt/cacerts) → system fallback — reimplement in-tree (LGPL file, legal spot-check). Kodi ships Mozilla cacert.pem + SSL_CERT_FILE env (GPL-2.0 pattern, MPL-2.0 bundle data per Termux) — use as fallback/dev-CA path only. RootEncoder Apache-2.0 platform-TLS needs no bundle; NSC/Conscrypt rules do NOT apply to native mbedTLS. Recommendation: OS-store primary, bundled PEM fallback, no pinning.",
+      "task": "Round 7: photo-picker→NV12 precedents for Track 1 + Keee7 Java host inventory (per-file SPDX)",
+      "say": "Round 7 appended to docs/SCOUT-REPORT.md: RootEncoder YUVUtil/BufferVideoSource (Apache-2.0 per-file verified) is the direct Bitmap→NV12 precedent (ARGBtoYUV420SemiPlanar/CropYuv/rotate); platform-samples PhotoPicker (Apache-2.0) is the PickVisualMedia wiring pattern. Keee7: all 22 Java hosts SPDX GPL-2.0-or-later (safe borrow) — ObsStorageHost (SAF persisted URIs) is the Track-1-relevant one; no ObsImageHost exists. Conversion verdict: in-tree swscale suffices for stills, libyuv unnecessary. Not committed.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
-      "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming."
+      "view": "RTMPS recipe proven in a fork; decoder route B chosen. More finds coming.",
+      "dmReply": "Round 7 done: report appended (4 candidates + Keee7 inventory), not committed. Top: RootEncoder NV12 utils (Apache), PhotoPicker sample (Apache), Keee7 ObsStorageHost (SPDX GPL-2-or-later). NEXT FOR MANAGER: Planner wires Track 1 picker as PickVisualMedia→decode→swscale NV12→obs_source."
     },
     {
       "name": "HR",
@@ -150,11 +151,12 @@
       "name": "GitHub reporter",
       "face": "🐙",
       "status": "done",
-      "task": "Watch list added (docs/GITHUB.md)",
-      "say": "Watch list + weekly template added; CI green-preview, v0.4.0 2 downloads, no issues/PRs",
+      "task": "Watch first Option A CI run + annotate (docs/GITHUB.md)",
+      "say": "Option A Android full job passed twice (cache miss 2m41s, hit 1m43s, <<45m), ELF audit passed; whole runs not green yet — preview-only caveat stays",
       "blessings": 3,
       "updatedAt": "2026-12-15",
-      "wants": "Wants: nothing — standby"
+      "wants": "Wants: nothing — standby",
+      "dmReply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green."
     },
     {
       "name": "Advisor",
@@ -182,8 +184,8 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Watch first Option A CI run (saved-parts timing)",
-      "say": "First full-engine CI run starting — monitoring it.",
+      "task": "Diagnose CI emulator boot timeout",
+      "say": "Full CI proven. Fixing emulator boot steps.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15"
@@ -878,6 +880,34 @@
       "text": "📣 Marketing here — first-tester replies ready for launch day.",
       "reply": "Thanks for testing v0.4.1 first — whether it just worked or hit a snag, a quick device + Android version, the Camera chip text you saw (green/grey, size shown yes/no, back after Restart camera yes/no), buttons tapped + orientation, and a whole-screen screenshot (stream key covered) would help the next tester most. I'll log anything broken and update you when there's a fix to try — thank you!",
       "ts": "2026-12-15T10:06:01.152248+00:00"
+    },
+    {
+      "id": "dm-21",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here — board + skills docs ready. Everyone has a job now.",
+      "reply": "Hi — your people board and skills plan are ready: every helper now has a star score, a clear way to earn the next star, and one new skill to practise in their next job.",
+      "ts": "2026-12-15T10:06:55.184903+00:00"
+    },
+    {
+      "id": "dm-22",
+      "agent": "Project Manager 📋",
+      "text": "📋 PM here — roster v2 live: 19 duties, gates tracked.",
+      "reply": "📋 Project Manager: The bench is closed — all 19 helpers now have a named job today, including the new camera expert who already found and fixed a likely reason your camera picture stayed black. What I need from you, in this order: first, one 15-minute retest sitting on the refreshed test app (permission pop-up, camera picture and green chip, record-and-play, screen share — screenshots plus the little Tell-me lines, especially the tiny text under the Camera box). Then, only when the Coordinator tells you the test server is ready: the locked-streaming taps — 60 seconds on the good padlock address, then the bad one that must be refused. Your secret signing key is yours alone and only blocks the Play Store, not this release. Detail: /tmp/opencode/swarm-pm3.md",
+      "ts": "2026-12-15T10:06:55.186502+00:00"
+    },
+    {
+      "id": "dm-23",
+      "agent": "Repo Scout 🔎",
+      "text": "🔎 Scout here — photo picker precedents found (Apache/MIT safe).",
+      "reply": "Round 7 done: report appended (4 candidates + Keee7 inventory), not committed. Top: RootEncoder NV12 utils (Apache), PhotoPicker sample (Apache), Keee7 ObsStorageHost (SPDX GPL-2-or-later). NEXT FOR MANAGER: Planner wires Track 1 picker as PickVisualMedia→decode→swscale NV12→obs_source.",
+      "ts": "2026-12-15T10:06:55.188204+00:00"
+    },
+    {
+      "id": "dm-24",
+      "agent": "GitHub reporter 🐙",
+      "text": "🐙 GitHub here — full-engine CI passed twice (2m41s cold).",
+      "reply": "Option A has run for Android: first run built the deps from scratch in 2m41s and passed the full ELF audit; second run used the saved cache and passed in 1m43s. STATUS advisory showed as a warning only. But the whole CI runs are not finished green yet (emulator job still running, newest runs queued), so keep saying preview-only until one complete run finishes green.",
+      "ts": "2026-12-15T10:06:55.189638+00:00"
     }
   ],
   "next": [

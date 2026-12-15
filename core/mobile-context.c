@@ -56,6 +56,7 @@ struct mobile_ctx {
 	uint32_t img_width;
 	uint32_t img_height;
 	uint32_t img_fps;
+	char *img_path;
 	uint32_t scr_height;
 	uint32_t scr_fps;
 	uint32_t fake_width;
@@ -239,11 +240,6 @@ static void update_source_label(mobile_ctx_t *ctx)
 		w = ctx->scr_width;
 		h = ctx->scr_height;
 		fps = ctx->scr_fps;
-	} else if (ctx->image_source) {
-		what = "image";
-		w = ctx->img_width;
-		h = ctx->img_height;
-		fps = ctx->img_fps;
 	} else if (ctx->camera_source) {
 		what = "camera";
 		w = ctx->cam_width;
@@ -255,6 +251,11 @@ static void update_source_label(mobile_ctx_t *ctx)
 			w = h;
 			h = tmp;
 		}
+	} else if (ctx->image_source) {
+		what = "image";
+		w = ctx->img_width;
+		h = ctx->img_height;
+		fps = ctx->img_fps;
 	}
 
 	snprintf(ctx->source_label, sizeof(ctx->source_label),
@@ -790,7 +791,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 	height &= ~1u;
 
 	if (ctx->image_source && ctx->img_width == width &&
-	    ctx->img_height == height && ctx->img_fps == fps) {
+	    ctx->img_height == height && ctx->img_fps == fps &&
+	    ctx->img_path && strcmp(ctx->img_path, path) == 0) {
 		refresh_display_source(ctx);
 		return true;
 	}
@@ -798,6 +800,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 		obs_source_t *old = ctx->image_source;
 
 		ctx->image_source = NULL;
+		free(ctx->img_path);
+		ctx->img_path = NULL;
 		refresh_display_source(ctx);
 		obs_source_release(old);
 	}
@@ -816,6 +820,8 @@ bool mobile_engine_start_image(mobile_ctx_t *ctx, const char *path,
 	}
 
 	ctx->image_source = source;
+	free(ctx->img_path);
+	ctx->img_path = strdup(path);
 	ctx->img_width = width;
 	ctx->img_height = height;
 	ctx->img_fps = fps;
@@ -831,6 +837,8 @@ void mobile_engine_stop_image(mobile_ctx_t *ctx)
 		return;
 	old = ctx->image_source;
 	ctx->image_source = NULL;
+	free(ctx->img_path);
+	ctx->img_path = NULL;
 	if (!ctx->fake_source)
 		create_fake_source(ctx, ctx->fake_width ? ctx->fake_width : 640,
 				   ctx->fake_height ? ctx->fake_height : 360);

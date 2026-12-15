@@ -7,20 +7,21 @@ Repo: https://github.com/TECHNOCRAFT27/obs-studio-for-phone
 
 ## 2026-12-15
 
-Checked: 2026-12-15 (UTC). Short version: **CI is green. Latest release is v0.4.0. No open issues. No open pull requests.**
+Checked: 2026-12-15 ~10:05 UTC (`gh run list -L 5`). Short version: **Option A Android job passed twice in full mode — but whole CI runs are not finished green yet, so the preview-only caveat stays (see verdict below). Latest release is v0.4.0. No open issues. No open pull requests.**
 
-> ⚠️ **IMPORTANT — Green CI right now means PREVIEW-only, not the full app.**
-> Simple words: CI passes, but its Android build does **not** include the real FFmpeg/jansson parts. So the full OBS engine is **not tested** by CI.
-> Checked in `.github/workflows/ci.yml`: the Android job only builds mbedTLS (lines 74–76). There is no step to build FFmpeg or jansson. The audit step (lines 84–104, “Option B guard”) says: if there is no `libobs.so` in the APK, just warn — `preview-only build (no FFmpeg/jansson deps in CI) — full engine NOT exercised` (line 103).
-> So: green = preview build works. It does **not** prove the full engine works. This stays true **until CI Option A lands** (real FFmpeg/jansson deps in CI — see `docs/ROADMAP.md` CI decision, Option A).
+> ⚠️ **TODAY'S VERDICT (simple words) — Option A has run for Android, full CI run is NOT green yet, so keep the preview-only caveat.**
+> - **Yes, Option A ran.** `.github/workflows/ci.yml` now builds the real deps (FFmpeg + jansson + mbedTLS, arm64, cache-backed) and the audit step now *requires* `libobs.so` in the APK — a preview-only Android build would fail.
+> - **First Option A run** ([49509647835](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49509647835), 2026-12-15 ~09:55 UTC): android APK build **passed in 2m41s** — cache **MISS** (deps built from source, cache saved), far under the 45-minute cap.
+> - **Second Option A run** ([49509730963](https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49509730963), ~09:58 UTC): android APK build **passed in 1m43s** — cache **HIT** (deps build and save skipped), also far under 45 minutes.
+> - **ELF audit (full mode): passed both times.** That means `libobs.so` was in the APK and the ELF checks passed (no absolute dev paths in `DT_NEEDED`; `libobsphone.so` needs `libobs.so`; `libobs.so` SONAME correct; 16KB `0x4000` LOAD).
+> - **STATUS advisory: present, as a warning only** — “full-engine STATUS not in gradle log (AGP may discard CMake STATUS) — audit step APK assertion is the gate.” It does not fail the job; the audit step above is the real proof.
+> - **Why the caveat stays:** both runs as a whole were still `in_progress` when checked (emulator preview smoke job still running), and the newest 5 runs were all `queued` (backlog). **Preview-only caveat stays until one complete CI run — every job — finishes green.**
+>
+> (History: before Option A, green CI meant preview-only — the Android job built only mbedTLS (§“Option B guard” audit). That old warning is superseded for the Android job by the verdict above, but not yet for a whole green run.)
 
-**Round 2 refresh — latest runs (`gh run list -L 3`, checked 2026-12-15 ~08:39 UTC):**
+**Round 4 refresh — latest runs (`gh run list -L 5`, checked 2026-12-15 ~10:05 UTC):** newest 5 all **queued** (49514719671, 49514435499, 49514085540, 49513960311, 49513854964 — see links via run IDs). The two Option A runs above are the newest with a finished android APK job: **android APK build passed (full mode) in both**; host build and toolchain wiring also passed; emulator smoke still running in both.
 
-- **In progress** — `docs(planner): next assignments for all agents (round 8)` — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499478392 (android toolchain wiring passed; other jobs still running when checked)
-- **In progress** — `feat(dashboard): version badge driven by latestRelease.version` — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499306513 (host build and tests passed; android toolchain wiring passed; android APK build still running)
-- **Passed** — `feat(dashboard): header Tests/CI badges driven by status.json` — all 3 jobs passed — https://github.com/TECHNOCRAFT27/obs-studio-for-phone/actions/runs/49499220511
-
-**Release downloads (re-checked, unchanged):** v0.4.0 — `obs-phone-0.4.0.apk` **2 downloads**; v0.4.0-rc.2 — 1 download; v0.4.0-rc.1 — 2 downloads. Still no open issues or pull requests.
+**Release downloads (last re-checked round 2, unchanged then):** v0.4.0 — `obs-phone-0.4.0.apk` **2 downloads**; v0.4.0-rc.2 — 1 download; v0.4.0-rc.1 — 2 downloads. Still no open issues or pull requests.
 
 ### Repo basics
 

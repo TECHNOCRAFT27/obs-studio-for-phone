@@ -40,8 +40,8 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 3. **Camera chip/picture:** Camera box green + size? Tap **Restart camera**, wait 5s, turn portrait↔landscape. 👉 Tell me: `Camera chip: green/grey "…" · back after Restart y/n`
 4. **Record + playback:** **Record** 10s (REC timer + status line?), **Stop**, play in Gallery (picture + sound?). 👉 Tell me: `Record: timer y/n · status: "…" · Gallery pic/sound y/n`
 5. **Go live:** private/local server only (key hidden), 1 minute, LIVE timer counting? 👉 Tell me: `Go live: LIVE y/n · timer y/n · stopped OK y/n`
-6. **Rotation while recording:** record while turning through all 4 ways, stop, play the file (shape OK?). 👉 Tell me: `Rotation: alive all 4 y/n · file shape OK/squashed · broke at: …`
-7. **Screen share:** **Share screen → Start now**, wait 5s, switch apps and back — preview still follows your screen? 👉 Tell me: `Screen share: follows y/n · stays pattern/black y/n`
+6. **Screen share:** **Share screen → Start now**, wait 5s, switch apps and back — preview still follows your screen? 👉 Tell me: `Screen share: follows y/n · stays pattern/black y/n`
+7. **Rotation while recording:** record while turning through all 4 ways, stop, play the file (shape OK?). 👉 Tell me: `Rotation: alive all 4 y/n · file shape OK/squashed · broke at: …`
 8. **Quick look:** whole-screen screenshot — purple gone? anything hard to tap/read? 👉 Tell me: `Look: purple gone y/n · hard to tap/read: …`
 9. **RTMPS — gated (Task 9, only when coordinator says server ready):** GOOD `rtmps://…:1933/live` LIVE 60s, then BAD `rtmps://…:1934/live` refused fast, never LIVE. 👉 Tell me: `RTMPS good: LIVE 60s y/n · RTMPS bad: refused fast y/n "…"`
 10. **Kill-stream — gated (Task 10, only when coordinator says server ready):** server killed mid-stream → LIVE drops ≤~1s + ERR line; then background+turn while recording → fresh preview. 👉 Tell me: `Kill: dropped in …s "…" · bg+turn: fresh/black/frozen`
@@ -50,9 +50,9 @@ On the GitHub **v0.4.0** release page you will see two files — pick like this:
 
 ## ⭐ v0.4.1 retest — one sitting (15 min)
 
-> 🗺️ **Numbering map:** Dashboard “Your tasks” steps **1–4 = Tasks 1–4 here**; dashboard **step 5** (REC timer while recording) is part of **Task 4 here**; dashboard **steps 6–9 = Tasks 5–8 here**. The dashboard has **no RTMPS step** — secure-streaming good/bad is **Task 9 here** (steps 9a–9b below, gated), and Task 10 (kill-mid-stream) is likewise here-only, below Task 9.
+> 🗺️ **Numbering map:** Dashboard “Your tasks” steps **1–4 = Tasks 1–4 here**; dashboard **step 5** (REC timer while recording) is part of **Task 4 here**; dashboard **steps 6–9 = Tasks 5–8 here**; dashboard gated step **9b** (whole RTMPS good+bad in one entry) = **Task 9 here** (below it splits into 9a GOOD / 9b BAD-only). Task 10 (kill-mid-stream) has no dashboard step yet — it is being added there, and is here-only for now (step 10 below).
 
-Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Install `obs-phone-v0.4.1-test.apk` first (see 📥 above; it updates in place). Steps 1–8 are the v0.4.1-test retest; **skip 9a–9b until the coordinator says the RTMPS test server is reachable.**
+Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” line as you finish that step, with a screenshot if you can. Install `obs-phone-v0.4.1-test.apk` first (see 📥 above; it updates in place). Steps 1–8 are the v0.4.1-test retest; **skip 9a–9b and step 10 until the coordinator says the RTMPS test server is reachable.**
 
 1. **Open the app (Task 1):** open OBS Phone, wait 5 seconds (screenshot at ~2s and ~5s), then turn the tablet sideways and back.
    👉 Tell me: `Open/pattern: test picture at 2s: yes/no · real camera at 5s: yes/no · portrait: ___ · landscape: ___ · text I saw: …`
@@ -80,6 +80,11 @@ Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” li
      👉 Tell me: `RTMPS good (:1933): LIVE yes/no · timer reached …s · cert/lock error: none/“…” · stopped OK yes/no`
    - **9b BAD:** URL exactly `rtmps://…:1934/live` (change only the port) → **Go live** → must fail fast with a clear certificate error, **never** LIVE.
      👉 Tell me: `RTMPS bad (:1934): refused fast yes/no (about …s) · LIVE shown yes/no · error text: …`
+10. **Kill the stream mid-way — gated (Task 10, only when the coordinator says the RTMPS test server is reachable):**
+    - **Server killed mid-stream:** go live (Task 9a address), wait ~10s, then the server is stopped (by coordinator/tester, or you via your own server / Airplane mode). LIVE badge must drop ≤~1s with an ERR/status line — never stuck LIVE.
+      👉 Tell me: `Kill-mid-stream: LIVE dropped in about …s · killed by: coordinator/me/airplane-mode · ERR/status line text: "…" · timer stuck yes/no · LIVE again after server restart: yes/no`
+    - **Background + turn while recording:** press Home ~5s, turn 90°, return — preview fresh within ~1s, not stale black/frozen.
+      👉 Tell me: `Background+turn while recording: preview after return: fresh-moving/black/frozen · REC/LIVE button+timer then: … · status line text: "…" · recording file plays: yes/no/not made`
 
 ---
 

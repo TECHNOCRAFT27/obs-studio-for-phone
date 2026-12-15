@@ -392,3 +392,35 @@ Question for the RTMPS spike (Round 3, step 4/5): where do trust anchors come fr
 | **D. Java-stack TLS (RootEncoder model)** | OS | 0 | Via NSC user CAs | N/A — our RTMP is native libobs; only relevant if a future Kotlin RTMP client appears |
 
 **Recommendation (feeds Round-3 spike step 5 + Proposal step 5):** ship **A** (Keee7 two-path, reimplemented) as the default, keep **B** as the env-pointed fallback used by the local Docker RTMPS test (dev CA), no pinning. Update the Proposal's step 5 wording from "system store" to "APEX conscrypt store → system store, env-file fallback".
+
+---
+
+# ROUND 7 (2026-12-15) — photo-picker → NV12/bitmap-to-frame precedents (Track 1 wiring)
+
+Scope: gallery image → decode/resize/crop → NV12/YUV frame into an encoder/source. Method: `gh` code search, raw-file reads, Keee7 clone inventory. Nothing copied/built/committed. Negative: NexusIRL and Vivid have **no** Bitmap image-source precedent (`Bitmap`/`decodeStream BitmapFactory` code searches in both repos → empty; their overlay paths are GL textures, not CPU frames).
+
+## R7.1 RootEncoder YUV utils + BufferVideoSource (direct NV12 precedent)
+- **URL:** https://github.com/pedroSG94/RootEncoder · ★3,078 · pushed 2026-11-25 (Round 1 §1)
+- **LICENSE (verified per-file):** `YUVUtil.java:1-16` header = Apache-2.0, ©2024 pedroSG94 → ✅ **SAFE TO BORROW** (Apache notice, keep headers).
+- **Mechanisms (verified in source):** `encoder/utils/yuv/YUVUtil.java` — `ARGBtoYUV420SemiPlanar(int[] input, w, h)` (`:140`, ARGB pixels → semi-planar YUV), `CropYuv(src_format, …)` (`:179`), `rotateNV21`/`rotateYV12` (`:91/:118`), `frameToBitmap` reverse path (`:133`). `encoder/input/sources/video/BufferVideoSource.kt` — `Format { H264, H265, AV1, RGB, ARGB, NV21, NV12 }` (`:30-31`), `setBuffer(ByteArray)` feeds encoder (`:57-63`), `NV21Utils.preAllocateBuffers` (`:86`).
+- **Fit for Track 1:** exact shape we need — `Bitmap.getPixels(IntArray)` → semi-planar conversion → cached NV12 frame → `obs_source_output_video`. Pure-Java loops are fine for a *still* image (convert once, reuse frame), not per-frame video. This is the conversion we're missing in-tree; port the functions (small, self-contained) rather than linking RootEncoder.
+
+## R7.2 android/platform-samples PhotoPicker (picker wiring precedent)
+- **URL:** https://github.com/android/platform-samples · ★1,768 · pushed 2026 (active)
+- **LICENSE (verified file):** `LICENSE` = **Apache-2.0** → ✅ **SAFE TO BORROW** pattern (Apache notice).
+- **Mechanism (verified):** `samples/storage/.../photowpicker/PhotoPicker.kt` — `ActivityResultContracts.PickVisualMedia` (ImageOnly / ImageAndVideo / SingleMimeType variants, `:21-27`) via `rememberLauncherForActivityResult(PickMultipleVisualMedia(maxItems))` (`:75-79`). The modern Photo Picker needs **no** `READ_MEDIA_IMAGES` permission and returns content `Uri`s — the correct 2025+ wiring for our picker button (vs legacy `ACTION_PICK`/gallery intents).
+- **Fit:** UI-layer precedent only (Compose sample; ours is framework Views) — borrow the contract/URI flow: pick → `contentResolver.openInputStream(uri)` → `BitmapFactory.decodeStream` → R7.1 conversion.
+
+## R7.3 Keee7 Java host inventory (image-source-relevant files, per-file SPDX)
+- **URL:** https://github.com/Keee7/OBS-for-Android · ★238 (R4.1) · `obs-studio/frontend/cmake/android/java/com/obsproject/studio/`
+- **LICENSE (verified per-file):** **all 22 Java hosts carry `SPDX-License-Identifier: GPL-2.0-or-later`** (scanned every file head in clone) → ✅ **SAFE TO BORROW any file below** (keep SPDX header; project is GPL-2.0-or-later).
+- **Inventory (no `ObsImageHost` exists — image-file source is a gap in Keee7 too):**
+  - `ObsStorageHost.java` — **most relevant to Track 1 wiring**: SAF `DocumentsContract` tree-URI handling (`isTreeUri`/`buildDocumentUriUsingTree`, `:65-66`), persisted URI permissions enumeration (`:126`), dir-create capability probe (`:151-155`), MIME mapping incl. `image/png` (`:177`). Borrow for adopting/persisting picked-image URIs (survives process death; picker URIs alone are transient grants).
+  - `ObsCameraHost.java` — YUV path precedent: `PATH_GPU_YUV`/`PATH_CPU_YUV` capability bits (`:51-53`), normalized `YUV_420_888`+`PRIVATE` size/fps probing (`:336-375`) — informs how *our* camera/image sources should negotiate frame formats, though Track 1 can hardcode NV12.
+  - `ObsDisplayHost.java` — display/screenshot host, **no** Bitmap/NV12/picker hits (checked) — not image-source material.
+  - Others (not image-relevant, listed for completeness): ObsAudioHost, ObsAudioRouteNotifier, ObsBrowserHost, ObsCodecCapabilities, ObsFloatingControlsHost, ObsForegroundService (R4.1), ObsNdiHost, ObsNdiRuntimeInstaller, ObsPermissionHost, ObsPresentationHost, ObsProjectionAudio, ObsProjectionConsentActivity, ObsProjectionHost, ObsProjectionSession, ObsStorageHost (above), ObsThemeHost, ObsUpdateHost, ObsUsbAudioMatcher, ObsUsbHost, ObsWindowInsetsHost.
+
+## R7.4 Conversion engine choice: in-tree swscale beats adding libyuv (for Track 1)
+- **libyuv** (upstream `chromium.googlesource.com/libyuv/libyuv`, BSD-3-Clause per upstream — *not* re-verified this round, no official GitHub mirror found; re-verify at vendoring time if ever adopted): NEON `ARGBToNV12`/`Scale`/`Crop` would be the fast option for per-frame conversion. ⚠️ **Unnecessary for Track 1:** a still image converts **once**.
+- **In-tree option (verified present):** `libswscale.a` already ships in `third_party/android-deps` (Round 4 costing) — `sws_scale` ARGB→NV12 with crop/scale in the same call, zero new deps, zero new license surface (FFmpeg LGPL posture unchanged). Use swscale for Track 1; revisit libyuv only if a future *animated* image/GIF source needs per-frame conversion.
+- **Verdict:** Track 1 conversion = swscale (in-tree) with R7.1's Java as fallback reference for odd sizes; picker = R7.2 contract + R7.3 `ObsStorageHost` URI persistence (both safe-license).
