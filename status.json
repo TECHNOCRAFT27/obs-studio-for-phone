@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · relink bundle published on v0.4.0 release",
+  "updated": "2026-12-15 · x86 emulator smoke PASSES (preview) · FFmpeg strings clean (TODO3 evidence)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -32,8 +32,8 @@
       "name": "Tester",
       "face": "🧪",
       "status": "working",
-      "task": "FFmpeg strings re-check (TODO3)",
-      "say": "Re-checking binary for forbidden flags.",
+      "task": "Draft CI emulator-smoke job (x86_64 preview)",
+      "say": "Emulator boots and pattern shows! Drafting CI wiring.",
       "blessings": 4
     },
     {
