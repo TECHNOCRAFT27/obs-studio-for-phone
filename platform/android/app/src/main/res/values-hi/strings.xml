@@ -29,6 +29,19 @@
     <string name="status_photo_error_format">फ़ोटो त्रुटि: %1$s</string>
     <string name="status_photo_removed">फ़ोटो हटा दिया गया</string>
 
+    <!-- Video clip overlay -->
+    <string name="status_clip_playing">क्लिप चल रहा है…</string>
+    <string name="status_clip_failed_to_start">क्लिप शुरू नहीं हो सका</string>
+    <string name="status_clip_picker_cancelled">क्लिप चयन रद्द किया गया</string>
+    <string name="status_clip_error_format">क्लिप त्रुटि: %1$s</string>
+    <string name="status_clip_removed">क्लिप हटा दिया गया</string>
+    <string name="status_clip_open_failed">चुना गया क्लिप खोला नहीं जा सका</string>
+    <string name="button_clip">🎬 क्लिप</string>
+    <string name="button_stop_clip">क्लिप रोकें</string>
+    <string name="a11y_add_video_clip">वीडियो क्लिप जोड़ें</string>
+    <string name="a11y_stop_video_clip">वीडियो क्लिप रोकें</string>
+    <string name="chip_clip">क्लिप</string>
+
     <!-- Recording destinations (inserted into *_saved_format strings) -->
     <string name="recording_dest_gallery">गैलरी &gt; OBS Phone</string>
     <string name="recording_dest_movies">फ़िल्में/रिकॉर्डिंग</string>

@@ -33,6 +33,19 @@
     <string name="status_photo_error_format">photo error: %1$s</string>
     <string name="status_photo_removed">photo removed</string>
 
+    <!-- Video clip overlay -->
+    <string name="status_clip_playing">Playing clip…</string>
+    <string name="status_clip_failed_to_start">clip failed to start</string>
+    <string name="status_clip_picker_cancelled">clip picker cancelled</string>
+    <string name="status_clip_error_format">clip error: %1$s</string>
+    <string name="status_clip_removed">clip removed</string>
+    <string name="status_clip_open_failed">could not open picked clip</string>
+    <string name="button_clip">🎬 Clip</string>
+    <string name="button_stop_clip">Stop clip</string>
+    <string name="a11y_add_video_clip">Add video clip</string>
+    <string name="a11y_stop_video_clip">Stop video clip</string>
+    <string name="chip_clip">Clip</string>
+
     <!-- Recording destinations (inserted into *_saved_format strings) -->
     <string name="recording_dest_gallery">Gallery &gt; OBS Phone</string>
     <string name="recording_dest_movies">Movies/recordings</string>

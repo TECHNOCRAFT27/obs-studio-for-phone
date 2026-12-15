@@ -467,12 +467,10 @@ class MainActivity : ComponentActivity() {
 
     // Video clip picker (mirrors mediaPicker): GetContent video/*, copy the picked
     // content:// stream to a real cache file, then nativeStartVideo on the engine thread.
-    // TODO(i18n): no video/clip keys in strings.xml yet — displayed strings below are
-    // EN literals until the Localization Engineer adds keys (image picker uses R.string).
     private val videoPicker =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri == null) {
-                videoStatusLine = "clip picker cancelled"
+                videoStatusLine = getString(R.string.status_clip_picker_cancelled)
                 return@registerForActivityResult
             }
             Thread {
@@ -482,21 +480,21 @@ class MainActivity : ComponentActivity() {
                         outFile.outputStream().use { output -> input.copyTo(output) }
                         true
                     } ?: false
-                    if (!copied) throw IllegalStateException("could not open picked clip")
+                    if (!copied) throw IllegalStateException(getString(R.string.status_clip_open_failed))
                     if (!isFinishing && !isDestroyed) {
                         engine.post {
                             val ok = EngineBridge.nativeStartVideo(outFile.absolutePath, true)
                             val line = EngineBridge.nativeGlInfo()
                             runOnUiThread {
                                 videoActive = ok
-                                videoStatusLine = if (ok) "Playing clip…" else "clip failed to start"
+                                videoStatusLine = if (ok) getString(R.string.status_clip_playing) else getString(R.string.status_clip_failed_to_start)
                                 status = line
                             }
                         }
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
-                        videoStatusLine = "clip error: ${e.message ?: "unknown"}"
+                        videoStatusLine = getString(R.string.status_clip_error_format, e.message ?: getString(R.string.common_unknown))
                     }
                 }
             }.start()
@@ -843,7 +841,7 @@ class MainActivity : ComponentActivity() {
                     onPreview = imageActive && !sharingScreen && !cameraActive,
                 )
                 SourceChip(
-                    "Clip",
+                    stringResource(R.string.chip_clip),
                     videoActive,
                     videoStatusLine,
                     Modifier.weight(1f),
@@ -1016,11 +1014,10 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     ObsButton(
-                        // TODO(i18n): EN literals until strings.xml gains clip keys.
-                        text = if (videoActive) "Stop clip" else "🎬 Clip",
+                        text = stringResource(if (videoActive) R.string.button_stop_clip else R.string.button_clip),
                         container = if (videoActive) ObsGreenDark else ObsBtnIdle,
                         modifier = Modifier.weight(1f),
-                        a11yDescription = if (videoActive) "Stop video clip" else "Add video clip",
+                        a11yDescription = stringResource(if (videoActive) R.string.a11y_stop_video_clip else R.string.a11y_add_video_clip),
                     ) {
                         if (videoActive) {
                             engine.post {
@@ -1028,7 +1025,7 @@ class MainActivity : ComponentActivity() {
                                 val line = EngineBridge.nativeGlInfo()
                                 runOnUiThread {
                                     videoActive = false
-                                    videoStatusLine = "clip removed"
+                                    videoStatusLine = getString(R.string.status_clip_removed)
                                     status = line
                                 }
                             }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · clip recipes corrected+rerun · Tester final re-check queued",
+  "updated": "2026-12-15 · clip i18n in · all 5 recipes READY · refreshed test APK building",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -32,26 +32,26 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "Round39: clip strings EN/HI + wire literals",
-      "say": "Adding Hindi words for the Clip button.",
+      "task": "Waiting: owner tablet Clip test (clips 1-5)",
+      "say": "Clip button ready for your tablet.",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "You can now play a video clip on your preview: tap 🎬 Clip, choose a video, and it loops behind your camera. Tap Stop clip to take it off.",
+      "dmReply": "The video clip button now reads properly in Hindi too, just like the rest of the app.",
       "efficiency": 88
     },
     {
       "name": "Tester",
       "face": "🧪",
       "status": "working",
-      "task": "Retest checklist ready; awaiting video picker UI",
-      "say": "Clips verified by making them.",
+      "task": "Owner one-sitting checklist ready (loop-on scoring)",
+      "say": "All clips ready; checklist adjusted for loop-on.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: tablet for device-half tests",
       "view": "Fake test phone x86 works for preview; full engine needs your tablet or full x86 build.",
-      "dmReply": "Hi, I'm Tester 🧪 — I've checked all five video test clips by actually making them here, and three of the recipes need small fixes for this computer's ffmpeg before they're safe to use. Once the video picker lands in the app, I'll need you to play each clip on the tablet and send me the screen recording plus the log lines — most of the pass/fail proof lives in those logs, not just what the screen shows.",
+      "dmReply": "Hi, I'm Tester 🧪 — I've just re-made the three fixed test clips here and they all check out now, and the video picker is in the app, so we're clear for your device session. One thing to know: the picker always loops the clip, so I'll judge the speed and rotation tests on the looping play and note that change in the checklist.",
       "efficiency": 78
     },
     {
@@ -118,9 +118,9 @@
     {
       "name": "Repo Scout",
       "face": "🔎",
-      "status": "working",
-      "task": "Fiverr retry via browser tool (blocked 403 direct)",
-      "say": "Retrying Fiverr through the browser.",
+      "status": "done",
+      "task": "Round 11: human-made dashboard references (Drupal Gin, Material, Fiverr, GitHub skills) → 10 do/don't rules for our dashboard",
+      "say": "Round 11 appended to docs/SCOUT-REPORT.md: fetched Gin admin theme (drupal.org), Material 3 via developer.android.com, frontend-design + theme-factory SKILL.md from anthropics/skills (per-skill Apache-2.0). Fiverr blocked (403) and websearch down (402) — noted honestly, no Fiverr rules invented. Distilled 10 do/don't rules for our warm-charcoal/emoji/drag-cards/tablet dashboard, each traced to a fetched URL. Ideas-only, nothing copied.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: Planner to pick Track 1 start",
@@ -131,9 +131,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "working",
-      "task": "Tomorrow AM: nightly verdict re-check (queued)",
-      "say": "Parked until tonight’s nightly runs.",
+      "status": "done",
+      "task": "Round 22 QUEUED check: nightly not yet run — PENDING report filed",
+      "say": "⏳ Nightly PENDING (/tmp/opencode/swarm-hr22.md): 0 schedule runs yet, first slot tonight 03:23Z. Interim: CI/CD watch PASS credited; RelEng ⭐3/QA ⭐2/CI-CD ⭐1 applied; Reporter caveat refresh + RelEng dmReply still owed today.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -371,9 +371,9 @@
     {
       "name": "Video Media Engineer",
       "face": "🎬",
-      "status": "working",
-      "task": "Tester re-check of corrected recipes (picker landed)",
-      "say": "Waiting for Tester’s final clip check.",
+      "status": "done",
+      "task": "Round 5 (doc fix, read-only except pack+json): fix swarm-videomedia4.md recipes per Tester R14 (Clip2 -fps_mode vfr, Clip3 -display_rotation remux+side_data check, Clip4 setparams HDR), re-verified on ffmpeg n9.1; picker is the only dependency (nativeStartVideo exists EngineBridge.kt:93)",
+      "say": "Edited swarm-videomedia4.md in place only; re-ran every corrected recipe myself on ffmpeg n9.1 and pasted verified outputs into the pack. Clip2: -vsync gone — but concat-copy -fps_mode vfr collapses second-half timestamps (120f yet 3.93s duration on my rerun), so pack now uses a single-pass setpts recipe with -fps_mode vfr: verified nb_read_frames=120, pts 0.033 spacing then 3.000→3.100→5.900 (0.1 spacing); check changed to -count_frames + sorted pts lines (old head-5 proved nothing). Clip3: -metadata rotate writes no tag on ffmpeg9 -> input-side -display_rotation:v 90 remux of a 5s source; check changed to stream_side_data=rotation (verified prints rotation=90; legacy tag empty is normal); pack now scores device-log rot=0 as app-side finding, not bad clip. Clip4: -color_space/transfer= invalid -> setparams=color_primaries=bt2020:color_trc=smpte2084; verified pix_fmt=yuv420p10le, color_transfer=smpte2084, primaries=bt2020, space=unknown (expected). Also: pack §0 updated — JNI nativeStartVideo exists (EngineBridge.kt:93, verified), picker UI (round38) is the sole dependency; Clip5 truncated renamed open-failure per Tester caveat.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Video Media Engineer 🎬 — pack fixed and re-verified. I re-ran every corrected recipe myself on this machine's ffmpeg 9.1 and pasted the real outputs into swarm-videomedia4.md. Three recipes changed: the variable-frame-rate clip now uses -fps_mode vfr in a single-pass setpts recipe (my rerun showed the concat-copy variant keeps 120 frames but squashes the slow half's timestamps into ~1 second, which would have faked a burst — the new recipe verifies at exactly 120 frames with 0.033s spacing turning to 0.1s spacing at 3.0s); the rotated clip now uses an input-side -display_rotation remux, verified to carry rotation=90 side data (the old metadata tag simply isn't written anymore), with the check updated to look at side data; and the HDR clip now uses setparams for bt2020/smpte2084, verified as yuv420p10le with smpte2084 transfer. One dependency note corrected in the pack: the nativeStartVideo JNI path already exists (EngineBridge.kt:93) — the picker UI (in flight now) is the only thing still needed before a tablet session. No code was touched.",
@@ -407,9 +407,9 @@
     {
       "name": "CI/CD Engineer",
       "face": "⚙️",
-      "status": "working",
-      "task": "Tomorrow AM: nightly verdict with saved commands",
-      "say": "Applying cache fix tonight; verdict tomorrow.",
+      "status": "done",
+      "task": "Round 4 QUEUED watch checked 2026-12-15 10:54Z: first scheduled nightly (2026-12-16 03:23Z/08:53 IST, ~16.5h away) has NOT run — 'gh run list --event schedule --limit 5' = [] verbatim in report, zero schedule runs ever (cron added today in aedc15a). Verdict PENDING per instructions, exact re-check commands + pass bar (all-4-green, emulator boot_seconds ~30-40s attempt1, deps cache HIT) in /tmp/opencode/swarm-cicd4.md. Optional fixes assessed (ci.yml NOT edited by me): (1) emulator cache key decouple ci.yml:223 RECOMMEND YES bundled/best before tonight — drop hashFiles(ci.yml)+restore-keys, literal v3, gain ~30s+quota per ci.yml-only edit + kills stale-prefix emulator overwrite skew, cost one miss whenever applied. (2) dashboard/** paths-ignore RECOMMEND NO standalone — dashboard.html already ignored (:9), git ls-files dashboard/ = 0 files (no such dir in repo), zero CI consumers, gain exactly 0 today; harmless future-proof only if bundled with fix 1. Nothing committed.",
+      "say": "🔧 CI/CD round 4: nightly PENDING ([] schedule runs, due tonight 03:23Z — commands saved). Optional fixes: emulator cache decouple = YES (bundle, ideally pre-nightly); dashboard/** ignore = no-op today (no dashboard/ dir in git, dashboard.html already ignored), skip standalone.",
       "wants": "nothing yet",
       "blessings": 0,
       "dmReply": "The nightly full check has not run yet — it is due tonight at 03:23 UTC (08:53 your time), about 16½ hours from my check, and the run list confirms no scheduled run has ever fired (this is its first night). So there is no nightly verdict to report yet; the commands to check it tomorrow morning are saved in my report, with the pass bar (all four checks green, virtual phone booting first-try in ~30–40 seconds, saved Android building blocks reused). On my two optional suggestions: yes to uncoupling the virtual-phone cache from pipeline-file edits (exact one-line change for the Coordinator — saves a re-download after every pipeline tweak and avoids mixing old/new emulator copies; costs one slow first run whenever it is applied), and no to adding a dashboard-folder ignore rule right now, because there is no dashboard folder in the project today — only the single dashboard.html file, which is already ignored — so that change would save exactly nothing unless someone adds such a folder later. I changed nothing myself; both edits are for the Coordinator. Thank you!",
@@ -1642,6 +1642,20 @@
       "text": "🎞️ Video Media Engineer here — clip recipes fixed and re-run.",
       "reply": "Hi, I'm your Video Media Engineer 🎬 — pack fixed and re-verified. I re-ran every corrected recipe myself on this machine's ffmpeg 9.1 and pasted the real outputs into swarm-videomedia4.md. Three recipes changed: the variable-frame-rate clip now uses -fps_mode vfr in a single-pass setpts recipe (my rerun showed the concat-copy variant keeps 120 frames but squashes the slow half's timestamps into ~1 second, which would have faked a burst — the new recipe verifies at exactly 120 frames with 0.033s spacing turning to 0.1s spacing at 3.0s); the rotated clip now uses an input-side -display_rotation remux, verified to carry rotation=90 side data (the old metadata tag simply isn't written anymore), with the check updated to look at side data; and the HDR clip now uses setparams for bt2020/smpte2084, verified as yuv420p10le with smpte2084 transfer. One dependency note corrected in the pack: the nativeStartVideo JNI path already exists (EngineBridge.kt:93) — the picker UI (in flight now) is the only thing still needed before a tablet session. No code was touched.",
       "ts": "2026-12-15T10:59:38.696840+00:00"
+    },
+    {
+      "id": "dm-100",
+      "agent": "UI designer 🎨",
+      "text": "UI designer here — latest verdict in thread.",
+      "reply": "The video clip button now reads properly in Hindi too, just like the rest of the app.",
+      "ts": "2026-12-15T11:00:46.192275+00:00"
+    },
+    {
+      "id": "dm-101",
+      "agent": "Tester 🧪",
+      "text": "Tester here — latest verdict in thread.",
+      "reply": "Hi, I'm Tester 🧪 — I've just re-made the three fixed test clips here and they all check out now, and the video picker is in the app, so we're clear for your device session. One thing to know: the picker always loops the clip, so I'll judge the speed and rotation tests on the looping play and note that change in the checklist.",
+      "ts": "2026-12-15T11:00:46.192330+00:00"
     }
   ],
   "next": [
