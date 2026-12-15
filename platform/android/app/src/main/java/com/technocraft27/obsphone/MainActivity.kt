@@ -42,7 +42,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +61,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -665,6 +669,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             } else {
                                 Column(
+                                    // Cap deck height + scroll: at large font scales the
+                                    // stacked docks can exceed the screen; cap keeps the
+                                    // weighted preview at least ~38% of remaining height.
+                                    modifier = Modifier
+                                        .heightIn(max = maxHeight * 0.62f)
+                                        .verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     SourcesSection(Modifier.fillMaxWidth())
@@ -1073,6 +1083,8 @@ class MainActivity : ComponentActivity() {
                             ObsBtnIdle
                         },
                         modifier = Modifier.weight(1f),
+                        a11yDescription = "${preset / 1_000_000} megabit bitrate, " +
+                            if (videoBitrate == preset) "selected" else "not selected",
                     ) {
                         videoBitrate = preset
                         prefs().edit()
@@ -1089,6 +1101,7 @@ class MainActivity : ComponentActivity() {
                     text = if (useHevc) "HEVC" else "H.264",
                     container = if (useHevc) ObsAccent else ObsBtnIdle,
                     modifier = Modifier.weight(1f),
+                    a11yDescription = "Video codec, currently ${if (useHevc) "HEVC" else "H.264"}",
                 ) {
                     useHevc = !useHevc
                     prefs().edit()
@@ -1195,11 +1208,21 @@ private fun ObsButton(
     container: Color,
     modifier: Modifier = Modifier,
     tall: Boolean = false,
+    a11yDescription: String? = null,
     onClick: () -> Unit,
 ) {
+    val desc = a11yDescription
     Button(
         onClick = onClick,
-        modifier = if (tall) modifier.heightIn(min = 56.dp) else modifier,
+        // 48dp minimum touch target (a11y); tall (portrait Stop) stays 56dp.
+        modifier = (if (tall) modifier.heightIn(min = 56.dp) else modifier.heightIn(min = 48.dp))
+            .then(
+                if (desc != null) {
+                    Modifier.semantics { contentDescription = desc }
+                } else {
+                    Modifier
+                }
+            ),
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
             contentColor = Color.White,
@@ -1231,8 +1254,15 @@ private fun SourceChip(
     } else {
         detail
     }
+    // TalkBack: state in words ("Camera, live, on preview, …"), not just the dot color.
+    val chipState = buildString {
+        append(if (active) "live" else "off")
+        if (onPreview) append(", on preview")
+        if (detail.isNotBlank()) append(", ").append(detail)
+    }
     Column(
         modifier = modifier
+            .semantics(mergeDescendants = true) { contentDescription = "$label, $chipState" }
             .background(
                 if (active) Color(0xFF1C3325) else Color(0xFF26262A),
                 RoundedCornerShape(8.dp),
@@ -1294,6 +1324,7 @@ private fun MicMixerLine(text: String, on: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = "Microphone, $text" }
             .background(Color(0xFF26262A), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,

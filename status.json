@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · app a11y audit done · fixes assigned (48dp + semantics)",
+  "updated": "2026-12-15 · a11y fixes in (48dp buttons, semantics, scrollable portrait)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "A11y fixes: 48dp buttons + chip semantics",
-      "say": "Fixing small buttons and screen-reader labels.",
+      "task": "Landscape deck regression check (a11y diff)",
+      "say": "Making sure portrait fixes kept landscape perfect.",
       "blessings": 5
     },
     {
