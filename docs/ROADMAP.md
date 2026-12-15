@@ -67,7 +67,7 @@ Dated 2026-12-15. These four fixes are the top priority, in this order:
 In simple words: this is the short job list that gets us to v0.4.1.
 Three buckets: **(A)** prove the four owner-feedback fixes really
 work, **(B)** turn on locked live streaming for real in v0.4.1
-(technical: RTMPS enablement — build mbedTLS 3.6.4 static for
+(technical: RTMPS enablement — build mbedTLS 3.6.8 static for
 arm64, flip `CRYPTO`+`USE_MBEDTLS` in the in-tree librtmp, add the
 Android certificate-list patch; Scout's concrete plan, effort **M**;
 this replaces the earlier throwaway "spike" wording), and **(C)**
@@ -97,8 +97,8 @@ list of trusted certificates lives. No rewrite of live streaming.
 
 | Step | Who owns it | Concrete task | Owner check (where relevant) |
 |---|---|---|---|
-| 0. Legal gate first | Legal/Play ⚖️ gates | Confirm the lock library licence is safe to ship and `NOTICE.md` is ready **before** anything merges: mbedTLS 3.6.4 is Apache-2.0 (ship its LICENSE/NOTICE + provenance), librtmp notices stay as-is; Keee7's Java hosts are GPL-2.0-or-later, borrowable if ever needed (keep headers), but its build scripts are ideas-only — reimplement, do not copy (technical: Apache-2.0 inclusion posture, sha256 pin) | Owner: sees the gate ticked + dated here; no merge before it |
-| 1. Build the lock library | Coordinator 🧭 implements; Scout 🔎 verifies recipe | Fetch + pin mbedTLS 3.6.4, build it as a fixed built-in part for the tablet chip (technical: static arm64 `-fPIC`, NDK CMake, flags `ENABLE_TESTING=OFF ENABLE_PROGRAMS=OFF GEN_FILES=OFF MBEDTLS_FATAL_WARNINGS=OFF` per Keee7 `build_mbedtls()` recipe; install the three `.a` files + headers into `third_party/android-deps/arm64-v8a/`). Scout double-checks the recipe matches R4.1's proven one before Coordinator builds | Owner check: none yet — nothing installed |
+| 0. Legal gate first | Legal/Play ⚖️ gates | Confirm the lock library licence is safe to ship and `NOTICE.md` is ready **before** anything merges: mbedTLS 3.6.8 is Apache-2.0 (ship its LICENSE/NOTICE + provenance), librtmp notices stay as-is; Keee7's Java hosts are GPL-2.0-or-later, borrowable if ever needed (keep headers), but its build scripts are ideas-only — reimplement, do not copy (technical: Apache-2.0 inclusion posture, sha256 pin) | Owner: sees the gate ticked + dated here; no merge before it |
+| 1. Build the lock library | Coordinator 🧭 implements; Scout 🔎 verifies recipe | Fetch + pin mbedTLS 3.6.8, build it as a fixed built-in part for the tablet chip (technical: static arm64 `-fPIC`, NDK CMake, flags `ENABLE_TESTING=OFF ENABLE_PROGRAMS=OFF GEN_FILES=OFF MBEDTLS_FATAL_WARNINGS=OFF` per Keee7 `build_mbedtls()` recipe; install the three `.a` files + headers into `third_party/android-deps/arm64-v8a/`). Scout double-checks the recipe matches R4.1's proven one before Coordinator builds | Owner check: none yet — nothing installed |
 | 2. Flip the switches | Coordinator 🧭 implements; Security 🔐 reviews | Replace the "lock off" switch with both "lock on" switches and link the lock library in (technical: `NO_CRYPTO=1` → `CRYPTO`+`USE_MBEDTLS` in `platform/android/CMakeLists.txt`, behind trial flag `OBS_PHONE_RTMPS`, three `.a`s linked like jansson). Security checks: bad certificates must be refused loudly, stream key never logged (technical: `VERIFY_REQUIRED`, hostname check) | Owner check: none yet |
 | 3. Certificate-list patch | Coordinator 🧭 implements | Teach the locked streamer where Android keeps its trusted-certificate list, with a fallback file if needed (technical: Android branch in `RTMP_TLS_LoadCerts`, `mbedtls_x509_crt_parse_path("/system/etc/security/cacerts")`, fallback `OBS_RTMP_CA_FILE`) — without this, every locked stream is wrongly refused | Owner check: none yet |
 | 4. Locked-stream test (Docker) | Tester 🧪 verifies on device | On a real tablet, go live for 60 seconds to a test locked server running in a box on the PC (technical: Docker SRS/MediaMTX `rtmps://…:1936`, TLS-first handshake); check the server-side recording plays, the 16 KB checker passes, app size growth is recorded (expected +0.5–0.9 MB), and plain unlocked `rtmp://` still works as before | **Owner test:** type the test `rtmps://` address Tester gives you, tap **Go live**, count to 60 while it says LIVE, then play the recording Tester hands you — picture + sound present |
@@ -193,7 +193,7 @@ tests locked streaming.
   - [ ] Test-pattern banner + plain reason when the camera fails.
   - [ ] Clear record Stop, frozen final timer, "Saved ✓" message.
   - [ ] "Screen is showing" tag + live dot during screen share.
-  - [ ] Locked streaming: Legal gate → build mbedTLS 3.6.4 → flip
+  - [ ] Locked streaming: Legal gate → build mbedTLS 3.6.8 → flip
     `CRYPTO`+`USE_MBEDTLS` → Android certificate-list patch →
     Docker locked-server test → must-refuse fake-certificate test
     (sprint B above; technical: RTMPS enablement, effort M).

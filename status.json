@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · instructions/marketing/explorer round done · specs next",
+  "updated": "2026-12-15 · legal release conditions drafted · mbedTLS pin resolved to script truth (3.6.8)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",

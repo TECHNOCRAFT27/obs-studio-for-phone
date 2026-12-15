@@ -176,3 +176,78 @@ requires the complete corresponding source (`README.md` "Licensing",
       memory profiling on the Redmi Pad SE, reconnect chaos test
       against a real RTMP server, accessibility pass. The exit gate
       there is not yet met.
+
+## 9. Release legal conditions — RTMPS (v0.4.1, Legal round 5, 2026-12-15)
+
+In simple words: before any upload of a locked-streaming (`rtmps://`) build,
+three things must be true — every bundled part is an exact, pinned build;
+the licence texts are visible inside the app; and the Data safety answers
+match what the locked build really does. Legal basis: `NOTICE.md` §7
+(RTMPS gate, ✅ OPEN 2026-12-15: mbedTLS 3.6.x taken under its
+GPL-2.0-or-later option) and `NOTICE.md` §5 (FFmpeg/librtmp). This section
+adds no new law — it turns those gates into release checks.
+
+### 9.1 Exact version + hash pin checklist
+
+- [ ] **mbedTLS 3.6.8 — use the script, don't hand-build.** Run
+      `tools/android-deps/build-mbedtls.sh` from a clean clone. It refuses
+      to build unless the checkout matches its pins exactly:
+      `"VERSION=\"3.6.8\""` · `PINNED_SHA="82e69999f91126589a28b70dd75b69fbcabe2711"`
+      · `FRAMEWORK_SHA="ced31491c5ec907a6be533512f19dc1779230ac1"`.
+      Save the script's verified line in the release notes, e.g.
+      `verified mbedTLS @ 82e69999f911 framework @ ced31491c5ec`.
+      ⚠️ `docs/ROADMAP.md` still says "3.6.4" in places — resolve that
+      mismatch (script's 3.6.8 pin is the shipped truth, or re-pin);
+      never ship a build the script would refuse.
+- [ ] **obs-studio submodule pin.** `git submodule status` must show
+      `f2aa9ce69caa7239ef26660b5889de4f53d9880e third_party/obs-studio`
+      (branch `33.0.3` in `.gitmodules`). Record this SHA in the release
+      notes; §6 tagging must point at it.
+- [ ] **FFmpeg LGPL placeholder finished (`NOTICE.md` §5).** All steps
+      closed before upload: exact FFmpeg version + library list written
+      in; build confirmed **without** `--enable-gpl` and **without**
+      `--enable-nonfree` (quote in release notes:
+      `"FFmpeg built LGPL-2.1-or-later only: no --enable-gpl, no --enable-nonfree, no x264/x265"`);
+      LGPL-2.1 text + FFmpeg's own license files shipped; corresponding
+      FFmpeg source published and relinkable object files provided.
+      Remove the `⚠️ PLACEHOLDER` marker in `NOTICE.md` §5 only when done.
+- [ ] **librtmp + mbedTLS switch-over.** RTMPS build has `CRYPTO` +
+      `USE_MBEDTLS` on and `NO_CRYPTO` off; mbedTLS sources carry their
+      `Copyright The Mbed TLS Contributors` / SPDX notices untouched; the
+      §7 attribution block is in `NOTICE.md` and in-app (§9.2). Check
+      mbedTLS `3rdparty/` sub-component licences for the exact shipped
+      config (`NOTICE.md` §7 release conditions).
+
+### 9.2 In-app licence block — exact placement (text recommendation)
+
+Recommendation for the dev agent (no code in this legal pass):
+
+- **Menu entry:** Settings / About → `"Open-source licenses"`, one tap
+  from the About screen, always reachable offline.
+- **Screen:** one scrollable plain-text screen titled
+  `"Open-source licenses"` — no webview, no external link required to read it.
+- **Bundled text:** build-time generated asset `assets/licenses/NOTICE.txt`
+  containing, in order: repo `NOTICE.md` verbatim, full `LICENSE`
+  (GPL-2.0-or-later), the full Apache-2.0 text (RootEncoder/FuzzyMatching
+  duties, `NOTICE.md` §3), the LGPL-2.1 text (FFmpeg/librtmp, §5) and
+  FFmpeg's license files, and the mbedTLS block (`NOTICE.md` §7).
+  Generate it from the repo files at build time so it can never go stale;
+  delete template blocks for components never copied (§6 there).
+- **About-screen one-liner** under the version:
+  `"Includes OBS Studio (libobs), FFmpeg, librtmp and mbedTLS under free licences. See Open-source licenses."`
+
+### 9.3 Play Data safety — paste-ready answers for the locked build
+
+Use these exact texts in Play Console for any build with RTMPS enabled
+(they supersede §4's wording for that build; §4 stays for non-RTMPS):
+
+- **Does the app collect or share user data?**
+  `"No. The developer collects no user data and shares no user data with anyone. The app has no accounts, analytics, advertising or developer backend."`
+- **Data transmitted (video/audio):**
+  `"Only when the user taps Go live, the app sends the live video and audio — and the stream key from the server URL the user entered — to that user-configured server. Recordings stay on the device unless the user shares them. The developer receives none of this data."`
+- **Encryption in transit:**
+  `"Yes, when the user enters an rtmps:// URL: the connection is TLS-encrypted and the server certificate is verified. Plain rtmp:// streams are not encrypted."`
+  (Select "Yes" only in builds where RTMPS + certificate verification are
+  actually shipped and tested — §4's existing row.)
+- **Data deletion:**
+  `"Users can delete recordings and clear settings on the device at any time. The developer holds no copies, so there is no server-side deletion and no account to delete."`
