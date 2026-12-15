@@ -292,3 +292,33 @@ For the UI agent: “Covered?” = whether this file already explains the word. 
 4. Replace the uncovered code-words above in `status.json` authoring (q-trust → “padlock-trust choice”, P0 → “blocks everything”, blessings → “praise stars”) so future boards are plain at the source.
 
 *Ask me any hard word — “What does ___ mean?” — and I'll add it above.*
+
+---
+
+## Naming rule (2026-12-15)
+
+**Owner order:** every name you can see must be **unique, meaningful, and simple**. No two names may look the same — if they do, you cannot tell which one to tap.
+
+### 1. Release names on GitHub
+
+All 13 releases were renamed on 2026-12-15. The format is:
+
+**`<number> — <simple words about what is inside>. <Install this one. / Do not install.>`**
+
+Three examples:
+- `0.4.1 — New test app inside. Install this one.`
+- `0.4.2 — New fixes inside. Install this one.`
+- `0.4.0 — Old app. Do not install.`
+
+### 2. Rule for future updates
+
+- Start with the number, so every name is unique and new-to-old is clear.
+- Use a few simple words to say what is inside.
+- End with a plain instruction: **“Install this one”** or **“Do not install” / “Ignore this one.”** Only the one file we want you to use may say “Install this one.”
+- Never put jargon in a name you can see — no `rc`, `pattern`, `ENGINE`, `build`, `preview`, or `snapshot`. Technical names may stay in code for engineers, but anything owner-visible follows this rule.
+
+### 3. Same rule on the dashboard
+
+- **Card titles** say what the card is for, in simple words: “Pick a file here”, “Do this now”, “Questions for you”.
+- **Button names** say which file it is and what happens when you tap it: “New test app”, “Old safe app”, “Not an app — do not tap”.
+- Never reuse a card or button name for a different thing.

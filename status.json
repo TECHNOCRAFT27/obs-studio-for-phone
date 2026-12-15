@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · ALL release names simple+unique now · dashboard syncs new names",
+  "updated": "2026-12-15 · naming rule landed (PLAINWORDS)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -229,11 +229,11 @@
       "name": "Explainer",
       "face": "🗣️",
       "status": "working",
-      "task": "Simple texts done; DashEng copies them",
-      "say": "Easy word list is ready for the board.",
+      "task": "Naming rule landed in PLAINWORDS",
+      "say": "Rule is saved. All new names must follow it.",
       "wants": "warming up…",
       "blessings": 0,
-      "dmReply": "Hi, I am Explainer. I wrote easy words for the page. Please tell me: are the words easy now?",
+      "dmReply": "Hi, I am Explainer. I added the naming rule in simple words. Please tell me: are the names easy now?",
       "updatedAt": "2026-12-15",
       "efficiency": 64
     },
@@ -1923,6 +1923,13 @@
       "text": "🗣️ Explainer here. Easy words are ready.",
       "reply": "Hi, I am Explainer. I wrote easy words for the page. Please tell me: are the words easy now?",
       "ts": "2026-12-15T11:16:48.509449+00:00"
+    },
+    {
+      "id": "dm-129",
+      "agent": "Explainer 🗣️",
+      "text": "🗣️ Explainer here. Naming rule is written.",
+      "reply": "Hi, I am Explainer. I added the naming rule in simple words. Please tell me: are the names easy now?",
+      "ts": "2026-12-15T11:18:25.384184+00:00"
     }
   ],
   "next": [
