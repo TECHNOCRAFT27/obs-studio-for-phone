@@ -1680,3 +1680,70 @@ arm64; foreground only; rtmp:// unencrypted (your own server);
 no Play Store/iOS yet; independent, not an official OBS product.
 Thanks for reading, and to the mods for the space.
 ```
+
+---
+
+## 18. Round 14 — 2026-12-15 — Launch-day execution sequence (Day 0)
+
+Hour-by-hour order for `v0.4.1` Day 0: **gates verified →
+Coordinator tags/publishes → owner films shots → paste Block 1
+or 2 → pin §14 comment → DM welcome → monitor with §12
+replies.** This compresses §11 steps 3–10 into clock times;
+§11's full runbook still governs if anything here is unclear.
+Limits never edited out at any step: Android 10+, arm64;
+foreground only; `rtmp://` unencrypted unless Block 2 unlocked
+it (Gate C); independent, not an official OBS product.
+
+1. **07:00 — Gates verified. Who:** Coordinator + dev, owner
+   confirms evidence on hand. **Gate:** Gate A retest film
+   (#1–#3, §11 step 3) and Gate B rotation result (§11 step 4)
+   recorded pass/fail *before* anything publishes; Gate C
+   RTMPS result (pass in full vs anything less, §11 step 5)
+   recorded — it decides Block 1 vs 2 at step 5. A failed A
+   stops the day here. **Paste source:** — none (§9.1 gates).
+2. **08:00 — Coordinator tags and publishes the release.**
+   **Who:** Coordinator (owner approves the publish click).
+   **Gate:** step 1 recorded, real `v0.4.1` tag, APK asset
+   attached and install-verified, Block-2 legal/pin checks
+   done if Gate C passed (§9.1). **Paste source:** — none yet
+   (release skeleton; final body is step 5).
+3. **09:00 — Owner films shots on the release build (if not
+   already filmed). Who:** owner. **Gate:** §8 shots 1–6 exact
+   states captured as whole-screen stills (2s pattern, Allow
+   tap, green chip, REC timer, Gallery playback, screen-share);
+   §13 captions/alt texts match what is visible. Any core shot
+   failing stops step 5 — fix first, paste nothing. **Paste
+   source:** — none (§8.1 filming, §13 caption blocks prepared).
+4. **10:00 — Variant decision locked. Who:** Coordinator,
+   owner informed. **Gate:** Gate C passed in full → Block 2;
+   anything less → Block 1 (default, §11 step 6). Decision
+   written down with which §10 block, rotation lines kept
+   (Gate B pass) or deleted (fail). **Paste source:** §10
+   Block 1 or §10 Block 2 (selected here, pasted next).
+5. **11:00 — Paste the release body. Who:** Coordinator/owner.
+   **Gate:** Gate D — links filled, title matches the selected
+   block, screenshots from step 3 uploaded with their §13
+   blocks if used. **Paste source:** §10 Block 1 (title+body)
+   or §10 Block 2 (body + §9.3 title), plus §13 under images.
+6. **12:00 — Verify the live page, then pin. Who:** Coordinator
+   verifies, owner pins. **Gate:** live page matches the pasted
+   block verbatim (links filled), limits visible, no RTMPS
+   claim on a Block 1 release, no rotation claim if Gate B
+   failed. **Paste source:** §14 pinned-comment block (swap
+   its streaming line first if Block 2 shipped, per §14 gate).
+7. **13:00 — DM welcome to the volunteered tester. Who:**
+   Coordinator/owner. **Gate:** tester volunteered/agreed
+   (§16 gate — never a cold/mass DM) and the step-5 release
+   link is live. **Paste source:** §16 DM 1 (welcome+install).
+8. **Afternoon — Monitor first comments. Who:** owner + agent.
+   **Gate:** release live (step 6); reply same day, log bugs,
+   no claims beyond the shipped block. **Paste source:** §12
+   Reply 1 (works/install), Reply 2 (iPhone), Reply 4 (bug
+   report); Reply 3 (RTMPS) **only** if Block 2 shipped,
+   otherwise its Block-1 fallback line.
+9. **18:00 — Day 0 close-out. Who:** Coordinator + owner.
+   **Gate:** pinned comment showing, first tester DM sent,
+   first replies answered/logged, §13 screenshots live if
+   filmed. Remaining Day 1–7 steps continue in §11 (wait,
+   forum, devlog). **Paste source:** — none (§11 steps 10–16
+   govern from here).

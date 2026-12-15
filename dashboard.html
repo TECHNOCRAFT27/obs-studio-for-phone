@@ -252,6 +252,7 @@
   .chart .lab{font-size:12px;text-align:center;line-height:1.3}
 
   /* graph */
+  #graphBox{overflow-x:auto}
   .graphSvg{width:100%;max-width:920px;height:auto;margin:0 auto;display:block;background:#0a0c0f;border:1px solid var(--line);border-radius:var(--r)}
   .gEdge{stroke:#3a424e;stroke-width:2;transition:stroke .2s}
   .gEdge.hl{stroke:var(--blue);stroke-width:3.5}
@@ -312,8 +313,8 @@
   .pinCard{position:sticky;top:-14px;z-index:3;background:var(--panel3);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
   .pinHead{display:flex;align-items:center;gap:8px;font-size:14px}
   .pinHead .tsLine{margin:0 0 0 auto;white-space:nowrap}
-  .pinTask{margin-top:6px;font-size:13.5px;line-height:1.45}
-  .pinSay{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.45}
+  .pinTask{margin-top:6px;font-size:13.5px;line-height:1.45;max-height:62px;overflow-y:auto}
+  .pinSay{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.45;max-height:84px;overflow-y:auto}
   .pinWants{margin-top:6px;font-size:13px;color:var(--amber-tx);background:var(--amber-t);border-radius:8px;padding:6px 9px;line-height:1.4}
 
   /* responsive: tablet portrait / narrow */
@@ -343,6 +344,7 @@
     .dmWrap{grid-template-columns:1fr}
     .dmAgents{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:0 0 6px}
     .dmAgent{flex:0 0 auto;max-width:230px}
+    .graphSvg{min-width:560px}
     .pinHead{flex-wrap:wrap;row-gap:2px}
     .pinHead .tsLine{white-space:normal}
     .pinTask,.pinSay,.pinWants{overflow-wrap:anywhere}

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · fresh RTMPS verify PASS · emulator boot patch in",
+  "updated": "2026-12-15 · roster deduped (19 working + 1 retired) · asset naming clarified",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -27,16 +27,16 @@
       "dmReply": "Audit in /tmp/opencode/swarm-explorer6.md: dashboard 6,7,8,9,9b = Tasks 5,6,7,8,9; timer split from Task 4; INSTRUCTIONS 🧭 swaps 6/7; :53 map stale on RTMPS."
     },
     {
-      "name": "UI designer (new)",
+      "name": "UI designer",
       "face": "🎨",
       "status": "working",
-      "task": "QA fixes: pin cap + graph pan (380px)",
-      "say": "Fixing the two QA findings.",
+      "task": "Roster dedup sync in dashboard fallbacks",
+      "say": "Syncing the team list (19 working + 1 retired).",
       "blessings": 5,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your tablet verdict on v5 look.",
       "view": "Dashboard v5 shipped; judging by your eyes now — tell me what still looks bad.",
-      "dmReply": "Final check done: everything fits your tablet and phone well, except two small things — very long agent reports can crowd their chat card, and the team graph gets tiny on a phone. Both are specced for a quick fix."
+      "dmReply": "Fixed both spots from the final check: long agent reports scroll within their little card at the top of the chat, and the team-brain graph can be swiped sideways on your phone so the dots stay big enough to tap."
     },
     {
       "name": "Tester",
@@ -75,8 +75,8 @@
       "name": "Security",
       "face": "🔐",
       "status": "done",
-      "task": "Asked Manager for work (fresh verify PASS)",
-      "say": "Fresh build PASS all checks. Device session next.",
+      "task": "Round 9: finalize sequential owner device-session script (round-6 items 1.2-1.6/1.8-1.9 + round-4 checklist) with per-step pass/fail + exact greps",
+      "say": "Wrote /tmp/opencode/swarm-security9.md: one sequential script owner+tester can follow verbatim — prereq fresh build (warn dist test APK stale), 🔒 label check, canary key, bad-cert 60s with logcat greps for 1.2/1.3/1.4/1.5/1.6/1.9+canary, Stop->retype->good-cert(system-trusted per q-trust) 60s stream for 1.8, kill-mid-stream with ≤1s disconnect-log + badge-drop criteria (FAIL if LIVE persists >2s), close-out Stop + canary=0 + evidence bundle. dmReply included in file. Repo untouched.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: q2 signing decision (you said sure ✓)"
@@ -85,8 +85,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "done",
-      "task": "Round 23: add relink-zip versioning rule to NOTICE §5 TODO5 area",
-      "say": "Added versioning rule to NOTICE.md §5 TODO5 (only §5 touched, uncommitted, marker/checklist intact): one relink-<tag>-arm64-v8a.zip per tagged release as GitHub Release asset on that tag; contents frozen at tag time (5 FFmpeg + 3 mbedTLS .a matching that tag's shipped .so, both build scripts at tag, licenses/, README 3-year validity from THAT tag's publication date); superseded bundles stay untouched on old releases, never overwrite published bundle (wrong pre-announcement upload: replace only with Legal digest re-verify, r18 precedent). dmReply: Legal r23 — versioning rule added to NOTICE §5 TODO5; marker+checklist untouched, TODO6 still gates removal.",
+      "task": "Round 24 review: v0.4.0 GitHub release page assets as user sees them (stable/test/relink, naming, licence pointer)",
+      "say": "Reviewed v0.4.0 page fresh via gh (table + paste-ready fixes in /tmp/opencode/swarm-legal24.md). Risks: (1) obs-phone-v0.4.1-test.apk (30.3MB, dl=1) sits unexplained on the 'first stable' page whose body names only obs-phone-0.4.0.apk — users can install test as if newer stable (signing unverified, no JDK on PATH); (2) cross-page version confusion (v0.4.1 page carries relink-v0.4.0 zip, this page carries v0.4.1 test file); (3) release body has NO licence/source pointer and never mentions relink zip (digest c89a5de2 verified r18) — weak for GPL distribution point vs PLAYSTORE §6. Fixes: paste-ready Install lines (stable-only + ignore test + licences/source/relink line quoted in file); naming rule next ship: obs-phone-<version>-stable.apk, test APKs on GitHub prereleases only never stable tag, relink zip per §5 r23 rule on own tag only. No legal blocker, clarity fix.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
@@ -95,9 +95,9 @@
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "done",
-      "task": "Round 14: appended §18 to docs/MARKETING.md only (+67 lines, verified at EOF after §17) — Day 0 hour-by-hour execution sequence in manager order: 07:00 gates verified (A/B pass-fail recorded, C decides variant; A fail stops day) -> 08:00 Coordinator tags/publishes v0.4.1 (tag+verified APK, Block-2 legal/pin checks if C passed) -> 09:00 owner films §8 shots 1-6 on release build if not already (fail = no paste) -> 10:00 lock Block 1 vs Block 2 decision -> 11:00 paste chosen §10 block (+§13 screenshot blocks, Gate D links) -> 12:00 verify live page verbatim + pin §14 comment -> 13:00 DM welcome to volunteered tester (§16 DM1) -> afternoon monitor first comments with §12 replies (Reply 3 RTMPS only if Block 2, else fallback) -> 18:00 close-out into §11 Day 1-7. Every step: who, gate condition, exact paste source. Honest limits retained throughout (Android 10+ arm64, foreground-only, unencrypted RTMP unless Gate C/Block 2, independent not official). Nothing committed/posted.",
-      "say": "📣 Round 14 done: §18 in MARKETING.md — Day 0 sequence 07:00 gates → 08:00 publish → 09:00 film → 11:00 paste Block 1/2 → pin §14 → tester DM → §12-monitored replies, each step who/gate/paste-source.",
+      "status": "working",
+      "task": "Launch-day monitoring checklist (§19)",
+      "say": "Writing hour-by-hour launch watch steps.",
       "blessings": 3,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your demo film clips later",
@@ -118,9 +118,9 @@
     {
       "name": "HR",
       "face": "🧑‍💼",
-      "status": "done",
-      "task": "Round 13: roster duplication audit — retired-marker cleanup for old UI designer",
-      "say": "Roster fix ready in /tmp/opencode/swarm-hr13.md: mark old UI designer ‘(replaced)/retired’ (keep ⭐5 history), rename active to plain UI designer in same edit. Final: 19 working + 1 retired.",
+      "status": "working",
+      "task": "Verify dedup applied (19+1 retired)",
+      "say": "Checking the roster reads honestly.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -193,11 +193,11 @@
       "updatedAt": "2026-12-15"
     },
     {
-      "name": "UI designer",
+      "name": "UI designer (replaced)",
       "face": "🎨",
-      "status": "done",
-      "task": "Round 23 QA fixes (dashboard.html only, +4/-2, uncommitted): P1 pinned card capped — .pinTask max-height:62px and .pinSay max-height:84px with overflow-y:auto (full text reachable by scrolling inside the pin, thread messages never covered; chose scrollable cap over ellipsis so nothing is lost). P2 graph pan: #graphBox{overflow-x:auto} + @media≤760 .graphSvg{min-width:560px} (nodes ~7px radius/9px labels at 380px, pan instead of shrink). Drag/poll/sig-guards untouched. Verified html.parser OK, node --check OK, LAN curl HTTP 200 (103149 bytes).",
-      "say": "Done ✅ Long agent reports now scroll inside their pinned card instead of swamping the chat, and the team graph pans sideways on phones so dots stay tappable.",
+      "status": "retired",
+      "task": "Replaced by HR (dashboard quality)",
+      "say": "History kept: app-UI honesty work ⭐⭐⭐⭐ credited.",
       "wants": "",
       "blessings": 5,
       "updatedAt": "2026-12-15",
