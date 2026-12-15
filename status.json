@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Match2 verdict: probation FAILED, bench needs OWNER approval (q-hr-match1) · Match 3 started",
+  "updated": "2026-12-15 · Match2 tally recount AGREE · ballots preserved · waiting owner q-hr-match1",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -349,11 +349,11 @@
       "name": "Performance Auditor",
       "face": "📊",
       "status": "done",
-      "task": "MATCH 2 FREEZE RECOUNT (/tmp/opencode/swarm-audit-match2.md): independent git-log/gh/inbox re-run of 11:19:54-11:31:54Z window complete (2 commits ec2bb7d+d0a189c, 0 CI, 3 DMs dm-132/133/134; freeze sha256 8ae68c74... verified, HEAD d0a189c at freeze correct). Attributions AGREE-provisional: DashEng 5 (ec2bb7d code3+dm132 2), DeviceQA 2 (d0a189c doc, Tester collision), Coordinator 2 (dm-134 Manager map, soft relay), RelEng dm-133 empty=0 + probation strain (unrefreshed snippet, thread unanswered; nightly term not yet due), Explainer 0 correct (INSTRUCTIONS/simple-texts landings 11:15-11:18Z all pre-window). 32 active agents 0 correct. Prior audits in swarm-perfaudit.md + swarm-audit-match1.md stand.",
-      "say": "📊 Match 2 freeze recount: AGREE provisional table (DashEng 5, DeviceQA 2, Coordinator 2, 32 zeros). Window complete, freeze hash verified, Explainer correctly excluded (landed pre-window). RelEng empty thread strains probation — voters judge.",
+      "task": "MATCH 2 TALLY RECOUNT (/tmp/opencode/swarm-audit-match2tally.md): all 9 ballots valid post-whistle (11:34:10-11:36:06Z) on frozen evidence, no self-votes; count correct DashEng strongest x9 / RelEng weakest x9 (ballot record at git c17294f — current status match.ballots wiped {} at Match3 rollover, record flaw only). Fairness: HR sound — probation terms conjunctive, fresh-reply term breached today (dm-133 empty + unrefreshed snippet), nightly term not yet due and not scored early. AGREE bench RECOMMENDATION to Owner via live q-hr-match1 (execution owner-only, not automatic); replacement spec sane (mirrors failed terms as entry bars; Manager to check existing CI/CD seat before new spawn). Prior: swarm-perfaudit.md, swarm-audit-match1.md, swarm-audit-match2.md.",
+      "say": "📊 Match 2 tally recount: HR count right 9/9 both ways, probation-failure reasoning sound. AGREE bench recommendation — but only the Owner can bench, via q-hr-match1.",
       "wants": "Wants: Coordinator seeds null (not 0) for unreviewed hires + excludes HR self-score from average; HR adopts Inputs-not-just-outputs rule monthly",
       "blessings": 0,
-      "dmReply": "📊 Performance Auditor here — I checked the frozen Match 2 score sheet against the saved work itself. It is right: the dashboard helper scored 5, two helpers scored 2 each, and 32 helpers scored nothing this round because nothing of theirs landed in those 12 minutes. The Explainer's work was real but landed just before the match started, so it correctly earns no points here. One worry: the Release Engineer left a message thread empty right at the end, which strains his probation terms — the people boss and voters will judge that, especially after tomorrow's overnight check. Nothing needed from you right now.",
+      "dmReply": "📊 Performance Auditor here — I counted the Match 2 votes again and checked every proof. All nine voters voted after the whistle this time, nobody voted for themselves, and the count is right: the dashboard helper was voted strongest by everyone, and the test-systems boss weakest by everyone. He was warned last match to keep his reply fresh every round, and this match his thread was left empty — that part of his warning is broken today, while tonight's big overnight test is still to come. So I agree he should be put to you for a decision, but nobody sits him out unless you say yes. Nothing needed from you right now beyond that decision when you are ready.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -624,8 +624,9 @@
       "from": "Play Store Owner 🛒",
       "text": "Pick a name: 1 Phone Live & Record, 2 Stream & Record, 3 OBS Phone.",
       "note": "No reply = we take number 1.",
-      "answer": "",
-      "askedAt": "2026-12-15"
+      "answer": "obs studio phone",
+      "askedAt": "2026-12-15",
+      "answeredAt": "2026-12-15T11:37:17.207911+00:00"
     },
     {
       "id": "q-device",
@@ -2058,6 +2059,13 @@
       "text": "🧑‍💼 HR here. Match 2 result is in. One decision is yours.",
       "reply": "Hi — Match 2 result: the dashboard builder was voted best by everyone. The test-systems helper was voted weakest by everyone. He was already on watch, and this time he left your new message with no reply, so watch failed. I recommend he sits out and we hire a replacement — but only if you approve it. Tonight's overnight test still counts toward your decision.",
       "ts": "2026-12-15T11:37:07.251296+00:00"
+    },
+    {
+      "id": "dm-147",
+      "agent": "Performance Auditor 📊",
+      "text": "📊 Performance Auditor here. Votes counted again. Count is right.",
+      "reply": "📊 Performance Auditor here — I counted the Match 2 votes again and checked every proof. All nine voters voted after the whistle this time, nobody voted for themselves, and the count is right: the dashboard helper was voted strongest by everyone, and the test-systems boss weakest by everyone. He was warned last match to keep his reply fresh every round, and this match his thread was left empty — that part of his warning is broken today, while tonight's big overnight test is still to come. So I agree he should be put to you for a decision, but nobody sits him out unless you say yes. Nothing needed from you right now beyond that decision when you are ready.",
+      "ts": "2026-12-15T11:38:20.221932+00:00"
     }
   ],
   "next": [
@@ -2237,7 +2245,47 @@
     },
     "previous2": {
       "n": 2,
-      "verdict": "Probation FAILED (HR27): fresh-reply term breached dm-133. Bench recommended, Owner approval pending (q-hr-match1). RelEng keeps tonight nightly duty until decision."
+      "verdict": "Probation FAILED (HR27): fresh-reply term breached dm-133. Bench recommended, Owner approval pending (q-hr-match1). RelEng keeps tonight nightly duty until decision.",
+      "ballots": {
+        "Visual Designer": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "F-Droid Release Owner": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "Tester": {
+          "strongest": "Dashboard Engineer 🖥️",
+          "weakest": "Release Engineer 🚀"
+        },
+        "Manager": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer",
+          "evidence": "ec2bb7d + dm-132 (5pts, only commit+DM scorer) / dm-133 empty reply breaching probation fresh-reply term"
+        },
+        "Match Analyst": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "Supervisor": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "HR": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "Performance Auditor": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        },
+        "UI designer": {
+          "strongest": "Dashboard Engineer",
+          "weakest": "Release Engineer"
+        }
+      },
+      "recount": "AGREE bench recommendation (owner-only execution). Ballots restored from git c17294f after rollover wipe."
     },
     "frozen": {
       "n": 2,
