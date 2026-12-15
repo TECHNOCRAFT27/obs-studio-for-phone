@@ -87,6 +87,12 @@ Do these in order in one sitting (~15 minutes). Send each “👉 Tell me:” li
 
 Your v0.4.0 result: Allow button ✓ · camera preview FAILED (no green, no picture) · screen share works ✓ · record timer/file not seen. To find why the camera alone fails, do this once (30 seconds) and copy the words **exactly** — do not reword them:
 
+**Where is the Camera line? (spot it first try)**
+- At the **bottom of the screen** in the “Sources” deck (the row of boxes above the buttons): the **first box on the left, labelled “Camera”** (the Screen and Pattern boxes sit next to it). A small dot sits to the left of the word “Camera” — green = live, grey = not live.
+- The line we need is the **tiny text directly underneath the word “Camera”** in that first box. In your screenshot, keep the bottom deck in frame (don’t crop the bottom off).
+- **Healthy looks like:** green dot/box + `camera live 1280x720@30`.
+- **Failure looks like:** grey dot/box + words such as `camera failed: stalled (no frames)`, `camera permission denied`, `camera session failed`, or `camera surface unavailable` — copy whichever exact wording yours shows.
+
 1. Open the app, tap **Allow camera & mic** if shown, wait 5 seconds. Screenshot the whole tablet screen.
 2. **Small text under the Camera box:** at the bottom of the screen, find the **Camera** box (next to Screen/Pattern). Copy the tiny line of text directly underneath the word “Camera” word-for-word (it usually starts with “camera …”). If there is no tiny line, write `blank`.
 3. **Top status-bar text:** at the very top, under the words “OBS Phone …”, copy that small line of text word-for-word too.
