@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · DM guide live · x86 preview slice in flight",
+  "updated": "2026-12-15 · v0.4.1 ship gate defined (10 gates) · owner retests are gates 1-5",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -48,8 +48,8 @@
       "name": "Planner",
       "face": "📐",
       "status": "working",
-      "task": "v0.4.1 ship-gate checklist in ROADMAP",
-      "say": "Decoder plan adopted (built-in). Writing ship checklist.",
+      "task": "Maintain ship-gate statuses in ROADMAP",
+      "say": "Ship checklist written. Tracking gates as evidence lands.",
       "blessings": 3
     },
     {

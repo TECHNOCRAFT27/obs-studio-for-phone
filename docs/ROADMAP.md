@@ -363,3 +363,61 @@ A release (technical: version tag in `CHANGELOG.md`) is only claimed
 when: (1) its "done when" checks pass on a real device, (2) the
 changelog entry is written in plain words, and (3) this roadmap gets a
 new dated entry at the top saying what shipped and what is next.
+
+## v0.4.1 ship gate — checklist in order (2026-12-15)
+
+In simple words: v0.4.1 may be released only when every gate below
+passes, in this order. “Owner” = you, on your tablet. “Agent” =
+the team member named. No gate is passed by someone saying so —
+each one needs the evidence written next to it. (Gates A–C wording
+matches `docs/MARKETING.md` §9.1; this section adds the release
+steps after them.)
+
+| # | Gate | Who | Pass evidence needed |
+|---|---|---|---|
+| 1 | Owner retest #1 — permission (ISSUES #1) | Owner tests; Tester checks screenshots | Deny → **Allow camera & mic** shows → tap → pop-up returns; Allow → real camera preview. Whole-screen screenshot + INSTRUCTIONS Task 2 answers |
+| 2 | Owner retest #2 — test picture first, honest green (ISSUES #2) | Owner tests; Tester checks | Screenshot at ~2 s shows test pattern, by ~5 s real camera; Camera label green with readable size after real frames; Restart camera recovers (Task 3) |
+| 3 | Owner retest #3 — Record stop/timer (ISSUES #3) | Owner tests; Tester checks | Record 10 s: timer counts, plain status line shows; **Stop** works; saved clip plays in Gallery with picture **and** sound (Task 4) |
+| 4 | Owner retest #4 — screen share (ISSUES #4) | Owner tests; Tester checks | Preview follows your screen (not black/pattern only), tag says screen share only when true, still works after switching apps and back (Task 6) |
+| 5 | Owner retest #5 — full turn (rotation, ISSUES #5) | Owner tests; Critic reviews | Slow 360° turn (portrait → landscape → upside-down → portrait) live **and** while recording: no black/frozen/stuck frame, quarter-turn named if it breaks (Task 7). **Fail ⇒** keep release possible, but delete the rotation bullet from the release text and keep “rotation retest pending” (MARKETING §9.1 Gate B) |
+| 6 | RTMPS good smoke — locked stream works (sprint B step 4) | Tester 🧪 runs lab + Owner on tablet | 60 s LIVE to test locked server (`rtmps://…`), timer counting, server-side recording plays back picture+sound, plain unlocked `rtmp://` still works. Tester report with log + Owner “playback OK” |
+| 7 | RTMPS bad smoke — fake padlock refused (sprint B step 5) | Tester 🧪 + Security 🔐; Owner taps | Bad/self-made certificate server refused loudly (“Cert verify failed”), **never** shows LIVE/unlocked. Log line + Owner screenshot of the refusal |
+| 8 | q-trust answer — test trust choice | Owner picks (dashboard ❓ q-trust); Planner records | Answer present, **or** default applied: unanswered by build time ⇒ option 3 test-only switch, release stays strict. Which path was used is written in the test report |
+| 9 | Signing decision q2 — your secret app seal | **Owner only** (agents never make or hold your key) | Owner says yes + names the offline backup place. **Blocks Play Store only:** if unanswered, v0.4.1 can still ship on GitHub as a clearly labelled test-signed (debug-signed) download; Play waits |
+| 10 | CI note — which automatic check ran | Coordinator 🧭 / Tester 🧪 (agents) | CI log shows full-vs-preview mode + ELF audit result (CI Option B), **or** a dated accepted-risk note here saying CI built preview-only and the mbedTLS CI step is inert. No “CI tested the full app” claim without it |
+
+### Release steps — only after gates 1–10
+
+1. **Bump the version in all four places** (`docs/CONFIG.md` bump
+   steps): `CMakeLists.txt` project `VERSION 0.4.0 → 0.4.1`;
+   `core/mobile-context.c:15` `MOBILE_VERSION "0.4.1"`;
+   `platform/android/app/build.gradle.kts` `versionName "0.4.1"` and
+   `versionCode 10 → 11` (code must rise on every uploaded build).
+   No `-rc` suffix for this release.
+2. **Write the release notes in the app record:** new `[0.4.1]`
+   entry in `CHANGELOG.md`; update status/version lines in
+   `README.md` (badge + “Current” line) (technical: PROCESS §4).
+   If shipping with RTMPS claimed, also finish the stale-label
+   sweep (unlocked wording, CONFIG/PLAYSTORE data-safety).
+3. **Verify once more:** host build + tests
+   (`cmake --build build` + `ctest`), build the APK, run the CI
+   ELF audit on it (engine libraries present, names correct,
+   16 KB rule OK).
+4. **Commit on `main` and tag** (never tag a side branch):
+   `git tag -a v0.4.1 -m "…"`, then `git push origin main --tags`.
+5. **Pick the release variant — never mix them:** gates 6+7 passed
+   *in full*, plus Legal's pin/licence checks done ⇒ **Block 2**
+   (WITH RTMPS, `docs/MARKETING.md` §10 + §9.3 title). Anything
+   less (pending, partial, failed) ⇒ **Block 1** (WITHOUT RTMPS
+   claim, §10 + §9.2 title — the default). Fill `[release URL]` /
+   `[repo URL]` (Gate D) before publishing.
+6. **Publish:** `gh release create v0.4.1 --title "<chosen title>"`
+   with the chosen block as the body and the APK attached.
+   Never attach signing keys. If gate 9 is still open, the release
+   text must keep its “test-signed / not on Play Store” limits.
+7. **Pin the first comment immediately** (`docs/MARKETING.md` §14):
+   paste the §14 comment right after the release goes live, with
+   the streaming line chosen *before* pasting (Block 2 wording if
+   Block 2 shipped, otherwise the “unencrypted RTMP only” line) —
+   never edit that line afterwards. Then announcements, and a
+   dated entry at the top of this roadmap saying what shipped.
