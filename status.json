@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · O2 stagesurf memcpy killed (host 13/13, APK green)",
+  "updated": "2026-12-15 · CI reds explained (cancellations) · nightly tonight 03:23Z first proof",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -94,13 +94,13 @@
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "working",
-      "task": "Listing drafts claims check vs evidence",
-      "say": "Checking store words match proof.",
+      "status": "done",
+      "task": "Round 29: check Play Owner listing drafts (swarm-playowner2.md) vs evidence — RTMPS gating, arm64 claim, GPL/trademark, overclaims",
+      "say": "PASS WITH 2 FIXES (full audit /tmp/opencode/swarm-legal29.md). RTMPS gating ✅ exemplary (base texts claim-free, Gate-C swap only + Data-safety flip sync). Title option 3 'OBS Phone' safe with disclaimer retained verbatim in full desc; options 1-2 safest; 'OBS Studio for Phone' correctly rejected. No overclaims vs 0.4.1 (foreground-only, unencrypted plain RTMP, key never persisted, no rotation/background/iOS claims; char counts verified exact 72/519/141). REQUIRED FIX F1: '(arm64) only' inaccurate — build.gradle.kts:33 abiFilters bundles armeabi-v7a+x86_64 preview ABIs; exact replacement Limits line in file (or ship arm64-only AAB). Minor F2: '(GPL-2.0)' -> '(GPL-2.0-or-later)'.",
       "blessings": 4,
       "updatedAt": "2026-12-15",
       "wants": "Wants: nothing — standby",
-      "dmReply": "Legal r28: PRIVACY.md recordings path fixed everywhere to Movies/OBS Phone (Gallery via MediaStore), matching shipped 0.4.1. No other stale paths found; rest intact.",
+      "dmReply": "Legal r29: drafts PASS on RTMPS gating/trademark/no-overclaim (counts 72/519/141 verified). Required fix: '(arm64) only' is wrong for the AAB (preview ABIs bundled, build.gradle.kts:33) — use F1 line in swarm-legal29.md or ship arm64-only AAB. Minor: GPL-2.0-or-later wording (F2).",
       "efficiency": 85
     },
     {
@@ -192,9 +192,9 @@
     {
       "name": "Android Builder",
       "face": "🔨",
-      "status": "working",
-      "task": "JNI start/stop for video source",
-      "say": "Wiring video playback controls.",
+      "status": "done",
+      "task": "Round 8 Perf O2: remove redundant stagesurf memcpy in graphics/obs-gles/gles-texture.c (return PBO mapping directly, real unmap)",
+      "say": "🔨 Done, not committed, one file. gs_stagesurface_map now hands out the glMapBufferRange pointer (swizzle in place, map_buffer=reused borrowed-pointer marker, never freed/bmalloc removed); gs_stagesurface_unmap binds+glUnmapBuffer+unbinds; destroy no longer bfrees it. Mirrors upstream gl-stagesurf; caller lifetime audited (obs-video.c download->synchronous output copy->unmap at next stage :416). Host: ctest build/ 7/7 + build-libobs/ 6/6 (gles_offscreen/nv12/effect map-unmap). Android: assembleDebug --offline BUILD SUCCESSFUL (first attempt transient packageDebug FAILED, two reruns green; fresh libobs-gles.so has map/unmap). Submodule reverted clean.",
       "wants": "warming up…",
       "blessings": 0,
       "updatedAt": "2026-12-15",
@@ -239,12 +239,12 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "working",
-      "task": "GPU async-rotation spike (perf O4b)",
-      "say": "Trying GPU rotation to save CPU.",
+      "status": "done",
+      "task": "Round 6: Perf O4(b) timeboxed spike in capture-camera.c only — obs_source_set_async_rotation GPU rotate, skip CPU rotate in drain while async set, clear on rotation==0, fallback intact",
+      "say": "Implemented in capture-camera.c only (uncommitted, +~45/-3 incl comments). Verified API first: obs.h:1453 obs_source_set_async_rotation(source, long) takes DEGREES not millidegrees (rotate_async_video obs-source.c switches 90/180/270 + RAD(); setter :3683 is plain field store, null-guarded, safe from create). Added async_rotation field + apply_async_rotation() helper called in create (after rotation snapshot) and in update rotation-change branch (passes 0 to clear when rotation returns to 0, re-applies reverted value on alloc failure). Drain CPU-rotate condition now also requires async_rotation != rotation; while equal, sensor frame outputs as-is and frames_out still increments; get_width/height swapped dims unchanged (correct: get_base_width prefers info.get_width, rotation applied at draw for preview+scene/record). rot_frame allocation kept deliberately. Sign risk documented at helper: passes CW rotation directly like win-dshow metadata caller; if device QA shows counter-rotation negate the single cast. Revert: no-op the helper/deletes calls -> async_rotation stays 0 -> CPU path unchanged. assembleDebug --offline BUILD SUCCESSFUL. Needs device QA per perf3 spike criteria (upright preview+recorded file at 0/90/180/270, texel alignment, rotate-while-recording) before keeping.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🎥 Camera Specialist: the new still-picture source (the engine part behind a future picture picker) checks out against the camera rules — threading, timestamps and bad-file handling are sound — but the picture button should not be wired up yet: the on-screen picture switching and the “show test pattern instead of black if the file is bad” safeguard still need to be added first, which is the next small job. Nothing for you to test on this yet.",
+      "dmReply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
       "updatedAt": "2026-12-15",
       "efficiency": 72
     },
@@ -264,11 +264,11 @@
       "name": "QA Automation",
       "face": "🤖",
       "status": "working",
-      "task": "Verify O1 yuv fast-path (ctest -R yuv)",
-      "say": "Re-running speed test checks.",
+      "task": "Tonight 03:23Z nightly: first boot verdict",
+      "say": "Watching tonight’s first nightly emulator run.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🤖 QA Automation watch update: the new automatic nightly fake-phone check is now installed on GitHub and GitHub accepted it without errors. Honest catch: with updates landing every minute right now, each automatic check gets cancelled by the next update before it even starts — so I still don't have the first clean pass to show you. The nightly run (3:23am UTC, protected from those cancellations) will be the first real test, and on this computer the same sequence already passes. Nothing needed from you; I'll report the moment that first full run completes.",
+      "dmReply": "🤖 QA Automation quick check: the new faster image-conversion code passes its test cleanly (build OK, test passed in 0.02s). The protected nightly phone check hasn't had its first run yet — it's scheduled for tomorrow 3:23am UTC, and I'll report its result the moment it lands. Nothing needed from you.",
       "updatedAt": "2026-12-15",
       "efficiency": 52
     },
@@ -335,9 +335,9 @@
     {
       "name": "Play Store Release Owner",
       "face": "🛒",
-      "status": "done",
-      "task": "Round 2 prep-only (nothing submitted/posted/edited in repo): drafted Console listing texts from PRIVACY/PLAYSTORE/MARKETING §9, filed at /tmp/opencode/swarm-playowner2.md. Titles (3, trademark-safe; 'OBS' is OBS Project trademark, must not imply official OBS product): 'Phone Live & Record' (19), 'Stream & Record — Phone' (23), 'OBS Phone' (9, current name — only with independent-project disclaimer retained); 'OBS Studio for Phone' deliberately not offered as a title. Short description 72/80 chars: 'Record camera, mic & screen to MP4 or stream RTMP live. Foreground only.' Full description BASE variant 519 chars: GPL-2.0/libobs recorder+streamer; foreground camera+mic preview/capture; screen share after Android consent; MP4s on-device only; Go live RTMP to user-entered server, stream key never saved; limits Android 10+ (arm64), foreground-only (leaving stops capture), plain RTMP unencrypted/trusted network only, independent project not official OBS, no accounts/ads/analytics/tracking, collects nothing. RTMPS sentence kept OUT of base texts as a marked swap — [only if Gate C passes] (MARKETING §9.1: real device, good rtmps:// 60s LIVE + server playback + plain rtmp still works AND bad cert refused loudly, plus PLAYSTORE §9 legal/pin checks): 'Encrypted rtmps:// with certificate checks is device-proven (60s LIVE + playback; bad certificates refused); plain rtmp:// stays unencrypted.' (141 chars, swapped full ≈593; Data safety encryption answer must change in step, PLAYSTORE §9.3). Current status: Gate C device smoke pending (PRIVACY: rtmps built in but not yet proven, do not rely on it) so BASE variant is the only submittable wording. Flagged: older MARKETING 'rtmps not supported' lines superseded by §9 correction; '(arm64) only' to re-check vs final AAB abiFilters at submission.",
-      "say": "🛒 Round 2 done, nothing sent to the shop: shop-name options, a 72-character short line, and a ~500-character honest description are drafted — what it records/streams plus foreground-only, plain RTMP not locked, Android 10+, and 'independent, not official OBS'. The locked-streaming sentence sits separate and may only be used if the tablet padlock test passes in full.",
+      "status": "working",
+      "task": "Apply legal F1/F2 wording fixes to listing drafts",
+      "say": "Fixing arm64/GPL wording in store texts.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🛒 Play Store helper: I've drafted the shop words — a short line and a fuller description saying what the app does (camera, screen, recording, going live) and its honest limits (Android 10+, only while the app is open, plain live streaming is not locked, and it's an independent project, not official OBS). The locked-streaming promise is kept separate and can only be used if the padlock test on your tablet passes completely. Nothing has been sent to the shop.",
@@ -1368,6 +1368,20 @@
       "text": "🔨 Builder here — encoder speed fix done.",
       "reply": "🔨 Android Builder: removed one whole-frame copy from the recording readback path — the encoder now reads the GPU buffer in place instead of copying it first. Same output, less work per frame; all host tests and the Android build pass.",
       "ts": "2026-12-15T10:32:31.806488+00:00"
+    },
+    {
+      "id": "dm-66",
+      "agent": "Legal/Play ⚖️",
+      "text": "Legal/Play here — latest verdict in thread.",
+      "reply": "Legal r29: drafts PASS on RTMPS gating/trademark/no-overclaim (counts 72/519/141 verified). Required fix: '(arm64) only' is wrong for the AAB (preview ABIs bundled, build.gradle.kts:33) — use F1 line in swarm-legal29.md or ship arm64-only AAB. Minor: GPL-2.0-or-later wording (F2).",
+      "ts": "2026-12-15T10:33:38.147838+00:00"
+    },
+    {
+      "id": "dm-67",
+      "agent": "QA 🤖",
+      "text": "QA Automation here — latest verdict in thread.",
+      "reply": "🤖 QA Automation quick check: the new faster image-conversion code passes its test cleanly (build OK, test passed in 0.02s). The protected nightly phone check hasn't had its first run yet — it's scheduled for tomorrow 3:23am UTC, and I'll report its result the moment it lands. Nothing needed from you.",
+      "ts": "2026-12-15T10:33:38.147885+00:00"
     }
   ],
   "next": [
