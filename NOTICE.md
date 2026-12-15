@@ -262,6 +262,31 @@ FFmpeg libraries are linked statically from
    the release as the relink inputs. Exact in-app line pointing to the
    assets (use verbatim):
    `"FFmpeg notice + LGPL-2.1 text: assets/licenses/FFMPEG-NOTICE.txt and assets/licenses/LGPL-2.1.txt (source offer: NOTICE.md §5)."`
+   **Relink-archive publication checklist** [Coordinator, with each
+   release — publish only after the parity rebuild above, so the zip
+   matches the shipped `.so` exactly]:
+   - One zip per release, e.g. `relink-vX.Y.Z-arm64-v8a.zip` (add ABIs
+     when shipped), containing: (1) FFmpeg 8.0 archives:
+     `libavcodec.a libavformat.a libavutil.a libswresample.a
+     libswscale.a` (the `.a` files hold the `.o` members; plus our own
+     release-build object files if the Coordinator's link check shows
+     they are needed to relink); (2) mbedTLS 3.6.8 archives:
+     `libmbedcrypto.a libmbedtls.a libmbedx509.a` (GPL-elected, §7 —
+     published for reproducibility); (3) linking instructions: one
+     README with the exact link line/order from the release build log,
+     NDK version and configure flags (scripts below); (4) build scripts
+     at that tag: `tools/android-deps/build-ffmpeg.sh` +
+     `build-mbedtls.sh` (zip copies included for convenience);
+     (5) licence texts: `LGPL-2.1.txt` + `FFMPEG-NOTICE.txt` +
+     mbedTLS dual `LICENSE`, identical to `assets/licenses/`.
+   - Where: **GitHub Release assets on this repo, attached to the same
+     release tag as the app** (not a separate repo — the offer must be
+     findable from the listing/tag); keep assets for published tags for
+     at least the 3-year offer period above.
+   - In-app pointer: keep the verbatim line above unchanged (`assets/licenses/FFMPEG-NOTICE.txt`
+     already ships — TODO 4); the GitHub release notes link the zip.
+   Status: **not done** — parity rebuild (Coordinator) comes first;
+   ⚠️ PLACEHOLDER marker stays until then + TODO 6.
 6. [ ] [Tester] Final check on the release AAB: licences screen shows the
    FFmpeg/LGPL texts, version number here matches the built archives.
    Precondition: the TODO 5 parity rebuild is done (script output =

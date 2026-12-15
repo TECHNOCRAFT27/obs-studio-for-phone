@@ -57,32 +57,29 @@ echo "building FFmpeg ${VERSION} for ${ABI} -> ${PREFIX}"
     cd "${SRC}"
     ./configure \
         --prefix="${PREFIX}" \
-        --target-os=linux \
+        --target-os=android \
         --arch="${ARCH}" \
-        --sysroot="${SYSROOT}" \
-        --cross-prefix="${CROSS}" \
-        --cc="${CROSS}clang" \
-        --cxx="${CROSS}clang++" \
-        --nm="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" \
+        --cpu=armv8-a \
+        --enable-cross-compile \
+        --cc="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang" \
+        --cxx="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++" \
         --ar="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar" \
         --ranlib="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib" \
-        --enable-static --disable-shared \
-        --disable-gpl --disable-nonfree --disable-version3 \
-        --disable-programs --disable-doc --disable-debug \
-        --disable-avdevice --disable-filters --disable-network \
+        --strip="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" \
+        --nm="${NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" \
+        --sysroot="${SYSROOT}" \
+        --disable-shared --enable-static \
+        --disable-programs --disable-doc \
+        --disable-avdevice --disable-network \
         --disable-everything \
-        --enable-avutil --enable-avcodec --enable-avformat \
-        --enable-swresample --enable-swscale \
-        --enable-pic \
-        --enable-protocol=file,pipe \
-        --enable-muxer=mp4,mov,flv,matroska,null,image2,mpegts,hls \
-        --enable-demuxer=mov,matroska,flv,mp3,wav,mp4,h264,aac,mpegts,image2 \
-        --enable-decoder=h264,aac,mp3,pcm_s16le,flac \
-        --disable-encoders --enable-encoder=aac \
-        --extra-cflags="-Os"
-    # NOTE: the component lists above are the reconstruction target from
-    # NOTICE §5 evidence; adjust after the first clean rebuild and record
-    # the final configure line in NOTICE.md before removing the marker.
+        --disable-gpl --disable-nonfree \
+        --enable-avformat --enable-avcodec --enable-avutil \
+        --enable-swscale --enable-swresample \
+        --enable-pic
+    # Configure tokens match the shipped prefix (extracted from
+    # libavutil.a strings; see docs/licenses/FFMPEG-CONFIGURE.txt).
+    # Component parity with the shipped archives is the remaining step
+    # before the NOTICE §5 marker can come off (legal TODO 6).
     make -j"$(nproc)" >/dev/null
     make install >/dev/null
 )

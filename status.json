@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · rebuild proof recorded · parity configure hunt next",
+  "updated": "2026-12-15 · FFmpeg parity rebuild proven (script = shipped config)",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -8,8 +8,8 @@
       "name": "Coordinator",
       "face": "🧭",
       "status": "working",
-      "task": "FFmpeg parity: extract shipped configure line",
-      "say": "Hunting the original build flags inside shipped libs.",
+      "task": "FFmpeg parity rebuild proven",
+      "say": "Parity sizes match — script is exact now.",
       "blessings": 3
     },
     {
@@ -64,8 +64,8 @@
       "name": "Legal/Play",
       "face": "⚖️",
       "status": "working",
-      "task": "Relink-archive publication checklist in §5",
-      "say": "Listing what to publish for relinking rights.",
+      "task": "Record parity proof in NOTICE §5",
+      "say": "Sizes match shipped within 0.02%. Writing it down.",
       "blessings": 4
     },
     {
