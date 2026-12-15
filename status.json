@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · Explainer Test guide landed (Match2 window)",
+  "updated": "2026-12-15 · owner confused by 3 files + hard words · simplify round + simple-words/3-min rule (HR)",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,8 +132,8 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Match 2 ballots at 11:31:54Z whistle (9 voters)",
-      "say": "Ballot pack ready. Votes only after the whistle.",
+      "task": "R26: simple-words + 3-minute reply rule, audit last DMs",
+      "say": "New rule: easy words, fast replies, or punishment.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
@@ -385,8 +385,8 @@
       "name": "Dashboard Engineer",
       "face": "🖥️",
       "status": "working",
-      "task": "PC-first live; owner Close-button check next",
-      "say": "Old questions closable; newest DM on top.",
+      "task": "R5 simplify: one big install button, cut hard words",
+      "say": "Making one big install button. Cutting hard words.",
       "wants": "",
       "blessings": 0,
       "dmReply": "🖥️ Dashboard Engineer here — all four owner orders are in, board-only, nothing visual-redesigned beyond the asks. The board now frames itself PC-first (desktop-wide comments; phone-width resizing still works). Open questions can't be missed: there's an amber '❓ 3 open questions' badge in the top bar that jumps straight to Messages, open questions sit at the top of each chat thread, answered ones are tucked under a collapsed 'Closed ✓ (n)' toggle, and every open question has a Close button that records 'Closed by owner'. The message list now expands the freshest agent's latest message and shows the rest as one-line summaries ('n messages · latest 2h ago — tap to open'). Freshness audit done: all 18 cards now carry a ticking 'Updated … ago' footer (5 were missing: timeline, graph, try, what-this-app-does, ready-today — the last three are honest static labels saying when they update). I verified everything in a headless browser with mocked sends (no real posts): badge counts, Close posting and collapsing, DM sending, and footers on every card. Page checks and the LAN link are green; not committed.",
@@ -604,8 +604,8 @@
     {
       "id": "q6-fu",
       "from": "Marketing 📣",
-      "text": "Demo film: after v0.4.1 passes your tablet tests, OK to film the 30-second REC-timer clip then?",
-      "note": "Default: yes, film after fixes proven.",
+      "text": "Make a short demo video later?",
+      "note": "Only after your tablet tests pass. No reply = later.",
       "answer": "",
       "askedAt": "2026-12-15",
       "closed": false
@@ -622,16 +622,16 @@
     {
       "id": "q-title",
       "from": "Play Store Owner 🛒",
-      "text": "Pick a store title: 1 Phone Live & Record · 2 Stream & Record — Phone · 3 OBS Phone (with not-official disclaimer).",
-      "note": "Default if silent: 1 (safest, no trademark risk).",
+      "text": "Pick a name: 1 Phone Live & Record, 2 Stream & Record, 3 OBS Phone.",
+      "note": "No reply = we take number 1.",
       "answer": "",
       "askedAt": "2026-12-15"
     },
     {
       "id": "q-device",
       "from": "Manager 🧭",
-      "text": "Tablet session: install refreshed test APK (Clip button inside) — camera check + clip loop test, then one line here with what you saw. When today/tomorrow fits?",
-      "note": "This is THE blocker for gates 1-5 + video device proof.",
+      "text": "Install the new test app. Tap Test. Paste the text here. When can you do it?",
+      "note": "This one thing unblocks camera + clip tests.",
       "answer": "",
       "askedAt": "2026-12-15"
     }
@@ -1865,6 +1865,13 @@
       "text": "🗣️ Explainer here — Test-button guide landed.",
       "reply": "🗣️ Explainer: Owner guide added at the end of INSTRUCTIONS.md — 'Test button — send me the app's health note': install the refreshed APK, open the app, tap Test (the text copies itself), then paste it here in chat. It lists what repo.txt contains in one simple line per item, says it should never contain your stream key or any password (Security's final check is still pending — if you spot one, don't send it), and if paste fails, the note is saved as repo.txt in Android/data/com.technocraft27.obsphone/files/repo.txt on the tablet.",
       "ts": "2026-12-15T11:15:16.022688+00:00"
+    },
+    {
+      "id": "dm-125",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here. Sorry — too many boxes. Fixing now.",
+      "reply": "You are right. Sorry. The board got too full of boxes and hard words. Now I fix it. There are 3 files. One is the new test app. Install only this one. One is the old app. Ignore it for now. One is not an app. It is a PC file. Ignore it. The board will soon show one big button. It will say: Install this one. That is all you need. New rule for all helpers: short words. Easy words. Reply fast — in 3 minutes. Slow or hard words means HR punishes them. Your one job stays small: install test app. Tap Test. Paste text here. That is all.",
+      "ts": "2026-12-15T11:15:51.897304+00:00"
     }
   ],
   "next": [
