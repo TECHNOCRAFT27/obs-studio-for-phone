@@ -21,13 +21,16 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -338,6 +342,41 @@ class MainActivity : ComponentActivity() {
                         },
                     )
 
+                    // Exactly what is on the preview, using the engine's own
+                    // display priority (screen share > camera > test
+                    // pattern — see refresh_display_source in the core):
+                    // the big tag over the preview never has to guess.
+                    val onAir = recording || streaming
+                    val previewName = when {
+                        sharingScreen -> "SCREEN SHARE"
+                        cameraActive -> "CAMERA"
+                        else -> "TEST PATTERN"
+                    }
+                    val previewDetail = when {
+                        sharingScreen -> screenStatusLine.ifBlank { "sharing screen" }
+                        cameraActive -> cameraStatusLine.ifBlank { "capturing" }
+                        else -> if (EngineBridge.nativeIsPreview()) {
+                            "preview build"
+                        } else {
+                            "fallback — camera & screen off"
+                        }
+                    }
+                    val previewTrailer = listOfNotNull(
+                        if (recording) "REC ${fmtElapsed(recStartedAt, nowTick)}" else null,
+                        if (streaming) "LIVE ${fmtElapsed(streamStartedAt, nowTick)}" else null,
+                    ).joinToString(" · ")
+
+                    // Preview frame: thick red edge while recording/streaming
+                    // (on air), a quiet grey window edge the rest of the time.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .border(
+                                if (onAir) 3.dp else 1.dp,
+                                if (onAir) ObsRed else Color(0xFF45454C),
+                            ),
+                    )
+
                     Column(modifier = Modifier.fillMaxSize()) {
                         // Top bar: title, engine status, live REC/LIVE badges.
                         Row(
@@ -370,250 +409,352 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        Spacer(modifier = Modifier.weight(1f))
+                        // Preview area: the part of the screen that is not
+                        // chrome. The source tag sits in its top-left corner
+                        // (desktop OBS shows the active scene/source here).
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        ) {
+                            PreviewSourceTag(
+                                source = previewName,
+                                detail = previewDetail,
+                                trailer = previewTrailer,
+                                realSource = previewName != "TEST PATTERN",
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(12.dp),
+                            )
+                        }
 
-                        // Bottom control deck (OBS-style dark panel).
-                        Column(
+                        // OBS-style dock separator, then the control deck.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(Color(0xFF3A3A40)),
+                        )
+
+                        // Portrait: docks stacked in one column.
+                        // Landscape (e.g. tablet): docks side by side, so
+                        // the deck stays short and the preview stays tall.
+                        BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Color(0xF21A1A1C))
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
-                            // What is capturing right now: green = live.
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                SourceChip(
-                                    "Camera",
-                                    cameraActive,
-                                    cameraStatusLine,
-                                    Modifier.weight(1f),
-                                )
-                                SourceChip(
-                                    "Screen",
-                                    sharingScreen,
-                                    screenStatusLine,
-                                    Modifier.weight(1f),
-                                )
-                                SourceChip(
-                                    "Pattern",
-                                    !cameraActive && !sharingScreen,
-                                    if (EngineBridge.nativeIsPreview()) {
-                                        "preview build"
-                                    } else {
-                                        "fallback"
-                                    },
-                                    Modifier.weight(1f),
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                ObsButton(
-                                    text = if (EngineBridge.nativeIsPreview()) {
-                                        "Test pattern"
-                                    } else {
-                                        "Restart camera"
-                                    },
-                                    container = ObsBtnIdle,
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    engine.post {
-                                        if (EngineBridge.nativeIsPreview()) {
-                                            EngineBridge.nativeRenderTestPattern(frame++)
-                                        } else {
-                                            cameraController?.start(force = true)
-                                            runOnUiThread { cameraActive = true }
-                                        }
-                                        val line = EngineBridge.nativeGlInfo()
-                                        runOnUiThread { status = line }
-                                    }
-                                }
-                                if (!EngineBridge.nativeIsPreview()) {
-                                    ObsButton(
-                                        text = if (sharingScreen) "Stop share" else "Share screen",
-                                        container = if (sharingScreen) {
-                                            ObsGreenDark
-                                        } else {
-                                            ObsBtnIdle
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        if (sharingScreen) {
-                                            engine.post {
-                                                screenController?.stop()
-                                                val line = EngineBridge.nativeGlInfo()
-                                                runOnUiThread {
-                                                    sharingScreen = false
-                                                    status = line
-                                                }
-                                            }
-                                        } else {
-                                            val manager = getSystemService(
-                                                MediaProjectionManager::class.java,
-                                            )
-                                            val consentIntent =
-                                                manager?.createScreenCaptureIntent()
-                                            if (consentIntent != null) {
-                                                screenConsent.launch(consentIntent)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (!EngineBridge.nativeIsPreview()) {
+                            if (maxWidth > maxHeight) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.Top,
                                 ) {
-                                    ObsButton(
-                                        text = if (recording) {
-                                            "■ Stop ${fmtElapsed(recStartedAt, nowTick)}"
-                                        } else {
-                                            "● Record"
-                                        },
-                                        container = if (recording) ObsRed else ObsBtnIdle,
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        engine.post {
-                                            val nowRecording = if (recording) {
-                                                EngineBridge.nativeStopRecording()
-                                                false
-                                            } else {
-                                                EngineBridge.nativeStartRecording(
-                                                    newRecordingFile().absolutePath,
-                                                )
-                                            }
-                                            val line = EngineBridge.nativeGlInfo()
-                                            runOnUiThread {
-                                                recording = nowRecording
-                                                recStartedAt = if (nowRecording) {
-                                                    SystemClock.elapsedRealtime()
-                                                } else {
-                                                    0L
-                                                }
-                                                nowTick = recStartedAt
-                                                status = line
-                                            }
-                                        }
-                                    }
-                                    ObsButton(
-                                        text = if (streaming) {
-                                            "■ Stop ${fmtElapsed(streamStartedAt, nowTick)}"
-                                        } else {
-                                            "Go live"
-                                        },
-                                        container = if (streaming) ObsRed else ObsBtnIdle,
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        engine.post {
-                                            val nowStreaming = if (streaming) {
-                                                EngineBridge.nativeStopStreaming()
-                                                false
-                                            } else {
-                                                EngineBridge.nativeStartStreaming(
-                                                    serverUrl,
-                                                    streamKey,
-                                                )
-                                            }
-                                            val line = EngineBridge.nativeGlInfo()
-                                            runOnUiThread {
-                                                streaming = nowStreaming
-                                                streamStartedAt = if (nowStreaming) {
-                                                    SystemClock.elapsedRealtime()
-                                                } else {
-                                                    0L
-                                                }
-                                                nowTick = streamStartedAt
-                                                status = line
-                                            }
-                                        }
+                                    SourcesSection(Modifier.weight(1.2f))
+                                    ControlsSection(Modifier.weight(1.05f))
+                                    if (!EngineBridge.nativeIsPreview()) {
+                                        StreamSection(Modifier.weight(1.3f))
                                     }
                                 }
-
-                                OutlinedTextField(
-                                    value = serverUrl,
-                                    onValueChange = {
-                                        serverUrl = it
-                                        prefs().edit().putString("server_url", it).apply()
-                                    },
-                                    label = { Text("RTMP server URL") },
-                                    singleLine = true,
-                                    colors = obsFieldColors(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                                OutlinedTextField(
-                                    value = streamKey,
-                                    onValueChange = { streamKey = it },
-                                    label = { Text("Stream key") },
-                                    singleLine = true,
-                                    visualTransformation = PasswordVisualTransformation(),
-                                    colors = obsFieldColors(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                            } else {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
-                                        ObsButton(
-                                            text = if (videoBitrate == preset) {
-                                                "● ${preset / 1_000_000}M"
-                                            } else {
-                                                "${preset / 1_000_000}M"
-                                            },
-                                            container = if (videoBitrate == preset) {
-                                                ObsAccent
-                                            } else {
-                                                ObsBtnIdle
-                                            },
-                                        ) {
-                                            videoBitrate = preset
-                                            prefs().edit()
-                                                .putInt("video_bitrate", preset).apply()
-                                            engine.post {
-                                                EngineBridge.nativeSetBitrates(
-                                                    preset,
-                                                    128_000,
-                                                )
-                                            }
-                                        }
-                                    }
-                                    ObsButton(
-                                        text = if (useHevc) "HEVC" else "H.264",
-                                        container = if (useHevc) ObsAccent else ObsBtnIdle,
-                                    ) {
-                                        useHevc = !useHevc
-                                        prefs().edit()
-                                            .putString(
-                                                "codec",
-                                                if (useHevc) "hevc" else "h264",
-                                            ).apply()
-                                        engine.post {
-                                            EngineBridge.nativeSetVideoCodec(
-                                                if (useHevc) "hevc" else "h264",
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        "bitrate live · codec next recording",
-                                        color = Color(0xFF8E8E96),
-                                        fontSize = 10.sp,
-                                        modifier = Modifier.weight(1f),
-                                    )
+                                    SourcesSection(Modifier.fillMaxWidth())
+                                    ControlsSection(Modifier.fillMaxWidth())
+                                    StreamSection(Modifier.fillMaxWidth())
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * OBS "Sources" dock: what is capturing right now (green = live), which
+     * one is actually on the preview (green border + "on preview" detail,
+     * same screen > camera > pattern priority as the engine), and the mic
+     * line from the mixer dock. There is no real mic level in the UI state,
+     * so the mic row reports state only — no fake meter.
+     */
+    @Composable
+    private fun SourcesSection(modifier: Modifier = Modifier) {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DockHeader("Sources")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SourceChip(
+                    "Camera",
+                    cameraActive,
+                    cameraStatusLine,
+                    Modifier.weight(1f),
+                    onPreview = cameraActive && !sharingScreen,
+                )
+                SourceChip(
+                    "Screen",
+                    sharingScreen,
+                    screenStatusLine,
+                    Modifier.weight(1f),
+                    onPreview = sharingScreen,
+                )
+                SourceChip(
+                    "Pattern",
+                    !cameraActive && !sharingScreen,
+                    if (EngineBridge.nativeIsPreview()) {
+                        "preview build"
+                    } else {
+                        "fallback"
+                    },
+                    Modifier.weight(1f),
+                    onPreview = !cameraActive && !sharingScreen,
+                )
+            }
+            val micDenied = cameraStatusLine.contains("denied")
+            val micText = when {
+                micDenied -> "Mic: permission denied"
+                cameraStatusLine.contains("error") ||
+                    cameraStatusLine.contains("failed") ||
+                    cameraStatusLine.contains("unavailable") ->
+                    "Mic: not started (camera problem)"
+                cameraActive -> "Mic with camera · no level meter in app"
+                cameraStatusLine.contains("stopped") -> "Mic stopped"
+                else -> "Mic idle · starts with camera"
+            }
+            MicMixerLine(micText, on = cameraActive && !micDenied)
+        }
+    }
+
+    /** OBS "Controls" dock: source actions, then record / go-live. */
+    @Composable
+    private fun ControlsSection(modifier: Modifier = Modifier) {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DockHeader("Controls")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ObsButton(
+                    text = if (EngineBridge.nativeIsPreview()) {
+                        "Test pattern"
+                    } else {
+                        "Restart camera"
+                    },
+                    container = ObsBtnIdle,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    engine.post {
+                        if (EngineBridge.nativeIsPreview()) {
+                            EngineBridge.nativeRenderTestPattern(frame++)
+                        } else {
+                            cameraController?.start(force = true)
+                            runOnUiThread { cameraActive = true }
+                        }
+                        val line = EngineBridge.nativeGlInfo()
+                        runOnUiThread { status = line }
+                    }
+                }
+                if (!EngineBridge.nativeIsPreview()) {
+                    ObsButton(
+                        text = if (sharingScreen) "Stop share" else "Share screen",
+                        container = if (sharingScreen) {
+                            ObsGreenDark
+                        } else {
+                            ObsBtnIdle
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        if (sharingScreen) {
+                            engine.post {
+                                screenController?.stop()
+                                val line = EngineBridge.nativeGlInfo()
+                                runOnUiThread {
+                                    sharingScreen = false
+                                    status = line
+                                }
+                            }
+                        } else {
+                            val manager = getSystemService(
+                                MediaProjectionManager::class.java,
+                            )
+                            val consentIntent =
+                                manager?.createScreenCaptureIntent()
+                            if (consentIntent != null) {
+                                screenConsent.launch(consentIntent)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!EngineBridge.nativeIsPreview()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ObsButton(
+                        text = if (recording) {
+                            "■ Stop ${fmtElapsed(recStartedAt, nowTick)}"
+                        } else {
+                            "● Record"
+                        },
+                        container = if (recording) ObsRed else ObsBtnIdle,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        engine.post {
+                            val nowRecording = if (recording) {
+                                EngineBridge.nativeStopRecording()
+                                false
+                            } else {
+                                EngineBridge.nativeStartRecording(
+                                    newRecordingFile().absolutePath,
+                                )
+                            }
+                            val line = EngineBridge.nativeGlInfo()
+                            runOnUiThread {
+                                recording = nowRecording
+                                recStartedAt = if (nowRecording) {
+                                    SystemClock.elapsedRealtime()
+                                } else {
+                                    0L
+                                }
+                                nowTick = recStartedAt
+                                status = line
+                            }
+                        }
+                    }
+                    ObsButton(
+                        text = if (streaming) {
+                            "■ Stop ${fmtElapsed(streamStartedAt, nowTick)}"
+                        } else {
+                            "Go live"
+                        },
+                        container = if (streaming) ObsRed else ObsBtnIdle,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        engine.post {
+                            val nowStreaming = if (streaming) {
+                                EngineBridge.nativeStopStreaming()
+                                false
+                            } else {
+                                EngineBridge.nativeStartStreaming(
+                                    serverUrl,
+                                    streamKey,
+                                )
+                            }
+                            val line = EngineBridge.nativeGlInfo()
+                            runOnUiThread {
+                                streaming = nowStreaming
+                                streamStartedAt = if (nowStreaming) {
+                                    SystemClock.elapsedRealtime()
+                                } else {
+                                    0L
+                                }
+                                nowTick = streamStartedAt
+                                status = line
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** OBS settings dock for the stream itself: destination + quality. */
+    @Composable
+    private fun StreamSection(modifier: Modifier = Modifier) {
+        if (EngineBridge.nativeIsPreview()) return
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DockHeader("Stream settings")
+            OutlinedTextField(
+                value = serverUrl,
+                onValueChange = {
+                    serverUrl = it
+                    prefs().edit().putString("server_url", it).apply()
+                },
+                label = { Text("RTMP server URL") },
+                singleLine = true,
+                colors = obsFieldColors(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = streamKey,
+                onValueChange = { streamKey = it },
+                label = { Text("Stream key") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                colors = obsFieldColors(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (preset in listOf(1_500_000, 2_500_000, 5_000_000)) {
+                    ObsButton(
+                        text = if (videoBitrate == preset) {
+                            "● ${preset / 1_000_000}M"
+                        } else {
+                            "${preset / 1_000_000}M"
+                        },
+                        container = if (videoBitrate == preset) {
+                            ObsAccent
+                        } else {
+                            ObsBtnIdle
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        videoBitrate = preset
+                        prefs().edit()
+                            .putInt("video_bitrate", preset).apply()
+                        engine.post {
+                            EngineBridge.nativeSetBitrates(
+                                preset,
+                                128_000,
+                            )
+                        }
+                    }
+                }
+                ObsButton(
+                    text = if (useHevc) "HEVC" else "H.264",
+                    container = if (useHevc) ObsAccent else ObsBtnIdle,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    useHevc = !useHevc
+                    prefs().edit()
+                        .putString(
+                            "codec",
+                            if (useHevc) "hevc" else "h264",
+                        ).apply()
+                    engine.post {
+                        EngineBridge.nativeSetVideoCodec(
+                            if (useHevc) "hevc" else "h264",
+                        )
+                    }
+                }
+            }
+            Text(
+                "Bitrate applies live · codec applies on next recording",
+                color = Color(0xFF8E8E96),
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 
@@ -688,7 +829,13 @@ private fun ObsButton(
         ),
         shape = RoundedCornerShape(10.dp),
     ) {
-        Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            text,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -698,11 +845,24 @@ private fun SourceChip(
     active: Boolean,
     detail: String,
     modifier: Modifier = Modifier,
+    onPreview: Boolean = false,
 ) {
+    // The chip that is actually on the preview gets a green edge and says
+    // so in its detail line — other running sources stay plainly green.
+    val shownDetail = if (onPreview) {
+        if (detail.isBlank()) "on preview" else "on preview · $detail"
+    } else {
+        detail
+    }
     Column(
         modifier = modifier
             .background(
                 if (active) Color(0xFF1C3325) else Color(0xFF26262A),
+                RoundedCornerShape(8.dp),
+            )
+            .border(
+                1.dp,
+                if (onPreview) ObsGreen else Color.Transparent,
                 RoundedCornerShape(8.dp),
             )
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -724,12 +884,123 @@ private fun SourceChip(
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
             )
         }
+        if (shownDetail.isNotBlank()) {
+            Text(
+                shownDetail,
+                color = if (onPreview) Color(0xFF9BD8A7) else Color(0xFF9A9AA3),
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Small grey dock title, like the desktop OBS dock headers. */
+@Composable
+private fun DockHeader(text: String) {
+    Text(
+        text.uppercase(),
+        color = Color(0xFF9A9AA3),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+    )
+}
+
+/**
+ * Mixer-dock mic row. State only: the app has no mic level in its UI
+ * state, so this never draws a fake meter.
+ */
+@Composable
+private fun MicMixerLine(text: String, on: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF26262A), RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(if (on) ObsGreen else Color(0xFF6E6E76), CircleShape),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            "MIC",
+            color = Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text,
+            color = Color(0xFFBDBDC4),
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * Big tag in the preview corner naming the source that is on the
+ * preview right now, with its status detail and the REC/LIVE timers
+ * while on air. Real sources get a green dot; the test pattern grey.
+ */
+@Composable
+private fun PreviewSourceTag(
+    source: String,
+    detail: String,
+    trailer: String,
+    realSource: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .background(Color(0xB3000000), RoundedCornerShape(10.dp))
+            .border(1.dp, Color(0xFF45454C), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .background(
+                        if (realSource) ObsGreen else Color(0xFF9A9AA3),
+                        CircleShape,
+                    ),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                "ON PREVIEW · $source",
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (detail.isNotBlank()) {
             Text(
                 detail,
-                color = Color(0xFF9A9AA3),
-                fontSize = 10.sp,
+                color = Color(0xFFBDBDC4),
+                fontSize = 11.sp,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (trailer.isNotBlank()) {
+            Text(
+                trailer,
+                color = Color(0xFFFF7A82),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
