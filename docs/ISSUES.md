@@ -49,12 +49,54 @@ Status words: **Fixed in code** = fix is in the app, owner still must test it ·
     real picture seen" -- the picture itself still waits for the first
     frame (`core/mobile-context.c:370`), and a camera that stalls after
     going live would keep the chip green (no watchdog turns it off).
-    (2) The size (e.g. 1280x720) shows only in the "opening..." line
-    (`CameraController.kt:142`) and is replaced by "camera live" once green
-    (`:206`), so the size cannot be read while live.
+    (2) The size (e.g. 1280x720) was replaced by "camera live" once green,
+    so it could not be read while live.
+  - **Spec (a) — stall watchdog (to build, ~50 lines, 3 files):** if the
+    camera goes quiet, the app notices and restarts it by itself.
+    *Signal:* the native side already counts every frame it hands over
+    (`platform/android/capture-camera.c:359`, getter
+    `mobile_android_camera_frames()` `:421`, reset on reader open `:153`)
+    — but Kotlin cannot read it yet. Add `nativeCameraFrames(): Long`
+    (`EngineBridge.kt` after `:63`, ~2 lines; JNI wrapper in
+    `platform/android/jni-bridge.cpp` calling the getter, ~12 lines,
+    same pattern as `nativeIsRecording`).
+    *Watchdog (lives in `CameraController.kt`, ~35 lines):* it already runs
+    on the engine thread with the camera callbacks (`:21`), so no locks are
+    needed. Arm it where "camera live" is sent (`:210`): every 1 second,
+    read the frame count; if it changed (including a reset to 0), remember
+    it and the time. If the camera is live but the count has not moved for
+    **5 seconds** (~150 missing frames at 30 fps), treat it as stalled.
+    *Restart action:* show "camera failed: no frames (stalled)" — the word
+    "failed" already turns the chip off (`MainActivity.kt:353`), no UI
+    change needed — then reuse the existing teardown `failStop()` (`:50`,
+    closes session/device, stops native capture, bumps the generation
+    counter so old callbacks cannot resurrect it) and re-run
+    `start(force = true)` once after 500 ms. Cap: at most **3 automatic
+    restarts**, then stop trying and leave the message "...tap Restart
+    camera". Clear the watchdog in `stop()`/`failStop()` (remove the
+    posted checks) so backgrounding cannot leak it. Rotation is safe: it
+    never stops frames (`refreshRotation()` `:151` is settings-only).
+    *Owner sees:* green dot goes grey, pattern comes back on the preview,
+    status says stalled/restarting, then green returns only on the next
+    "camera live".
+  - **Spec (b) — big size while live (built in working tree, uncommitted at
+    time of writing 2026-12-15, ~15 lines, 2 files):** keep the exact
+    "camera live" trigger, just append the size after it.
+    `CameraController.kt` stores the picked size (`liveSizeLabel` `:47`,
+    set `:98`) and sends `camera live 1280x720@30` (`:210`) instead of
+    plain "camera live"; `MainActivity.kt` accepts any line starting with
+    "camera live" (`:352`), pulls the size out with a small pattern match
+    (`:448`) and shows it big (20sp, green) in the on-preview tag
+    (`bigSize` passed `:513`, drawn `:1227`). So while green, the tag reads
+    ON PREVIEW · CAMERA / 1280x720 / camera live … — size and green always
+    together. (Line numbers from the working tree; re-check after commit.)
 - **Retest:** open the new build, wait 5 seconds. Screenshot at 2s and 5s:
-  pattern first, then camera? Does Camera turn green (its label may read
-  "camera live", not the size)? Tap **Restart camera**.
+  pattern first, then camera? Is Camera green and is the size big in the
+  top-left tag? Leave it running 60s, turn the tablet, start a recording:
+  chip must stay green, no flicker/off-on (that would mean the watchdog in
+  spec (a) false-triggered once built). Tap **Restart camera**. Note: the
+  owner cannot force a real stall (covering the lens still sends black
+  frames), so the stall itself is a tester test with a forced-stall build.
 
 ## 3. Record: stop button and timer not clear — P1
 
