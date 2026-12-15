@@ -273,6 +273,55 @@ tests locked streaming.
 | Repo Scout 🔎 | Watches borrowed-code licences (e.g. RootEncoder) and finds safe options for RTMPS/backlog items | v0.5.0, backlog |
 | Explorer 🔍 | Audits the code before each release so nothing is rebuilt twice | All |
 
+## Next assignments — found by Planner, 2026-12-15 (UI designer had no work)
+
+In simple words: the dashboard work is done, so the UI designer
+moves to the app itself. These are the small leftovers already
+listed in `docs/ISSUES.md` and the checker reports — no new ideas
+invented. Priority order for the UI designer:
+
+1. **Truthful screen-share tag (ISSUES #4):** the "SCREEN SHARE" tag
+   turns on even if sharing failed to start. Only show it once real
+   screen pictures arrive; until then say "waiting for screen…"
+   (technical: `sharingScreen` set unconditionally, `MainActivity.kt:318`).
+2. **Honest green camera dot + big size (ISSUES #2):** green must mean
+   real pictures are flowing, not just "start told to run", and the
+   picture size (e.g. 1280×720) should be big enough to read.
+3. **Bigger Stop button in portrait (ISSUES #3):** still small/low.
+4. **Settings button for "never ask again" (ISSUES #1):** when Android
+   will not show the permission pop-up again, offer a button that
+   opens tablet Settings so the owner is never stuck.
+5. **Locked/unlocked server label (checker round 4):** the server box
+   still says "(unencrypted)" even for locked `rtmps://` addresses —
+   make the label follow the address typed
+   (technical: `MainActivity.kt` server-URL label).
+
+Other idle agents (done cards in `status.json`), next scoped jobs:
+Explorer — settle the green-dot conflict (ISSUES says optimistic,
+order board says frame-driven) in code + fix the SIGNING.md table
+that still says key files are not ignored (`.gitignore:61-62` now
+ignores them). Critic — rotation risk audit (ISSUES #5) + re-check
+UI items 1–5 when landed. Security — record the sprint-B step-2
+review (bad certificates refused loudly, secret key never logged)
+and check the release build keeps the test-trust switch off
+(q-trust option 3). Legal/Play — release-condition drafts: exact
+mbedTLS version+hash pin text, in-app licence block, Play
+data-safety wording once the lock is on. Marketing — screenshot
+shot-list mapped to the ISSUES retest screenshots (2 s/5 s pattern,
+REC timer) plus draft release-page lines; post nothing yet.
+Instructions — add the RTMPS good/bad test steps (Tester lab
+procedure) and q-trust default to the owner's instruction sheet.
+GitHub reporter — mark in `docs/GITHUB.md` that green CI today means
+a preview-only app build until CI Option B lands. Advisor — short
+ship-order note for the Manager (commit the built RTMPS checkpoint,
+then owner retest gate, then CI guard, then signing key decision q2).
+
+Owner decision needed (Coordinator: add as dashboard question):
+`q-plan-1` (from Planner 📐): "When Android says 'never ask again'
+for camera permission, show a button that opens tablet Settings
+(team pick), or a help page inside the app instead?" Note: "Reply:
+Settings button / in-app help. Default: Settings button."
+
 ## How a release earns its version number
 
 A release (technical: version tag in `CHANGELOG.md`) is only claimed

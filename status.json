@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · UI idle per protocol → Planner tasked to find new work",
+  "updated": "2026-12-15 · planner round-8 assignments dispatched to all agents",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -15,17 +15,17 @@
     {
       "name": "Explorer",
       "face": "🔍",
-      "status": "done",
-      "task": "ISSUES.md round3: statuses vs landed fixes updated",
-      "say": "Issues 1-4 fixed in code, awaiting owner retest; rotation still open.",
+      "status": "working",
+      "task": "Settle green-dot truth in ISSUES + SIGNING table fix",
+      "say": "Checking what the green dot really means in code.",
       "blessings": 4
     },
     {
       "name": "UI designer",
       "face": "🎨",
-      "status": "waiting",
-      "task": "Asked Manager for work → escalated to Planner",
-      "say": "Dashboard maintenance done. Waiting for Planner assignment.",
+      "status": "working",
+      "task": "App-screen honest labels (planner round 8)",
+      "say": "Fixing screen labels: truthful share tag, real green dot, big Stop.",
       "blessings": 5
     },
     {
@@ -39,41 +39,41 @@
     {
       "name": "Critic",
       "face": "🧐",
-      "status": "done",
-      "task": "RTMPS hardening verified FIXED",
-      "say": "Crypto build verified. Stale labels swept.",
+      "status": "working",
+      "task": "Rotation (#5) code-risk audit",
+      "say": "Auditing rotation crash paths in code now.",
       "blessings": 4
     },
     {
       "name": "Planner",
       "face": "📐",
       "status": "done",
-      "task": "ROADMAP trust-path decision + status.json q-trust",
-      "say": "Pick test trust method (❓ q-trust); default = test-only switch.",
+      "task": "For UI designer: app-screen fixes in order — 1) truthful SCREEN SHARE tag (ISSUES #4), 2) frame-driven green camera dot + big size text (#2), 3) bigger portrait Stop button (#3), 4) Open-Settings button for never-ask-again (#1), 5) server label follows rtmps:// vs rtmp:// (Critic r4). Owner-test each via ISSUES retest steps.",
+      "say": "UI designer: your next job is the app screen, not the dashboard — 5 small honest-label fixes listed. Start with the screen-share tag.",
       "blessings": 3
     },
     {
       "name": "Security",
       "face": "🔐",
-      "status": "done",
-      "task": "Round 3: simple-words owner guide docs/SIGNING.md — why debug-signed APKs are unsafe, personal keystore + signingConfig wiring, signed build + checksums; round-2 quick-wins checklist. No keys generated, nothing else touched, not committed.",
-      "say": "Wrote docs/SIGNING.md: debug seal is public so anyone can fake an update inheriting camera/mic permissions; step-by-step keytool (~/.local/opt/jdk-21/bin/keytool) for owner's own release keystore kept outside repo, .gitignore gap flagged (*.jks and keystore.properties NOT yet ignored — needs owner), keystore.properties signingConfig snippet with no secrets, assembleRelease + apksigner verify + sha256sum release steps. Round-2 checklist status: all 3 quick wins still NOT done (Password keyboard UI agent / default 192.168.1.10 URL / consent-fail FGS stop+START_STICKY).",
+      "status": "working",
+      "task": "RTMPS step-2 review checklist recorded",
+      "say": "Writing the bad-cert + key-logging checklist.",
       "blessings": 3
     },
     {
       "name": "Legal/Play",
       "face": "⚖️",
-      "status": "done",
-      "task": "Round 4 step-0 gate: RTMPS/mbedTLS legal gate section appended to NOTICE.md (Apache vs GPL analysis, ready-to-paste block, GATE verdict)",
-      "say": "✅ GATE OPEN for v0.4.1 RTMPS spike. Key correction to planner premise: mbedTLS 3.6.x (verified branch mbedtls-3.6/3.6.8 LICENSE + SPDX headers 'Apache-2.0 OR GPL-2.0-or-later', © The Mbed TLS Contributors) is DUAL-licensed, licensee chooses. We ELECT GPL-2.0-or-later in NOTICE.md §7 (2026-12-15): clean fit with our GPL-2.0-or-later app, static linking fine under GPL §§2b/3, no GPLv3 relicensing needed. Apache-only hypothetical analysed in file: Apache-2.0 §3 patent-termination = further restriction vs GPLv2 §6 (FSF: GPLv3-compatible only), safe routes would've been GPLv3 election for combined work (post GPL-2-only audit) or separate-library (duties reducer, not a cure) — moot given dual election; do not build Apache-only config. Release conditions (not spike blockers): ship GPL text + retain notices + block in-app, pin exact 3.6.x+hash, unmodified or mark changes (GPL §2a), check 3rdparty/ sub-licenses + update Play Data-safety when NO_CRYPTO flips. §5 librtmp line cross-ref fixed. Only NOTICE.md touched, uncommitted.",
+      "status": "working",
+      "task": "Release conditions draft (pins, licence block, data-safety)",
+      "say": "Drafting release paperwork conditions.",
       "blessings": 4
     },
     {
       "name": "Marketing",
       "face": "📣",
-      "status": "done",
-      "task": "Round 3: added GitHub topics streaming,librtmp,open-source,livestreaming,kotlin (android,obs-studio,rtmp already present) via gh repo edit — verified 15 topics with gh repo view. Appended dated §7 to docs/MARKETING.md only: topics applied, v0.4.0 release-page polish status (notes/APK/install/limits good; README GIF, device screenshots, foreground-only line in release body, demo link missing), and single next asset — 30s built-in screen-recorder steps for owner to capture green Camera chip + counting REC timer, then send file (not post). Nothing committed or posted publicly.",
-      "say": "📣 Round 3 done: 15 GitHub topics verified live, MARKETING.md §7 appended with polish gaps + 30s REC-timer GIF recording steps for the owner.",
+      "status": "working",
+      "task": "Shot-list mapped to retest screenshots",
+      "say": "Mapping demo shots to your retest moments.",
       "blessings": 3
     },
     {
@@ -103,25 +103,25 @@
     {
       "name": "Instructions",
       "face": "✍️",
-      "status": "done",
-      "task": "docs/INSTRUCTIONS.md master instructions",
-      "say": "Your tasks + questions kept simple and up to date.",
+      "status": "working",
+      "task": "RTMPS good/bad test steps into INSTRUCTIONS.md",
+      "say": "Adding secure-streaming test steps for you.",
       "blessings": 2
     },
     {
       "name": "GitHub reporter",
       "face": "🐙",
-      "status": "done",
-      "task": "CI + releases watch (docs/GITHUB.md)",
-      "say": "CI green (5/5 passed), latest release v0.4.0",
+      "status": "working",
+      "task": "Annotate GITHUB.md: CI = preview-only caveat",
+      "say": "Labelling CI honestly on the GitHub page.",
       "blessings": 3
     },
     {
       "name": "Advisor",
       "face": "🧭",
-      "status": "done",
-      "task": "Direction memo for manager",
-      "say": "Ship RTMPS for v0.4.1 only behind a short owner-tablet retest gate (land critic P0s first), fix signing/.gitignore before any non-debug APK, defer background streaming to v0.5.0.",
+      "status": "working",
+      "task": "One-page ship order",
+      "say": "Writing the ship order: RTMPS checkpoint → your retest → signing.",
       "blessings": 3
     }
   ],
@@ -214,6 +214,13 @@
       "from": "Planner 📐",
       "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
       "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
+      "answer": ""
+    },
+    {
+      "id": "q-plan-1",
+      "from": "Planner 📐",
+      "text": "When camera permission is permanently denied, Android bans re-asking. Add an 'Open Settings' button so the user can allow it manually?",
+      "note": "Default if unanswered: yes, add it — fixes the silent dead-end.",
       "answer": ""
     }
   ],
