@@ -531,49 +531,64 @@ const FALLBACK_QUESTIONS = [
   {
     "id": "q1",
     "from": "Planner 📐",
-    "text": "RTMPS (secure streaming) is planned for v0.4.1 — approve spending the next round on it? (Legal gate already OPEN)",
+    "text": "Do this now: approve locked streaming (RTMPS = padlocked live stream) for the next release, v0.4.1? The licence check is already open (allowed to proceed).",
+    "note": "Reply: yes, no, or later.",
     "answer": ""
   },
   {
     "id": "q2",
     "from": "Security 🔐",
-    "text": "Releases are signed with the public debug key — anyone could fake an update. OK to prepare your private signing key per docs/SIGNING.md?",
+    "text": "Do this now: approve making your own secret signing key? Signing = sealing the app so stores trust it. Today's seal is the public test seal (debug key = test key anyone can copy) — anyone could fake an update. Guide: docs/SIGNING.md.",
+    "note": "Needed before the Play Store (Google's app shop). The key stays only with you.",
     "answer": ""
   },
   {
     "id": "q3",
     "from": "Tester 🧪",
-    "text": "Emulator download keeps stalling on this network. OK to rely on YOUR tablet checks as the main device test?",
+    "text": "Do this now: approve using your tablet checks as the main device test? The fake test phone download (emulator = test phone on this computer) keeps stalling on this network.",
+    "note": "Your taps on the real tablet are the real pass/fail gate (final check).",
     "answer": ""
   },
   {
     "id": "q4",
     "from": "HR 🧑‍💼",
-    "text": "Rewards board: top marks so far go to UI designer + Scout. Any agent you want praised or warned?",
+    "text": "Rewards board (praise list): top marks so far go to UI designer + Scout (search agent). Praise or warn anyone?",
+    "note": "Type your answer in the box. HR (people manager) records it.",
     "answer": ""
   },
   {
     "id": "q5",
     "from": "Coordinator 🧭",
-    "text": "Background streaming (record/stream while app closed) — schedule after RTMPS (v0.5.0) or sooner?",
+    "text": "Decide: when should background streaming happen? (Background = stream or record while the app is closed.) After locked streaming in v0.5.0, or sooner?",
+    "note": "Default (if you say nothing): after locked streaming.",
     "answer": ""
   },
   {
     "id": "q6",
     "from": "Marketing 📣",
-    "text": "First public demo: film the 30-second REC-timer clip on your tablet? (script in docs/MARKETING.md)",
+    "text": "Do this now: film the first public demo — a 30-second clip of the REC timer counting (REC = recording) on your tablet? Steps (script) are in docs/MARKETING.md.",
+    "note": "Good for GitHub (project page) and forums (discussion boards).",
     "answer": ""
   },
   {
     "id": "q-hr-1",
     "from": "HR 🧑‍💼",
-    "text": "Keep all 9 core agents, only coach the flagged ones (Planner, UI, Tester, Marketing, Scout)? Top praise: Critic and Legal 5 stars.",
+    "text": "Keep all 9 core agents (main helpers)? Only coach (help improve) the flagged ones: Planner, UI, Tester, Marketing, Scout. Top praise: Critic and Legal, 5 stars.",
+    "note": "Reply: keep all 9 — or name who to replace and why.",
     "answer": ""
   },
   {
     "id": "q-hr-2",
     "from": "HR 🧑‍💼",
-    "text": "May HR hire 1 Android builder/fixer now for the RTMPS secure-streaming spike? (iPhone help stays deferred until a Mac exists.)",
+    "text": "Do this now: approve hiring 1 Android builder/fixer (Android = this app's phone system) for the locked-streaming trial? (Trial = first test build.) iPhone help still waits until a Mac exists.",
+    "note": "Reply: yes, hire builder — or not yet.",
+    "answer": ""
+  },
+  {
+    "id": "q-trust",
+    "from": "Planner 📐",
+    "text": "Do this now: pick how we test locked streaming (RTMPS = padlocked live stream) on your tablet. Our test server (a fake live server on your home computer) uses a self-made padlock certificate (certificate = server ID card). Team pick: option 3, a test-only switch (only test builds trust our test server; release apps never do). OK?",
+    "note": "Reply: 1 fake-phone list / 2 pin in app / 3 test-only switch. If no reply, we use 3.",
     "answer": ""
   }
 ];
@@ -723,7 +738,7 @@ function renderPlanner(data,live){
 }
 
 /* ---- node graph ("brain"): status.json graph, embedded fallback offline ---- */
-const FALLBACK_PLANNER_THINK = "Planner thinking (latest):\n• Done: v0.4.0 shipped. It works on your tablet.\n• Now: fix the last camera and screen bugs for v0.4.1.\n• Next: secure live video (called RTMPS), then signing, then background streaming.\n• Paused: iPhone. We need a Mac.\n• Your move: use the task list above. One line from you unblocks the next release.";
+const FALLBACK_PLANNER_THINK = "Planner thinking (latest):\n• Done: v0.4.0 shipped (sent out) and works on your tablet — you confirmed it.\n• Do this now: add the leftover must-fix items the checker found (screen first-picture wait; camera stop leak = camera left stuck on) into v0.4.1.\n• Next: locked streaming (licence check already passed = allowed) → signing prep (get your secret seal ready) → background streaming (stream while the app is closed).\n• Paused: iPhone version — no Mac computer here.\n• Your move: do the retest list on your YOUR TASKS card. One line from you unblocks (frees) the next release.\n• Waiting on you: pick the locked-streaming test method (dashboard ❓ q-trust) — if you say nothing, we use the test-only switch (option 3; only test builds trust our test server).";
 const FALLBACK_GRAPH = {
   "nodes": [
     {
@@ -748,22 +763,22 @@ const FALLBACK_GRAPH = {
     },
     {
       "id": "engine",
-      "label": "⚙️ Video engine",
+      "label": "⚙️ OBS engine (libobs)",
       "type": "core"
     },
     {
       "id": "rec",
-      "label": "💾 Save video",
+      "label": "💾 Record MP4",
       "type": "out"
     },
     {
       "id": "live",
-      "label": "🔴 Go live",
+      "label": "🔴 Go Live RTMP",
       "type": "out"
     },
     {
       "id": "rtmps",
-      "label": "🔐 Secure live (RTMPS)",
+      "label": "🔐 RTMPS (v0.4.1)",
       "type": "out"
     },
     {

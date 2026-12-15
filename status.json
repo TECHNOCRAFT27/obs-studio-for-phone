@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · CI audit proven · RTMPS server smoke running",
+  "updated": "2026-12-15 · releases now source-driven in status.json",
   "progress": 74,
   "tests": "Host tests 13/13 passed · Emulator blocked (download server unreachable)",
   "ci": "GitHub CI green on main",
@@ -24,8 +24,8 @@
       "name": "UI designer",
       "face": "🎨",
       "status": "done",
-      "task": "Round 10 forum draft-loss audit: draft-on-input + restore + focus already sound; fixed real bugs — caret/selection now preserved across 3s re-renders (was reset to end), in-flight POST state (forumSending) blocks duplicate Enter/click sends and disables the input, poll-detached success/failure now re-renders immediately (saved answer thread or restored draft + offline note via forumFailed) instead of updating invisible detached nodes; success still clears only that input + shows ✓ Saved — thanks!",
-      "say": "Done ✅ Your typed answers are safe now, even if the page refreshes mid-send. Sending twice by accident is blocked too.",
+      "task": "Round 11: re-synced ALL embedded fallbacks from current status.json by construction (structure/ids unchanged) — 15 agents exact (faces/statuses/blessings, incl. HR, Project Manager, Instructions, GitHub reporter, Advisor; Tester now done), 9 questions exact incl. new q-trust with Planner's simplified texts, plannerThink verbatim, 22-node/22-edge graph verbatim. RELEASES chart kept as-is: it is dashboard-local history with no status.json source field.",
+      "say": "Done ✅ The saved copy now matches the live page again — all 15 team members, the new locked-streaming question, and Planner's latest words.",
       "blessings": 5
     },
     {
@@ -528,5 +528,42 @@
         "engine"
       ]
     ]
-  }
+  },
+  "releases": [
+    {
+      "v": "v0.1.0",
+      "commits": 1,
+      "note": "study & plan"
+    },
+    {
+      "v": "v0.2.0",
+      "commits": 2,
+      "note": "skeleton + test picture"
+    },
+    {
+      "v": "v0.3.0",
+      "commits": 5,
+      "note": "first installable app"
+    },
+    {
+      "v": "v0.3.5",
+      "commits": 10,
+      "note": "works on a real tablet"
+    },
+    {
+      "v": "v0.4.0-rc.1",
+      "commits": 19,
+      "note": "camera, record, stream"
+    },
+    {
+      "v": "v0.4.0-rc.2",
+      "commits": 22,
+      "note": "new UI + crash fix"
+    },
+    {
+      "v": "v0.4.0",
+      "commits": 25,
+      "note": "stable release 🎉"
+    }
+  ]
 }
