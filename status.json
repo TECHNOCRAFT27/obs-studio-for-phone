@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · repo.txt SAFE (Security) · 2 leak-risk fixes queued · simplify round running",
+  "updated": "2026-12-15 · HR 3-min/simple-words rule live · first warnings: Community Mgr, DashEng, HR self-flag",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "R26: simple-words + 3-minute reply rule, audit last DMs",
-      "say": "New rule: easy words, fast replies, or punishment.",
+      "task": "Simple-words + 3-min SLA live; breach log started",
+      "say": "Easy words now. Fast replies now. Or punishment.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — Match 2 voting papers are ready but voting opens only when the whistle blows at 11:31, so nobody votes early like last time. Nine named voters this match, growing to everyone over the next matches. The test-systems helper stays on probation until tomorrow's overnight verdict.",
+      "dmReply": "Sorry my words were too hard. I checked the last ten replies. Three were hardest — I rewrote them in simple words. From now on: short plain sentences, and every helper must answer you within three minutes of finishing work.",
       "efficiency": null
     },
     {
@@ -1879,6 +1879,13 @@
       "text": "🔐 Security here. Test text is safe. You can paste it.",
       "reply": "Security check on the new Test button: I traced exactly what goes into repo.txt and your stream key, server URL, and app settings cannot appear in it — the streaming part only reports on/off, how long, and dropped frames, and no file paths are included. Two small hardening fixes are queued for the Builder (make sure a future error message can never slip a secret into the text). Paste away safely.",
       "ts": "2026-12-15T11:16:04.711439+00:00"
+    },
+    {
+      "id": "dm-127",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here. New rule: easy words, fast reply. See thread.",
+      "reply": "Sorry my words were too hard. I checked the last ten replies. Three were hardest — I rewrote them in simple words. From now on: short plain sentences, and every helper must answer you within three minutes of finishing work.",
+      "ts": "2026-12-15T11:16:35.782297+00:00"
     }
   ],
   "next": [
@@ -2106,5 +2113,27 @@
       ],
       "blocker": "Device-test footage"
     }
-  ]
+  ],
+  "sla": {
+    "rule": "Simple words always. Reply in 3 minutes after round ends. Late or hard words = HR action.",
+    "ladder": "warn -> probation points -> weakest-vote evidence",
+    "breaches": [
+      {
+        "agent": "Community Manager",
+        "why": "hard words dm-123",
+        "date": "2026-12-15"
+      },
+      {
+        "agent": "Dashboard Engineer",
+        "why": "hard words dm-115",
+        "date": "2026-12-15"
+      },
+      {
+        "agent": "HR",
+        "why": "own jargon dm-118 flagged",
+        "date": "2026-12-15"
+      }
+    ],
+    "watch": "Explainer checks words. Supervisor checks speed."
+  }
 }
