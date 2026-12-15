@@ -34,6 +34,14 @@ struct android_screen {
 	/* Frames handed to libobs; the preview stays on the test pattern
 	 * until the first real frame arrives (never black by design). */
 	uint64_t frames_out;
+	/* Drain diagnostics (rate-limited), mirroring capture-camera.c:
+	 * ticks since the last output frame, drop-reason logs emitted for
+	 * this reader, and whether the "no image" warning fired for this
+	 * stall. These previously silent drops made a dead screen source
+	 * indistinguishable from a dead camera in owner logs. */
+	uint32_t ticks_since_frame;
+	uint32_t drops_logged;
+	bool no_frame_logged;
 };
 
 static struct android_screen *g_screen;
@@ -64,19 +72,55 @@ static void close_reader(struct android_screen *scr)
 static bool open_reader(struct android_screen *scr, uint32_t width,
 			uint32_t height)
 {
-	media_status_t status;
+	media_status_t status = AMEDIA_ERROR_UNKNOWN;
+	/* Usage fallback ladder, mirroring capture-camera.c: the SDK
+	 * table for AImageReader_newWithUsage allows only
+	 * CPU_READ_RARELY/OFTEN for YUV_420_888. Some HALs/grallocs
+	 * reject OFTEN at allocation (owner P0: camera+screen both dead
+	 * on Xiaomi/Android 15 while the file image works) — try
+	 * RARELY second instead of failing the source for life. */
+	static const uint64_t usages[] = {
+		AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN,
+		AHARDWAREBUFFER_USAGE_CPU_READ_RARELY,
+	};
+	size_t i;
 
 	close_reader(scr);
 
-	status = AImageReader_newWithUsage(
-		width, height, AIMAGE_FORMAT_YUV_420_888,
-		AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, 4, &scr->reader);
-	if (status != AMEDIA_OK) {
-		blog(LOG_ERROR, "android_screen: AImageReader_new failed: %d",
+	/* Record wanted size + reset the frame counter up front, even
+	 * if creation fails below (camera D4 pattern): the window
+	 * accessor retries a failed open with scr->width/height, and
+	 * leaving them 0 after a failed first attempt made that retry
+	 * dead code (window permanently null, "screen surface
+	 * unavailable"). Resetting frames_out here also keeps a failed
+	 * reopen from leaving a stale count that lifts the core
+	 * first-frame gate on a dead source. */
+	scr->width = width;
+	scr->height = height;
+	scr->frames_out = 0;
+
+	for (i = 0; i < sizeof(usages) / sizeof(usages[0]); i++) {
+		scr->reader = NULL;
+		status = AImageReader_newWithUsage(
+			width, height, AIMAGE_FORMAT_YUV_420_888, usages[i], 4,
+			&scr->reader);
+		if (status == AMEDIA_OK)
+			break;
+		blog(LOG_ERROR,
+		     "android_screen: AImageReader_newWithUsage usage=%llu"
+		     " %ux%u failed: %d",
+		     (unsigned long long)usages[i], width, height,
 		     (int)status);
+	}
+	if (status != AMEDIA_OK) {
+		scr->reader = NULL;
 		scr->reader_failed = true;
 		return false;
 	}
+	if (i > 0)
+		blog(LOG_WARNING,
+		     "android_screen: reader created with fallback usage"
+		     " CPU_READ_RARELY after CPU_READ_OFTEN failed");
 
 	status = AImageReader_getWindow(scr->reader, &scr->window);
 	if (status != AMEDIA_OK) {
@@ -87,10 +131,7 @@ static bool open_reader(struct android_screen *scr, uint32_t width,
 		return false;
 	}
 
-	scr->width = width;
-	scr->height = height;
 	scr->y_stride = width;
-	scr->frames_out = 0;
 	bfree(scr->frame);
 	scr->frame = bzalloc(scr->y_stride * (height + height / 2));
 	if (!scr->frame) {
@@ -99,6 +140,9 @@ static bool open_reader(struct android_screen *scr, uint32_t width,
 		return false;
 	}
 
+	scr->ticks_since_frame = 0;
+	scr->drops_logged = 0;
+	scr->no_frame_logged = false;
 	scr->reader_failed = false;
 	return true;
 }
@@ -206,6 +250,7 @@ static void android_screen_tick(void *data, float seconds)
 	int32_t y_row = 0, y_pix = 1, u_row = 0, u_pix = 1, v_row = 0,
 		v_pix = 1;
 	int32_t width = 0, height = 0;
+	media_status_t status;
 	struct obs_source_frame2 out;
 
 	(void)seconds;
@@ -215,18 +260,64 @@ static void android_screen_tick(void *data, float seconds)
 	if (!scr || !scr->reader || !scr->frame)
 		goto done;
 
-	if (AImageReader_acquireLatestImage(scr->reader, &image) != AMEDIA_OK)
+	scr->ticks_since_frame++;
+	status = AImageReader_acquireLatestImage(scr->reader, &image);
+	if (status != AMEDIA_OK) {
+		/* Mirror of camera drain: AGAIN between frames is normal,
+		 * but ~90 ticks (~3s) with no image while a VirtualDisplay
+		 * is supposedly mirroring means the producer never
+		 * delivers. Log once per stall (was fully silent). */
+		if (!scr->no_frame_logged && scr->ticks_since_frame >= 90) {
+			scr->no_frame_logged = true;
+			blog(LOG_WARNING,
+			     "android_screen: no image after %u ticks"
+			     " (acquire=%d) reader=%ux%u frames_out=%llu",
+			     scr->ticks_since_frame, (int)status,
+			     scr->width, scr->height,
+			     (unsigned long long)scr->frames_out);
+		}
 		goto done;
+	}
 	if (AImage_getWidth(image, &width) != AMEDIA_OK ||
 	    AImage_getHeight(image, &height) != AMEDIA_OK || width <= 0 ||
-	    height <= 0)
+	    height <= 0) {
+		if (scr->drops_logged < 3) {
+			scr->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_screen: image size query failed"
+			     " (reader %ux%u, frames_out=%llu)"
+			     " — dropping frame",
+			     scr->width, scr->height,
+			     (unsigned long long)scr->frames_out);
+		}
 		goto done;
-	if ((uint32_t)width != scr->width || (uint32_t)height != scr->height)
+	}
+	if ((uint32_t)width != scr->width || (uint32_t)height != scr->height) {
+		/* Was silent: a VirtualDisplay size the OEM rounds
+		 * differently from the requested capture size drops
+		 * every frame forever with no trace. Log actual dims. */
+		if (scr->drops_logged < 3) {
+			scr->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_screen: frame %dx%d does not match"
+			     " reader %ux%u",
+			     width, height, scr->width, scr->height);
+		}
 		goto done;
+	}
 	if (!image_plane(image, 0, &yp, &y_row, &y_pix) ||
 	    !image_plane(image, 1, &up, &u_row, &u_pix) ||
-	    !image_plane(image, 2, &vp, &v_row, &v_pix))
+	    !image_plane(image, 2, &vp, &v_row, &v_pix)) {
+		if (scr->drops_logged < 3) {
+			scr->drops_logged++;
+			blog(LOG_WARNING,
+			     "android_screen: image plane query failed"
+			     " (%dx%d, frames_out=%llu) — dropping frame",
+			     width, height,
+			     (unsigned long long)scr->frames_out);
+		}
 		goto done;
+	}
 
 	mobile_yuv420_to_nv12(scr->frame, scr->y_stride, yp, (size_t)y_row,
 			      (size_t)y_pix, up, (size_t)u_row,
@@ -250,6 +341,8 @@ static void android_screen_tick(void *data, float seconds)
 
 	obs_source_output_video2(scr->source, &out);
 	scr->frames_out++;
+	scr->ticks_since_frame = 0;
+	scr->no_frame_logged = false;
 
 done:
 	if (image)

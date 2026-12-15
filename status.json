@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · REC indicator+timer fixed · clip core fix running · camera diag running",
+  "updated": "2026-12-15 · screen reader parity fix in · Builder early-tap engine fix queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -240,12 +240,12 @@
     {
       "name": "Camera Specialist",
       "face": "🎥",
-      "status": "done",
-      "task": "Round 6: Perf O4(b) timeboxed spike in capture-camera.c only — obs_source_set_async_rotation GPU rotate, skip CPU rotate in drain while async set, clear on rotation==0, fallback intact",
-      "say": "Implemented in capture-camera.c only (uncommitted, +~45/-3 incl comments). Verified API first: obs.h:1453 obs_source_set_async_rotation(source, long) takes DEGREES not millidegrees (rotate_async_video obs-source.c switches 90/180/270 + RAD(); setter :3683 is plain field store, null-guarded, safe from create). Added async_rotation field + apply_async_rotation() helper called in create (after rotation snapshot) and in update rotation-change branch (passes 0 to clear when rotation returns to 0, re-applies reverted value on alloc failure). Drain CPU-rotate condition now also requires async_rotation != rotation; while equal, sensor frame outputs as-is and frames_out still increments; get_width/height swapped dims unchanged (correct: get_base_width prefers info.get_width, rotation applied at draw for preview+scene/record). rot_frame allocation kept deliberately. Sign risk documented at helper: passes CW rotation directly like win-dshow metadata caller; if device QA shows counter-rotation negate the single cast. Revert: no-op the helper/deletes calls -> async_rotation stays 0 -> CPU path unchanged. assembleDebug --offline BUILD SUCCESSFUL. Needs device QA per perf3 spike criteria (upright preview+recorded file at 0/90/180/270, texel alignment, rotate-while-recording) before keeping.",
+      "status": "working",
+      "task": "Screen reader hardened; Builder early-tap fix next",
+      "say": "Screen path fixed. Fast-tap fix is next.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "🎥 Camera Specialist: the camera picture should now be turned upright by the graphics chip instead of the main processor, which should leave more power for recording. Please check the picture is the right way up in both portrait and landscape, and that a recorded video plays back the right way up too — if anything is sideways or upside down, tell us which way it was facing and in which orientation.",
+      "dmReply": "🎥 Camera Specialist: sorry the camera and screen-share pictures are not showing on your tablet while photos do — that pattern points at the live-capture parts both share, and we have given the screen-share side the same safeguards the camera side already had. Please install the new test version, open it and wait about 5 seconds for the test pattern before tapping anything, then allow the camera, wait, start screen share, and finally tap Test last and send us the whole block it copies.",
       "updatedAt": "2026-12-15",
       "efficiency": 72
     },
@@ -2118,6 +2118,13 @@
       "text": "🎨 UI designer here. Record sign and timer fixed.",
       "reply": "Fixed: tapping Record now shows a big red REC timer immediately, counting up every second. If recording can't really start, it stops right away and shows the error.",
       "ts": "2026-12-15T11:53:51.605300+00:00"
+    },
+    {
+      "id": "dm-153",
+      "agent": "Camera Specialist 🎥",
+      "text": "🎥 Camera Specialist here. Screen show bug made stronger.",
+      "reply": "🎥 Camera Specialist: sorry the camera and screen-share pictures are not showing on your tablet while photos do — that pattern points at the live-capture parts both share, and we have given the screen-share side the same safeguards the camera side already had. Please install the new test version, open it and wait about 5 seconds for the test pattern before tapping anything, then allow the camera, wait, start screen share, and finally tap Test last and send us the whole block it copies.",
+      "ts": "2026-12-15T11:54:12.999087+00:00"
     }
   ],
   "next": [
