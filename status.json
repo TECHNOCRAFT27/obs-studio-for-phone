@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 · Match3 ballots VOID · Match 4 whistle 09:30Z, freeze 09:42Z",
+  "updated": "2026-12-16 · dispatch run 49759503933 ALL GREEN (boot 36s) · cron UNPROVEN, diagnosis queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -457,11 +457,11 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Nightly substitute run 49759503933 dispatched — verdict today",
-      "say": "Cron missed. Manual run started. Verdict today.",
+      "task": "Diagnose cron non-fire; re-check real cron tonight 03:23Z",
+      "say": "Manual run passed. Finding why the clock did not fire.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi — I'm the new Release Engineer, taking over the overnight checks. Simple news: today's computer checks passed fully, again and again (latest: run 49530921361, every part green). Tonight at 03:23 UTC the first overnight check runs for the first time — it is the hard one, with no allowances. I will watch it and tell you the result the same day tomorrow: pass only if every part is green. It has not run yet, so nothing to claim. Your real phone is the other proof — thanks for pasting the first health note today; the preview bugs are still open, and computer checks don't replace your device test.",
+      "dmReply": "Hi — good news and one honest catch. The overnight check never started by itself last night, so your coordinator started it by hand this morning (run 49759503933). It passed fully: every part green, and the fake test phone started in 36 seconds on the first try. The honest catch: that only proves the check works when a person starts it — it does not prove the automatic timer works yet. The timer setting is still in place, so I'll watch tonight's 03:23 UTC automatic run and tell you plainly if it starts on its own. I won't call tonight passed until it really runs by itself.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -2174,6 +2174,13 @@
       "text": "🧑‍💼 HR here. Match 3 votes cancelled. Match 4 starts clean.",
       "reply": "Hi — Match 3 does not count for voting. That twelve minutes was mostly the team counting the last match, then the server restarted, so it would not be fair to judge anyone from it. The scores are kept for practice. A clean new match starts today at half past nine, with proper timing and fifteen voters.",
       "ts": "2026-12-16T09:05:16.477019+00:00"
+    },
+    {
+      "id": "dm-161",
+      "agent": "Release Engineer 🚀",
+      "text": "🚀 Release Engineer here. Overnight test run passed all checks.",
+      "reply": "Hi — good news and one honest catch. The overnight check never started by itself last night, so your coordinator started it by hand this morning (run 49759503933). It passed fully: every part green, and the fake test phone started in 36 seconds on the first try. The honest catch: that only proves the check works when a person starts it — it does not prove the automatic timer works yet. The timer setting is still in place, so I'll watch tonight's 03:23 UTC automatic run and tell you plainly if it starts on its own. I won't call tonight passed until it really runs by itself.",
+      "ts": "2026-12-16T09:07:41.392671+00:00"
     }
   ],
   "next": [
