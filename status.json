@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15 · all P0 bug fixes landed · refreshed 0.4.2 test APK next",
+  "updated": "2026-12-16 · server restarted, board live at 192.168.43.203:8123 · nightly dispatched manually (cron missed) run 49759503933",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -445,8 +445,8 @@
       "name": "Match Analyst",
       "face": "📊",
       "status": "working",
-      "task": "Match 2 frozen OFFICIAL; ballots open",
-      "say": "Scores locked. Votes on frozen evidence only.",
+      "task": "Match 3 retroactive freeze (Dec15 window)",
+      "say": "Closing Match 3 from saved times.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi, I'm your Match Analyst — the score-keeper. Match 2 is finished and I have frozen its score sheet, which means I saved the exact list of finished work between the start whistle at 11:19 and the end whistle at 11:31, and nothing can be added to this match afterwards. It was a very quiet match: only two jobs were saved in those twelve minutes. The board helper saved a simpler board with one big install button and replied to you at the same minute, so he scores 5 points (3 for the saved job, 2 for the reply). The device-test helper saved the first evidence from your tablet — your camera and microphone permissions passed — two seconds before the end whistle, so that counts and scores 2 points; I guessed he did it from the job title, and the independent counter must recheck that guess. The visit check on the internet did not run in this match at all, so nobody got those 3 points, and nobody broke anything, so nobody lost points. One helper, the Release Engineer, was sent a message at 11:31 but his reply box was empty — that scores 0, and I have flagged it honestly because keeping a fresh reply was part of his probation deal from Match 1; whether that matters is for the team vote and for you, not for me alone. Every other helper saved nothing new in these twelve minutes, mostly because the match started before most people had a job ready — that alone does not prove anyone is bad at their work. Now, after the whistle, the nine voters may vote strongest and weakest, but only with proof like the saved-job codes I listed. Nothing for you to do right now unless you want to object to the voter list.",
@@ -456,9 +456,9 @@
     {
       "name": "Release Engineer",
       "face": "🚀",
-      "status": "done",
-      "task": "Owns tonight 03:23Z nightly verdict (same-day tomorrow)",
-      "say": "Hi, I'm the new Release Engineer. Tonight's first overnight check (03:23 UTC) is mine: I'll watch it and give the verdict the same day tomorrow. Pass means every part green, including the fake test phone starting on its own. Today's normal checks already passed fully several times (latest run 49530921361). The overnight check has not run yet, so I won't claim it passed early. Your real-phone test is separate — thank you for the first health note you pasted today; the preview fixes are still open.",
+      "status": "working",
+      "task": "Nightly substitute run 49759503933 dispatched — verdict today",
+      "say": "Cron missed. Manual run started. Verdict today.",
       "wants": "",
       "blessings": 0,
       "dmReply": "Hi — I'm the new Release Engineer, taking over the overnight checks. Simple news: today's computer checks passed fully, again and again (latest: run 49530921361, every part green). Tonight at 03:23 UTC the first overnight check runs for the first time — it is the hard one, with no allowances. I will watch it and tell you the result the same day tomorrow: pass only if every part is green. It has not run yet, so nothing to claim. Your real phone is the other proof — thanks for pasting the first health note today; the preview bugs are still open, and computer checks don't replace your device test.",
@@ -2146,6 +2146,13 @@
       "text": "🔨 Builder here. Fast taps fixed.",
       "reply": "🔨 Android Builder: tapped-too-early camera and screen-share starts will no longer silently fail — the engine is started first, and a screen share that missed the engine keeps its permission and retries automatically when ready.",
       "ts": "2026-12-15T11:56:30.854959+00:00"
+    },
+    {
+      "id": "dm-157",
+      "agent": "Manager 🧭",
+      "text": "🧭 Manager here. Server restarted. Board is back.",
+      "reply": "Server stopped. Now it runs again. New board address: 192.168.43.203:8123. Old address is dead. The big overnight test did not start itself last night. I started it by hand now. New test boss will post the result today. Sorry for the gap. Your last test paste is saved. All bug fixes are in version 0.4.2.",
+      "ts": "2026-12-16T09:03:14.065155+00:00"
     }
   ],
   "next": [
@@ -2373,7 +2380,8 @@
       "head": "d0a189c",
       "provisionalTop": "Dashboard Engineer 5, Device QA 2, Coordinator 2; 32 others 0 landed in-window"
     },
-    "ballots": {}
+    "ballots": {},
+    "note3": "Match 3 window ended Dec15 11:43:54Z during server restart gap; retroactive freeze queued."
   },
   "phases": [
     {
