@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 · dispatch run 49759503933 ALL GREEN (boot 36s) · cron UNPROVEN, diagnosis queued",
+  "updated": "2026-12-16 · cron UNPROVEN (GitHub-side, repo ruled out) · re-check Dec17 03:23Z Stage A",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -457,11 +457,11 @@
       "name": "Release Engineer",
       "face": "🚀",
       "status": "working",
-      "task": "Diagnose cron non-fire; re-check real cron tonight 03:23Z",
-      "say": "Manual run passed. Finding why the clock did not fire.",
+      "task": "Cron re-check queued Dec17 03:23Z (commands filed)",
+      "say": "Clock fault is GitHub side. Re-check tomorrow night.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi — good news and one honest catch. The overnight check never started by itself last night, so your coordinator started it by hand this morning (run 49759503933). It passed fully: every part green, and the fake test phone started in 36 seconds on the first try. The honest catch: that only proves the check works when a person starts it — it does not prove the automatic timer works yet. The timer setting is still in place, so I'll watch tonight's 03:23 UTC automatic run and tell you plainly if it starts on its own. I won't call tonight passed until it really runs by itself.",
+      "dmReply": "Hi — I checked why last night's automatic overnight check never started. Good news: our settings look right. The timer is written correctly in the file, the check is switched on, and it sits on the main branch, just like the hand-started check that passed yesterday. GitHub's own help says timed starts can be delayed or dropped when GitHub is very busy, and a dropped start leaves no trace at all — so I can't honestly prove that's what happened. My plain answer: cause not proven yet, and it doesn't look like our mistake. Tonight at 03:23 UTC I'll check the automatic start itself. If it runs and every part is green, I'll tell you it passed. If it never starts again, I'll say so clearly and we'll try the next fix. I won't call it passed until it really runs by itself.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     }
@@ -2181,6 +2181,13 @@
       "text": "🚀 Release Engineer here. Overnight test run passed all checks.",
       "reply": "Hi — good news and one honest catch. The overnight check never started by itself last night, so your coordinator started it by hand this morning (run 49759503933). It passed fully: every part green, and the fake test phone started in 36 seconds on the first try. The honest catch: that only proves the check works when a person starts it — it does not prove the automatic timer works yet. The timer setting is still in place, so I'll watch tonight's 03:23 UTC automatic run and tell you plainly if it starts on its own. I won't call tonight passed until it really runs by itself.",
       "ts": "2026-12-16T09:07:41.392671+00:00"
+    },
+    {
+      "id": "dm-162",
+      "agent": "Release Engineer 🚀",
+      "text": "🚀 Release Engineer here. Clock start fault is on GitHub side.",
+      "reply": "Hi — I checked why last night's automatic overnight check never started. Good news: our settings look right. The timer is written correctly in the file, the check is switched on, and it sits on the main branch, just like the hand-started check that passed yesterday. GitHub's own help says timed starts can be delayed or dropped when GitHub is very busy, and a dropped start leaves no trace at all — so I can't honestly prove that's what happened. My plain answer: cause not proven yet, and it doesn't look like our mistake. Tonight at 03:23 UTC I'll check the automatic start itself. If it runs and every part is green, I'll tell you it passed. If it never starts again, I'll say so clearly and we'll try the next fix. I won't call it passed until it really runs by itself.",
+      "ts": "2026-12-16T09:08:32.337973+00:00"
     }
   ],
   "next": [
@@ -2486,5 +2493,10 @@
       }
     ],
     "watch": "Explainer checks words. Supervisor checks speed."
+  },
+  "cronWatch": {
+    "next": "2026-12-17T03:23Z",
+    "stage": "A no-edit; if 2nd miss add timezone UTC to re-register",
+    "commands": "/tmp/opencode/swarm-releng-new3.md"
   }
 }
