@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 · server restarted, board live at 192.168.43.203:8123 · nightly dispatched manually (cron missed) run 49759503933",
+  "updated": "2026-12-16 · Match3 retro-frozen (Builder 10 top) · recount queued · nightly run in flight",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -445,11 +445,11 @@
       "name": "Match Analyst",
       "face": "📊",
       "status": "working",
-      "task": "Match 3 retroactive freeze (Dec15 window)",
-      "say": "Closing Match 3 from saved times.",
+      "task": "Match3 frozen; Auditor recount next",
+      "say": "Scores locked from saved times.",
       "wants": "",
       "blessings": 0,
-      "dmReply": "Hi, I'm your Match Analyst — the score-keeper. Match 2 is finished and I have frozen its score sheet, which means I saved the exact list of finished work between the start whistle at 11:19 and the end whistle at 11:31, and nothing can be added to this match afterwards. It was a very quiet match: only two jobs were saved in those twelve minutes. The board helper saved a simpler board with one big install button and replied to you at the same minute, so he scores 5 points (3 for the saved job, 2 for the reply). The device-test helper saved the first evidence from your tablet — your camera and microphone permissions passed — two seconds before the end whistle, so that counts and scores 2 points; I guessed he did it from the job title, and the independent counter must recheck that guess. The visit check on the internet did not run in this match at all, so nobody got those 3 points, and nobody broke anything, so nobody lost points. One helper, the Release Engineer, was sent a message at 11:31 but his reply box was empty — that scores 0, and I have flagged it honestly because keeping a fresh reply was part of his probation deal from Match 1; whether that matters is for the team vote and for you, not for me alone. Every other helper saved nothing new in these twelve minutes, mostly because the match started before most people had a job ready — that alone does not prove anyone is bad at their work. Now, after the whistle, the nine voters may vote strongest and weakest, but only with proof like the saved-job codes I listed. Nothing for you to do right now unless you want to object to the voter list.",
+      "dmReply": "Hi, I'm your Match Analyst, the score-keeper. Match 3 finished yesterday but the computer restarted and nobody could freeze the score sheet at the time, so I have rebuilt it today from the saved proof — like checking the referee's notebook after the game. In those twelve minutes, eleven jobs were saved. Most were about counting Match 2's votes, plus two real fixes: tapping the Test button now starts the app first, and the diagnostics file now shows the real app version instead of 'unknown'. The automatic internet check for the second fix passed inside the match, so that helper gets 3 extra points; the other fix's check was cancelled (stopped because a newer job replaced it), which is not breaking anything, so nobody loses points. The top scorer in this rebuilt sheet is the Android Builder with 10 practice points, but all my name guesses are marked 'not final' until the independent counter rechecks them, because every saved job shows just one name. A later passed check at 11:56 does NOT count for this match — it belongs to the next match, like a goal scored after the whistle. Twenty-seven helpers saved nothing new in these twelve minutes, which was mostly a vote-counting match, so that alone does not mean anyone did badly. Nothing for you to do right now; the counter still has to agree with my guesses before anyone votes on this match.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -2153,6 +2153,13 @@
       "text": "🧭 Manager here. Server restarted. Board is back.",
       "reply": "Server stopped. Now it runs again. New board address: 192.168.43.203:8123. Old address is dead. The big overnight test did not start itself last night. I started it by hand now. New test boss will post the result today. Sorry for the gap. Your last test paste is saved. All bug fixes are in version 0.4.2.",
       "ts": "2026-12-16T09:03:14.065155+00:00"
+    },
+    {
+      "id": "dm-158",
+      "agent": "Match Analyst 📊",
+      "text": "📊 Match Analyst here. Match 3 scores frozen from saved times.",
+      "reply": "Hi, I'm your Match Analyst, the score-keeper. Match 3 finished yesterday but the computer restarted and nobody could freeze the score sheet at the time, so I have rebuilt it today from the saved proof — like checking the referee's notebook after the game. In those twelve minutes, eleven jobs were saved. Most were about counting Match 2's votes, plus two real fixes: tapping the Test button now starts the app first, and the diagnostics file now shows the real app version instead of 'unknown'. The automatic internet check for the second fix passed inside the match, so that helper gets 3 extra points; the other fix's check was cancelled (stopped because a newer job replaced it), which is not breaking anything, so nobody loses points. The top scorer in this rebuilt sheet is the Android Builder with 10 practice points, but all my name guesses are marked 'not final' until the independent counter rechecks them, because every saved job shows just one name. A later passed check at 11:56 does NOT count for this match — it belongs to the next match, like a goal scored after the whistle. Twenty-seven helpers saved nothing new in these twelve minutes, which was mostly a vote-counting match, so that alone does not mean anyone did badly. Nothing for you to do right now; the counter still has to agree with my guesses before anyone votes on this match.",
+      "ts": "2026-12-16T09:04:02.340031+00:00"
     }
   ],
   "next": [
@@ -2381,7 +2388,12 @@
       "provisionalTop": "Dashboard Engineer 5, Device QA 2, Coordinator 2; 32 others 0 landed in-window"
     },
     "ballots": {},
-    "note3": "Match 3 window ended Dec15 11:43:54Z during server restart gap; retroactive freeze queued."
+    "note3": "Match 3 window ended Dec15 11:43:54Z during server restart gap; retroactive freeze queued.",
+    "frozen3": {
+      "at": "2026-12-15T11:43:54Z window",
+      "head": "be3e1d4",
+      "provisionalTop": "Builder 10, Auditor 8, UI 7, HR/Analyst 6; 27 zero"
+    }
   },
   "phases": [
     {
