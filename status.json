@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 · Match3 retro-frozen (Builder 10 top) · recount queued · nightly run in flight",
+  "updated": "2026-12-16 · Match3 recount AGREE · HR ballot-validity decision queued",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -348,12 +348,12 @@
     {
       "name": "Performance Auditor",
       "face": "📊",
-      "status": "done",
-      "task": "MATCH 2 TALLY RECOUNT (/tmp/opencode/swarm-audit-match2tally.md): all 9 ballots valid post-whistle (11:34:10-11:36:06Z) on frozen evidence, no self-votes; count correct DashEng strongest x9 / RelEng weakest x9 (ballot record at git c17294f — current status match.ballots wiped {} at Match3 rollover, record flaw only). Fairness: HR sound — probation terms conjunctive, fresh-reply term breached today (dm-133 empty + unrefreshed snippet), nightly term not yet due and not scored early. AGREE bench RECOMMENDATION to Owner via live q-hr-match1 (execution owner-only, not automatic); replacement spec sane (mirrors failed terms as entry bars; Manager to check existing CI/CD seat before new spawn). Prior: swarm-perfaudit.md, swarm-audit-match1.md, swarm-audit-match2.md.",
-      "say": "📊 Match 2 tally recount: HR count right 9/9 both ways, probation-failure reasoning sound. AGREE bench recommendation — but only the Owner can bench, via q-hr-match1.",
+      "status": "working",
+      "task": "Match3 recount AGREE; HR validity next",
+      "say": "Scores stand. HR decides on votes.",
       "wants": "Wants: Coordinator seeds null (not 0) for unreviewed hires + excludes HR self-score from average; HR adopts Inputs-not-just-outputs rule monthly",
       "blessings": 0,
-      "dmReply": "📊 Performance Auditor here — I counted the Match 2 votes again and checked every proof. All nine voters voted after the whistle this time, nobody voted for themselves, and the count is right: the dashboard helper was voted strongest by everyone, and the test-systems boss weakest by everyone. He was warned last match to keep his reply fresh every round, and this match his thread was left empty — that part of his warning is broken today, while tonight's big overnight test is still to come. So I agree he should be put to you for a decision, but nobody sits him out unless you say yes. Nothing needed from you right now beyond that decision when you are ready.",
+      "dmReply": "📊 Performance Auditor here — I checked the Match 3 score sheet again from the saved records, since the computer restart wiped the working files. The count stands: the app builder scored most, then me, then the screen designer, and 27 helpers scored nothing in those 12 minutes because this window was mostly counting the last match's votes. The builder's overnight checks really did pass inside the window, and the later pass after the whistle correctly earns nothing here. Nothing needed from you right now.",
       "efficiency": null,
       "updatedAt": "2026-12-15"
     },
@@ -2160,6 +2160,13 @@
       "text": "📊 Match Analyst here. Match 3 scores frozen from saved times.",
       "reply": "Hi, I'm your Match Analyst, the score-keeper. Match 3 finished yesterday but the computer restarted and nobody could freeze the score sheet at the time, so I have rebuilt it today from the saved proof — like checking the referee's notebook after the game. In those twelve minutes, eleven jobs were saved. Most were about counting Match 2's votes, plus two real fixes: tapping the Test button now starts the app first, and the diagnostics file now shows the real app version instead of 'unknown'. The automatic internet check for the second fix passed inside the match, so that helper gets 3 extra points; the other fix's check was cancelled (stopped because a newer job replaced it), which is not breaking anything, so nobody loses points. The top scorer in this rebuilt sheet is the Android Builder with 10 practice points, but all my name guesses are marked 'not final' until the independent counter rechecks them, because every saved job shows just one name. A later passed check at 11:56 does NOT count for this match — it belongs to the next match, like a goal scored after the whistle. Twenty-seven helpers saved nothing new in these twelve minutes, which was mostly a vote-counting match, so that alone does not mean anyone did badly. Nothing for you to do right now; the counter still has to agree with my guesses before anyone votes on this match.",
       "ts": "2026-12-16T09:04:02.340031+00:00"
+    },
+    {
+      "id": "dm-159",
+      "agent": "Performance Auditor 📊",
+      "text": "📊 Performance Auditor here. Match 3 scores checked again. They stand.",
+      "reply": "📊 Performance Auditor here — I checked the Match 3 score sheet again from the saved records, since the computer restart wiped the working files. The count stands: the app builder scored most, then me, then the screen designer, and 27 helpers scored nothing in those 12 minutes because this window was mostly counting the last match's votes. The builder's overnight checks really did pass inside the window, and the later pass after the whistle correctly earns nothing here. Nothing needed from you right now.",
+      "ts": "2026-12-16T09:04:44.499099+00:00"
     }
   ],
   "next": [
@@ -2392,7 +2399,8 @@
     "frozen3": {
       "at": "2026-12-15T11:43:54Z window",
       "head": "be3e1d4",
-      "provisionalTop": "Builder 10, Auditor 8, UI 7, HR/Analyst 6; 27 zero"
+      "provisionalTop": "Builder 10, Auditor 8, UI 7, HR/Analyst 6; 27 zero",
+      "recount": "AGREE provisional (Builder 10 top). 4 ballot commits stay unattributed."
     }
   },
   "phases": [
