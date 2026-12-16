@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16 · Match3 recount AGREE · HR ballot-validity decision queued",
+  "updated": "2026-12-16 · Match3 ballots VOID · Match 4 whistle 09:30Z, freeze 09:42Z",
   "progress": 74,
   "tests": "Checks on this computer: 13/13 passed · Fake test phone blocked (download server unreachable)",
   "ci": "Automatic checks on GitHub: passed ✓",
@@ -132,13 +132,13 @@
       "name": "HR",
       "face": "🧑‍💼",
       "status": "working",
-      "task": "Match 3 running; bench execution waits Owner answer",
-      "say": "Your call now: bench him, or keep him on watch.",
+      "task": "Match 4 whistle 09:30Z today, 15 voters",
+      "say": "Match 4 clean start today. Proper votes this time.",
       "blessings": 0,
       "updatedAt": "2026-12-15",
       "wants": "Wants: your verdict on new dashboard look",
       "view": "New hires on probation with clear bars. Standby pool wakes on triggers, replacements only with your OK.",
-      "dmReply": "Hi — Match 2 result: the dashboard builder was voted best by everyone. The test-systems helper was voted weakest by everyone. He was already on watch, and this time he left your new message with no reply, so watch failed. I recommend he sits out and we hire a replacement — but only if you approve it. Tonight's overnight test still counts toward your decision.",
+      "dmReply": "Hi — Match 3 does not count for voting. That twelve minutes was mostly the team counting the last match, then the server restarted, so it would not be fair to judge anyone from it. The scores are kept for practice. A clean new match starts today at half past nine, with proper timing and fifteen voters.",
       "efficiency": null
     },
     {
@@ -2167,6 +2167,13 @@
       "text": "📊 Performance Auditor here. Match 3 scores checked again. They stand.",
       "reply": "📊 Performance Auditor here — I checked the Match 3 score sheet again from the saved records, since the computer restart wiped the working files. The count stands: the app builder scored most, then me, then the screen designer, and 27 helpers scored nothing in those 12 minutes because this window was mostly counting the last match's votes. The builder's overnight checks really did pass inside the window, and the later pass after the whistle correctly earns nothing here. Nothing needed from you right now.",
       "ts": "2026-12-16T09:04:44.499099+00:00"
+    },
+    {
+      "id": "dm-160",
+      "agent": "HR 🧑‍💼",
+      "text": "🧑‍💼 HR here. Match 3 votes cancelled. Match 4 starts clean.",
+      "reply": "Hi — Match 3 does not count for voting. That twelve minutes was mostly the team counting the last match, then the server restarted, so it would not be fair to judge anyone from it. The scores are kept for practice. A clean new match starts today at half past nine, with proper timing and fifteen voters.",
+      "ts": "2026-12-16T09:05:16.477019+00:00"
     }
   ],
   "next": [
@@ -2336,8 +2343,9 @@
     }
   ],
   "match": {
-    "n": 3,
-    "startedAt": "2026-12-15T11:31:54Z",
+    "n": 4,
+    "startsAt": "2026-12-16T09:30:00Z",
+    "freezeAt": "2026-12-16T09:42:00Z",
     "windowMinutes": 12,
     "previous": {
       "n": 1,
@@ -2388,20 +2396,19 @@
       },
       "recount": "AGREE bench recommendation (owner-only execution). Ballots restored from git c17294f after rollover wipe."
     },
-    "frozen": {
-      "n": 2,
-      "at": "2026-12-15T11:32:54Z",
-      "head": "d0a189c",
-      "provisionalTop": "Dashboard Engineer 5, Device QA 2, Coordinator 2; 32 others 0 landed in-window"
+    "previous3": {
+      "n": 3,
+      "ballots": "VOID (HR28)",
+      "scores": "provisional practice only, Builder 10 top, no bench"
     },
-    "ballots": {},
-    "note3": "Match 3 window ended Dec15 11:43:54Z during server restart gap; retroactive freeze queued.",
     "frozen3": {
       "at": "2026-12-15T11:43:54Z window",
       "head": "be3e1d4",
       "provisionalTop": "Builder 10, Auditor 8, UI 7, HR/Analyst 6; 27 zero",
       "recount": "AGREE provisional (Builder 10 top). 4 ballot commits stay unattributed."
-    }
+    },
+    "ballots": {},
+    "voters": "15 (9 + 6 deputies, HR28)"
   },
   "phases": [
     {
